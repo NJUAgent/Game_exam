@@ -1,0 +1,12 @@
+{
+  "upstream": "https://github.com/ConnAALL/dsle",
+  "tag": "v0.1.0",
+  "commit": "8bab89534253bd6d6c4fd894eb9414d8c2ab31d9",
+  "license": "GPL-3.0-only",
+  "paper": {
+    "title": "DSLE: A Learning Environment for Dark Souls Boss Encounters",
+    "arxiv": "2608.09902",
+    "doi": "10.1609/aiide.v22i1.43566"
+  },
+  "notes": "The adapter imports the pinned DSLE client only. The game, scenario saves and the dsle-runtime image are not redistributed: deployment requires the user's own Dark Souls: Remastered files and the upstream Docker build (see game_first_exam/tasks/dsle/README.md)."
+}

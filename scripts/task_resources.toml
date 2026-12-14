@@ -21,3 +21,12 @@ match = "^minihack-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
 measured = "Initial CPU-only integration caps; measure during validation"
+
+# DSLE: the sim carries only the pinned Gymnasium client; the game itself runs in
+# the upstream dsle-runtime container outside the trial, so the sim stays small.
+
+[[cap]]
+match = "^dsle-.*-standard$"
+main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
+sim = { cpus = 1, memory_gb = 1, pids = 128 }
+measured = "Initial CPU-only integration caps; game deployment runs outside the trial"

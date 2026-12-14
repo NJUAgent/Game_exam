@@ -1,0 +1,11 @@
+{
+ "files": {
+  "SOURCE.json": "772260d0aae5746c182c1808a94800663ee99ec5df24d237e3072c7a433b16be",
+  "adapter.py": "a08e315279bd21a2e47b5e77076c9f4282f5e19cdde6a95012cb849a8a04cbde",
+  "instance_schema.py": "fbe0507fd3a827dfbf24213e66ab78f0179e6c58e2a58ae0cd84143f3e2acbd3",
+  "metric_rules.py": "dc4da0a58f9e86edd111d93b63e97f23a7769b649afaf9e4bb5b93f0da327356",
+  "requirements.txt": "a585dc861b298e43b51c98983674cdb4611262e3580b27555a5a759467ab022f"
+ },
+ "image": "ghcr.io/mll-lab-nu/efe:dsle-files-0.1.0@sha256:2b04fecd3b47520cd28355300e3f91c05abf16526cbcbec69f81a6b21b98869f",
+ "source": "game_first_exam/benchmarks/dsle"
+}

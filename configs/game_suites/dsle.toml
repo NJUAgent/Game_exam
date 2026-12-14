@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "0.1.0"
+tier = "smoke"
+name = "games-dsle-native-smoke-v0.1.0"
+files_images = ["connection-files", "game-files", "dsle-files"]
+
+[[tasks]]
+name = "dsle-asylum-25pct-i01-standard"
+benchmark = "dsle"
+family = "asylum-25pct"
+
+[[tasks]]
+name = "dsle-asylum-kill-i01-standard"
+benchmark = "dsle"
+family = "asylum-kill"
+
+[[tasks]]
+name = "dsle-asylum-stock-i01-standard"
+benchmark = "dsle"
+family = "asylum-stock"
+
+[[tasks]]
+name = "dsle-capra-kill-i01-standard"
+benchmark = "dsle"
+family = "capra-kill"

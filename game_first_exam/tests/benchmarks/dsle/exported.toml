@@ -1,0 +1,22 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "dsle-asylum-25pct-i01-standard"
+source_task = "DSLE-AsylumDemon"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dsle-asylum-kill-i01-standard"
+source_task = "DSLE-AsylumDemon"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dsle-asylum-stock-i01-standard"
+source_task = "DSLE-AsylumDemon"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dsle-capra-kill-i01-standard"
+source_task = "DSLE-CapraDemon"
+protocol = "game-standard/2.2"

@@ -1,0 +1,10 @@
+dsle[runtime] @ git+https://github.com/ConnAALL/dsle@8bab89534253bd6d6c4fd894eb9414d8c2ab31d9
+gymnasium==1.1.1
+numpy==1.26.4
+rich==14.1.0
+PyYAML==6.0.2
+platformdirs==4.3.8
+mss==10.0.0
+opencv-python-headless==4.11.0.86
+python-xlib==0.33
+Pillow==11.1.0
