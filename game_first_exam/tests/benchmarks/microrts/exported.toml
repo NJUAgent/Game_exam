@@ -1,0 +1,12 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "microrts-worker-rush-i01-standard"
+source_task = "basesWorkers16x16.xml versus workerRushAI"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "microrts-light-rush-i01-standard"
+source_task = "basesWorkers16x16.xml versus lightRushAI"
+protocol = "game-standard/2.2"

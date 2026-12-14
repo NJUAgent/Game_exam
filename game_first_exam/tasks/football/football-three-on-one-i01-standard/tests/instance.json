@@ -1,0 +1,25 @@
+{
+  "env_id": "academy_3_vs_1_with_keeper",
+  "family": "three-on-one",
+  "seed": 42,
+  "max_steps": null,
+  "engine_version": "2.10.3",
+  "initial_state_sha256": "37e0f57495dc836852ac9a74f60b1d67b8d5a284b8594d27041b49ddafcb61f2",
+  "benchmark": "football",
+  "observation_profile": "football-tracking-v1",
+  "metric_spec": {
+    "primary": "success",
+    "reducer": "family_macro",
+    "success_label": "goal_scored",
+    "reducer_version": "1.0.0"
+  },
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  }
+}

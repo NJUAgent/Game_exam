@@ -1,0 +1,10 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:microrts-files-1.0.0@sha256:2b510f9a48f15d517ee6c8ca40966c05ab096cee5fa1678855e4b40d842aee3f",
+  "source": "game_first_exam/benchmarks/microrts",
+  "files": {
+    "adapter.py": "45f008400c1a480d28976969c289c04d4acc4fa340de64a79005a17f48a926b3",
+    "instance_schema.py": "0df68e3a27e8472bbd4404caffff99e3e95b79c817796e5adf825a4a4799668f",
+    "metric_rules.py": "00d3bca0d554b438a9443f8bbf0c42b55cff2da926b6b7af3cd2f934a30ec550",
+    "requirements.txt": "795f089e26abef6e27e3fc8483c7b6585d23660efeedb1aaa8cfcc88e7f45962"
+  }
+}
