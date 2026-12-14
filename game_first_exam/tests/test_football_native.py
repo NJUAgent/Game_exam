@@ -1,4 +1,4 @@
-"""Replay every frozen Academy goal with the native rendering engine."""
+"""Replay every frozen Academy goal with the frozen headless engine."""
 import json
 from pathlib import Path
 import sys

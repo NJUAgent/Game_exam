@@ -15,8 +15,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:football-files-1.0.0@sha256:6c93e718043759b8bdd4bdae7799f217043361f51c08c1b4ec6ce1204b2e2f7c /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:football-files-1.0.0@sha256:6c93e718043759b8bdd4bdae7799f217043361f51c08c1b4ec6ce1204b2e2f7c /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:football-files-1.0.0@sha256:6793dde401bf09f6796ae6262de644f4f138517bf3a2171156a6bb249a5715fc /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:football-files-1.0.0@sha256:6793dde401bf09f6796ae6262de644f4f138517bf3a2171156a6bb249a5715fc /instance_schema.py /srv/instance_schema.py
 COPY instance.json /srv/instance.json
 WORKDIR /srv
 CMD ["python3", "/srv/server.py"]

@@ -1,8 +1,8 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:football-files-1.0.0@sha256:6c93e718043759b8bdd4bdae7799f217043361f51c08c1b4ec6ce1204b2e2f7c",
+  "image": "ghcr.io/mll-lab-nu/efe:football-files-1.0.0@sha256:6793dde401bf09f6796ae6262de644f4f138517bf3a2171156a6bb249a5715fc",
   "source": "game_first_exam/benchmarks/football",
   "files": {
-    "adapter.py": "b2a2aef7b10b8fcf7f949ed9a99aeca6750cf874274fdab59f18062e8b1fb011",
+    "adapter.py": "8d23585267d9ced23c51bdf8f9dfd24472052f692020fff0a8d852f82ed1a72f",
     "instance_schema.py": "87aa5d3bc75915d7c0576e2fabb7029b4ee718807e692b4b0792cc3e0d2f5720",
     "metric_rules.py": "79316cafe6616f1b790e9b218ee1e441cd8457ebf872d60b74312752cf7b3dde"
   }
