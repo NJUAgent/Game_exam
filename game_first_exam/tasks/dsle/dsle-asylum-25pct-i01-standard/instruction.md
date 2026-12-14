@@ -2,7 +2,7 @@
 
 You control a boosted character waiting at the fog gate of the Asylum Demon in Dark Souls: Remastered. The fight runs in real time on the native game engine. You start on the boosted scenario save with full health and estus; the boss starts at full health. The only observation is the live game frame, which shows both health bars.
 
-**Task.** Use the Python client to read the game frame and submit one of 14 combat actions per step. Deal at least 25% of the boss's maximum health as damage before the fight's native budget runs out. Damage already dealt counts even if you die afterwards.
+**Task.** Use the Python client to read the game frame and submit one of 14 combat actions per step. Deal at least 25% of the boss's maximum health as damage before the fight's native budget runs out, and stay alive: your character must survive until the episode ends.
 
 ## Rules
 - **Drive the fight with a program.** Use the Python client to read observations and execute actions. Your program may run many actions in a loop.
@@ -12,7 +12,7 @@ You control a boosted character waiting at the fog gate of the Asylum Demon in D
 - **Nothing is put into your context automatically.** Observations come back as a PNG in a Python dictionary. What you print, inspect and store is your code's decision.
 
 ## Scoring
-You earn **100 points** if the boss has taken at least 25% of its maximum health as damage when the episode ends. Any other outcome earns **0 points**.
+You earn **100 points** if, when the episode ends, the boss has taken at least 25% of its maximum health as damage **and your character is still alive**. Dying before the episode ends scores **0 points**, even if you dealt 25% or more damage before dying. Any other outcome also earns **0 points**.
 
 ## Client (`/app/game_client.py`)
 ```python

@@ -18,8 +18,3 @@ family = "asylum-kill"
 name = "dsle-asylum-stock-i01-standard"
 benchmark = "dsle"
 family = "asylum-stock"
-
-[[tasks]]
-name = "dsle-capra-kill-i01-standard"
-benchmark = "dsle"
-family = "capra-kill"

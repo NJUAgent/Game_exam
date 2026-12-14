@@ -9,12 +9,13 @@ METRICS = {'completion_score', 'native_return', 'boss_damage_fraction'}
 PROFILES = {'image-v1'}
 REDUCERS = {('family_macro', '1.0.0')}
 # (boss, scenario save, family) -> the frozen native action limit at action_ms=250:
-# 480 accepted actions = 120 s of game time, 1200 = 300 s.
+# 480 accepted actions = 120 s of game time, 1200 = 300 s. Phase-1 exam set: the
+# three Asylum Demon exams (Taurus Demon / Ornstein & Smough exams are planned,
+# not frozen yet).
 TASKS = {
     ('asylum_demon', 'boosted', 'asylum-25pct'): 480,
     ('asylum_demon', 'boosted', 'asylum-kill'): 1200,
     ('asylum_demon', 'standard', 'asylum-stock'): 1200,
-    ('capra_demon', 'standard', 'capra-kill'): 1200,
 }
 RUNTIMES = {'external', 'local'}
 ENGINE_VERSIONS = {'dsle': '0.1.0', 'gymnasium': '1.1.1', 'numpy': '1.26.4'}

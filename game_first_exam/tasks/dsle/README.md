@@ -1,12 +1,13 @@
 # DSLE native integration
 
-The `dsle` suite freezes four Dark Souls: Remastered boss encounters on the native
-DSLE engine ([ConnAALL/dsle](https://github.com/ConnAALL/dsle) v0.1.0, unmodified):
-a 25% boss-damage exam and a defeat exam against the Asylum Demon on the boosted
-scenario save, a defeat exam on the standard save, and a Capra Demon defeat exam.
-DSLE is the official paper-backed benchmark ([arXiv:2608.09902](https://arxiv.org/abs/2608.09902),
-AAAI AIIDE 2026); the four exam tasks are this repository's own standard-mode
-freezing of its Gymnasium interface.
+The `dsle` suite freezes the phase-1 DSLE exam set: three Asylum Demon encounters
+on the native DSLE engine ([ConnAALL/dsle](https://github.com/ConnAALL/dsle) v0.1.0,
+unmodified) — a 25% boss-damage-with-survival exam and a defeat exam on the boosted
+scenario save, plus a defeat exam on the standard save. DSLE is the official
+paper-backed benchmark ([arXiv:2608.09902](https://arxiv.org/abs/2608.09902),
+AAAI AIIDE 2026); the exam tasks are this repository's own standard-mode freezing
+of its Gymnasium interface. Taurus Demon and Ornstein & Smough exams are planned
+for a later phase and are not frozen yet.
 
 ## Native settings and mode differences
 
@@ -25,10 +26,9 @@ freezing of its Gymnasium interface.
 
 | Task | Family | Boss / save | Objective | Game budget |
 |---|---|---|---|---|
-| dsle-asylum-25pct-i01-standard | asylum-25pct | Asylum Demon / boosted | ≥ 25% boss damage | 480 actions (120 s) |
+| dsle-asylum-25pct-i01-standard | asylum-25pct | Asylum Demon / boosted | ≥ 25% boss damage and survive | 480 actions (120 s) |
 | dsle-asylum-kill-i01-standard | asylum-kill | Asylum Demon / boosted | defeat | 1200 actions (300 s) |
 | dsle-asylum-stock-i01-standard | asylum-stock | Asylum Demon / standard | defeat | 1200 actions (300 s) |
-| dsle-capra-kill-i01-standard | capra-kill | Capra Demon / standard | defeat | 1200 actions (300 s) |
 
 ## Deployment
 
@@ -48,7 +48,9 @@ privileges the standard trust boundary does not grant.
   against a live deployment (`adapter.fingerprint()` hashes the live HP,
   location and step state at the fight-ready reset point).
 - Action/time budgets and the 25% damage threshold follow the exam design
-  document and have not been measured on real hardware yet.
+  document and have not been measured on real hardware yet. The native game AI
+  and animation randomness cannot be seeded; the design document recommends
+  multiple independent evaluation instances (one attempt each) per exam.
 - DSLE is GPL-3.0-only; this repository only imports the client, no upstream
   code is redistributed.
 
@@ -61,5 +63,5 @@ privileges the standard trust boundary does not grant.
 | Observation | Native grayscale frame as PNG only (`image-v1`) |
 | Action | 14-name enum over the native Discrete(14) |
 | Feedback | observe/step return observation, step, done, steps_remaining, time_left_s |
-| Score | completion_score 100/0; kill families require the native defeated flag |
+| Score | completion_score 100/0; kill families require the native defeated flag, the damage exam also requires survival |
 | Ending | Native boss defeat / player death / native max_steps; wall-clock seals the episode |

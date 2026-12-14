@@ -27,7 +27,7 @@ ACTIONS = [
     'left_click', 'right_click',
 ]
 
-KILL_FAMILIES = ('asylum-kill', 'asylum-stock', 'capra-kill')
+KILL_FAMILIES = ('asylum-kill', 'asylum-stock')
 DAMAGE_TARGETS = {'asylum-25pct': 0.25}
 
 
@@ -89,15 +89,20 @@ class Adapter:
         return 0.0 if dealt is None else float(dealt) / float(maximum)
 
     def success(self):
-        if self.instance['family'] in KILL_FAMILIES:
+        family = self.instance['family']
+        if family in KILL_FAMILIES:
             return bool(self.info.get('boss_defeated'))
-        return self._boss_damage_fraction() >= DAMAGE_TARGETS[self.instance['family']] - 1e-9
+        # The damage exam also requires survival: the player must be alive when
+        # the episode ends (a trade of 25%+ damage for the player's own life fails).
+        damage = self._boss_damage_fraction() >= DAMAGE_TARGETS[family] - 1e-9
+        return damage and not self.info.get('player_dead', False)
 
     def metrics(self):
         success = int(self.success())
         return {'success': success, 'completion_score': 100 * success,
                 'native_return': self.total_return, 'native_steps': int(self.info.get('step', 0)),
                 'boss_damage_fraction': self._boss_damage_fraction(),
+                'player_dead': bool(self.info.get('player_dead', False)),
                 'player_hp': int(self.info.get('player_hp', 0)),
                 'player_hp_max': int(self.info.get('player_hp_max', 0)),
                 'boss_hp': int(self.info.get('boss_hp', 0)),
