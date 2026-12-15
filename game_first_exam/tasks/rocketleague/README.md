@@ -1,20 +1,14 @@
-# Rocket League 2D
-GameWorld task 25_01 asks the player to score without conceding. This adapter ends the match at its first goal and checks both native goal counters. The simulator builds the original single-player game from its pinned upstream commit and uses its default AI. Only screenshots and player-one keyboard actions cross the client interface.
+# Rocket League 2D · Three-kickoff matches
 
-Run the reference attack and the early-release control from the repository root.
+Write a controller for the car on the left. The pinned GameWorld single-player game has no built-in final whistle or difficulty setting. All matches use its original AI and physics. The benchmark varies the available time and boost, with three fresh native kickoffs at seeds 42, 43 and 44 per match. A kickoff ends at the first goal or after its action allowance. The public observation provides a screenshot, match score, period, step within the period and remaining boost allowance.
 
-```sh
-harbor run --game-suite rocketleague --standard -a oracle -y
-python game_first_exam/tests/benchmarks/rocketleague/concede/run_harbor.py
-```
+| Match | Actions per kickoff | Boost actions per kickoff |
+|---|---:|---:|
+| [open](rocketleague-open-i01-standard/) | 64 | 64 |
+| [standard](rocketleague-standard-i01-standard/) | 52 | 24 |
+| [limited-boost](rocketleague-limited-boost-i01-standard/) | 44 | 20 |
+| [sprint](rocketleague-sprint-i01-standard/) | 38 | 16 |
 
-[GameWorld task](https://github.com/gameworld-project/GameWorld/blob/84f624bd1e120d30aeebf2eb42a39410e24d3bd4/catalog/tasks/25_rocket-league-2d/25_01.yaml) · [Game assets and rights](https://github.com/gameworld-project/GameWorld-Games/tree/e5ddb16df85b91a1d17bb0577621cc7c5e65d738/benchmark/25_rocket-league-2d)
+Score a completed match by the agent's share of all goals. A 2–1 result earns two thirds. A scoreless match earns zero. If play stops early, add one to the denominator for each unfinished kickoff. The suite score is the mean of four matches × 100. The separate binary success flag records a completed win.
 
-## Gameplay demos
-
-| Player input | Score | Steps | Harbor reward |
-| --- | --- | ---: | ---: |
-| [Hold boost to the right](../../../docs/demos/rocketleague/first-goal.mp4) | 1–0 | 31 | 1 |
-| [Release boost after eight steps](../../../docs/demos/rocketleague/conceded-goal.mp4) | 0–1 | 172 | 0 |
-
-Both Harbor trials completed with zero environment errors. Their FFmpeg recording pipes closed early. The linked videos are separate browser runs of the same policies, with matching opening fingerprints, final scores and action counts.
+[Native goal](../../../docs/demos/rocketleague/first-goal.mp4) · [Conceded goal](../../../docs/demos/rocketleague/conceded-goal.mp4)
