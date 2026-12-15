@@ -60,7 +60,7 @@ jobs:
       - run: python game_first_exam/tests/test_connectfour.py
       - name: Win through Harbor
         run: |
-          harbor run --game-suite connectfour --standard \
+          harbor run --game-suite connectfour --standard --family fixed-opponent \
             -c configs/harbor/oracle.json --plugin game_harbor:GameRecords \
             --jobs-dir "$PWD/jobs" --job-name connectfour-win -y
       - name: Loss through Harbor

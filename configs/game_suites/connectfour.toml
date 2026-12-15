@@ -1,10 +1,30 @@
 schema_version = "game-suite/2.1"
-version = "1.0.0"
-tier = "smoke"
-name = "games-connectfour-minimal-v1.0.0"
+version = "4.0.0"
+tier = "development"
+name = "games-connectfour-v4.0.0"
 files_images = ["connection-files", "game-files", "connectfour-files"]
 
 [[tasks]]
 name = "connectfour-match-i01-standard"
 benchmark = "connectfour"
 family = "fixed-opponent"
+
+[[tasks]]
+name = "connectfour-search-four-i01-standard"
+benchmark = "connectfour"
+family = "search-four"
+
+[[tasks]]
+name = "connectfour-search-seven-i01-standard"
+benchmark = "connectfour"
+family = "search-seven"
+
+[[tasks]]
+name = "connectfour-search-nine-i01-standard"
+benchmark = "connectfour"
+family = "search-nine"
+
+[[tasks]]
+name = "connectfour-search-ten-i01-standard"
+benchmark = "connectfour"
+family = "search-ten"

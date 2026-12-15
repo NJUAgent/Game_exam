@@ -33,7 +33,7 @@ class ConnectFourTests(unittest.TestCase):
     def setUpClass(cls):
         load_schema("connectfour")
 
-    def play(self, route, expected):
+    def play(self, route, expected, score=None):
         with tempfile.TemporaryDirectory() as output, patch.dict(os.environ, {
             "SDL_VIDEODRIVER": "dummy", "SDL_AUDIODRIVER": "dummy"
         }):
@@ -51,9 +51,9 @@ class ConnectFourTests(unittest.TestCase):
                     observation = game.submit({"action": str(column), "expected_step": game.steps,
                                                "request_id": str(game.steps)})
                 self.assertEqual(game.final["metrics"]["outcome"], expected)
-                self.assertEqual(game.final["metrics"]["agent_decisions"], len(route))
+                self.assertEqual(game.final["steps"], len(route))
                 reward = grade(game.final, INSTANCE, validate_metrics)
-                self.assertEqual(reward["primary_score"], int(expected == "win"))
+                self.assertEqual(reward["primary_score"], int(expected == "win") if score is None else score)
                 self.assertEqual(reward["environment_error"], 0)
                 self.assertTrue((Path(output) / "replay.mp4").stat().st_size > 0)
                 return game.final
@@ -63,6 +63,13 @@ class ConnectFourTests(unittest.TestCase):
     def test_reference_wins_and_control_loses_on_identical_opening(self):
         self.play(WIN, "win")
         self.play(LOSS, "loss")
+
+    def test_loss_does_not_erase_a_win(self):
+        mixed = json.loads((ROOT / "game_first_exam/tests/benchmarks/connectfour/loss/mixed.json").read_text())
+        final = self.play(mixed, "loss", 1 / 3)
+        final["metrics"]["win_rate"] = 1
+        with self.assertRaisesRegex(ValueError, "Win rate"):
+            grade(final, INSTANCE, validate_metrics)
 
     def test_verifier_rejects_tampered_native_moves(self):
         final = self.play(WIN, "win")

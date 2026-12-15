@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/connectfour-match-i01-standard"
-description = "Win a PettingZoo Connect Four match as Red against a frozen defensive opponent."
+description = "Play three games as Red against a player that takes immediate wins, blocks immediate threats and otherwise chooses a seeded legal column."
 keywords = ["game", "connectfour", "board", "strategy", "standard-mode"]
 
 [metadata]

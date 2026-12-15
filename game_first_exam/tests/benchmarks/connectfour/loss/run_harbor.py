@@ -16,7 +16,7 @@ def main():
     staging.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix="connectfour-loss-", dir=staging))
     config = run / "control.json"
-    subprocess.run([sys.executable, "scripts/prepare_games.py", "--suite", "connectfour",
+    subprocess.run([sys.executable, "scripts/prepare_games.py", "--suite", "connectfour", "--family", "fixed-opponent",
                     "--output", str(config)], check=True)
     tasks = json.loads(config.read_text())["tasks"]
     if len(tasks) != 1:

@@ -12,7 +12,7 @@ export PATH="/Applications/Docker.app/Contents/Resources/bin:$HOME/.docker/bin:$
 export DOCKER_HOST="unix://$HOME/.docker/run/docker.sock"
 
 docker info --format 'Docker server: {{.ServerVersion}}'
-harbor run --game-suite connectfour --standard \
+harbor run --game-suite connectfour --standard --family fixed-opponent \
   -c configs/harbor/oracle.json --plugin game_harbor:GameRecords \
   --jobs-dir "$PWD/jobs" --job-name connectfour-win -y
 python game_first_exam/tests/benchmarks/connectfour/loss/run_harbor.py

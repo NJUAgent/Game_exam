@@ -1,8 +1,10 @@
-# Connect Four · Red versus Yellow
+# Connect Four · Three-game series
 
-Play a full game of Connect Four as Red. Drop your tokens into the 7-column board; connect four horizontally, vertically, or diagonally before the fixed Yellow opponent does. The native screenshot draws Yellow's pieces dark gray. The opponent wins immediately when it can, blocks an immediate Red win when it can, and otherwise makes a deterministic legal move.
+Play three games as Red against a player that takes immediate wins, blocks immediate threats and otherwise chooses a seeded legal column.
 
-You may make up to 21 Red decisions. A native Red win scores 1; a loss, draw, illegal column, or unfinished match scores 0. A full column is an illegal move and ends the game. You cannot reset the game.
+Red moves first. Yellow opens in columns 3, 2 and 4 respectively, then uses its stated policy. Drop a token in column 0 through 6 to connect four horizontally, vertically or diagonally. Each game allows 21 Red decisions. A win contributes 1/3 to the task score. A loss, draw, illegal drop or unplayed game contributes zero. The same program continues on a fresh board after each result. The suite averages win rates across all five opponents.
+
+Use `game_number` (1 to 3) and `results` to detect the next board. A full column forfeits that game. The simulator resets the board automatically in the response to the last action of each of the first two games. Up to 63 Red actions are allowed across the series.
 
 Use the live service through `/app/game_client.py`:
 
@@ -16,7 +18,7 @@ print(state["observation"]["legal_columns"])
 # state = game.step("3", expected_step=state["step"])
 ```
 
-Actions are the column numbers `"0"` through `"6"` as strings. Each accepted step plays one Red move and, if no one has won, one Yellow move. The observation includes an RGB screenshot (`image_png_base64`), a 6×7 board (0 empty, 1 Red, 2 Yellow), legal columns, recent moves and the outcome. The response also has `step`, `done`, `steps_remaining` and `time_left_s`. Check `done` before moving, and use the current `expected_step` with each action. On a lost response, call `observe()` before submitting another move. Your files do not determine the score.
+Actions are the column numbers `"0"` through `"6"` as strings. Each accepted step plays one Red move and, if the game continues, one Yellow move. The observation includes an RGB screenshot (`image_png_base64`), a 6×7 board (0 empty, 1 Red, 2 Yellow), legal columns, recent moves and the outcome. The response also has `step`, `done`, `steps_remaining` and `time_left_s`. Check `done` before moving, and use the current `expected_step` with each action. On a lost response, call `observe()` before submitting another move. Your files do not determine the score.
 
 ## External material
 The network is open. You may install packages (pip, apt), and you may search for, download and use public tools and pretrained controllers. Do not look up a ready-made solution to this exact task. Say in your notes what you used.

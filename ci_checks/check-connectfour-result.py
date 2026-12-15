@@ -24,11 +24,11 @@ def check(job: Path, outcome: str, score: int):
     if any(reward.get(key) != 0 for key in ("infra_error", "sim_error", "environment_error")):
         raise ValueError(f"{job}: environment or simulator error")
     if (final["metrics"]["outcome"] != outcome or final["success"] != bool(score)
-            or final["metrics"]["agent_decisions"] != 12 or final["steps"] != 12):
+            or len(final["metrics"]["completed"]) != 2 or final["metrics"]["wins"] != score * 3):
         raise ValueError(f"{job}: native match did not reach its expected outcome")
     if recording.get("render_error") is not None or not (trial / "artifacts/data/replay.mp4").stat().st_size:
         raise ValueError(f"{job}: replay missing or rendering failed")
-    print(f"{job}: {outcome}, score {score}, 12 decisions, replay recorded")
+    print(f"{job}: {outcome}, score {score}, three matches, replay recorded")
 
 
 if __name__ == "__main__":

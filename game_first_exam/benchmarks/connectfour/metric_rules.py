@@ -1,10 +1,33 @@
 """Independently replay public Connect Four moves and check the native verdict."""
 
-from opponent import choose, winning_move
+from opponent import opponents, reply, winning_move
 
 
 def validate_metrics(final, instance):
     metrics = final["metrics"]
+    lineup = opponents(instance)
+    completed = metrics["completed"]
+    if not isinstance(completed, list) or len(completed) >= len(lineup):
+        raise ValueError("Invalid match history")
+    steps = wins = total = 0
+    for i, match in enumerate([*completed, metrics]):
+        verdict = validate_match(match, {**instance, "game_index": i})
+        steps += match["agent_decisions"]
+        wins += int(verdict == "win")
+        total += match["native_rewards"][0]
+        if i < len(completed) and verdict == "playing":
+            raise ValueError("An unfinished match cannot advance the series")
+    if steps != final["steps"] or (verdict != "playing" and len(completed) + 1 != len(lineup)):
+        raise ValueError("Invalid series progress")
+    if metrics["wins"] != wins or metrics["win_rate"] != wins / len(lineup):
+        raise ValueError("Win rate disagrees with public move replay")
+    if (final["success"] != (wins == len(lineup)) or metrics["success"] != int(final["success"])
+            or final["terminated"] != (verdict != "playing")
+            or final["truncated"] != (verdict == "illegal") or final["return"] != total):
+        raise ValueError("Series outcome disagrees with native replay")
+
+
+def validate_match(metrics, instance):
     board = [0] * 42
     moves = metrics["moves"]
     if not isinstance(moves, list) or len(moves) > 42:
@@ -19,7 +42,7 @@ def validate_metrics(final, instance):
         if (outcome != "playing" or move["actor"] != actor or type(column) is not int
                 or not 0 <= column < 7 or move["board_before"] != board):
             raise ValueError("Connect Four move order or board is inconsistent")
-        if actor == "player_1" and column != choose(board, legal, instance["opponent_seed"]):
+        if actor == "player_1" and column != reply(board, legal, instance):
             raise ValueError("Connect Four opponent did not follow its frozen policy")
 
         if column not in legal:
@@ -40,13 +63,10 @@ def validate_metrics(final, instance):
 
     decisions = (len(moves) + 1) // 2
     if (type(metrics["agent_decisions"]) is not int or metrics["agent_decisions"] != decisions
-            or decisions != final["steps"] or metrics["total_plies"] != len(moves)
+            or metrics["total_plies"] != len(moves)
             or metrics["final_board"] != board or metrics["outcome"] != outcome
             or metrics["native_rewards"] != (rewards if moves else [0, 0])):
         raise ValueError("Connect Four final metrics disagree with move replay")
-    success = outcome == "win"
-    if (metrics["success"] != int(success) or final["success"] != success
-            or final["terminated"] != (outcome != "playing")
-            or final["truncated"] != (outcome == "illegal")
-            or final["return"] != (rewards if moves else [0, 0])[0]):
-        raise ValueError("Connect Four terminal result disagrees with replay")
+    if metrics["match_win"] != int(outcome == "win"):
+        raise ValueError("Match win disagrees with native replay")
+    return outcome
