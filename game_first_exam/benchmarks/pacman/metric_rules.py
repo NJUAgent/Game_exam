@@ -1,14 +1,19 @@
+"""Recompute the ten score bands independently of the live simulator."""
+
+
 def validate_metrics(final, instance):
     metrics = final["metrics"]
     score, deaths, success = (metrics[k] for k in ("score", "deaths", "success"))
-    if type(score) is not int or score < 0:
-        raise ValueError("Invalid native score")
-    if type(deaths) is not int or deaths < 0:
+    if type(score) is not int or score < 0 or metrics["seed"] != instance["seed"]:
+        raise ValueError("Invalid native score or seed")
+    if type(deaths) is not int or deaths not in (0, 1):
         raise ValueError("Invalid native death count")
-    if type(success) is not int or success not in (0, 1) or success != int(score >= 600):
+    if type(success) is not int or success != int(score >= 2000):
         raise ValueError("Score and goal disagree")
-    won = bool(success)
-    if final["terminated"] != bool(won or deaths):
+    fraction = min(10, score // 200) / 10
+    if type(metrics["score_fraction"]) is not float or metrics["score_fraction"] != fraction:
+        raise ValueError("Native score and score band disagree")
+    if final["terminated"] != bool(success or deaths):
         raise ValueError("Terminal flag disagrees with native result")
-    if final["success"] != won or final["return"] != float(won):
-        raise ValueError("Reward disagrees with native result")
+    if final["success"] != bool(success) or final["return"] != score:
+        raise ValueError("Score increments disagree with native result")

@@ -24,7 +24,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 ## 已接入的游戏
 
-当前共有 **6 个 benchmark、43 个 standard 任务配置，另外有 1 个 privileged 和 1 个 realtime 配置，共 45 个任务目录**。同一原生任务的不同模式单独计数。
+当前共有 **6 个 benchmark、45 个 standard 任务配置，另外有 1 个 privileged 和 1 个 realtime 配置，共 47 个任务目录**。同一原生任务的不同模式单独计数。
 
 | Benchmark | standard | 其他模式 | 主要内容 | 说明 |
 |---|---:|---|---|---|
@@ -33,7 +33,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | TextWorld | 9 | — | 文字探索、寻宝、烹饪 | 冻结 `.z8` 游戏，通过原生引擎执行 |
 | Baba Is AI | 2 | — | 移动文字、改变规则、解谜 | 基础关卡与复合关卡的最小 smoke 验证 |
 | MiniHack | 10 | 1 privileged | Room、River、导航、战斗、Quest、Boxoban | 原生 MiniHack/NLE 环境；Room 另有 privileged 版本 |
-| Pac-Man | 1 | — | 浏览器吃豆与躲避幽灵 | GameWorld 固定 600 分目标；通关 1.0、死亡对照 0.0，含录像 |
+| [Pac-Man](game_first_exam/tasks/pacman/README.md) | 3 | — | 收集、躲避幽灵与路线选择 | 含各阶段目标、参考解与原生录像 |
 
 套件由 [configs/game_suites/](configs/game_suites/) 定义，可以重叠，数量不能直接相加：
 
@@ -46,9 +46,9 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | `textworld` | 9 | TextWorld 当前实例 |
 | `babaisai` | 2 | Baba Is AI smoke |
 | `minihack` | 3 | Room/River standard + Room privileged |
-| `pacman` | 1 | GameWorld Pac-Man 600 分；本地适配验证中 |
 | `minihack-balrog` | 8 | 参考 BALROG 选取的原生 MiniHack 任务 |
-| `all` | 45 | 所有套件去重后的任务；汇总时应选择一种模式 |
+| `pacman` | 3 | 3 个原生种子各打一局，每 200 分计 10 分，2000 分封顶后取平均 |
+| `all` | 47 | 所有套件去重后的任务，汇总时应选择一种模式 |
 
 `minihack-balrog` 包含 MazeWalk 9×9、MazeWalk 15×15、Corridor R3、CorridorBattle Dark、Quest Easy、Quest Medium、Boxoban Medium、Boxoban Hard。**使用相同原生环境名称不意味着与 BALROG 的 LLM 输入、prompt、agent、seed 和预算完全相同**，成绩不能直接当作 BALROG 排行榜成绩。
 
@@ -155,7 +155,7 @@ harbor run --game-suite minihack --standard --family room \
 
 | 模式 | 执行方式 | 当前覆盖 |
 |---|---|---|
-| `standard` | agent 通过客户端操作可信模拟器，按动作推进；对 live episode 评分 | 6 个游戏、43 个配置 |
+| `standard` | agent 通过客户端操作可信模拟器，按动作推进并按实际结果评分 | 6 个游戏、45 个配置 |
 | `privileged` | agent 可本地探索和规划；最终动作序列由独立 verifier 重新执行 | MiniHack Room |
 | `realtime` | 首次有效动作计划启动固定 tick；程序与模型思考期间游戏继续推进 | Crafter survival i01 |
 
@@ -248,6 +248,7 @@ harbor view jobs
 | MiniGrid / Baba Is AI | 原生目标是否成功 | reward、步数、原生终局 |
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |
+| Pac-Man | 达成目标 1，其他情况 0 | 每个阶段权重相同，共 3 个阶段 |
 | Crafter | 单局成就比例；跨局另计算成就成功率的 Crafter score | 22 个成就、原生 return、存活状态；木镐是辅助目标 |
 
 普通 reducer 按任务族汇总，Crafter 使用独立、带版本的成就 reducer。缺失局、重复局、环境故障和有效失败分开处理；模型未完成应计为有效失败，不能随意删掉。单局成就比例不是官方完整评测集的总分。

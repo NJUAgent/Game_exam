@@ -9,7 +9,7 @@ import imageio
 
 ROOT = Path(__file__).resolve().parents[4]
 GAME = ROOT.parent / "stack-review" / "benchmark" / "23_pacman"
-TASK = ROOT / "game_first_exam/tasks/pacman/pacman-600-i01-standard"
+TASK = ROOT / "game_first_exam/tasks/pacman/pacman-seed-42-i01-standard"
 sys.path[:0] = [str(ROOT / "game_first_exam/runtime"),
                 str(ROOT / "game_first_exam/benchmarks/pacman")]
 
@@ -38,10 +38,10 @@ def main():
     with TemporaryDirectory(prefix="pacman-record-") as temporary:
         (Path(temporary) / "game").symlink_to(GAME, target_is_directory=True)
         dest = ROOT / "docs/demos/pacman"
-        success = dest / "600-point-clear.mp4"
+        success = dest / "2000-point-clear.mp4"
         if not record(temporary, route, success)["success"]:
             success.unlink(missing_ok=True)
-            raise RuntimeError("Recorded route did not reach 600 points")
+            raise RuntimeError("Recorded route did not reach 2000 points")
         failure = dest / "ghost-collision.mp4"
         metrics = record(temporary, ["right"] * 500, failure)
         if not metrics["deaths"]:

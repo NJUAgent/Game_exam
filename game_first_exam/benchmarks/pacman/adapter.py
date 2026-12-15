@@ -16,11 +16,12 @@ from encoding import png, state_hash
 
 KEYS = {"wait": None, "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight"}
 ORIGIN = "http://pacman.test"
-TARGET_SCORE = 600
+TARGET = 2000
 
 
 class Adapter:
     def __init__(self, instance, assets=None):
+        self.seed = instance.get("seed", 42)
         self.resources = ExitStack()
         try:
             self.start((Path(assets) / "game").resolve())
@@ -43,6 +44,8 @@ class Adapter:
                 route.abort()
 
         self.page.route("**/*", serve)
+        # Native GameWorld seed storage is consulted before the first game tick.
+        self.page.add_init_script(f"sessionStorage.setItem('__gameworld_seed_23_pacman', '{self.seed}')")
         self.cdp = self.page.context.new_cdp_session(self.page)
         opening = datetime(2025, 1, 1, tzinfo=timezone.utc)
         self.page.clock.install(time=opening)
@@ -55,17 +58,17 @@ class Adapter:
                 break
         else:
             raise RuntimeError(f"Pac-Man did not start: {self.state}")
-        if self.state["game_state"]["score"] is None:
+        if self.state["seed"] != self.seed or self.state["game_state"]["score"] != 0:
             raise RuntimeError("Native score unavailable at start")
         self.capture()
 
     def spec(self):
         return {"adapter_version": "1.0.0", "capabilities": Capabilities(True, "enum").to_dict(),
                 "action_schema": {"type": "string", "enum": list(KEYS)},
-                "goal": "Earn at least 600 points before native game over."}
+                "goal": "Earn 10 percentage points per complete 200 native points, up to 100."}
 
     def success(self):
-        return self.state["game_state"]["score"] >= TARGET_SCORE
+        return self.state["game_state"]["score"] >= TARGET
 
     def done(self):
         return self.success() or self.state["terminal"]["isTerminal"]
@@ -73,6 +76,7 @@ class Adapter:
     def step(self, action):
         if self.done() or action not in KEYS:
             raise ValueError("Expected a legal action during a live game")
+        before = self.state["game_state"]["score"]
         key = KEYS[action]
         if key:
             self.page.keyboard.down(key)
@@ -87,14 +91,15 @@ class Adapter:
             if key:
                 self.page.keyboard.up(key)
         self.capture()
-        return Transition(float(self.success()), self.done())
+        return Transition(float(self.state["game_state"]["score"] - before), self.done())
 
     def metrics(self):
-        return {"score": self.state["game_state"]["score"],
+        score = self.state["game_state"]["score"]
+        return {"score": score, "seed": self.seed, "score_fraction": min(10, score // 200) / 10,
                 "deaths": self.state["metrics"]["deaths"], "success": int(self.success())}
 
     def fingerprint(self):
-        return state_hash({"score": self.state["game_state"]["score"]})
+        return state_hash({"score": self.state["game_state"]["score"], "seed": self.seed})
 
     def capture(self):
         data = self.cdp.send("Page.captureScreenshot", {"format": "png"})["data"]

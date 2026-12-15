@@ -1,10 +1,20 @@
 schema_version = "game-suite/2.1"
-version = "1.0.0"
-tier = "smoke"
-name = "games-pacman-minimal-v1.0.0"
+version = "3.0.0"
+tier = "development"
+name = "games-pacman-v3.0.0"
 files_images = ["connection-files", "game-files", "pacman-files"]
 
 [[tasks]]
-name = "pacman-600-i01-standard"
+name = "pacman-seed-42-i01-standard"
 benchmark = "pacman"
-family = "score-600"
+family = "seed-42"
+
+[[tasks]]
+name = "pacman-seed-43-i01-standard"
+benchmark = "pacman"
+family = "seed-43"
+
+[[tasks]]
+name = "pacman-seed-44-i01-standard"
+benchmark = "pacman"
+family = "seed-44"

@@ -121,7 +121,7 @@ def main():
             return
         # Verification uses the original source: only that replay can become a demo.
         bundle.write_text(original)
-        dest = ROOT / "game_first_exam/tasks/pacman/pacman-600-i01-standard/solution/route.json"
+        dest = ROOT / "game_first_exam/tasks/pacman/pacman-seed-42-i01-standard/solution/route.json"
         dest.unlink(missing_ok=True)
         game = Adapter({}, root)
         try:

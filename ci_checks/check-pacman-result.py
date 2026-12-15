@@ -16,7 +16,7 @@ def check(job: Path, expected_success: int):
         raise ValueError(f"Harbor raised an exception: {result['exception_info']}")
     if result.get("agent_info", {}).get("name") != "oracle":
         raise ValueError("Reference run must use the oracle agent")
-    if result["task_name"].rsplit("/", 1)[-1] != "pacman-600-i01-standard":
+    if result["task_name"].rsplit("/", 1)[-1] != "pacman-seed-42-i01-standard":
         raise ValueError("Wrong Pac-Man task")
 
     trial = trials[0].parent
@@ -30,15 +30,15 @@ def check(job: Path, expected_success: int):
         raise ValueError(f"Unexpected verifier outcome: {reward}")
 
     metrics = final["metrics"]
-    if final.get("initial_state_sha256") != "628cb4ead38e34e34a34f78fa4481f2a0ccf8e9139acfae69d79dc997e90e36b":
+    if final.get("initial_state_sha256") != "18823737fead0a6526abaa8a68b8462191dba5230f47e7b8956f88dcecfdf0b8":
         raise ValueError("Pac-Man opening changed")
     if final.get("steps") != reward["steps"] or final.get("success") != bool(expected_success):
         raise ValueError("Native result disagrees with verifier")
     if expected_success:
-        if metrics["score"] < 600 or metrics["deaths"] != 0:
-            raise ValueError(f"Reference did not clear 600 points: {metrics}")
-    elif metrics["score"] >= 600 or metrics["deaths"] < 1:
-        raise ValueError(f"Control did not end in game over below 600: {metrics}")
+        if metrics["score"] < 2000 or metrics["deaths"] != 0:
+            raise ValueError(f"Reference did not clear 2000 points: {metrics}")
+    elif metrics["score"] >= 2000 or metrics["deaths"] < 1:
+        raise ValueError(f"Control did not end in game over below 2000: {metrics}")
     print(f"{job}: valid Pac-Man {'clear' if expected_success else 'failure'}, "
           f"score={metrics['score']}, steps={reward['steps']}")
 

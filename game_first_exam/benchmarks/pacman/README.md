@@ -1,7 +1,7 @@
-# Pac-Man: 600 points
+# Pac-Man · Native score bands
 
-GameWorld's pinned `23_pacman` browser snapshot. An agent controls Pac-Man with four arrow keys and RGB screenshots. The native score must reach 600 before the native game-over screen. Ghost movement and collisions stay native; a game over terminates with reward zero. The adapter freezes browser time between 500 ms input intervals. The score is read from the native GameWorld API, not OCR or agent output.
+The pinned GameWorld `23_pacman` browser snapshot runs with frozen browser time between inputs. Each arrow or wait action advances at most half a second. The simulator configures the game's built-in seed storage before startup and verifies the seed reported by its API. The agent observes the native RGB screenshot.
+
+Every full 200 native points earns 10 percentage points, capped at 100. For example, 590 gives 20, 1000 gives 50 and 2000 gives 100. The run ends at 2000, at native game over or after 240 actions. Your earned bands survive game over and unfinished play. The final suite score is the arithmetic mean across seeds.
 
 This is an integration task based on the first GameWorld score threshold, not a claim of reproducing the GameWorld leaderboard. The source is https://github.com/gameworld-project/GameWorld-Games/tree/e5ddb16df85b91a1d17bb0577621cc7c5e65d738/benchmark/23_pacman ; see `RIGHTS.md` in that directory.
-
-The 24-action reference route reached 600 points on the unmodified pinned browser game at seed 42. A stationary control ended in native game over at 120 points. Both browser runs were recorded. The `pacman-files` OCI digest was calculated locally but has not yet been published to GHCR. The Harbor oracle scored 1.0 in 24 actions with 600 points and zero deaths; the 78-action ghost-collision control scored 0.0 with 120 points and one game over. Both verifier records were valid and reported zero environment errors (2026-11-24).
