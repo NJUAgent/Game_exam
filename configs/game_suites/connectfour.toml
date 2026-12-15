@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "4.0.0"
+version = "4.1.0"
 tier = "development"
-name = "games-connectfour-v4.0.0"
-files_images = ["connection-files", "game-files", "connectfour-files"]
+name = "games-connectfour-v4.1.0"
+files_images = ["connection-files", "game-files", "connectfour-files", "connectfour-threat-files"]
 
 [[tasks]]
 name = "connectfour-match-i01-standard"

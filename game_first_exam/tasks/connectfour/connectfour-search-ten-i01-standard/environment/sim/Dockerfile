@@ -10,7 +10,7 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
 COPY --from=ghcr.io/mll-lab-nu/efe:connectfour-files-0.4.0@sha256:f36dbc24eb93166defc407674c1d2b23bc83c7cb9f17840a84f0433d8b4c4971 /adapter.py /srv/adapter.py
 COPY --from=ghcr.io/mll-lab-nu/efe:connectfour-files-0.4.0@sha256:f36dbc24eb93166defc407674c1d2b23bc83c7cb9f17840a84f0433d8b4c4971 /instance_schema.py /srv/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:connectfour-files-0.4.0@sha256:f36dbc24eb93166defc407674c1d2b23bc83c7cb9f17840a84f0433d8b4c4971 /opponent.py /srv/opponent.py
+COPY --from=ghcr.io/mll-lab-nu/efe:connectfour-threat-files-1.0.0@sha256:12cfafc6e78f98f774757b9169037032d4becc3ac963e81a321bb20e17ea98fc /opponent.py /srv/opponent.py
 COPY instance.json /srv/instance.json
 WORKDIR /srv
 CMD ["python3", "/srv/server.py"]

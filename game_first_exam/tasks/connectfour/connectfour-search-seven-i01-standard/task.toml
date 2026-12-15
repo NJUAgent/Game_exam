@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/connectfour-search-seven-i01-standard"
-description = "Play three games as Red against a 7-ply center-weighted search opponent."
+description = "Play three games as Red against a 7-ply opponent that forces immediate blocks and evaluates threats, forks and row parity."
 keywords = ["game", "connectfour", "board", "strategy", "standard-mode"]
 
 [metadata]

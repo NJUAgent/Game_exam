@@ -6,9 +6,11 @@ Each task contains three native PettingZoo games. The agent writes one controlle
 |---|---|
 | [fixed-opponent](connectfour-match-i01-standard/) | a player that takes immediate wins, blocks immediate threats and otherwise chooses a seeded legal column |
 | [search-four](connectfour-search-four-i01-standard/) | a 4-ply center-weighted search opponent |
-| [search-seven](connectfour-search-seven-i01-standard/) | a 7-ply center-weighted search opponent |
-| [search-nine](connectfour-search-nine-i01-standard/) | a 9-ply center-weighted search opponent |
-| [search-ten](connectfour-search-ten-i01-standard/) | a 10-ply center-weighted search opponent |
+| [search-seven](connectfour-search-seven-i01-standard/) | a 7-ply opponent that forces immediate blocks and evaluates threats, forks and row parity |
+| [search-nine](connectfour-search-nine-i01-standard/) | a 9-ply opponent that forces immediate blocks and evaluates threats, forks and row parity |
+| [search-ten](connectfour-search-ten-i01-standard/) | a 10-ply opponent that forces immediate blocks and evaluates threats, forks and row parity |
+
+The final three opponents search seven, nine and ten individual moves ahead. They take immediate wins, block forced replies and evaluate threats on odd and even rows. The same pinned policy is used for play and replay. Run `python game_first_exam/tests/benchmarks/connectfour/check_search.py` for their native win and loss controls.
 
 [Native winning series](../../../docs/demos/connectfour/red-win.mp4) · [Losing control](../../../docs/demos/connectfour/red-loss.mp4)
 

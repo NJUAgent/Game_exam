@@ -12,7 +12,7 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Play three games as Red against a 9-ply center-weighted search opponent.
+Play three games as Red against a 9-ply opponent that forces immediate blocks and evaluates threats, forks and row parity.
 
 ## Difficulty
 Red moves first. Yellow opens in columns 3, 2 and 4 respectively, then uses its stated policy. Drop a token in column 0 through 6 to connect four horizontally, vertically or diagonally. Each game allows 21 Red decisions. A win contributes 1/3 to the task score. A loss, draw, illegal drop or unplayed game contributes zero. The same program continues on a fresh board after each result. The suite averages win rates across all five opponents.

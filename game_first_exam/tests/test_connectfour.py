@@ -4,6 +4,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -63,6 +64,11 @@ class ConnectFourTests(unittest.TestCase):
     def test_reference_wins_and_control_loses_on_identical_opening(self):
         self.play(WIN, "win")
         self.play(LOSS, "loss")
+
+    def test_advanced_search_series(self):
+        # The advanced tasks bind a different opponent module in their two images.
+        script = ROOT / "game_first_exam/tests/benchmarks/connectfour/check_search.py"
+        subprocess.run([sys.executable, str(script)], check=True)
 
     def test_loss_does_not_erase_a_win(self):
         mixed = json.loads((ROOT / "game_first_exam/tests/benchmarks/connectfour/loss/mixed.json").read_text())

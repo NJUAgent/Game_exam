@@ -47,7 +47,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | `babaisai` | 2 | Baba Is AI smoke |
 | `minihack` | 3 | Room/River standard + Room privileged |
 | `minihack-balrog` | 8 | 参考 BALROG 选取的原生 MiniHack 任务 |
-| `connectfour` | 5 | 防守型与搜索 4、7、9、10 层的对手各打 3 局，平均胜率计分 |
+| `connectfour` | 5 | 与防守型、4 层中心优先和 7、9、10 层威胁搜索对手各打 3 局，取平均胜率 |
 | `all` | 49 | 所有套件去重后的任务，汇总时应选择一种模式 |
 
 `minihack-balrog` 包含 MazeWalk 9×9、MazeWalk 15×15、Corridor R3、CorridorBattle Dark、Quest Easy、Quest Medium、Boxoban Medium、Boxoban Hard。**使用相同原生环境名称不意味着与 BALROG 的 LLM 输入、prompt、agent、seed 和预算完全相同**，成绩不能直接当作 BALROG 排行榜成绩。
