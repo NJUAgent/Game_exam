@@ -15,13 +15,13 @@
 Deal at least 25% of the Asylum Demon's health as damage on the boosted scenario save.
 
 ## Difficulty
-Describe this game's task-specific difficulty in its README.
+Boosted character against the Asylum Demon (the first boss): the damage exam needs a steady attack cadence while surviving the boss's attacks within 120 s of game time.
 
 ## Reference solution
-See `solution/`.
+None shipped (`oracle = none`): the live DSLE deployment must be calibrated first (`initial_state_sha256` is a placeholder). No reference solution has been validated against a live deployment.
 
 ## Verification
-See `tests/grade.py`.
+The isolated verifier checks the sealed trusted record: `completion_score` is 100 only when `boss_damage_fraction` reaches 0.25 with the player alive (`player_dead` false); `native_steps` equals the accepted step count, `native_return` the sealed return, and a native truncation requires the `max_steps` reason. It does not replay the trajectory.
 
 ## Resources
 Caps per container (PROTOCOL §6).

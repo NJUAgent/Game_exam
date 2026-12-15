@@ -15,13 +15,13 @@
 Defeat the Asylum Demon on the boosted scenario save.
 
 ## Difficulty
-Describe this game's task-specific difficulty in its README.
+Boosted character against the Asylum Demon: the kill requires the native defeated flag (HP zero alone is not a victory) within 300 s of game time.
 
 ## Reference solution
-See `solution/`.
+None shipped (`oracle = none`): the live DSLE deployment must be calibrated first (`initial_state_sha256` is a placeholder). No reference solution has been validated against a live deployment.
 
 ## Verification
-See `tests/grade.py`.
+The isolated verifier checks the sealed trusted record: `completion_score` is 100 only when the native defeated flag ends the episode (`terminated_reason` = `boss_defeated`); `native_steps` equals the accepted step count, `native_return` the sealed return, and a native truncation requires the `max_steps` reason. It does not replay the trajectory.
 
 ## Resources
 Caps per container (PROTOCOL §6).
