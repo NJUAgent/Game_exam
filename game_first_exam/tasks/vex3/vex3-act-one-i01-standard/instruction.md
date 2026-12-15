@@ -1,6 +1,10 @@
-# Vex 3
+# Vex 3 · Act 1
 
-Finish Act 1 without dying. Use wait, left, right, jump, jump_right, jump_left or slide. Use the RGB screenshot to choose when to jump, slide, or change direction. Each step holds its keys for up to 64 ms. A death ends the run. A deathless clear earns one point. Death or running out of the 1,500 actions earns zero.
+Finish Act 1 without dying.
+
+Collect 10, 10, 15 and 15 points at the four checkpoints and another 50 for reaching the exit. Reach these milestones in order. Each pays once. The first death ends the run. Earned points are kept on death or an unfinished run.
+
+Write and run a controller in your agent workspace. The game pauses between actions. Choose wait, left, right, jump, jump_right, jump_left, down or slide (right + down). Each action holds keys for up to 64 ms. Inspect the RGB screenshot to time each move. You have 1,500 actions.
 
 Use the live service through `/app/game_client.py`:
 

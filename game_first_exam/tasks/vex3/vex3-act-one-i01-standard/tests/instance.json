@@ -17,9 +17,10 @@
   "initial_state_sha256": "3852adf0c4e3ecbaa330477c70b184934972c484568355fa1e8f8cac4cd4d4a2",
   "observation_profile": "native-rgb-v1",
   "metric_spec": {
-    "primary": "success",
+    "primary": "progress",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
-    "success_label": "act_one_clear"
-  }
+    "success_label": "native_target_reached"
+  },
+  "level": 1
 }

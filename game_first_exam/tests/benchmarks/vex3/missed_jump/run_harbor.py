@@ -15,7 +15,7 @@ def main():
     staging.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(prefix="vex3-missed-jump-", dir=staging))
     config = run / "control.json"
-    subprocess.run([sys.executable, str(prepare), "--suite", "vex3", "--output", str(config)],
+    subprocess.run([sys.executable, str(prepare), "--suite", "vex3", "--family", "act-one", "--output", str(config)],
                    check=True)
     rows = json.loads(config.read_text())["tasks"]
     if len(rows) != 1:

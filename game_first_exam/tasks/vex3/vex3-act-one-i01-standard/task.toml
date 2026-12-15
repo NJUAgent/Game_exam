@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/vex3-act-one-i01-standard"
-description = "Clear Vex 3 Act 1 in one life."
+description = "Finish Act 1 without dying."
 keywords = ["game", "vex3", "platformer", "timing", "standard-mode"]
 
 [metadata]

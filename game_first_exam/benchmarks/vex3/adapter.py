@@ -1,4 +1,4 @@
-"""Play the first numbered Vex 3 act using keyboard input and native outcomes."""
+"""Score ordered milestones on the original numbered Vex 3 acts."""
 from base64 import b64decode
 from contextlib import ExitStack
 from datetime import datetime, timedelta, timezone
@@ -12,9 +12,11 @@ from playwright.sync_api import sync_playwright
 
 from contracts import Capabilities, Transition
 from encoding import png, state_hash
+from instance_schema import POINTS, reached
 
 KEYS = {
     "wait": (),
+    "down": ("ArrowDown",),
     "right": ("ArrowRight",),
     "left": ("ArrowLeft",),
     "jump": ("ArrowUp",),
@@ -27,6 +29,9 @@ ORIGIN = "http://vex.test"
 
 class Adapter:
     def __init__(self, instance, assets=None):
+        self.level = instance["level"]
+        self.events = []
+        self.tick = 0
         self.resources = ExitStack()
         try:
             self.start((Path(assets) / "game").resolve())
@@ -53,16 +58,16 @@ class Adapter:
         start = datetime(2025, 1, 1, tzinfo=timezone.utc)
         self.page.clock.install(time=start)
         self.page.clock.pause_at(start + timedelta(seconds=1))
-        self.page.goto(ORIGIN + "/index.html?level=1", wait_until="domcontentloaded")
+        self.page.goto(ORIGIN + f"/index.html?level={self.level}", wait_until="domcontentloaded")
         for _ in range(1000):
             self.page.clock.run_for(64)
             self.state = self.page.evaluate("() => window.gameAPI?.getState()")
-            if self.state and self.state["is_actionable"] and str(self.state["game_state"]["level"]) == "1":
+            if self.state and self.state["is_actionable"] and str(self.state["game_state"]["level"]) == str(self.level):
                 break
         else:
-            raise RuntimeError(f"Act 1 did not open: {self.state}")
+            raise RuntimeError(f"Act {self.level} did not open: {self.state}")
         if self.state["metrics"]["deaths"] != 0:
-            raise RuntimeError("Act 1 opened after a death")
+            raise RuntimeError("Act opened after a death")
         # The player spawns above the floor. Anchor the opening to first contact.
         for _ in range(120):
             player = self.state["game_state"]["player"]
@@ -73,7 +78,7 @@ class Adapter:
             if self.done():
                 raise RuntimeError("Act ended before the player reached the floor")
         else:
-            raise RuntimeError(f"Act 1 did not settle at spawn: {player}")
+            raise RuntimeError(f"Act {self.level} did not settle at spawn: {player}")
         # The same grounded player can leave the 30 Hz Phaser accumulator
         # at different offsets after loading. Start each episode at one
         # fixed offset so a 64 ms action produces the same native ticks.
@@ -85,36 +90,62 @@ class Adapter:
             "adapter_version": "1.0.0",
             "capabilities": Capabilities(True, "enum").to_dict(),
             "action_schema": {"type": "string", "enum": list(KEYS)},
-            "goal": "Finish Act 1 without dying.",
+            "goal": f"Complete the ordered milestones in Act {self.level} in one life.",
         }
 
+    def check_milestone(self):
+        board = self.state["game_state"]
+        if str(board["level"]) != str(self.level) or self.state["metrics"]["deaths"]:
+            return
+        player = board["player"] or {}
+        checkpoints = board["environment"]["checkpoints"]
+        event = {
+            "tick": self.tick,
+            "deaths": self.state["metrics"]["deaths"],
+            "flag": checkpoints["current_index"],
+            "checkpoints": self.state["metrics"]["checkpoints_passed"],
+            "exit": self.state["terminal"]["outcome"] == "success",
+            **{name: player.get(name) for name in ("x", "y", "vy", "state")},
+        }
+        if reached(self.level, len(self.events), event):
+            self.events.append(event)
+
+    def progress(self):
+        return sum(POINTS[self.level][:len(self.events)]) / 100
+
     def success(self):
-        return (str(self.state["game_state"]["level"]) == "1" and
-                self.state["metrics"]["deaths"] == 0 and self.state["terminal"]["outcome"] == "success")
+        return len(self.events) == len(POINTS[self.level])
 
     def done(self):
-        return self.state["terminal"]["isTerminal"] or self.state["metrics"]["deaths"] > 0
+        return self.success() or self.state["terminal"]["isTerminal"] or self.state["metrics"]["deaths"] > 0
 
     def step(self, action):
         if self.done() or action not in KEYS:
             raise ValueError("Expected a legal action in a live act")
+        before = self.progress()
         for key in KEYS[action]:
             self.page.keyboard.down(key)
         try:
             for _ in range(4):
                 self.page.clock.run_for(16)
                 self.state = self.page.evaluate("gameAPI.getState()")
+                self.tick += 1
+                self.check_milestone()
                 if self.done():
                     break
         finally:
             for key in KEYS[action]:
                 self.page.keyboard.up(key)
         self.capture()
-        return Transition(float(self.success()), self.done())
+        return Transition(self.progress() - before, self.done())
 
     def metrics(self):
         metrics = self.state["metrics"]
         return {
+            "level": self.level,
+            "milestones": list(self.events),
+            "progress": self.progress(),
+            "native_terminal": self.state["terminal"]["isTerminal"],
             "deaths": metrics["deaths"],
             "checkpoints_passed": metrics["checkpoints_passed"],
             "success": int(self.success()),

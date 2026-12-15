@@ -101,7 +101,7 @@ jobs:
         env:
           SUITE: ${{ matrix.suite }}
         run: |
-          harbor run --game-suite "$SUITE" --standard -c configs/harbor/oracle.json \
+          harbor run --game-suite "$SUITE" --standard --family act-one -c configs/harbor/oracle.json \
             --jobs-dir "$PWD/jobs" --job-name browser-reference -y
           python ci_checks/check-browser-game-result.py jobs/browser-reference 1
       - name: Run the failure control

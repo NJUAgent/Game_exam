@@ -2,6 +2,26 @@
 standard = ["game-standard/2.2"]
 
 [[tasks]]
+name = "vex3-conveyors-i01-standard"
+source_task = "GameWorld-vex3-level-4"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vex3-tower-flags-i01-standard"
+source_task = "GameWorld-vex3-level-6"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vex3-wall-climb-i01-standard"
+source_task = "GameWorld-vex3-level-3"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vex3-saw-pillars-i01-standard"
+source_task = "GameWorld-vex3-level-5"
+protocol = "game-standard/2.2"
+
+[[tasks]]
 name = "vex3-act-one-i01-standard"
-source_task = "GameWorld-30-Act1"
+source_task = "GameWorld-vex3-level-1"
 protocol = "game-standard/2.2"
