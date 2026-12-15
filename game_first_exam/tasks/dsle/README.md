@@ -21,6 +21,9 @@ for a later phase and are not frozen yet.
   Victory requires the native defeated flag; HP zero alone is not a kill.
 - The engine is a live game, not a simulator: it runs in real time and cannot
   be seeded, so `initial_state_sha256` is a calibration placeholder (below).
+- Agent egress is the repository allowlist (model APIs and package registries only,
+  `scripts/set_agent_egress.py`), not open internet: GitHub, Hugging Face and the
+  general web stay closed during the exam.
 
 ## Exam matrix
 
