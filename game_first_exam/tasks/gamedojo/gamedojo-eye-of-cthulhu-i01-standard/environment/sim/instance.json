@@ -17,7 +17,7 @@
   },
   "observation_profile": "rgb-854x480-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "boss_damage",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "win"
@@ -32,6 +32,6 @@
     "timing": "action-stepped",
     "native_truncation": true
   },
-  "native_max_steps": 10800,
+  "native_max_steps": 18000,
   "action_mode": "keymouse"
 }

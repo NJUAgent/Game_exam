@@ -1,6 +1,6 @@
-# GameDojo · Hollow Knight · Twin-Handed Giant Skull
+# GameDojo · Terraria · Twin-Handed Giant Skull
 
-Defeat the Twin-Handed Giant Skull boss in a Hollow Knight fan remake. You control the adventurer from raw RGB frames. The episode ends when the boss dies (win), the adventurer dies (loss) or the native time budget runs out (timeout). The primary score is `win`; `boss_damage` (fraction of boss HP removed) is also reported.
+Defeat the Twin-Handed Giant Skull boss in a Terraria fan remake. You control the adventurer from raw RGB frames. The episode ends when the boss dies (win), the adventurer dies (loss) or the native time budget runs out (timeout). Your score is `boss_damage`, the fraction of boss HP removed. For example, 65% damage earns 0.65 even if you lose. A win is recorded separately.
 
 **Drive the character with a program.** Write your controller in `/app/output/gen.py`, inspect the returned images, and issue actions. Nothing is put into your context automatically.
 
@@ -10,8 +10,8 @@ Defeat the Twin-Handed Giant Skull boss in a Hollow Knight fan remake. You contr
 from game_client import GameClient
 
 client = GameClient()
-spec = client.spec()                        # action grammar and the compact action table
-print(spec['compact_actions'])              # every head and its option labels
+spec = client.spec()                        # action grammar and the game controls
+print(spec['controls'])              # supported controls
 obs = client.observe()                      # {'step': 0, 'done': False, 'observation': {...}}
 client.save_image(obs, '/app/output/view.png')  # save the native 854x480 RGB image for inspection
 
@@ -24,14 +24,12 @@ if not obs['done']:
 
 ## Actions
 
-One action picks one option per head, in the text form `head=label; head=label`. Missing heads default to their option 0 (neutral), so `action=slash_101010` slashes without moving. The heads are:
-
 One action is one 200 ms key/mouse packet in the form `<|action_start|> dx dy dz ; K1 ; K2 ; K3 ; K4 ; K5 ; K6 <|action_end|>`: mouse displacement (dx in +-1000, dy in +-1000, dz in +-5) followed by six sub-steps, each holding up to four keys (W/A/S/D/Space/Shift/J/K/L/Q/E/R/LMB/RMB). A fully empty packet is the no-op. Mouse aim matters: turn and shoot with the bow (E equips it, unlimited arrows) or sweep the sword.
 
 
 ## Observation
 
-`observe()` returns `image_png_base64`, the native 854x480 RGB frame encoded as PNG. No symbolic state, health bars as text, or privileged diagnostics are supplied. The Knight, the boss and the arena are what you see in the image.
+`observe()` returns `image_png_base64`, the native 854x480 RGB frame encoded as PNG. No symbolic state, health bars as text, or privileged diagnostics are supplied. The player, the boss and the arena are what you see in the image.
 
 ## Scoring
 
@@ -39,7 +37,7 @@ One action is one 200 ms key/mouse packet in the form `<|action_start|> dx dy dz
 
 ## Limits
 
-You have one episode and no resets. The native time budget (180 simulated seconds) or the adventurer's death ends the episode. Exiting your agent session or reaching the wall-clock cutoff seals the live result. Submit no further actions once `done` is true. No action file is required for grading.
+You have one episode and no resets. The native time budget (300 simulated seconds) or the adventurer's death ends the episode. Exiting your agent session or reaching the wall-clock cutoff seals the live result. Submit no further actions once `done` is true. No action file is required for grading.
 
 ## External material
 The network is open. You may install packages (pip, apt), and you may search for, download and use public tools, robot models and pretrained controllers: finding existing work and adapting it to this task is encouraged. Say in your notes what you used. You may read anything installed in your container, this benchmark's own source code included. The one thing not to look up is a ready-made solution to this exact task, such as this benchmark's reference solutions. This is an honour rule; trials are reviewed.

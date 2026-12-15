@@ -65,3 +65,13 @@ protocol = "game-standard/2.2"
 name = "gamedojo-eater-of-worlds-i01-standard"
 source_task = "terraria/eater_of_worlds"
 protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-needle-warden-i02-standard"
+source_task = "2d/needle_warden"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-needle-warden-i03-standard"
+source_task = "2d/needle_warden"
+protocol = "game-standard/2.2"

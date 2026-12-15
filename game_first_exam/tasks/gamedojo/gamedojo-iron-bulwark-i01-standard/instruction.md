@@ -1,6 +1,6 @@
 # GameDojo · Hollow Knight · Iron Bulwark
 
-Defeat the Iron Bulwark boss in a Hollow Knight fan remake. You control the Knight from raw RGB frames. The episode ends when the boss dies (win), the Knight dies (loss) or the native time budget runs out (timeout). The primary score is `win`; `boss_damage` (fraction of boss HP removed) is also reported.
+Defeat the Iron Bulwark boss in a Hollow Knight fan remake. You control the Knight from raw RGB frames. The episode ends when the boss dies (win), the Knight dies (loss) or the native time budget runs out (timeout). Your score is `boss_damage`, the fraction of boss HP removed. For example, 65% damage earns 0.65 even if you lose. A win is recorded separately.
 
 **Drive the character with a program.** Write your controller in `/app/output/gen.py`, inspect the returned images, and issue actions. Nothing is put into your context automatically.
 
@@ -42,7 +42,7 @@ Check `spec['compact_actions']` for the exact head/option list; it is the author
 
 ## Limits
 
-You have one episode and no resets. The native time budget (180 simulated seconds) or the Knight's death ends the episode. Exiting your agent session or reaching the wall-clock cutoff seals the live result. Submit no further actions once `done` is true. No action file is required for grading.
+You have one episode and no resets. The native time budget (300 simulated seconds) or the Knight's death ends the episode. Exiting your agent session or reaching the wall-clock cutoff seals the live result. Submit no further actions once `done` is true. No action file is required for grading.
 
 ## External material
 The network is open. You may install packages (pip, apt), and you may search for, download and use public tools, robot models and pretrained controllers: finding existing work and adapting it to this task is encouraged. Say in your notes what you used. You may read anything installed in your container, this benchmark's own source code included. The one thing not to look up is a ready-made solution to this exact task, such as this benchmark's reference solutions. This is an honour rule; trials are reviewed.

@@ -19,8 +19,7 @@ robot = "game-agent"
 family = "hollowknight"
 dynamics = "dynamic"
 protocol = "game-standard/2.2"
-oracle = "partial"
-oracle_evidence = "solution/solve.sh damages the boss with a fixed plan; it does not guarantee a win."
+oracle = "full"
 instance_seed = 0
 expert_time_estimate_hours = 0.5
 

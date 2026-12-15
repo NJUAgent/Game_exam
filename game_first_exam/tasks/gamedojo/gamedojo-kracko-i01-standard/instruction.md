@@ -1,6 +1,6 @@
-# GameDojo · Hollow Knight · One-Eyed Thundercloud
+# GameDojo · Kirby · One-Eyed Thundercloud
 
-Defeat the One-Eyed Thundercloud boss in a Hollow Knight fan remake. You control Kirby from raw RGB frames. The episode ends when the boss dies (win), Kirby dies (loss) or the native time budget runs out (timeout). The primary score is `win`; `boss_damage` (fraction of boss HP removed) is also reported.
+Defeat the One-Eyed Thundercloud boss in a Kirby fan remake. You control Kirby from raw RGB frames. The episode ends when the boss dies (win), Kirby dies (loss) or the native time budget runs out (timeout). Your score is `boss_damage`, the fraction of boss HP removed. For example, 65% damage earns 0.65 even if you lose. A win is recorded separately.
 
 **Drive the character with a program.** Write your controller in `/app/output/gen.py`, inspect the returned images, and issue actions. Nothing is put into your context automatically.
 
@@ -24,7 +24,7 @@ if not obs['done']:
 
 ## Actions
 
-One action picks one option per head, in the text form `head=label; head=label`. Missing heads default to their option 0 (neutral), so `action=slash_101010` slashes without moving. The heads are:
+One action picks one option per head, in the text form `head=label; head=label`. Missing heads default to their option 0 (neutral), so `mouth=hold` leaves movement neutral. The heads are:
 
 - `mouth`: none, hold, press_1..press_6, triple_odd, hold_from_2
 - `walk`: none, left, right, left_tap, right_tap, left_half, right_half, left_2, right_2
@@ -33,7 +33,7 @@ One action picks one option per head, in the text form `head=label; head=label`.
 
 ## Observation
 
-`observe()` returns `image_png_base64`, the native 854x480 RGB frame encoded as PNG. No symbolic state, health bars as text, or privileged diagnostics are supplied. The Knight, the boss and the arena are what you see in the image.
+`observe()` returns `image_png_base64`, the native 854x480 RGB frame encoded as PNG. No symbolic state, health bars as text, or privileged diagnostics are supplied. Kirby, the boss and the arena are what you see in the image.
 
 ## Scoring
 
@@ -41,7 +41,7 @@ One action picks one option per head, in the text form `head=label; head=label`.
 
 ## Limits
 
-You have one episode and no resets. The native time budget (180 simulated seconds) or Kirby's death ends the episode. Exiting your agent session or reaching the wall-clock cutoff seals the live result. Submit no further actions once `done` is true. No action file is required for grading.
+You have one episode and no resets. The native time budget (300 simulated seconds) or Kirby's death ends the episode. Exiting your agent session or reaching the wall-clock cutoff seals the live result. Submit no further actions once `done` is true. No action file is required for grading.
 
 ## External material
 The network is open. You may install packages (pip, apt), and you may search for, download and use public tools, robot models and pretrained controllers: finding existing work and adapting it to this task is encouraged. Say in your notes what you used. You may read anything installed in your container, this benchmark's own source code included. The one thing not to look up is a ready-made solution to this exact task, such as this benchmark's reference solutions. This is an honour rule; trials are reviewed.

@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "0.1.0"
+version = "0.3.0"
 tier = "development"
-name = "games-gamedojo-v0.1.0"
+name = "games-gamedojo-v0.3.0"
 files_images = ["connection-files", "game-files", "gamedojo-files"]
 
 [[tasks]]
@@ -68,3 +68,13 @@ family = "terraria"
 name = "gamedojo-eater-of-worlds-i01-standard"
 benchmark = "gamedojo"
 family = "terraria"
+
+[[tasks]]
+name = "gamedojo-needle-warden-i02-standard"
+benchmark = "gamedojo"
+family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-needle-warden-i03-standard"
+benchmark = "gamedojo"
+family = "hollowknight"

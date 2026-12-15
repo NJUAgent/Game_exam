@@ -7,27 +7,24 @@
 | Twin | — (none: GameDojo has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `gamedojo` / `game-agent` |
 | Family / instance | `kirby` / seed 0 |
-| Oracle | `partial` — solution/solve.sh damages the boss with a fixed plan; it does not guarantee a win. |
+| Oracle | `full` |
 | Agent time budget | 600 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Defeat the One-Eyed Thundercloud boss in the GameDojo Hollow Knight fan remake from raw 854x480 RGB frames, using compact text actions.
+Defeat the One-Eyed Thundercloud boss in the GameDojo Kirby fan remake from raw 854x480 RGB frames, using compact text actions.
 
-- **Task**: defeat the boss before the native 180 s budget runs out; no resets.
-- **Difficulty**: normal (difficulty 0.5), seed 0.
-- **Observation**: native RGB image, PNG transport only.
-- **Action**: `head=label; head=label` compact actions (990 combinations).
-- **Scoring**: primary `win`; `boss_damage` retained as context.
-- **Reference solution**: `solution/solve.sh` runs a fixed move-and-slash plan; it demonstrates interaction and partial damage, not a guaranteed win.
-
-See `game_first_exam/benchmarks/gamedojo/README.md` for engine, packaging and deviation notes.
+- **Task**: defeat the boss before the native 300 s budget runs out; no resets.
+- **Difficulty** is normal (0.5) at seed 0.
+- **Observation** is the native RGB frame.
+- **Action mode** is `compact`. Each action advances 200 ms.
+- **Scoring** uses the native win flag and reports boss damage separately.
 
 ## Difficulty
-Normal tier (difficulty 0.5) with seed 0. The One-Eyed Thundercloud is a melee boss; the same case can be frozen at easy (0.2) or hard (0.8) difficulty for other tiers.
+This scenario uses the normal tier at seed 0. The reference clears it in 402 decisions.
 
 ## Reference solution
-See `solution/`.
+The upstream scripted controller generated the reference actions offline. The solution replays those actions using the public client.
 
 ## Verification
 See `tests/grade.py`.

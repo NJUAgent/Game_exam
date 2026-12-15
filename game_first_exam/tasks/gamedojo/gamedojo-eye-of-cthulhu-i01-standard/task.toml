@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/gamedojo-eye-of-cthulhu-i01-standard"
-description = "Frozen GameDojo Hollow Knight boss fight: defeat the Charging Giant Eye from raw pixels."
+description = "Frozen GameDojo Terraria boss fight: defeat the Charging Giant Eye from raw pixels."
 keywords = ["game", "gamedojo", "boss-fight", "visual-control", "standard-mode"]
 
 [metadata]
@@ -19,8 +19,7 @@ robot = "game-agent"
 family = "terraria"
 dynamics = "dynamic"
 protocol = "game-standard/2.2"
-oracle = "partial"
-oracle_evidence = "solution/solve.sh damages the boss with a fixed plan; it does not guarantee a win."
+oracle = "full"
 instance_seed = 0
 expert_time_estimate_hours = 0.5
 
