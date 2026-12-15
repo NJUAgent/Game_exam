@@ -3,7 +3,7 @@
 
 def validate_metrics(final, instance):
     metrics = final["metrics"]
-    if metrics["level"] != 1:
+    if type(metrics["level"]) is not int or metrics["level"] != instance["level"]:
         raise ValueError("unexpected forest level")
     for role in ("fireboy", "watergirl"):
         if type(metrics[role]) is not int or metrics[role] < 0:
@@ -12,8 +12,8 @@ def validate_metrics(final, instance):
     terminal = (metrics["terminal_outcome"], metrics["terminal_reason"])
     valid_events = {(None, None), ("success", "level_completed"),
                     ("fail", "level_failed"), ("fail", "level_ended")}
-    if terminal not in valid_events or final["terminated"] != (terminal != (None, None)):
-        raise ValueError("inconsistent native terminal event")
     won = terminal == ("success", "level_completed")
+    if terminal not in valid_events or final["terminated"] != (won or terminal != (None, None)):
+        raise ValueError("inconsistent native terminal event")
     if final["success"] != won or final["return"] != float(won) or metrics["success"] != int(won):
         raise ValueError("reward disagrees with native level completion")

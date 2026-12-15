@@ -20,6 +20,7 @@
     "primary": "success",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
-    "success_label": "level_completed"
-  }
+    "success_label": "native_target_reached"
+  },
+  "level": 1
 }

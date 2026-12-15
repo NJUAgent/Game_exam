@@ -12,16 +12,16 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Bring Fireboy and Watergirl to their matching doors in the original Forest Temple level one.
+Complete Forest Temple level 1 with both characters.
 
 ## Difficulty
-Cross three pools and climb the temple. The two players take turns standing on pressure plates to move the purple lift. Push the crate to reach the final ledge.
+Cross the pools and use the lever, both pressure plates and the crate to get the pair to the top.
 
 ## Reference solution
-The oracle plays a recorded sequence of paired keyboard movements through the public game client. Actions are grouped by room feature in solution/route.json.
+Replay the recorded actions through the public GameClient. See `solution/`.
 
 ## Verification
-The isolated verifier checks the native terminal event and level number. Death and an unfinished episode earn zero even if every diamond was collected.
+Only the native level-completed event at the matching exits earns one point. Death or an unfinished level earns zero. Diamonds do not add points.
 
 ## Resources
 Caps per container (PROTOCOL §6).

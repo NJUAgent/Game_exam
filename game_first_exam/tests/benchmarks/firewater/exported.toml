@@ -2,6 +2,26 @@
 standard = ["game-standard/2.2"]
 
 [[tasks]]
+name = "firewater-mirror-descent-i01-standard"
+source_task = "GameWorld-firewater-level-12"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "firewater-spring-crossing-i01-standard"
+source_task = "GameWorld-firewater-level-3"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "firewater-wind-tunnels-i01-standard"
+source_task = "GameWorld-firewater-level-26"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "firewater-balance-bridge-i01-standard"
+source_task = "GameWorld-firewater-level-14"
+protocol = "game-standard/2.2"
+
+[[tasks]]
 name = "firewater-forest-exit-i01-standard"
-source_task = "GameWorld-Forest-Temple-Level-1-Native-Exit"
+source_task = "GameWorld-firewater-level-1"
 protocol = "game-standard/2.2"

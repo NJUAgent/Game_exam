@@ -1,4 +1,4 @@
-"""Replay the paired inputs from a successful run of the frozen first level."""
+"""Replay the paired inputs from a successful run of the selected level."""
 import json
 from pathlib import Path
 

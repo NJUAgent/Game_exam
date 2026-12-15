@@ -1,4 +1,4 @@
-"""Forest Temple level one, scored by its native terminal outcome."""
+"""Forest Temple levels, scored by its native terminal outcome."""
 from base64 import b64decode
 from contextlib import ExitStack
 from datetime import datetime, timedelta, timezone
@@ -26,6 +26,7 @@ ORIGIN = "http://forest.test"
 
 class Adapter:
     def __init__(self, instance, assets=None):
+        self.level = instance["level"]
         self.stack = ExitStack()
         try:
             self.load(Path(assets) / "game")
@@ -54,17 +55,35 @@ class Adapter:
         start = datetime(2026, 1, 1, tzinfo=timezone.utc)
         self.page.clock.install(time=start)
         self.page.clock.pause_at(start + timedelta(seconds=1))
-        self.page.goto(ORIGIN + "/index.html?level=1", wait_until="domcontentloaded")
+        self.page.goto(ORIGIN + f"/index.html?level={self.level}", wait_until="domcontentloaded")
         for _ in range(160):
             self.page.clock.run_for(250)
             state = self.page.evaluate("() => window.gameAPI?.getState()")
             if state and state["is_actionable"]:
                 board = state["game_state"]
-                if all(board["diamonds"][r]["total"] for r in KEYS) and board["level"] == 1:
+                if all(board["diamonds"][r]["total"] for r in KEYS) and board["level"] == self.level:
                     self.state = state
                     break
         else:
-            raise RuntimeError("GameWorld did not initialize forest level 1")
+            raise RuntimeError(f"Could not open Forest Temple level {self.level}")
+        # The local game has no ad backend. Game Over checks for rewarded
+        # offers even offline. Use the SDK's provider API and offer none.
+        self.page.evaluate("""() => {
+            if (location.origin !== 'http://forest.test') return;
+            const ads = window.require('h5ads');
+            const wrapper = ads.adWrapper;
+            if (wrapper.provider === null) {
+                wrapper.setAdProvider({
+                    adsEnabled: false,
+                    setManager() {},
+                    adAvailable() { return false; },
+                    preloadAd() {},
+                    hideAd() {},
+                    destroyAd() {},
+                    showAd() { wrapper.emit(ads.AdEvents.CONTENT_RESUMED); }
+                });
+            }
+        }""")
         # Let the native opening animation settle before accepting the first action.
         self.page.clock.run_for(4000)
         self.state = self.page.evaluate("gameAPI.getState()")
@@ -81,7 +100,7 @@ class Adapter:
         return {"adapter_version": "1.0.0", "capabilities": Capabilities(True, "enum").to_dict(),
                 "action_schema": {"type": "string", "enum": [f"{a}/{b}" for a in MOVES for b in MOVES]},
                 "actions": "fireboy/watergirl, six native updates per paired move",
-                "goal": "Guide both characters into their matching exits on forest level one."}
+                "goal": f"Guide both characters into their matching exits on forest level {self.level}."}
 
     def capture(self):
         # DevTools captures the composited frame without advancing the paused game clock.
@@ -100,7 +119,7 @@ class Adapter:
         moves = action.split("/")
         if len(moves) != 2 or any(move not in MOVES for move in moves):
             raise ValueError("expected two role moves")
-        if self.state["terminal"]["isTerminal"]:
+        if self.success() or self.state["terminal"]["isTerminal"]:
             raise ValueError("episode already ended")
         keys = [KEYS[role][direction] for role, move in zip(KEYS, moves) for direction in MOVES[move]]
         for key in keys:
@@ -126,7 +145,7 @@ class Adapter:
         self.state = self.page.evaluate("gameAPI.getState()")
         self.capture()
         won = self.success()
-        return Transition(float(won), self.state["terminal"]["isTerminal"])
+        return Transition(float(won), won or self.state["terminal"]["isTerminal"])
 
     def counts(self):
         gems = self.state["game_state"]["diamonds"]
@@ -134,7 +153,7 @@ class Adapter:
 
     def success(self):
         terminal = self.state["terminal"]
-        return (self.state["game_state"]["level"] == 1 and terminal["isTerminal"]
+        return (self.state["game_state"]["level"] == self.level and terminal["isTerminal"]
                 and terminal["outcome"] == "success" and terminal["reason"] == "level_completed")
 
     def metrics(self):

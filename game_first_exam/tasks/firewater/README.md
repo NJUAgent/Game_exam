@@ -1,33 +1,24 @@
 # Fireboy and Watergirl in the Forest Temple
 
-This Game Exam task uses GameWorld's original Forest Temple level one. GameWorld 12_01 and 12_02 specify diamond targets. This variant runs all the way to the native successful exit event. Both characters must reach their matching doors. The game reports the diamonds collected as secondary metrics.
+One coding-agent episode per original GameWorld level. The agent sees RGB frames and submits paired moves through GameClient. Each level gives one point for a native clear. The benchmark score is 100 times the number of completed levels divided by the number of levels.
 
-Run from the repository root with Docker Desktop running and the project Harbor installation on PATH.
+| Stage | Task | Native level | Objective | Solution |
+|---:|---|---:|---|---|
+| 1 | [mirror-descent](firewater-mirror-descent-i01-standard/) | 12 | Complete Forest Temple level 12 with both characters. | [Reference](firewater-mirror-descent-i01-standard/solution/) |
+| 2 | [spring-crossing](firewater-spring-crossing-i01-standard/) | 3 | Complete Forest Temple level 3 with both characters. | [Reference](firewater-spring-crossing-i01-standard/solution/) |
+| 3 | [wind-tunnels](firewater-wind-tunnels-i01-standard/) | 26 | Complete Forest Temple level 26 with both characters. | [Reference](firewater-wind-tunnels-i01-standard/solution/) |
+| 4 | [balance-bridge](firewater-balance-bridge-i01-standard/) | 14 | Complete Forest Temple level 14 with both characters. | [Reference](firewater-balance-bridge-i01-standard/solution/) |
+| 5 | [forest-exit](firewater-forest-exit-i01-standard/) | 1 | Complete Forest Temple level 1 with both characters. | [Reference](firewater-forest-exit-i01-standard/solution/) |
+
+Each action advances six native game updates. The limit is 800 paired actions per level. Death ends that level. All levels are independent and equally weighted. The selected engine cannot accept a random seed and starts the original maps by level number.
+
+[Original level 1 clear](../../../docs/demos/firewater/level-1-clear.mp4) · [Missed jump](../../../docs/demos/firewater/level-1-missed-jump.mp4)
+
+The build retrieves the pinned GameWorld game from its upstream repository. Oslo Albet retains the rights to the game. [Source and rights](https://github.com/gameworld-project/GameWorld-Games/blob/e5ddb16df85b91a1d17bb0577621cc7c5e65d738/benchmark/12_fireboy-and-watergirl/RIGHTS.md).
+
+Run the reference and the negative control from the repository root.
 
 ```sh
 harbor run --game-suite firewater --standard -a oracle
-```
-
-An action advances both roles by six native game updates with the browser clock paused between decisions. The reference solution sends paired actions through GameClient. The verifier checks the native terminal event. A completed episode produces the standard Game Exam replay and final verdict.
-
-- [Pinned upstream task](https://github.com/gameworld-project/GameWorld/blob/84f624bd1e120d30aeebf2eb42a39410e24d3bd4/catalog/tasks/12_fireboy-and-watergirl/12_01.yaml)
-- [Pinned game and rights notice](https://github.com/gameworld-project/GameWorld-Games/blob/e5ddb16df85b91a1d17bb0577621cc7c5e65d738/benchmark/12_fireboy-and-watergirl/RIGHTS.md)
-
-The simulator build retrieves the pinned game from upstream. The game assets are downloaded during the simulator build. Oslo Albet retains the game's rights.
-
-## Level one demos and results
-
-| Browser gameplay | Native outcome | Paired moves | Harbor score |
-| --- | --- | ---: | ---: |
-| [Both characters reach their exits](../../../docs/demos/firewater/level-1-clear.mp4) | `level_completed` | 474 | 1 |
-| [Watergirl misses the first lava jump](../../../docs/demos/firewater/level-1-missed-jump.mp4) | `level_failed` | 38 | 0 |
-
-Both Harbor runs returned valid results and zero environment errors. The success run collected all three red and four blue diamonds. The negative control delays Watergirl's first jump while Fireboy follows the reference opening. The clips were recorded separately in the browser. The Harbor recorder stopped before writing a playable MP4.
-
-To reproduce the negative control from the repository root:
-
-```sh
 python game_first_exam/tests/benchmarks/firewater/missed_jump/run_harbor.py
 ```
-
-The control uses a staged task copy with the offline rewarded-ad prompt disabled so the native Game Over menu opens. The agent submits paired moves through the same public client, and the verifier grades the native terminal event.
