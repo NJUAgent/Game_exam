@@ -25,3 +25,13 @@ Source: `https://github.com/alexdriedger/sapai-gym` at commit `8d7e317e3bdced94a
 - The seeded opponent generation (random/biggest_numbers_horizontal) is our determinism wrapper: the upstream generators use Python/numpy global random; verify the frozen seeds reproduce the same line-up/pool on the real stack.
 - The JSON player snapshot attributes (team/shop/status) must be verified against the pinned sapai build.
 - `oracle = none`: no reference solution is shipped and no Harbor oracle or coding-agent trial has been run yet.
+
+## Demo
+
+Per-exam interface demos (committed; one per exam):
+
+- [SAPAI-TeamBuilding](demo-team-building.md) — Build a legal five-pet team and win one battle in Super Auto Pets (SAPAI Gym).
+- [SAPAI-Arena5Wins](demo-arena-5wins.md) — Reach five arena wins before losing all lives in Super Auto Pets (SAPAI Gym).
+- [SAPAI-Arena10Wins](demo-arena-10wins.md) — Reach ten arena wins before losing all lives in Super Auto Pets (SAPAI Gym).
+
+Each demo shows the upstream native example for that exam, the this-repo client call sequence, the expected observation shape and the frozen instance parameters. The real-recorded demos so far are the FootsiesGym ones (see `output/footsies-replays/`); the other benchmarks need their native runtime calibrated first (see the Calibration TODO above).
