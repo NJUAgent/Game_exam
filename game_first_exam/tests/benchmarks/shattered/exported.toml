@@ -1,0 +1,32 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "shattered-drain-i01-standard"
+source_task = "Shattered Pixel Dungeon · Scouting-drain"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shattered-reservoir-i01-standard"
+source_task = "Shattered Pixel Dungeon · Scouting-reservoir"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shattered-stockade-i01-standard"
+source_task = "Shattered Pixel Dungeon · Scouting-stockade"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shattered-cells-i01-standard"
+source_task = "Shattered Pixel Dungeon · Scouting-cells"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shattered-ruins-i01-standard"
+source_task = "Shattered Pixel Dungeon · Scouting-ruins"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shattered-caverns-i01-standard"
+source_task = "Shattered Pixel Dungeon · Scouting-caverns"
+protocol = "game-standard/2.2"
