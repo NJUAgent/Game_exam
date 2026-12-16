@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/shattered-reservoir-i01-standard"
-description = "Collect loot at 1 distinct floor locations and reach the down stairs on floor 4."
+description = "Collect loot at one floor location and reach the down stairs on floor 4."
 keywords = ["game", "shattered", "strategy", "standard-mode"]
 
 [metadata]

@@ -1,6 +1,6 @@
 # Shattered Pixel Dungeon · Scouting · reservoir
 
-Collect loot at 1 distinct floor locations and reach the down stairs on floor 4.
+Collect loot at one floor location and reach the down stairs on floor 4.
 
 Explore a single Shattered Pixel Dungeon floor as a flying scout. Reach the down stairs after taking one sample from each of enough distinct loose item piles to meet quota. You earn 1 for reaching the stairs with enough samples. Before completion you earn 0.3 times the fraction of the quota collected, capped at 0.3. A zero quota awards points only at the stairs. Your score survives the time or step limit. You cannot reset.
 
