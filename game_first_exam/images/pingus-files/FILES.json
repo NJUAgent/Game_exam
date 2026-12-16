@@ -1,0 +1,14 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:pingus-files-0.1.0@sha256:9abee950435ccf55b43efa089d8077d1cb6bd4b25785635b604c6000e1c53a54",
+  "source": "game_first_exam/benchmarks/pingus",
+  "files": {
+    "adapter.py": "94750b0e1195726ce39549b67f2772585227a0e39c040f356cf9e4efab91a950",
+    "bridge.hpp": "bdc347a500a074ee70059797af2bed02e173f40d9c17090ab5b6dcd00aaff488",
+    "build.sh": "9a4eed7c2980a2c0640eb078d1b182dcee6c5127140289c402ee3ab9cc6541a9",
+    "instance_schema.py": "04f42332e3637f90ba0d8a8089be1b4d7f2f725598eb1ef360b0ccbb9d74c564",
+    "maps.py": "d1a49e26a4a565e948392b49f52a8225b495fee889c63ba042d7e87013525e05",
+    "metric_rules.py": "ebc303372c13bf3f189f3e1d42ff727cf255eae026a42a422d34fc0ebf942b71",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "spectator.py": "67fabb63d1509c4248186e1da71fa8c1e26473d4d900a450dcf56161126e3f6f"
+  }
+}

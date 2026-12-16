@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "pingus",
+  "env_id": "pingus-arches",
+  "family": "arches",
+  "seed": 42,
+  "max_steps": 56,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "fraction_rescued",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "b1529f344a70a0f4d73adcaee63335e78677387eb9379ccb6c6fce670942eb0b"
+}
