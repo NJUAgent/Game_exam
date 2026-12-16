@@ -1,0 +1,17 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "sapai-team-building-i01-standard"
+source_task = "SAPAI-TeamBuilding"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sapai-arena-5wins-i02-standard"
+source_task = "SAPAI-Arena5Wins"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sapai-arena-10wins-i03-standard"
+source_task = "SAPAI-Arena10Wins"
+protocol = "game-standard/2.2"

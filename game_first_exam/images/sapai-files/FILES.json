@@ -1,0 +1,11 @@
+{
+ "files": {
+  "SOURCE.json": "90c60d7366c928f817a28b1df7ca9fdb80add312ed46ae029d51290f61722c43",
+  "adapter.py": "23056ca879bd1bee99cbd707f2f83d6ec0564376a2f943510dbd42c3768232da",
+  "instance_schema.py": "dd0956a423889c5b37b20d6ac540481df31a3f7a6fa49c546c2e772c26d68312",
+  "metric_rules.py": "ff1229cdd5a52b3d3c930638d855f4e956358d4488d74fee9aae36614fb12be0",
+  "requirements.txt": "ba01e2ecd5689cee391f3f52485e341ebfa4514b07a71af7b7f3f83e3f133a1f"
+ },
+ "image": "ghcr.io/mll-lab-nu/efe:sapai-files-0.1.0@sha256:5c30ab90e37bf25805a5511be7019a6d8dc86f4dbc3684fe0246f45b39c8b298",
+ "source": "game_first_exam/benchmarks/sapai"
+}

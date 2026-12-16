@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/alexdriedger/sapai-gym",
+  "commit": "8d7e317e3bdced94ac95f169895a9b0f9bb18494",
+  "dependency": {
+    "repo": "https://github.com/manny405/sapai",
+    "commit": "3850d25b1646aa9f8696306c6b8df2a2f7b6aecd"
+  },
+  "license": "MIT",
+  "notes": "The adapter wraps the pinned sapai-gym environment and its sapai dependency only. No game assets are redistributed: the packages are installed from their pinned git commits inside the sim image."
+}
