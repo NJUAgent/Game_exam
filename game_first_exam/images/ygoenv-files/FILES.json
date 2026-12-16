@@ -1,0 +1,11 @@
+{
+ "files": {
+  "SOURCE.json": "fbba8df10c68a490c9ae24fd379bbbc926b89ee6e7ed39bf1340c3a8ae5f95d3",
+  "adapter.py": "f5b80d5640a0fd580fda75454c645859fce9a993a5673dc1c708244f2134c8bf",
+  "instance_schema.py": "658451fd8fbd69b4e17afbf5c282649a1668d40ecac93ce37e548c37d0c03e88",
+  "metric_rules.py": "b16df245303e0940cb6ec19d15525319a94bbb448015ef38af06d68a8e3fa41d",
+  "requirements.txt": "1600b69471f1900d7e9d796c5182b23b91ca1cccf3158e1f96f6814368041141"
+ },
+ "image": "ghcr.io/mll-lab-nu/efe:ygoenv-files-0.1.0@sha256:56a74925fdf5b9341c28d39dbc52668a9faea282017178eb106e1f7dd5baace3",
+ "source": "game_first_exam/benchmarks/ygoenv"
+}

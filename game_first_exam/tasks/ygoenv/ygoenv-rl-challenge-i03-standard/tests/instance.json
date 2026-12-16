@@ -1,0 +1,39 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "ygoenv",
+  "env_id": "YGOEnv-RLChallenge",
+  "family": "rl-challenge",
+  "seed": 2,
+  "max_steps": null,
+  "native_max_steps": 2000,
+  "native_env_id": "YGOPro-v1",
+  "deck1": "/srv/ygo-agent/assets/deck/BlueEyes.ydk",
+  "deck2": "/srv/ygo-agent/assets/deck/BlueEyes.ydk",
+  "opponent": "pretrained",
+  "opponent_checkpoint": "/srv/ygo-agent/checkpoints/blueeyes_rl.msgpack",
+  "max_options": 24,
+  "n_history_actions": 32,
+  "play_mode": "self",
+  "engine_versions": {
+    "gym": "0.26.2",
+    "gymnasium": "1.1.1",
+    "numpy": "1.26.4"
+  },
+  "engine_commit": "dbf5142d49aab2e6beb4150788d4fffec39ae3e5",
+  "initial_state_sha256": "888319b9a5056e298fb59fcba9435b0f2d5ce73df0dfb256176db34408080c93",
+  "observation_profile": "state-json-v1",
+  "metric_spec": {
+    "primary": "completion_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "exam_objective_met"
+  }
+}

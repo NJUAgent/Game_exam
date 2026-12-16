@@ -1,0 +1,56 @@
+# YGOEnv · YGOEnv-RLChallenge
+
+You play a Yu-Gi-Oh! duel on the native ygopro engine through the ygoenv environment. You play seat 0 in a Yu-Gi-Oh! duel (ygopro engine through the ygoenv environment) against a frozen pretrained RL opponent. The agent seat is seat 0; the opponent seat follows the exam's frozen opponent policy.
+
+**Task.** Win a Yu-Gi-Oh! duel with the frozen Blue-Eyes deck against the frozen pretrained RL opponent on seat 1. The duel ends on the native win/loss signal.
+
+## Rules
+- **Drive the duel with a program.** Use the Python client to read the state observation and submit one legal option index per decision. Your program may run many decisions in one execution.
+- **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
+- **One action = one native decision.** Each accepted action is one legal option index for your seat; the opponent's interleaved decisions are played by the service. The native decision budget is 2000 decisions. The episode ends early when the duel ends (success or loss) or the budget is exhausted (failure).
+- The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
+- **Nothing is put into your context automatically.** Observations come back as a JSON dictionary in Python. What you print, inspect and store is your code's decision.
+
+## Scoring
+You earn **100 points** if you win the duel against the frozen pretrained RL opponent (the native duel result gives the final reward in favour of the last-acting player). A loss, a decision-budget timeout or any other outcome earns **0 points**.
+
+## Client (`/app/game_client.py`)
+```python
+from game_client import GameClient
+
+game = GameClient()
+spec = game.spec()                            # interface settings
+print(spec["action_schema"])                  # the action format (a legal option index as text)
+print(spec["reset_budget"])                   # 0: no resets
+
+obs = game.observe()                          # current snapshot without spending a decision
+print(obs["step"], obs["done"])               # accepted decisions so far and whether the duel ended
+if not obs["done"]:
+    data = obs["observation"]                 # native observation dictionary (JSON lists)
+    print(data["legal_actions"])              # legal option indices for this decision
+    print(data["to_play"])                    # which seat acts (0 is you)
+
+# Replace "0" with a legal option index chosen from the observation.
+# if not obs["done"]:
+#     obs = game.step("0", expected_step=obs["step"])  # one native decision
+#     print(obs["step"], obs["done"], obs["observation"].get("to_play"))
+```
+
+### Observations
+`observation` holds `observation` (the native ygoenv observation dictionary, its arrays serialized as JSON lists), `legal_actions` (the option indices accepted at this decision), `to_play` (0 is you; the adapter plays the opponent until your turn), `agent_seat` (0) and `steps_left` (your remaining decisions).
+
+### Actions and feedback
+Each `step()` applies one legal option index for your seat and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts your accepted decisions; the native budget ends the episode at 2000. `done` becomes true when the duel ends or the budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
+
+Actions are the legal option index as a decimal string (for example `"0"`, `"1"`, `"2"`), chosen from `legal_actions`. Pass the current `step` as `expected_step`. An unknown action, an illegal index or a stale step raises `ValueError` without executing anything; call `observe()` before choosing your next move if a response was lost. A single `observe()` costs nothing; every accepted action advances the duel.
+
+## External material
+You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
+
+## Resources
+Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
+
+## Time limit
+You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+
+This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
