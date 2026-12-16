@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/reddheeraj/PokemonRL",
+  "commit": "7a6710d2cc1214e6cd606a9fc984ce789de32d2e",
+  "license": "MIT",
+  "paper": {
+    "title": "PokeRL: Reinforcement Learning for Pokemon Red",
+    "arxiv": "2604.10812"
+  },
+  "notes": "The adapter imports the pinned PokeRL environment only. Pokemon Red ROMs and save states are not redistributed: deployment requires a legally obtained ROM and the sequence save states (see game_first_exam/tasks/pokerl/README.md)."
+}

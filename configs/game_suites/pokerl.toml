@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.1.0"
+tier = "smoke"
+name = "games-pokerl-native-smoke-v0.1.0"
+files_images = ["connection-files", "game-files", "pokerl-files"]
+
+[[tasks]]
+name = "pokerl-house-exit-i01-standard"
+benchmark = "pokerl"
+family = "house-exit"
+
+[[tasks]]
+name = "pokerl-pallet-town-i02-standard"
+benchmark = "pokerl"
+family = "pallet-town"
+
+[[tasks]]
+name = "pokerl-rival-battle-i03-standard"
+benchmark = "pokerl"
+family = "rival-battle"
