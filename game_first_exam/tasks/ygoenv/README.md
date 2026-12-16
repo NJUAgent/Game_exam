@@ -4,14 +4,13 @@ Source: `https://github.com/sbl1996/ygo-agent` at commit `dbf5142d49aab2e6beb415
 `ygoenv` is a high-performance Yu-Gi-Oh! environment built on envpool and ygopro-core with a standard gym interface.
 
 ## Native settings
-- Engine: `ygoenv.make(task_id='YGOPro-v1', env_type='gymnasium', num_envs=1, ...)` (envpool gymnasium interface).
-- Observation: the native observation dictionary (card/global/action/history arrays) serialized to JSON lists; the adapter also exposes the legal option indices and `to_play`.
+- Engine: `ygoenv.make(task_id='YGOPro-v1', env_type='gymnasium', num_envs=1, ...)` after `ygoenv.ygopro.init_module(cards.cdb, scripts/code_list.txt, decks)` (the same initialization ygoai's `init_ygopro` does).
+- Observation: the native observation dictionary `cards_`, `global_`, `actions_`, `h_actions_`, `mask_` serialized to JSON (leading batch dimension removed); the adapter also exposes the legal option indices, `to_play` and `steps_left`.
 - Actions: a legal option index as a text string (0 .. `num_options - 1`).
-- Step: one adapter step applies the agent's decision on seat 0 and then lets the frozen opponent policy play its interleaved decisions until the turn returns to seat 0 or the duel ends.
-- Win convention: ygoenv's final reward is from the perspective of the player who acted last (`to_play` before the final step); the adapter derives the winner from `to_play` and the final reward (`r` info field when present).
+- Player/opponent: `player=0`; `play_mode` freezes the opponent seat inside the native engine (`random` = native RandomAI, `bot` = native GreedyAI; `self` only for the RL-challenge placeholder). Each adapter step is one agent decision; the opponent seat plays automatically.
+- Win convention: in bot/random modes the native final reward is relative to the agent seat (`player=0`); a positive final reward is a win (`win_reason` recorded).
+- Decks: native deck names (`BlueEyes`) resolved from the pinned repository's `assets/deck/*.ydk`.
 - Budget: native decision budgets 1000 / 1000 / 2000 (agent decisions), from the exam table.
-- Opponents: `random` (seeded RNG), `rule` (placeholder deterministic "first legal option" baseline), `pretrained` (fail closed until the pinned ygoai checkpoint and inference path are shipped).
-- Deck assets: the frozen `BlueEyes.ydk` deck from the pinned repository (`assets/deck/BlueEyes.ydk`) on both seats.
 - Network: agent allowlist (model API and package registries only).
 
 ## Tasks
@@ -22,19 +21,17 @@ Source: `https://github.com/sbl1996/ygo-agent` at commit `dbf5142d49aab2e6beb415
 | `ygoenv-rl-challenge-i03-standard` | `rl-challenge` | `YGOEnv-RLChallenge` | 2000 decisions |
 
 ## Interface audit / calibration TODO
-- `initial_state_sha256` is a calibration placeholder and the simulator fails closed on the fingerprint pin until recalibrated against a real ygoenv build.
-- The sim image clones the pinned ygo-agent repository, downloads the prebuilt ygopro_ygoenv extension (release v0.1, cp312) and builds the card database (`make assets`, network at image build). Its build has not been verified on the development host.
-- The rule-based opponent is the placeholder "first legal option" baseline; replace it with a real rule policy before official use.
-- The RL-challenge opponent inference path is a TODO and fails closed: ship the pinned ygoai checkpoint and the inference code, then calibrate.
-- The observation-field description / reward convention must be verified against a real build.
+- `initial_state_sha256` for `blue-eyes` and `mirror-match` is calibrated from a real run of the pinned ygoenv build (verified deterministic across two runs); the pin fails closed on a different build. The `rl-challenge` exam is not calibrated: its pretrained opponent fails closed (see below).
+- The sim image clones the pinned ygo-agent repository, downloads the prebuilt `ygopro_ygoenv_cp312` extension (release v0.1), the card database (mycard/ygopro-database `7b1874301fc1aa52bd60585589f771e372ff52cc`) and the ygopro scripts (mycard/ygopro-scripts `8e7fde9`), and installs `ygoenv` editable. The local demo validated these pieces in a Linux container (pinned extension + card database + scripts + decks).
+- The `rl-challenge` exam's pretrained opponent inference is a TODO: the adapter fails closed until the pinned ygoai checkpoint and inference path are shipped.
 - `oracle = none`: no reference solution is shipped and no Harbor oracle or coding-agent trial has been run yet.
 
 ## Demo
 
 Per-exam interface demos (committed; one per exam):
 
-- [YGOEnv-BlueEyes](demo-blue-eyes.md) — Win a Yu-Gi-Oh! duel with the Blue-Eyes deck against a random-policy opponent (YGOEnv).
-- [YGOEnv-MirrorMatch](demo-mirror-match.md) — Win a mirror match with the Blue-Eyes deck against the frozen rule-based opponent (YGOEnv).
+- [YGOEnv-BlueEyes](demo-blue-eyes.md) — Win a Yu-Gi-Oh! duel with the Blue-Eyes deck against the native random-policy opponent (YGOEnv).
+- [YGOEnv-MirrorMatch](demo-mirror-match.md) — Win a mirror match with the Blue-Eyes deck against the native GreedyAI opponent (YGOEnv).
 - [YGOEnv-RLChallenge](demo-rl-challenge.md) — Win a Yu-Gi-Oh! duel with the Blue-Eyes deck against a frozen pretrained RL opponent (YGOEnv).
 
 Each demo shows the upstream native example for that exam, the this-repo client call sequence, the expected observation shape and the frozen instance parameters. The real-recorded demos so far are the FootsiesGym ones (see `output/footsies-replays/`); the other benchmarks need their native runtime calibrated first (see the Calibration TODO above).

@@ -18,7 +18,7 @@ family = "rl-challenge"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "none"
-oracle_evidence = "No reference solution yet: the YGOEnv build (ygopro extension and card database) must be calibrated first; the pretrained RL-challenge opponent checkpoint is not shipped (fail closed; see the benchmark README)."
+oracle_evidence = "No reference solution yet: the YGOEnv stack was exercised locally (blue-eyes and mirror-match demos), but the pretrained RL-challenge opponent checkpoint is not shipped (fail closed; see the benchmark README)."
 instance_seed = 2
 expert_time_estimate_hours = 0.5
 

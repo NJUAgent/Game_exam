@@ -18,13 +18,14 @@ def validate_metrics(final, instance):
     if type(metrics.get('native_done')) is not bool:
         raise ValueError('invalid YGOEnv native-done flag')
     winner = metrics.get('winner')
+    final_reward = metrics.get('final_reward')
     if winner is not None and winner not in (0, 1):
         raise ValueError('invalid YGOEnv winner')
     if final['terminated']:
-        if not metrics['native_done'] or winner not in (0, 1):
+        if not metrics['native_done'] or winner not in (0, 1) or final_reward is None:
             raise ValueError('YGOEnv native ending without a decided duel result')
     else:
-        if winner is not None:
+        if winner is not None or final_reward is not None:
             raise ValueError('YGOEnv winner without a native ending')
     if success != int(final['terminated'] and winner == 0):
         raise ValueError('success disagrees with the native duel result')

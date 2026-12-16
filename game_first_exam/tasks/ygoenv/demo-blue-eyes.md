@@ -2,26 +2,31 @@
 
 Exam folder: `ygoenv-blue-eyes-i01-standard` (benchmark `YGOEnv`).
 
-- **Task**: Win a Yu-Gi-Oh! duel with the frozen Blue-Eyes deck against the frozen random-policy opponent on seat 1. The duel ends on the native win/loss signal.
-- **Controls**: You play seat 0 in a Yu-Gi-Oh! duel (ygopro engine through the ygoenv environment), using the frozen BlueEyes deck.
+- **Task**: Win a Yu-Gi-Oh! duel with the frozen Blue-Eyes deck against the native random-policy opponent (seat 1). The duel ends on the native win/loss signal.
+- **Controls**: You play seat 0 in a Yu-Gi-Oh! duel (ygopro engine through the ygoenv environment), using the native BlueEyes deck; the opponent seat is the native RandomAI.
 - **Input → output**: JSON state → text action
 - **Budget**: native 1000; agent wall-clock 600 s; one episode, reset budget 0.
-- **Scoring**: 100 if you win the duel (the native duel result gives the final reward in favour of the last-acting player); else 0.
+- **Scoring**: 100 if you win the duel (the native final reward is positive for seat 0); else 0.
 
 ## Native example (upstream)
 
 ```python
-import ygoenv, numpy as np
+from pathlib import Path
+import numpy as np, ygoenv
+from ygoenv.ygopro import init_module
 
+root = Path(".")                                  # the pinned ygo-agent checkout
+init_module(str(root / "assets/locale/en/cards.cdb"), str(root / "scripts/code_list.txt"),
+            {p.stem: str(p) for p in (root / "assets/deck").glob("*.ydk")})
 env = ygoenv.make(task_id="YGOPro-v1", env_type="gymnasium", num_envs=1, seed=0,
-                  deck1="assets/deck/BlueEyes.ydk", deck2="assets/deck/BlueEyes.ydk",
-                  player=0, max_options=24, n_history_actions=32, play_mode="self")
+                  deck1="BlueEyes", deck2="BlueEyes", player=0, max_options=24,
+                  n_history_actions=32, play_mode="random")   # or "bot"
 obs, info = env.reset()
-print(info["to_play"], info["num_options"])
+print(list(obs), info["num_options"], info["to_play"])
 obs, reward, terminated, truncated, info = env.step(np.array([0], dtype=np.int32))
 ```
 
-Exam-specific native parameters: `opponent policy: random (seeded)`.
+Exam-specific native parameters: `play_mode="random" (native RandomAI opponent), player=0, deck1/deck2="BlueEyes"`.
 
 ## This repo client demo
 
@@ -51,8 +56,14 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"deck1": "/srv/ygo-agent/assets/deck/BlueEyes.ydk", "deck2": "/srv/ygo-agent/assets/deck/BlueEyes.ydk", "env_id": "YGOEnv-BlueEyes", "family": "blue-eyes", "max_options": 24, "n_history_actions": 32, "native_env_id": "YGOPro-v1", "native_max_steps": 1000, "observation_profile": "state-json-v1", "opponent": "random", "opponent_checkpoint": null, "play_mode": "self"}`
+Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "env_id": "YGOEnv-BlueEyes", "family": "blue-eyes", "max_options": 24, "n_history_actions": 32, "native_env_id": "YGOPro-v1", "native_max_steps": 1000, "observation_profile": "state-json-v1", "opponent": "random", "opponent_checkpoint": null, "play_mode": "random"}`
 
 ## Demo status
 
-The native runtime for this exam is not calibrated on this development host (The sim image needs the pinned ygo-agent clone, the prebuilt ygopro_ygoenv extension and the card database (`make assets`); not built on this host.) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO.
+Recorded with the repo adapter on the pinned ygoenv build in a local Linux container, a seeded random legal-option policy as p1 vs the exam's native opponent: **58 decisions**, success=1, winner=0, final_reward=0.5400000214576721, win_reason=1, native_done=True (run took 0.02 s).
+
+First recorded step: step 1, action `5`, to_play=0, num_options=5, reward=0.0, terminated=False.
+
+Last recorded step: step 58, action `1`, to_play=0, num_options=1, reward=0.5400000214576721, terminated=True.
+
+The full trajectory JSON and a per-exam HTML replay live in the local `output/ygoenv-replays/` directory (untracked, like the VGC/Pyleste demos).
