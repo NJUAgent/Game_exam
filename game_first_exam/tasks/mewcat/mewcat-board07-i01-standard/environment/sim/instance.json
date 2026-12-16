@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "mewcat",
+  "env_id": "mewcat-board07",
+  "family": "board07",
+  "seed": 42,
+  "max_steps": 23,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "4701bde0c9fcdc17f9665c53d5e9b7db58172295b450a253895f6e5407ff6fae"
+}

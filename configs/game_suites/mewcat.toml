@@ -1,0 +1,50 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-mewcat-v1.0.0"
+files_images = ["connection-files", "game-files", "mewcat-files"]
+
+[[tasks]]
+name = "mewcat-board01-i01-standard"
+benchmark = "mewcat"
+family = "board01"
+
+[[tasks]]
+name = "mewcat-board06-i01-standard"
+benchmark = "mewcat"
+family = "board06"
+
+[[tasks]]
+name = "mewcat-board02-i01-standard"
+benchmark = "mewcat"
+family = "board02"
+
+[[tasks]]
+name = "mewcat-board03-i01-standard"
+benchmark = "mewcat"
+family = "board03"
+
+[[tasks]]
+name = "mewcat-board05-i01-standard"
+benchmark = "mewcat"
+family = "board05"
+
+[[tasks]]
+name = "mewcat-board08-i01-standard"
+benchmark = "mewcat"
+family = "board08"
+
+[[tasks]]
+name = "mewcat-board09-i01-standard"
+benchmark = "mewcat"
+family = "board09"
+
+[[tasks]]
+name = "mewcat-board07-i01-standard"
+benchmark = "mewcat"
+family = "board07"
+
+[[tasks]]
+name = "mewcat-board04-i01-standard"
+benchmark = "mewcat"
+family = "board04"

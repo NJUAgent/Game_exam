@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:mewcat-files-0.1.0@sha256:877cffdb9e11ad9258c7c4c2da2b9d95be5c663221a3b65216cc1f55d0238619",
+  "source": "game_first_exam/benchmarks/mewcat",
+  "files": {
+    "adapter.py": "1e78a12b05f072a784419e2a671e07afef139f3459c897203bc1f770e74b715e",
+    "game.cjs": "9aa2258770e89a5fe472a15086b5b9e9292267ed641b92c59decdd979ca6b7b6",
+    "instance_schema.py": "e4ac3b37fb4b50e5e3c1854b64685417cc94f02070d1ef12ac42310320ab486f",
+    "metric_rules.py": "66dc77581ec65a8ce7423adca52d4693c85cf3a83e31a25064894f9638f90fbf",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "d0e8b73865f5eb9de0ad9d1bac77688ce817e5a83f1acc39989c3663a5e3160b",
+    "spectator.py": "fdbaec0e0531c97ed5f34c422b133b42f1a8098e93dbe01789cc0de49a1ac1b8"
+  }
+}
