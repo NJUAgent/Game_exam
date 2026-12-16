@@ -28,3 +28,13 @@ Upstream README documents the Mario Kart 64 ROM expectation (MD5 `e19398a0fd1cc1
 - Emulator FPS (60) and the target time of the target exam (placeholder 150 s) must be calibrated on the real game.
 - The discrete controller only has the upstream Luigi Raceway variant; do not reuse it on other courses without checking upstream.
 - `oracle = none`: no reference solution is shipped and no Harbor oracle or coding-agent trial has been run yet.
+
+## Demo
+
+Per-exam interface demos (committed; one per exam):
+
+- [MK64-Luigi-Lap1](demo-luigi-lap1.md) — Complete the first lap of Luigi Raceway (Time Trial) in Mario Kart 64.
+- [MK64-Luigi-3Laps](demo-luigi-3laps.md) — Finish all three laps of Luigi Raceway (Time Trial) in Mario Kart 64.
+- [MK64-Luigi-Target](demo-luigi-target.md) — Finish three laps of Luigi Raceway (Time Trial) inside the frozen target time in Mario Kart 64.
+
+Each demo shows the upstream native example for that exam, the this-repo client call sequence, the expected observation shape and the frozen instance parameters. The real-recorded demos so far are the FootsiesGym ones (see `output/footsies-replays/`); the other benchmarks need their native runtime calibrated first (see the Calibration TODO above).
