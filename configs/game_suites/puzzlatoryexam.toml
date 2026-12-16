@@ -1,0 +1,45 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-puzzlatoryexam-v1.0.0"
+files_images = ["connection-files", "game-files", "puzzlatoryexam-files"]
+
+[[tasks]]
+name = "puzzlatoryexam-stack-i01-standard"
+benchmark = "puzzlatoryexam"
+family = "stack"
+
+[[tasks]]
+name = "puzzlatoryexam-ascent-i01-standard"
+benchmark = "puzzlatoryexam"
+family = "ascent"
+
+[[tasks]]
+name = "puzzlatoryexam-inversion-i01-standard"
+benchmark = "puzzlatoryexam"
+family = "inversion"
+
+[[tasks]]
+name = "puzzlatoryexam-crossing-i01-standard"
+benchmark = "puzzlatoryexam"
+family = "crossing"
+
+[[tasks]]
+name = "puzzlatoryexam-delivery-i01-standard"
+benchmark = "puzzlatoryexam"
+family = "delivery"
+
+[[tasks]]
+name = "puzzlatoryexam-timeline-i01-standard"
+benchmark = "puzzlatoryexam"
+family = "timeline"
+
+[[tasks]]
+name = "puzzlatoryexam-reversal-i01-standard"
+benchmark = "puzzlatoryexam"
+family = "reversal"
+
+[[tasks]]
+name = "puzzlatoryexam-relay-i01-standard"
+benchmark = "puzzlatoryexam"
+family = "relay"
