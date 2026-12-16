@@ -1,0 +1,30 @@
+# Mario Kart 64 Gym
+
+Source: `https://github.com/bzier/gym-mupen64plus` at commit `61228ff1d028f0eaf7215bd4446aee6ff7883951` (unmodified `MarioKart64` environments; MIT).
+Upstream README documents the Mario Kart 64 ROM expectation (MD5 `e19398a0fd1cc12df64fca7fbcaa82cc`) and the `marioKart.n64` ROM name.
+
+## Native settings
+- Engine: mupen64plus emulator via `gym_mupen64plus`, wrapped by `MarioKartDiscreteEnv(character, course='LuigiRaceway')` (the upstream 12-action discrete controller for Luigi Raceway).
+- Observation: live emulator screen pixels (the adapter exposes an RGB PNG and clips the frame to the top 240 rows; native default observation is [640, 480, 3]).
+- Actions: native discrete 12 controller states (NO_OP, STRAIGHT, BRAKE, BACK_UP, SOFT_LEFT, LEFT, HARD_LEFT, EXTREME_LEFT, SOFT_RIGHT, RIGHT, HARD_RIGHT, EXTREME_RIGHT), mapping to joystick X/Y and the A/B buttons.
+- Step: one `env.step()` = one emulator frame; the exam table's game-time limits 120 / 300 / 180 s are frozen as native frame budgets at 60 fps (7200 / 18000 / 10800 frames; FPS must be measured on the real emulator).
+- Mode: the native `MarioKartEnv._navigate_menu()` always starts a Time Trial; the instance freezes `race_mode = time_trial`.
+- Lap signal: the native `_get_lap()` HUD pixel colour check; race end: the native `_evaluate_end_state()`.
+- Budget: native frame budgets 7200 / 18000 / 10800; one episode per instance, reset budget 0.
+- Scoring: `completion_score` 100/0; the native reward is recorded, not used as score.
+- Network: agent allowlist (model API and package registries only).
+
+## Tasks
+| Task | Family | Env id | Native budget |
+|---|---|---|---|
+| `mk64-luigi-lap1-i01-standard` | `luigi-lap1` | `MK64-Luigi-Lap1` | 7200 frames |
+| `mk64-luigi-3laps-i02-standard` | `luigi-3laps` | `MK64-Luigi-3Laps` | 18000 frames |
+| `mk64-luigi-target-i03-standard` | `luigi-target` | `MK64-Luigi-Target` | 10800 frames |
+
+## Interface audit / calibration TODO
+- `initial_state_sha256` is a calibration placeholder and the simulator fails closed on the fingerprint pin until recalibrated against a real emulator and ROM.
+- The Mario Kart 64 ROM is not redistributed. The sim image needs a working `mupen64plus` + X display (`xvfb`) and the user's own ROM at `/srv/gym-mupen64plus/ROMs/marioKart.n64` (or the configured `ROM_NAME`); without it the emulator fails at init (environment fault).
+- The Dockerfile's `apt-get` package names for mupen64plus and the display have not been built locally (no emulator/ROM on the development host); verify before use.
+- Emulator FPS (60) and the target time of the target exam (placeholder 150 s) must be calibrated on the real game.
+- The discrete controller only has the upstream Luigi Raceway variant; do not reuse it on other courses without checking upstream.
+- `oracle = none`: no reference solution is shipped and no Harbor oracle or coding-agent trial has been run yet.

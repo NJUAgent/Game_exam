@@ -1,0 +1,6 @@
+{
+  "upstream": "https://github.com/bzier/gym-mupen64plus",
+  "commit": "61228ff1d028f0eaf7215bd4446aee6ff7883951",
+  "license": "MIT",
+  "notes": "The adapter wraps the pinned gym-mupen64plus MarioKart64 environment only. The Mario Kart 64 ROM and the emulator plugins are not redistributed: deployment requires a legally obtained ROM (upstream README's MD5 e19398a0fd1cc12df64fca7fbcaa82cc) and a working mupen64plus + display (see game_first_exam/tasks/mk64/README.md)."
+}

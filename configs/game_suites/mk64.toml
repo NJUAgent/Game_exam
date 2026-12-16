@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.1.0"
+tier = "smoke"
+name = "games-mk64-native-smoke-v0.1.0"
+files_images = ["connection-files", "game-files", "mk64-files"]
+
+[[tasks]]
+name = "mk64-luigi-lap1-i01-standard"
+benchmark = "mk64"
+family = "luigi-lap1"
+
+[[tasks]]
+name = "mk64-luigi-3laps-i02-standard"
+benchmark = "mk64"
+family = "luigi-3laps"
+
+[[tasks]]
+name = "mk64-luigi-target-i03-standard"
+benchmark = "mk64"
+family = "luigi-target"

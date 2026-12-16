@@ -1,0 +1,17 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "mk64-luigi-lap1-i01-standard"
+source_task = "MK64-Luigi-Lap1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mk64-luigi-3laps-i02-standard"
+source_task = "MK64-Luigi-3Laps"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mk64-luigi-target-i03-standard"
+source_task = "MK64-Luigi-Target"
+protocol = "game-standard/2.2"
