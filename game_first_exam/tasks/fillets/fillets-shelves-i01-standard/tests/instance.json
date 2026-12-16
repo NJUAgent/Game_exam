@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "fillets",
+  "env_id": "fillets-shelves",
+  "family": "shelves",
+  "seed": 42,
+  "max_steps": 83,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "fraction_escaped",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "0156d98f93629bb30a991a2c95d4967d11c3d6a6bb319994e63f451a7dbf3424"
+}

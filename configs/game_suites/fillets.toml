@@ -1,0 +1,35 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-fillets-v1.0.0"
+files_images = ["connection-files", "game-files", "fillets-files"]
+
+[[tasks]]
+name = "fillets-harbor-i01-standard"
+benchmark = "fillets"
+family = "harbor"
+
+[[tasks]]
+name = "fillets-channel-i01-standard"
+benchmark = "fillets"
+family = "channel"
+
+[[tasks]]
+name = "fillets-ballast-i01-standard"
+benchmark = "fillets"
+family = "ballast"
+
+[[tasks]]
+name = "fillets-shelves-i01-standard"
+benchmark = "fillets"
+family = "shelves"
+
+[[tasks]]
+name = "fillets-switchback-i01-standard"
+benchmark = "fillets"
+family = "switchback"
+
+[[tasks]]
+name = "fillets-narrows-i01-standard"
+benchmark = "fillets"
+family = "narrows"

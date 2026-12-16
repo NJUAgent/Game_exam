@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "fillets",
+  "env_id": "fillets-ballast",
+  "family": "ballast",
+  "seed": 42,
+  "max_steps": 65,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "fraction_escaped",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "cf68f9d1d59f5dc24321df662ea675c047a7fe101a31a7a8455f6c5597b1ffaf"
+}
