@@ -1,6 +1,7 @@
 """Run all oracle matches and one losing control without calling a model."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -47,7 +48,8 @@ def main():
     suite, plans = load_suite("curling")
 
     def run(label, args, expected, score):
-        subprocess.run(["harbor", "run", *args, "-c", "configs/harbor/oracle.json",
+        concurrency = int(os.environ.get("GAME_ORACLE_WORKERS", "1"))
+        subprocess.run(["harbor", "run", *args, "--n-concurrent", str(concurrency), "-c", "configs/harbor/oracle.json",
                         "--plugin", "game_harbor:GameRecords", "--jobs-dir", str(batch),
                         "--job-name", label, "-y"], cwd=ROOT, check=True)
         verify(batch / label, expected, score)
