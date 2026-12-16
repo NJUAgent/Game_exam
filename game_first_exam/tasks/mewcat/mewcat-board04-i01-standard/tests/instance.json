@@ -12,7 +12,7 @@
   "env_id": "mewcat-board04",
   "family": "board04",
   "seed": 42,
-  "max_steps": 25,
+  "max_steps": 138,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "9b52886b87d31df2e71826b3e5b255b796e414154b71f84ff69eb832a8fd2cba"
+  "initial_state_sha256": "35d14a02573aef1c626e70a5e9e5c3b1607deb94310f92e780ade7d0d7e2d614"
 }

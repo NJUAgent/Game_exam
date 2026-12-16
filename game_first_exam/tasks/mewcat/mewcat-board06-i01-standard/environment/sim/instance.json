@@ -12,7 +12,7 @@
   "env_id": "mewcat-board06",
   "family": "board06",
   "seed": 42,
-  "max_steps": 18,
+  "max_steps": 13,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",

@@ -81,6 +81,21 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(game.observe()["body"], body)
         self.assertEqual(game.metrics()["decisions"], 1)
 
+    def test_board_transition_spends_only_the_move_to_the_exit(self):
+        task = TASKS / "mewcat-board02-i01-standard"
+        game = Adapter(load(task))
+        self.addCleanup(game.close)
+        route = json.loads((task / "solution/route.json").read_text())
+        for index, action in enumerate(route, 1):
+            result = game.step(action)
+            if game.observe()["cleared"]:
+                self.assertFalse(result.terminated)
+                self.assertEqual(game.observe()["level"], 5)
+                self.assertEqual(game.metrics()["decisions"], index)
+                self.assertFalse(game.success())
+                return
+        self.fail("No board transition")
+
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
         with tempfile.TemporaryDirectory() as directory:

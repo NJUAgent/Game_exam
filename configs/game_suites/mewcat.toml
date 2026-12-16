@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "1.0.0"
+version = "2.0.0"
 tier = "development"
-name = "games-mewcat-v1.0.0"
+name = "games-mewcat-v2.0.0"
 files_images = ["connection-files", "game-files", "mewcat-files"]
 
 [[tasks]]

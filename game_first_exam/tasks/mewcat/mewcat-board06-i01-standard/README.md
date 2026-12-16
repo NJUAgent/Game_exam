@@ -8,14 +8,14 @@
 | Simulator / robot | `mewcat` / `game-agent` |
 | Family / instance | `board06` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 155 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 135 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
 Clear level 6.
 
 ## Difficulty
-The decision budget is 18.
+The decision budget is 13.
 
 ## Reference solution
 The oracle replays a route through the public client.

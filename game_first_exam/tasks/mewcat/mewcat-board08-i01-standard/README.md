@@ -8,14 +8,14 @@
 | Simulator / robot | `mewcat` / `game-agent` |
 | Family / instance | `board08` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 105 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 75 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Clear level 8.
+Clear levels 8, 3, 7, 4 in order with one shared move budget.
 
 ## Difficulty
-The decision budget is 19.
+The decision budget is 76.
 
 ## Reference solution
 The oracle replays a route through the public client.

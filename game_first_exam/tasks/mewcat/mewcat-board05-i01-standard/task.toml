@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/mewcat-board05-i01-standard"
-description = "Clear level 5."
+description = "Clear levels 5, 7, 4 in order with one shared move budget."
 keywords = ["game", "mewcat", "puzzle", "standard-mode"]
 
 [metadata]
@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 115.0
+timeout_sec = 85.0
 network_mode = "public"
 
 [environment]
