@@ -28,3 +28,13 @@ Source: `https://github.com/sbl1996/ygo-agent` at commit `dbf5142d49aab2e6beb415
 - The RL-challenge opponent inference path is a TODO and fails closed: ship the pinned ygoai checkpoint and the inference code, then calibrate.
 - The observation-field description / reward convention must be verified against a real build.
 - `oracle = none`: no reference solution is shipped and no Harbor oracle or coding-agent trial has been run yet.
+
+## Demo
+
+Per-exam interface demos (committed; one per exam):
+
+- [YGOEnv-BlueEyes](demo-blue-eyes.md) — Win a Yu-Gi-Oh! duel with the Blue-Eyes deck against a random-policy opponent (YGOEnv).
+- [YGOEnv-MirrorMatch](demo-mirror-match.md) — Win a mirror match with the Blue-Eyes deck against the frozen rule-based opponent (YGOEnv).
+- [YGOEnv-RLChallenge](demo-rl-challenge.md) — Win a Yu-Gi-Oh! duel with the Blue-Eyes deck against a frozen pretrained RL opponent (YGOEnv).
+
+Each demo shows the upstream native example for that exam, the this-repo client call sequence, the expected observation shape and the frozen instance parameters. The real-recorded demos so far are the FootsiesGym ones (see `output/footsies-replays/`); the other benchmarks need their native runtime calibrated first (see the Calibration TODO above).
