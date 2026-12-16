@@ -3,7 +3,8 @@
   "commit": "8d7e317e3bdced94ac95f169895a9b0f9bb18494",
   "dependency": {
     "repo": "https://github.com/manny405/sapai",
-    "commit": "3850d25b1646aa9f8696306c6b8df2a2f7b6aecd"
+    "commit": "e4c2496ded1f4f79cba1de9d10f2e7aaea11829a",
+    "note": "Pinned to the last sapai commit with Shop.shop_slots (sapai-gym expects it; newer sapai renamed it to slots)."
   },
   "license": "MIT",
   "notes": "The adapter wraps the pinned sapai-gym environment and its sapai dependency only. No game assets are redistributed: the packages are installed from their pinned git commits inside the sim image."

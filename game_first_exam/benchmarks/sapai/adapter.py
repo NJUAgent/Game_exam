@@ -18,7 +18,7 @@ import numpy as np
 from contracts import Capabilities, Transition
 from encoding import state_hash
 
-SAPAI_COMMIT = '3850d25b1646aa9f8696306c6b8df2a2f7b6aecd'
+SAPAI_COMMIT = 'e4c2496ded1f4f79cba1de9d10f2e7aaea11829a'
 SAPAI_GYM_COMMIT = '8d7e317e3bdced94ac95f169895a9b0f9bb18494'
 FAMILY_TARGETS = {'team-building': 1, 'arena-5wins': 5, 'arena-10wins': 10}
 

@@ -18,11 +18,11 @@
   "opponent_seed": 1,
   "target_wins": 5,
   "engine_versions": {
-    "gym": "0.21.0",
+    "gym": "0.26.2",
     "numpy": "1.26.4"
   },
-  "engine_commit": "3850d25b1646aa9f8696306c6b8df2a2f7b6aecd",
-  "initial_state_sha256": "ea6d75ba50d8ed93cd9fcdae5bb819ca2c5bac7f918701e05b12b1caf023d245",
+  "engine_commit": "e4c2496ded1f4f79cba1de9d10f2e7aaea11829a",
+  "initial_state_sha256": "8496454853c01b1898e9e44437b5ed2ef3a1c38712dbfb52eae4eb7f79b88cbd",
   "observation_profile": "state-json-v1",
   "metric_spec": {
     "primary": "completion_score",

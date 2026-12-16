@@ -15,8 +15,8 @@ TASKS = {
     'arena-5wins': (500, 5, 'biggest_numbers_horizontal'),
     'arena-10wins': (1000, 10, 'biggest_numbers_horizontal'),
 }
-ENGINE_VERSIONS = {'gym': '0.21.0', 'numpy': '1.26.4'}
-ENGINE_COMMIT = '3850d25b1646aa9f8696306c6b8df2a2f7b6aecd'
+ENGINE_VERSIONS = {'gym': '0.26.2', 'numpy': '1.26.4'}
+ENGINE_COMMIT = 'e4c2496ded1f4f79cba1de9d10f2e7aaea11829a'
 
 
 def validate(value):

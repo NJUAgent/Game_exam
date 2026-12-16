@@ -51,4 +51,10 @@ Instance fields (frozen): `{"env_id": "SAPAI-TeamBuilding", "family": "team-buil
 
 ## Demo status
 
-The native runtime for this exam is not calibrated on this development host (Installs from pinned git commits (not on PyPI); gym==0.21.0 compatibility on Python 3.12 must be verified.) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO.
+Recorded with the repo adapter on `sapai-gym` + `sapai@e4c2496d` in a local Linux container, upstream `biggest_numbers_horizontal_scaling_agent` as p1 vs the exam's frozen opponent: **5 steps**, success=1, wins=1, lives=10, turn=2, native_done=False (run took 0.01 s).
+
+First recorded frame: step 1, action `2`, wins=0, lives=10, turn=1, gold=7, team=['pet-otter', None, None, None, None].
+
+Last recorded frame: step 5, action `0`, wins=1, lives=10, turn=2, gold=10, team=['pet-otter', 'pet-fish', None, None, None].
+
+The full trajectory JSON and a per-exam HTML replay live in the local `output/sapai-replays/` directory (untracked, like the VGC/Pyleste demos).

@@ -1,6 +1,6 @@
 # SAPAI Gym
 
-Source: `https://github.com/alexdriedger/sapai-gym` at commit `8d7e317e3bdced94ac95f169895a9b0f9bb18494` (unmodified; MIT) with its dependency `https://github.com/manny405/sapai` at commit `3850d25b1646aa9f8696306c6b8df2a2f7b6aecd`.
+Source: `https://github.com/alexdriedger/sapai-gym` at commit `8d7e317e3bdced94ac95f169895a9b0f9bb18494` (unmodified; MIT) with its dependency `https://github.com/manny405/sapai` at commit `e4c2496ded1f4f79cba1de9d10f2e7aaea11829a`.
 
 ## Native settings
 - Engine: `SuperAutoPetsEnv(opponent_generator, valid_actions_only=False)` from `sapai_gym` (old gym API: `reset()` returns the encoded state, `step()` returns 4 values).
@@ -20,10 +20,10 @@ Source: `https://github.com/alexdriedger/sapai-gym` at commit `8d7e317e3bdced94a
 | `sapai-arena-10wins-i03-standard` | `arena-10wins` | `SAPAI-Arena10Wins` | 1000 actions |
 
 ## Interface audit / calibration TODO
-- `initial_state_sha256` is a calibration placeholder and the simulator fails closed on the fingerprint pin until recalibrated against a real sapai-gym installation.
-- `sapai-gym` and `sapai` are not on PyPI: the sim image installs them from their pinned git commits. The `gym==0.21.0` requirement may need a compatibility pin/verification on Python 3.12.
-- The seeded opponent generation (random/biggest_numbers_horizontal) is our determinism wrapper: the upstream generators use Python/numpy global random; verify the frozen seeds reproduce the same line-up/pool on the real stack.
-- The JSON player snapshot attributes (team/shop/status) must be verified against the pinned sapai build.
+- `initial_state_sha256` is calibrated from a real `sapai-gym` + `sapai@e4c2496d` run (deterministic; the pin fails closed on a different stack).
+- `sapai-gym` and `sapai` are not on PyPI: the sim image installs them from their pinned git commits. `sapai@e4c2496d` is the last sapai with the `Shop.shop_slots` API that sapai-gym expects; `gym==0.26.2` and `scikit-learn==1.3.2` are the Python 3.12 compatible pins (the upstream `gym~=0.21.0`/`scikit-learn==1.2.2` pins do not build on 3.12). Verified in a real local run (see the per-exam demos).
+- The seeded opponent generation (random/biggest_numbers_horizontal) is our determinism wrapper: the upstream generators use Python/numpy global random; a local rerun reproduced the same fingerprints and outcomes (verified), but the full sim/verifier trial path has not been run yet.
+- The JSON player snapshot attributes (team/shop/status) were exercised against the pinned sapai build in the local demo run.
 - `oracle = none`: no reference solution is shipped and no Harbor oracle or coding-agent trial has been run yet.
 
 ## Demo
