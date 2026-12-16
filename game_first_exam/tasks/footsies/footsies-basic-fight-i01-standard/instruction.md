@@ -37,7 +37,7 @@ if not obs["done"]:
 ```
 
 ### Observations
-`observation` holds `state`, `legal_actions`, `agent` (`p1`) and `opponent` (the frozen opponent policy name). `state` is the native per-agent observation split into named JSON fields: `common_state`, `frame_count`, `player_position_x`, `velocity_x`, `vital_health`, `guard_health`, `current_action_id` and related action/hit-stun fields, plus the matching `opponent_*` fields (both characters' public state), and `t` (the step counter).
+`observation` holds `state`, `legal_actions`, `agent` (`p1`) and `opponent` (the frozen opponent policy name). `state` is the native per-agent info dictionary of both fighters as JSON: `p1_position_x`, `p2_position_x`, `p1_velocity_x`, `p2_velocity_x`, `p1_vital_health`, `p2_vital_health`, `p1_guard_health`, `p2_guard_health`, `p1_current_action_id`, `p2_current_action_id` and the related action-frame, hit-stun, facing and special-charge fields, plus `round_states`, `frame_counts`, `dones`, `rewards` and `t` (the step counter).
 
 ### Actions and feedback
 Each `step()` applies one of the 6 discrete actions and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted steps; the native budget ends the episode at 3600. `done` becomes true when the native round ends or the budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.

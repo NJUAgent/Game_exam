@@ -24,7 +24,7 @@
     "numpy": "1.26.4"
   },
   "engine_commit": "f0c36a81686b409a427e05ced0098ed5c65b78ad",
-  "initial_state_sha256": "446cefe3986246d27d79c2bbdb846aecddaf90d36a9675f56f296e72e78b25d3",
+  "initial_state_sha256": "66172a7042ef6a6fde08e55dc16e8ec79015d5d66b55eb9c3c3370bf3fd07702",
   "observation_profile": "state-json-v1",
   "metric_spec": {
     "primary": "completion_score",
