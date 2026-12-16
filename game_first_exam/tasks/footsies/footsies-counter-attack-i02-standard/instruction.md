@@ -1,0 +1,56 @@
+# FootsiesGym · Footsies-CounterAttack
+
+You control seat p1 in a Footsies duel on the native footsies-gym C backend. seat p2 is driven by the frozen defensive/counter rule policy.
+
+**Task.** Win a Footsies duel against the frozen counter-rule opponent: seat p2 attacks in range, advances at mid range and otherwise waits. The duel ends when the native round ends (KO) or the native step budget is exhausted.
+
+## Rules
+- **Drive the duel with a program.** Use the Python client to read the structured state observation and submit one of the 6 discrete actions per step. Your program may run many steps in one execution.
+- **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
+- **One action = one native step.** Each accepted action advances the native duel one step (the native frame skip and action delay apply inside a step). The native step budget is 3600 steps. The episode ends early when the native round ends (success or loss) or the budget is exhausted (failure).
+- The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
+- **Nothing is put into your context automatically.** Observations come back as a JSON dictionary in Python. What you print, inspect and store is your code's decision.
+
+## Scoring
+You earn **100 points** if you win the duel (your total duel reward is higher than the opponent's at the native ending). A loss, a draw or a step-budget timeout earns **0 points**.
+
+## Client (`/app/game_client.py`)
+```python
+from game_client import GameClient
+
+game = GameClient()
+spec = game.spec()                            # interface settings
+print(spec["action_schema"]["enum"])          # the 6 discrete action names
+print(spec["reset_budget"])                   # 0: no resets
+
+obs = game.observe()                          # current snapshot without spending a step
+print(obs["step"], obs["done"])               # accepted steps so far and whether the duel ended
+if not obs["done"]:
+    data = obs["observation"]                 # structured fight state as JSON
+    print(data["legal_actions"])              # the 6 action names
+    print(data["state"]["player_position_x"], data["state"]["opponent_player_position_x"])
+
+# Replace "forward" with an action chosen from the observation.
+# if not obs["done"]:
+#     obs = game.step("forward", expected_step=obs["step"])  # one native step
+#     print(obs["step"], obs["done"])
+```
+
+### Observations
+`observation` holds `state`, `legal_actions`, `agent` (`p1`) and `opponent` (the frozen opponent policy name). `state` is the native per-agent observation split into named JSON fields: `common_state`, `frame_count`, `player_position_x`, `velocity_x`, `vital_health`, `guard_health`, `current_action_id` and related action/hit-stun fields, plus the matching `opponent_*` fields (both characters' public state), and `t` (the step counter).
+
+### Actions and feedback
+Each `step()` applies one of the 6 discrete actions and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted steps; the native budget ends the episode at 3600. `done` becomes true when the native round ends or the budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
+
+The 6 actions: `none`, `back`, `forward`, `attack`, `back_attack`, `forward_attack`. Pass the current `step` as `expected_step`. An unknown action or stale step raises `ValueError` without executing anything; call `observe()` before choosing your next move if a response was lost. A single `observe()` costs nothing; every accepted action advances the duel.
+
+## External material
+You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
+
+## Resources
+Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
+
+## Time limit
+You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+
+This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

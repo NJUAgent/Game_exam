@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.1.0"
+tier = "smoke"
+name = "games-footsies-native-smoke-v0.1.0"
+files_images = ["connection-files", "game-files", "footsies-files"]
+
+[[tasks]]
+name = "footsies-basic-fight-i01-standard"
+benchmark = "footsies"
+family = "basic-fight"
+
+[[tasks]]
+name = "footsies-counter-attack-i02-standard"
+benchmark = "footsies"
+family = "counter-attack"
+
+[[tasks]]
+name = "footsies-competitive-fight-i03-standard"
+benchmark = "footsies"
+family = "competitive-fight"
