@@ -1,0 +1,52 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "curling-button-i01-standard"
+source_task = "Curling Simulator-button"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "curling-guard-i01-standard"
+source_task = "Curling Simulator-guard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "curling-corners-i01-standard"
+source_task = "Curling Simulator-corners"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "curling-traffic-i01-standard"
+source_task = "Curling Simulator-traffic"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "curling-removal-i01-standard"
+source_task = "Curling Simulator-removal"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "curling-angles-i01-standard"
+source_task = "Curling Simulator-angles"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "curling-freezes-i01-standard"
+source_task = "Curling Simulator-freezes"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "curling-peels-i01-standard"
+source_task = "Curling Simulator-peels"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "curling-rolls-i01-standard"
+source_task = "Curling Simulator-rolls"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "curling-final-i01-standard"
+source_task = "Curling Simulator-final"
+protocol = "game-standard/2.2"
