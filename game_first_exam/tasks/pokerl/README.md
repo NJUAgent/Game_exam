@@ -27,3 +27,13 @@ Paper: PokeRL: Reinforcement Learning for Pokemon Red (arXiv:2604.10812).
 - The rival-battle success signal (`battle_seen` and first party Pokemon alive after the battle) is a best-effort RAM reading; the native `_get_info()` exposes no battle-won flag and this must be calibrated on a real ROM.
 - The observation channel extraction (latest stacked screen channel) must be verified on the real environment.
 - `oracle = none`: no reference solution is shipped and no Harbor oracle or coding-agent trial has been run yet.
+
+## Demo
+
+Per-exam interface demos (committed; one per exam):
+
+- [PokeRL-HouseExit](demo-house-exit.md) — Exit the protagonist's house from the bedroom save state in Pokemon Red (PokeRL).
+- [PokeRL-PalletTown](demo-pallet-town.md) — Explore Pallet Town and reach the tall grass from the exploration save state in Pokemon Red (PokeRL).
+- [PokeRL-RivalBattle](demo-rival-battle.md) — Win the first rival battle from the frozen battle save state in Pokemon Red (PokeRL).
+
+Each demo shows the upstream native example for that exam, the this-repo client call sequence, the expected observation shape and the frozen instance parameters. The real-recorded demos so far are the FootsiesGym ones (see `output/footsies-replays/`); the other benchmarks need their native runtime calibrated first (see the Calibration TODO above).
