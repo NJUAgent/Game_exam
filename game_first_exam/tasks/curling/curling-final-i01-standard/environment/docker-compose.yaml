@@ -10,7 +10,7 @@ services:
     pids_limit: 128   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_observe:/run/rcb-observe:ro   # rcb-monitor
-      - rcb_observe:/run/rcb-observe:ro
+      - "${RCB_CURLING_SRC:?Set RCB_CURLING_SRC}:/opt/game:ro"
     build:
       context: sim
       dockerfile: Dockerfile
