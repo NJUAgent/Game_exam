@@ -1,0 +1,50 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-hillclimb-v1.0.0"
+files_images = ["connection-files", "game-files", "hillclimb-files"]
+
+[[tasks]]
+name = "hillclimb-meadow-i01-standard"
+benchmark = "hillclimb"
+family = "meadow"
+
+[[tasks]]
+name = "hillclimb-bank-i01-standard"
+benchmark = "hillclimb"
+family = "bank"
+
+[[tasks]]
+name = "hillclimb-saddle-i01-standard"
+benchmark = "hillclimb"
+family = "saddle"
+
+[[tasks]]
+name = "hillclimb-ravine-i01-standard"
+benchmark = "hillclimb"
+family = "ravine"
+
+[[tasks]]
+name = "hillclimb-crests-i01-standard"
+benchmark = "hillclimb"
+family = "crests"
+
+[[tasks]]
+name = "hillclimb-traverse-i01-standard"
+benchmark = "hillclimb"
+family = "traverse"
+
+[[tasks]]
+name = "hillclimb-hills-i01-standard"
+benchmark = "hillclimb"
+family = "hills"
+
+[[tasks]]
+name = "hillclimb-ridge-i01-standard"
+benchmark = "hillclimb"
+family = "ridge"
+
+[[tasks]]
+name = "hillclimb-endurance-i01-standard"
+benchmark = "hillclimb"
+family = "endurance"
