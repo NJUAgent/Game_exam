@@ -1,4 +1,4 @@
-"""Thin Mario Kart 64 adapter: gym-mupen64plus Luigi Raceway with the 12-action discrete controller.
+"""Thin Mario Kart 64 adapter: gym-mupen64plus Time Trial courses with the 12-action discrete controller.
 
 Upstream: bzier/gym-mupen64plus at the pinned commit (unmodified MarioKart64
 environments). The adapter wraps MarioKartDiscreteEnv (character and course

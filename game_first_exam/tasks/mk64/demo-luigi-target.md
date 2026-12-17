@@ -3,7 +3,7 @@
 Exam folder: `mk64-luigi-target-i03-standard` (benchmark `Mario Kart 64`).
 
 - **Task**: Finish three laps of Luigi Raceway in the native Time Trial mode within 1.25x the frozen expert reference time (the frozen target time is 150 s in this instance) with a 180 s game-time budget.
-- **Controls**: You start at the frozen Luigi Raceway Time Trial start save; the target is derived from a frozen expert reference time (valid expert trajectory required; the 120 s reference is a calibration placeholder until that trajectory is recorded).
+- **Controls**: You start at the native menu-navigated Luigi Raceway Time Trial start; the target is derived from a frozen expert reference time (valid expert trajectory required; the 120 s reference is a calibration placeholder until that trajectory is recorded).
 - **Input → output**: PNG image → action enum
 - **Budget**: native 10800; agent wall-clock 600 s; one episode, reset budget 0.
 - **Scoring**: 100 if the native race finishes with all three laps completed and the recorded game time within 1.25x the frozen expert reference time; else 0.
@@ -25,7 +25,7 @@ Exam-specific native parameters: `MarioKartDiscreteEnv(character="mario", course
 
 ## What the native environment really is
 
-The real exam runs Mario Kart 64 on the mupen64plus emulator (Xvfb + OpenGL, legally obtained ROM, not shipped). The screen capture is a full 640x480 RGB emulator frame; the policy chooses one of 12 discrete controller actions per frame (joystick X/Y plus A/B combinations from `MarioKartDiscreteEnv`); rewards come from HUD-pixel checkpoint/lap tracking and the end-race pixel; laps/times are read from the game HUD; courses/characters are chosen through native menu navigation (8 characters, 16 courses, 3-lap Time Trial); reset/restart uses menu navigation and the upstream code targets the legacy gym API. The committed demo image is an authored pseudo-3D illustration with explicit SYNTHETIC DEMO watermarks, not an emulator capture, not the native screen and not usable for calibration or scoring - the ROM is not redistributed, so no real capture can be committed here.
+The real exam runs Mario Kart 64 on the mupen64plus emulator (Xvfb + OpenGL, legally obtained ROM, not shipped). The screen capture is a full 640x480 RGB emulator frame; the policy chooses one of 12 discrete controller actions per frame (joystick X/Y plus A/B combinations from `MarioKartDiscreteEnv`); rewards come from HUD-pixel checkpoint/lap tracking and the end-race pixel; laps/times are read from the game HUD; courses/characters are chosen through native menu navigation (8 characters, 16 courses, 3-lap Time Trial); reset/restart uses menu navigation and the upstream code targets the legacy gym API. The 60 Hz/control-step cadence and frame skip are uncalibrated placeholders; the synthetic HUD also draws authored annotations (speed, current action, track map) that are not part of the native game HUD. The committed demo image is an authored pseudo-3D illustration with explicit SYNTHETIC DEMO watermarks, not an emulator capture, not the native screen and not usable for calibration or scoring - the ROM is not redistributed, so no real capture can be committed here.
 
 ## This repo client demo
 

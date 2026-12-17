@@ -6,13 +6,13 @@ Source: `https://github.com/bzier/gym-mupen64plus` at commit `61228ff1d028f0eaf7
 
 | Exam | Task | Input / output | Scoring | Limit | Retry | Notes | Reviewer |
 |---|---|---|---|---|---|---|---|
-| Easy | Complete the first lap of Luigi Raceway | RGB image / controller actions | complete 100; fail 0 | 120 s game time (7200 frames), 600 s | once | fixed start save | [] |
-| Medium | Complete all three laps of Luigi Raceway | same | complete 100; fail 0 | 300 s game time (18000 frames), 600 s | once | Time Trial | [] |
-| Hard | Complete three laps of Luigi Raceway within 1.25x the expert reference time | same | complete 100; fail 0 | 180 s game time (10800 frames), 600 s | once | needs a recorded valid expert trajectory | [] |
-| Expert | Complete three laps on each of three hidden courses, each inside its own time limit, with one program | same | all three courses 100; else 0 | 300 s game time and 600 s per course (3 courses, 1800 s total) | once per course | hidden courses/time limits; frozen program; generalization | [] |
+| Easy | Complete the first lap of Luigi Raceway | RGB image / controller actions | complete 100; fail 0 | 7200 control steps (120 s at assumed 60 Hz), 600 s | once | fixed character/course, menu-navigated start | [] |
+| Medium | Complete all three laps of Luigi Raceway | same | complete 100; fail 0 | 18000 control steps (300 s at assumed 60 Hz), 600 s | once | Time Trial | [] |
+| Hard | Complete three laps of Luigi Raceway within 1.25x the expert reference time | same | complete 100; fail 0 | 10800 control steps (180 s at assumed 60 Hz), 600 s | once | needs a recorded valid expert trajectory | [] |
+| Expert | Complete three laps on each of three hidden courses, each inside its own time limit, with one program | same | all three courses 100; else 0 | 18000 control steps (300 s at assumed 60 Hz) and 600 s per course (3 courses, 1800 s total) | once per course | hidden courses/time limits; frozen program; generalization | [] |
 
 ## Native settings
-- Engine: `MarioKartDiscreteEnv(character='mario', course=...)` (gym-mupen64plus, mupen64plus + Xvfb), 12 discrete controller actions; one action = one native emulator frame.
+- Engine: `MarioKartDiscreteEnv(character='mario', course=...)` (gym-mupen64plus, mupen64plus + Xvfb), 12 discrete controller actions; one action = one native controller-server step returning the next emulator screen (upstream frame skip / 60 Hz cadence uncalibrated, see Calibration TODO).
 - Observation: the full native 640x480 RGB emulator frame as PNG (`image_height` 480, `image_width` 640); the HUD shows the lap counter and race timer; no state numbers are supplied beyond the frame.
 - Native environment complexity: the real environment runs Mario Kart 64 on the mupen64plus emulator (Xvfb + OpenGL plugin) with a legally obtained ROM: 3D track/physics rendering, 3-lap Time Trial, 12 discrete controller actions (joystick X/Y plus A/B button combinations mapped from the upstream `MarioKartDiscreteEnv`), HUD-pixel checkpoint/lap progress rewards and end-race pixel detection, 8 characters and 16 courses selected through native menu navigation, and restart requires menu navigation. The repo demo images are authored pseudo-3D illustrations (watermarked SYNTHETIC DEMO), not emulator captures, because the ROM is not redistributed; they document the interface, controls and objective limits only, not native visual fidelity.
 - Courses: the upstream `MarioKartEnv` course map has 16 native courses (`_set_course` + menu navigation); the Easy/Medium/Hard exams use LuigiRaceway, the Expert exam freezes three hidden courses in the instance and runs them consecutively in one episode (fresh native env per course).
@@ -24,10 +24,10 @@ Source: `https://github.com/bzier/gym-mupen64plus` at commit `61228ff1d028f0eaf7
 ## Tasks
 | Task | Family | Env id | Total native budget |
 |---|---|---|---|
-| `mk64-luigi-lap1-i01-standard` | `luigi-lap1` | `MK64-Luigi-Lap1` | 7200 frames |
-| `mk64-luigi-3laps-i02-standard` | `luigi-3laps` | `MK64-Luigi-3Laps` | 18000 frames |
-| `mk64-luigi-target-i03-standard` | `luigi-target` | `MK64-Luigi-Target` | 10800 frames |
-| `mk64-three-courses-i04-standard` | `three-courses` | `MK64-ThreeCourses` | 54000 frames |
+| `mk64-luigi-lap1-i01-standard` | `luigi-lap1` | `MK64-Luigi-Lap1` | 7200 control steps |
+| `mk64-luigi-3laps-i02-standard` | `luigi-3laps` | `MK64-Luigi-3Laps` | 18000 control steps |
+| `mk64-luigi-target-i03-standard` | `luigi-target` | `MK64-Luigi-Target` | 10800 control steps |
+| `mk64-three-courses-i04-standard` | `three-courses` | `MK64-ThreeCourses` | 54000 control steps |
 
 ## Interface audit / calibration TODO
 - `initial_state_sha256` is a calibration placeholder and the simulator fails closed on the fingerprint pin until recalibrated against a real emulator and ROM.

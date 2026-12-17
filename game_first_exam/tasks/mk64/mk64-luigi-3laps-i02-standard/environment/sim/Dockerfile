@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git ca-certific
     xvfb libsdl2-2.0-0 libgl1 libglib2.0-0 \
     mupen64plus-ui-console mupen64plus-audio-all mupen64plus-input-all mupen64plus-rsp-all mupen64plus-video-all libmupen64plus2 \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/mll-lab-nu/efe:mk64-files-0.1.0@sha256:c175021b231e763ebd6d3ce1bae7e62a44a4c30d786f0e8202bee489cf52d2dc /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:mk64-files-0.1.0@sha256:8f5582243a45f7f90ba39023af4402469550950ea2f7f87066d68133ae4fd096 /requirements.txt /srv/requirements.txt
 RUN pip install --no-cache-dir -r /srv/requirements.txt
 RUN git clone https://github.com/bzier/gym-mupen64plus /srv/gym-mupen64plus \
     && git -C /srv/gym-mupen64plus checkout 61228ff1d028f0eaf7215bd4446aee6ff7883951 \
@@ -15,8 +15,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:mk64-files-0.1.0@sha256:c175021b231e763ebd6d3ce1bae7e62a44a4c30d786f0e8202bee489cf52d2dc /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:mk64-files-0.1.0@sha256:c175021b231e763ebd6d3ce1bae7e62a44a4c30d786f0e8202bee489cf52d2dc /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:mk64-files-0.1.0@sha256:8f5582243a45f7f90ba39023af4402469550950ea2f7f87066d68133ae4fd096 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:mk64-files-0.1.0@sha256:8f5582243a45f7f90ba39023af4402469550950ea2f7f87066d68133ae4fd096 /instance_schema.py /srv/instance_schema.py
 COPY instance.json /srv/instance.json
 ENV MK64_DIR=/srv/gym-mupen64plus
 WORKDIR /srv

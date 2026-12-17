@@ -12,7 +12,7 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Complete all three laps of Luigi Raceway in the native Time Trial mode from the frozen start within the 300 s of game time (18000 native frames) budget.
+Complete all three laps of Luigi Raceway in the native Time Trial mode from the native menu-navigated race start within the 18000-control-step budget (300 s at the assumed 60 Hz cadence; calibration TODO).
 
 ## Difficulty
 Medium Mario Kart 64 exam: finish the full three-lap Luigi Raceway Time Trial with the 12-action controller.

@@ -12,7 +12,7 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Complete the first lap of Luigi Raceway in the native Time Trial mode from the frozen start. The episode ends when the lap counter reaches lap 2 or the 120 s of game time (7200 native frames) budget is exhausted.
+Complete the first lap of Luigi Raceway in the native Time Trial mode from the native menu-navigated race start. The episode ends when the lap counter reaches lap 2 or the 7200-control-step budget (120 s at the assumed 60 Hz cadence; calibration TODO) is exhausted.
 
 ## Difficulty
 Easy Mario Kart 64 exam: complete the first lap of Luigi Raceway in Time Trial from the frozen start with the 12-action controller.
