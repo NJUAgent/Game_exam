@@ -28,13 +28,13 @@ def validate_metrics(final, instance):
             raise ValueError('invalid YGOEnv duel counter: ' + name)
     duels = int(instance.get('duels_total') or 1)
     required = int(instance.get('duels_required') or 1)
-    if metrics['duels_total'] != duels or metrics['duels_played'] != duels:
+    if metrics['duels_total'] != duels or not 0 <= metrics['duels_played'] <= duels:
         raise ValueError('YGOEnv duel count disagrees with the instance')
     if metrics['duels_required'] != required:
         raise ValueError('inconsistent YGOEnv duel requirement')
     if not 0 <= metrics['duels_won'] <= metrics['duels_played']:
         raise ValueError('invalid YGOEnv duel wins')
-    expected_success = int(metrics['duels_won'] >= required)
+    expected_success = int(metrics['duels_played'] == duels and metrics['duels_won'] >= required)
     if success != expected_success:
         raise ValueError('YGOEnv success disagrees with the duel results')
     if type(metrics.get('native_done')) is not bool:
