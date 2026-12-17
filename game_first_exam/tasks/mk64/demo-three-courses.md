@@ -48,7 +48,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"character": "mario", "course": null, "courses": ["MooMooFarm", "KoopaTroopaBeach", "RoyalRaceway"], "env_id": "MK64-ThreeCourses", "expert_reference_time_s": null, "family": "three-courses", "native_max_steps": 54000, "observation_profile": "image-v1", "race_mode": "time_trial", "target_time_s": null, "targets": [180.0, 200.0, 220.0]}`
+Instance fields (frozen): `{"character": "mario", "course": null, "courses": "<hidden test data>", "env_id": "MK64-ThreeCourses", "expert_reference_time_s": null, "family": "three-courses", "native_max_steps": 54000, "observation_profile": "image-v1", "race_mode": "time_trial", "target_time_s": null, "targets": "<hidden test data>"}`
 
 ## Demo status
 
