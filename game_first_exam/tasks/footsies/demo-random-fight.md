@@ -13,10 +13,11 @@ Exam folder: `footsies-random-fight-i01-standard` (benchmark `FootsiesGym`).
 ```python
 import footsiesgym
 
-env = footsiesgym.make(backend="c", device="cpu", headless=True, max_t=3600,
-                       frame_skip=4, action_delay=8, use_special_charge_action=False)
+env = footsiesgym.make(backend="c", device="cpu", headless=True, max_t=4000,
+                       frame_skip=4, action_delay=8, use_special_charge_action=False,
+                       return_fight_state_in_infos=True)
 obs, infos = env.reset()
-print(obs["p1"].shape)                       # per-agent structured features
+print(obs["p1"].shape, sorted(infos["p1"].keys()))   # native per-agent fight state
 obs, rewards, terminateds, truncateds, infos = env.step({"p1": 2, "p2": 3})
 ```
 
@@ -42,12 +43,21 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 
 ```json
 {
-  "state": {"common_state": 1.0, "frame_count": 0.0, "player_position_x": 0.0, "velocity_x": 0.0,
-            "vital_health": 100.0, "guard_health": [0, 0, 0, 0], "is_dead": 0.0,
-            "player_position_x": 0.0, "opponent_player_position_x": 0.0, ...},
+  "state": {
+    "p1_position_x": 0.0, "p2_position_x": 0.0,
+    "p1_velocity_x": 0.0, "p2_velocity_x": 0.0,
+    "p1_vital_health": 1.0, "p2_vital_health": 1.0,
+    "p1_guard_health": 3, "p2_guard_health": 3,
+    "p1_current_action_id": 0, "p2_current_action_id": 0,
+    "t": 0, "...": "native fight-state fields + round/frame/done/reward lists"
+  },
   "legal_actions": ["none", "back", "forward", "attack", "back_attack", "forward_attack"],
   "agent": "p1",
-  "opponent": "attack"
+  "opponent": "hidden",
+  "phase": 1,
+  "phases_total": 1,
+  "phase_wins": [],
+  "wins_required": 1
 }
 ```
 
