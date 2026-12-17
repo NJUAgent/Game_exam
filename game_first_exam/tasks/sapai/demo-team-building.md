@@ -42,8 +42,18 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 
 ```json
 {
-  "state": {"gold": 10, "wins": 0, "lives": 5, "turn": 1, "team": [null, ...], "shop": [...], "target_wins": 1, "steps_left": 100},
-  "legal_actions": [0, 1, 12]
+  "state": {
+    "gold": 10, "wins": 0, "lives": 10, "turn": 1,
+    "losses": 0, "max_losses": null,
+    "team": [{"name": "pet-cricket", "attack": 3.0, "health": 1.0, "status": "none"}, null, null, null, null],
+    "shop": [{"slot_type": "pet", "name": "pet-cricket", "cost": 3}],
+    "target_wins": 10, "steps_left": 1000
+  },
+  "legal_actions": [0, 1, 2, 3, 62],
+  "run": 1,
+  "runs_total": 1,
+  "runs_required_success": 1,
+  "completed_runs": []
 }
 ```
 
