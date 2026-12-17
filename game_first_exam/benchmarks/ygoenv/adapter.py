@@ -511,7 +511,7 @@ class Adapter:
     def spec(self):
         return {'adapter_version': '1.0.0',
                 'capabilities': Capabilities(images=False, action_mode='text', native_truncation=True).to_dict(),
-                'action_schema': {'type': 'string', 'max_length': 4},
+                'action_schema': {'type': 'string', 'pattern': r'^[0-9]+$', 'max_length': 4},
                 'observation': 'Native ygoenv observation dictionary (cards_/global_/actions_/h_actions_/mask_) as JSON plus the legal option indices and duel progress.'}
 
     def _to_play(self):
