@@ -56,7 +56,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "duel_decks": null, "duel_seeds": [11, 22, 33, 44, 55], "duels_required": 3, "duels_total": 5, "env_id": "YGOEnv-RLBestOf5", "family": "rl-best-of-5", "max_options": 24, "n_history_actions": 32, "native_env_id": "YGOPro-v1", "native_max_steps": 10000, "observation_profile": "state-json-v1", "opponent": "pretrained", "opponent_checkpoint": "/srv/ygo-agent/checkpoints/0546_22750M.flax_model", "phase_max_steps": 2000, "play_mode": "self"}`
+Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "duel_decks": null, "duel_seeds": "<hidden test data>", "duels_required": 3, "duels_total": 5, "env_id": "YGOEnv-RLBestOf5", "family": "rl-best-of-5", "max_options": 24, "n_history_actions": 32, "native_env_id": "YGOPro-v1", "native_max_steps": 10000, "observation_profile": "state-json-v1", "opponent": "pretrained", "opponent_checkpoint": "/srv/ygo-agent/checkpoints/0546_22750M.flax_model", "phase_max_steps": 2000, "play_mode": "self"}`
 
 ## Demo status
 

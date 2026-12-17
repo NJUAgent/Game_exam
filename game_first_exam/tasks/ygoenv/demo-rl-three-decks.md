@@ -56,7 +56,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "duel_decks": ["Hero", "SkyStrikerAce", "Eld"], "duel_seeds": [7, 19, 31], "duels_required": 3, "duels_total": 3, "env_id": "YGOEnv-RLThreeDecks", "family": "rl-three-decks", "max_options": 24, "n_history_actions": 32, "native_env_id": "YGOPro-v1", "native_max_steps": 6000, "observation_profile": "state-json-v1", "opponent": "pretrained", "opponent_checkpoint": "/srv/ygo-agent/checkpoints/0546_22750M.flax_model", "phase_max_steps": 2000, "play_mode": "self"}`
+Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "duel_decks": "<hidden test data>", "duel_seeds": "<hidden test data>", "duels_required": 3, "duels_total": 3, "env_id": "YGOEnv-RLThreeDecks", "family": "rl-three-decks", "max_options": 24, "n_history_actions": 32, "native_env_id": "YGOPro-v1", "native_max_steps": 6000, "observation_profile": "state-json-v1", "opponent": "pretrained", "opponent_checkpoint": "/srv/ygo-agent/checkpoints/0546_22750M.flax_model", "phase_max_steps": 2000, "play_mode": "self"}`
 
 ## Demo status
 
