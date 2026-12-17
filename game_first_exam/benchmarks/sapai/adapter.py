@@ -4,6 +4,9 @@ Upstream: alexdriedger/sapai-gym at the pinned commit plus manny405/sapai
 (unmodified). The adapter wraps SuperAutoPetsEnv with a frozen, seeded
 opponent generator and exposes the live player/shop state as JSON plus the
 legal action indices; actions are a legal integer action index.
+The live audit frame draws both the agent's own team and the upcoming opponent
+team from the simulator's generated opponent list; the opponent team is display-only
+and is never part of the agent observation.
 The frozen initial_state_sha256 is a calibration placeholder: it is guaranteed to
 mismatch the live fingerprint until the instance is recalibrated against a real
 sapai/sapai-gym installation (fail closed, see the benchmark README).
@@ -180,8 +183,40 @@ def sword(dr, cx, cy, r):
                 (cx - r * 0.45, cy - r * 0.2)], fill=(255, 235, 200), outline=DARK)
 
 
+def _team_panel(dr, title, team, y0, outline=(215, 205, 185), title_color=(110, 95, 70)):
+    dr.rounded_rectangle([20, y0, 780, y0 + 220], radius=16, fill=CREAM, outline=(220, 205, 175), width=2)
+    txt(dr, (34, y0 + 8), title, 16, title_color)
+    team = team or []
+    for i in range(5):
+        cx0 = 34 + i * 148
+        top = y0 + 32
+        dr.rounded_rectangle([cx0, top, cx0 + 136, top + 180], radius=14, fill=CARD, outline=outline, width=2)
+        x = cx0 + 68
+        txt(dr, (cx0 + 8, top + 6), f"#{i + 1}", 11, (190, 180, 160))
+        pet = team[i] if i < len(team) else None
+        if pet:
+            name = pet.get('name') if isinstance(pet, dict) else str(pet)
+            draw_pet(dr, x, top + 52, 30, name)
+            txt(dr, (x, top + 96), pet_short(name)[:11], 15, DARK, anchor='mm')
+            atk = pet.get('attack') if isinstance(pet, dict) else None
+            hp = pet.get('health') if isinstance(pet, dict) else None
+            if atk is not None:
+                dr.rounded_rectangle([cx0 + 10, top + 116, cx0 + 60, top + 150], radius=10, fill=(255, 236, 210), outline=ORANGE, width=2)
+                sword(dr, cx0 + 26, top + 133, 11)
+                txt(dr, (cx0 + 40, top + 132), f"{int(atk)}", 17, (170, 80, 20), anchor='lm')
+            if hp is not None:
+                dr.rounded_rectangle([cx0 + 74, top + 116, cx0 + 126, top + 150], radius=10, fill=(255, 226, 228), outline=RED, width=2)
+                heart(dr, cx0 + 82, top + 124, 20)
+                txt(dr, (cx0 + 106, top + 132), f"{int(hp)}", 17, (160, 40, 50), anchor='lm')
+            status = pet.get('status') if isinstance(pet, dict) else None
+            if status in ('poison', 'weak', 'freeze', 'faint', 'stunned'):
+                txt(dr, (x, top + 162), str(status).upper(), 11, (150, 90, 160), anchor='mm')
+        else:
+            txt(dr, (x, top + 82), 'empty', 15, (200, 192, 175), anchor='mm')
+
+
 def render(view):
-    W, H = 800, 450
+    W, H = 800, 720
     img = Image.new('RGB', (W, H), BG)
     dr = ImageDraw.Draw(img)
     # top bar
@@ -199,65 +234,41 @@ def render(view):
     txt(dr, (stats_x + 166, 30), f"{view.get('wins', 0)}/{view.get('target_wins', 10)}", 20, (255, 255, 255))
     txt(dr, (W - 150, 12), f"TURN {view.get('turn', 0)}", 20, (255, 255, 255))
     txt(dr, (W - 150, 36), f"step {view.get('steps', 0)}", 12, (215, 235, 230))
-    # team panel
-    dr.rounded_rectangle([20, 76, W - 20, 300], radius=16, fill=CREAM, outline=(220, 205, 175), width=2)
-    txt(dr, (34, 84), 'YOUR TEAM', 16, (110, 95, 70))
-    team = view.get('team') or []
-    for i in range(5):
-        cx0 = 34 + i * 148
-        dr.rounded_rectangle([cx0, 108, cx0 + 136, 286], radius=14, fill=CARD,
-                             outline=(215, 205, 185), width=2)
-        x = cx0 + 68
-        txt(dr, (cx0 + 8, 114), f"#{i + 1}", 11, (190, 180, 160))
-        pet = team[i] if i < len(team) else None
-        if pet:
-            name = pet.get('name') if isinstance(pet, dict) else str(pet)
-            draw_pet(dr, x, 160, 30, name)
-            txt(dr, (x, 204), pet_short(name)[:11], 15, DARK, anchor='mm')
-            atk = pet.get('attack') if isinstance(pet, dict) else None
-            hp = pet.get('health') if isinstance(pet, dict) else None
-            if atk is not None:
-                dr.rounded_rectangle([cx0 + 10, 224, cx0 + 60, 258], radius=10, fill=(255, 236, 210), outline=ORANGE, width=2)
-                sword(dr, cx0 + 26, 241, 11)
-                txt(dr, (cx0 + 40, 240), f"{int(atk)}", 17, (170, 80, 20), anchor='lm')
-            if hp is not None:
-                dr.rounded_rectangle([cx0 + 74, 224, cx0 + 126, 258], radius=10, fill=(255, 226, 228), outline=RED, width=2)
-                heart(dr, cx0 + 82, 232, 20)
-                txt(dr, (cx0 + 106, 240), f"{int(hp)}", 17, (160, 40, 50), anchor='lm')
-            status = pet.get('status') if isinstance(pet, dict) else None
-            if status in ('poison', 'weak', 'freeze', 'faint', 'stunned'):
-                txt(dr, (cx0 + 68, 270), str(status).upper(), 11, (150, 90, 160), anchor='mm')
-        else:
-            txt(dr, (x, 190), 'empty', 15, (200, 192, 175), anchor='mm')
+    # both teams: display-only audit view (agent observation remains own state only)
+    _team_panel(dr, 'YOUR TEAM', view.get('team'), 74)
+    _team_panel(dr, f"ENEMY TEAM (TURN {view.get('turn', 0)})", view.get('opponent_team'), 302,
+                outline=(230, 175, 170), title_color=(135, 60, 55))
     # shop panel
     shop = view.get('shop') or []
-    dr.rounded_rectangle([20, 310, W - 20, 424], radius=16, fill=(238, 230, 212), outline=(220, 205, 175), width=2)
-    txt(dr, (34, 316), 'SHOP', 16, (110, 95, 70))
+    sy = 530
+    dr.rounded_rectangle([20, sy, W - 20, sy + 160], radius=16, fill=(238, 230, 212), outline=(220, 205, 175), width=2)
+    txt(dr, (34, sy + 6), 'SHOP', 16, (110, 95, 70))
     if shop:
         for i, slot in enumerate(shop[:7]):
             sx = 34 + i * 106
-            dr.rounded_rectangle([sx, 340, sx + 96, 416], radius=12, fill=CARD, outline=(210, 200, 180), width=2)
+            top = sy + 30
+            dr.rounded_rectangle([sx, top, sx + 96, top + 100], radius=12, fill=CARD, outline=(210, 200, 180), width=2)
             st = str(slot.get('slot_type', ''))
             name = slot.get('name') or ('empty' if st == 'empty' else '')
             if name and st != 'empty':
                 if 'pet' in st.lower():
-                    draw_pet(dr, sx + 48, 364, 18, name)
+                    draw_pet(dr, sx + 48, top + 26, 18, name)
                 else:
-                    dr.rounded_rectangle([sx + 30, 350, sx + 66, 382], radius=8, fill=GREEN if 'food' in st.lower() or 'item' in st.lower() else GREY, outline=DARK, width=2)
-                    txt(dr, (sx + 48, 366), str(name).replace('-', ' ')[:4].upper(), 11, (255, 255, 255), anchor='mm')
-                txt(dr, (sx + 48, 394), pet_short(name)[:10], 12, DARK, anchor='mm')
+                    dr.rounded_rectangle([sx + 30, top + 10, sx + 66, top + 42], radius=8, fill=GREEN if 'food' in st.lower() or 'item' in st.lower() else GREY, outline=DARK, width=2)
+                    txt(dr, (sx + 48, top + 26), str(name).replace('-', ' ')[:4].upper(), 11, (255, 255, 255), anchor='mm')
+                txt(dr, (sx + 48, top + 58), pet_short(name)[:10], 12, DARK, anchor='mm')
                 cost = slot.get('cost')
                 if cost is not None:
-                    coin(dr, sx + 30, 408, 7)
-                    txt(dr, (sx + 42, 400), str(int(cost)), 12, (140, 100, 20))
+                    coin(dr, sx + 30, top + 82, 7)
+                    txt(dr, (sx + 42, top + 74), str(int(cost)), 12, (140, 100, 20))
             else:
-                txt(dr, (sx + 48, 378), 'sold', 12, (200, 192, 175), anchor='mm')
+                txt(dr, (sx + 48, top + 42), 'sold', 12, (200, 192, 175), anchor='mm')
     else:
-        txt(dr, (34, 356), 'shop state is recorded in live trials (not stored in this archived demo trace)', 13, (150, 140, 120))
+        txt(dr, (34, sy + 56), 'shop state is recorded in live trials (not stored in this archived demo trace)', 13, (150, 140, 120))
     # action / result line
     last = view.get('last_action')
     if last is not None:
-        txt(dr, (W - 180, 320), f"last action {last}", 13, (120, 105, 80))
+        txt(dr, (W - 190, sy + 8), f"last action {last}", 13, (120, 105, 80))
     if view.get('ended'):
         win = bool(view.get('success'))
         col = (60, 160, 90) if win else (200, 70, 80)
@@ -267,6 +278,7 @@ def render(view):
     dr.rectangle([0, H - 22, W, H], fill=(35, 45, 50))
     txt(dr, (8, H - 19), view.get('caption', 'SAPAI Gym'), 11, (200, 215, 215))
     return img
+
 
 class Adapter:
     def __init__(self, instance, assets=None):
@@ -430,9 +442,36 @@ class Adapter:
             return Transition(reward_value, run_terminated, run_truncated)
         return Transition(reward_value, False, False)
 
+    def _opponent_team(self):
+        """Display-only upcoming opponent team from the frozen generator (never in observation)."""
+        try:
+            opponents = getattr(self.env, 'opponents', None) or []
+            if not opponents:
+                return []
+            turn = int(getattr(self.env.player, 'turn', 1))
+            index = max(0, min(len(opponents) - 1, turn - 1))
+            opponent = opponents[index]
+            slots = getattr(opponent, 'team', None)
+            if slots is None:
+                slots = opponent or []
+            out = []
+            for slot in slots:
+                pet = getattr(slot, 'pet', None)
+                if pet is None or getattr(pet, 'name', 'pet-none') == 'pet-none':
+                    out.append(None)
+                else:
+                    out.append({'name': getattr(pet, 'name', None),
+                                'attack': float(getattr(pet, 'attack', 0)),
+                                'health': float(getattr(pet, 'health', 0)),
+                                'status': getattr(pet, 'status', None)})
+            return out
+        except Exception:
+            return []
+
     def frame(self):
         """Live audit-video frame: Super-Auto-Pets-style board drawn from the live state."""
         view = dict(self._snapshot())
+        view['opponent_team'] = self._opponent_team()
         view.update({
             'env_id': self.instance.get('env_id', ''), 'steps': self.steps,
             'ended': self.ended, 'success': self.success(),

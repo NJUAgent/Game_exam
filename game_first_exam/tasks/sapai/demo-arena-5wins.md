@@ -51,7 +51,7 @@ Instance fields (frozen): `{"env_id": "SAPAI-Arena5Wins", "family": "arena-5wins
 
 ## Demo status
 
-Recorded with the repo adapter on `sapai-gym` + `sapai@e4c2496d` in a local Linux container, upstream `biggest_numbers_horizontal_scaling_agent` as p1 vs the exam's frozen opponent: **50 steps**, success=1, wins=5, lives=2, turn=11, losses=4, runs_won=1/1 (need 1), native_done=True (run took 4.39 s).
+Recorded with the repo adapter on `sapai-gym` + `sapai@e4c2496d` in a local Linux container, upstream `biggest_numbers_horizontal_scaling_agent` as p1 vs the exam's frozen opponent: **50 steps**, success=1, wins=5, lives=2, turn=11, losses=4, runs_won=1/1 (need 1), native_done=True (run took 7.66 s). The audit frames show both teams (own team and the upcoming opponent team from the simulator's generated opponent list); the agent observation still contains only its own state.
 
 First recorded frame: step 1, action `3`, wins=0, lives=10, turn=1, gold=7, team=['pet-cricket', None, None, None, None].
 
