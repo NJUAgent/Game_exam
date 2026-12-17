@@ -60,4 +60,13 @@ Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "duel_deck
 
 ## Demo status
 
-The native stack for this benchmark was exercised and calibrated with real runs; no per-exam recording is shipped for this redesign yet. This demo documents the exact interface and the upstream/native example; see the benchmark README's Calibration TODO.
+Recorded with the repo adapter on the pinned ygoenv build in a local Linux container, a seeded random legal-option policy as p1 vs the exam's native opponent: **205 decisions**, success=0, winner=1, final_reward=0.6111111044883728, win_reason=1, native_done=True, duels_won=1/5 (required 3; run took 13.55 s).
+
+First recorded step: step 1, action `3`, to_play=0, num_options=5, reward=0.0, terminated=False.
+
+Last recorded step: step 205, action `0`, to_play=0, num_options=1, reward=0.0, terminated=True.
+
+
+![recorded demo](demo-rl-best-of-5.png)
+
+The PNG above is a contact sheet of the genuine recorded run rendered by the adapter frame()/recorded trajectory as a game-style board (state-only observations; authored display, not native game pixels).

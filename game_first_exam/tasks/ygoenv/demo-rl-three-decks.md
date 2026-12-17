@@ -26,7 +26,7 @@ print(list(obs), info["num_options"], info["to_play"])
 obs, reward, terminated, truncated, info = env.step(np.array([0], dtype=np.int32))
 ```
 
-Exam-specific native parameters: `play_mode="self", seat 1 = upstream pretrained ygoai agent, 3 duels with hidden decks Hero/SkyStrikerAce/Eld, all three won`.
+Exam-specific native parameters: `play_mode="self", seat 1 = upstream pretrained ygoai agent, 3 duels with hidden decks (names not disclosed), all three won`.
 
 ## This repo client demo
 
@@ -60,4 +60,13 @@ Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "duel_deck
 
 ## Demo status
 
-The native stack for this benchmark was exercised and calibrated with real runs; no per-exam recording is shipped for this redesign yet. This demo documents the exact interface and the upstream/native example; see the benchmark README's Calibration TODO.
+Recorded with the repo adapter on the pinned ygoenv build in a local Linux container, a seeded random legal-option policy as p1 vs the exam's native opponent: **102 decisions**, success=0, winner=1, final_reward=0.5588235259056091, win_reason=1, native_done=True, duels_won=1/3 (required 3; run took 7.45 s).
+
+First recorded step: step 1, action `4`, to_play=0, num_options=5, reward=0.0, terminated=False.
+
+Last recorded step: step 102, action `0`, to_play=0, num_options=1, reward=0.0, terminated=True.
+
+
+![recorded demo](demo-rl-three-decks.png)
+
+The PNG above is a contact sheet of the genuine recorded run rendered by the adapter frame()/recorded trajectory as a game-style board (state-only observations; authored display, not native game pixels).

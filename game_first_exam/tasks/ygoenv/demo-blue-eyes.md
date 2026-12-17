@@ -60,11 +60,11 @@ Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "duel_deck
 
 ## Demo status
 
-Recorded with the repo adapter on the pinned ygoenv build in a local Linux container, a seeded random legal-option policy as p1 vs the exam's native opponent: **58 decisions**, success=1, winner=0, final_reward=0.5400000214576721, win_reason=1, native_done=True (run took 0.02 s).
+Recorded with the repo adapter on the pinned ygoenv build in a local Linux container, a seeded random legal-option policy as p1 vs the exam's native opponent: **49 decisions**, success=1, winner=0, final_reward=0.5476190447807312, win_reason=1, native_done=True, duels_won=1/1 (required 1; run took 1.65 s).
 
-First recorded step: step 1, action `5`, to_play=0, num_options=5, reward=0.0, terminated=False.
+First recorded step: step 1, action `4`, to_play=0, num_options=5, reward=0.0, terminated=False.
 
-Last recorded step: step 58, action `1`, to_play=0, num_options=1, reward=0.5400000214576721, terminated=True.
+Last recorded step: step 49, action `0`, to_play=0, num_options=1, reward=0.5476190447807312, terminated=True.
 
 
 ![recorded demo](demo-blue-eyes.png)
