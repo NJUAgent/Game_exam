@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/sapai-arena-10wins-i03-standard"
-description = "Reach ten arena wins before losing all lives in Super Auto Pets (SAPAI Gym)."
+description = "Reach ten arena wins with at most two losses in Super Auto Pets (SAPAI Gym)."
 keywords = ["game", "sapai", "super-auto-pets", "strategy", "standard-mode"]
 
 [metadata]
@@ -20,7 +20,7 @@ family = "arena-10wins"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "none"
-oracle_evidence = "No reference solution yet: the SAPAI Gym stack must be installed and calibrated first (initial_state_sha256 placeholder; see the benchmark README)."
+oracle_evidence = "No reference solution yet: the SAPAI Gym exam suite was exercised with real sapai/sapai-gym runs and calibrated; see the benchmark README."
 instance_seed = 2
 expert_time_estimate_hours = 0.5
 

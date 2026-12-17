@@ -284,38 +284,61 @@ class Adapter:
         from sapai_gym.opponent_gen.opponent_generators import (
             biggest_numbers_horizontal_opp_generator, random_opp_generator)
 
-        seed = int(instance['opponent_seed'])
-        random.seed(seed)
-        np.random.seed(seed)
-        opponent = instance['opponent']
-        if opponent == 'random':
-            generator = random_opp_generator
-        elif opponent == 'biggest_numbers_horizontal':
-            generator = biggest_numbers_horizontal_opp_generator
-        else:
-            raise ValueError('unsupported SAPAI opponent generator: ' + opponent)
-        opponents = generator(25)
-        self.env = SuperAutoPetsEnv(lambda num_turns: opponents, valid_actions_only=False)
-        self.env.reset()
-        self.opponent = opponent
-        self.steps = 0
-        self.max_steps = instance['native_max_steps']
+        self._env_cls = SuperAutoPetsEnv
+        self._generators = {'random': random_opp_generator,
+                            'biggest_numbers_horizontal': biggest_numbers_horizontal_opp_generator}
+        self.opponent = instance['opponent']
+        self.seed = int(instance['opponent_seed'])
         self.target_wins = int(instance['target_wins'])
-        self.ended = False
-        self.native_done = False
-        self.terminated = False
-        self.truncated = False
+        self.max_losses = instance.get('max_losses')
+        self.runs = int(instance.get('runs') or 1)
+        self.runs_required = int(instance.get('runs_required') or 1)
+        self.run_seeds = list(instance.get('run_seeds') or [self.seed] * self.runs)
+        self.per_run_budget = int(instance['native_max_steps']) // self.runs
+        self.max_steps = int(instance['native_max_steps'])
+        self.steps = 0
+        self.run_index = -1
+        self.run_results = []
+        self.run_steps = 0
+        self.run_reward = 0.0
         self.total_reward = 0.0
         self._wins = 0
         self._lives = 0
         self._turn = 0
+        self._losses = 0
+        self._max_losses = self.max_losses
+        self.ended = False
+        self.native_done = False
+        self.terminated = False
+        self.truncated = False
         self._last_action = None
+        self._start_run(0)
+
+    def _start_run(self, index):
+        self.run_index = index
+        self.run_steps = 0
+        self.run_reward = 0.0
+        seed = int(self.run_seeds[index])
+        random.seed(seed)
+        np.random.seed(seed)
+        generator = self._generators.get(self.opponent)
+        if generator is None:
+            raise ValueError('unsupported SAPAI opponent generator: ' + str(self.opponent))
+        opponents = generator(25)
+        self.env = self._env_cls(lambda num_turns: opponents, valid_actions_only=False)
+        self.env.reset()
+        player = self.env.player
+        self._wins = int(getattr(player, 'wins', 0))
+        self._lives = int(getattr(player, 'lives', 0))
+        self._turn = int(getattr(player, 'turn', 0))
+        self._losses = 0
+        self._prev_lives = self._lives
 
     def spec(self):
         return {'adapter_version': '1.0.0',
                 'capabilities': Capabilities(images=False, action_mode='text', native_truncation=True).to_dict(),
                 'action_schema': {'type': 'string', 'max_length': 3},
-                'observation': 'Live player/team/shop state as JSON plus the legal action indices.'}
+                'observation': 'Live player/team/shop state as JSON plus the legal action indices and run progress.'}
 
     def _legal(self):
         return sorted(int(a) for a in self.env._avail_actions().keys())
@@ -343,12 +366,18 @@ class Adapter:
                 'wins': int(getattr(player, 'wins', 0)),
                 'lives': int(getattr(player, 'lives', 0)),
                 'turn': int(getattr(player, 'turn', 0)),
+                'losses': int(self._losses),
+                'max_losses': self._max_losses,
                 'team': team, 'shop': shop,
                 'target_wins': self.target_wins,
-                'steps_left': max(0, self.max_steps - self.steps)}
+                'steps_left': max(0, self.per_run_budget - self.run_steps)}
 
     def observe(self):
-        return {'state': self._snapshot(), 'legal_actions': self._legal()}
+        return {'state': self._snapshot(), 'legal_actions': self._legal(),
+                'run': self.run_index + 1, 'runs_total': self.runs,
+                'runs_required_success': self.runs_required,
+                'completed_runs': [{'won': r['won'], 'wins': r['wins'], 'lives': r['lives']}
+                                   for r in self.run_results]}
 
     def step(self, action):
         if self.ended:
@@ -360,7 +389,7 @@ class Adapter:
         if index not in self._legal():
             raise ValueError('action is not a legal SAPAI action')
         self._last_action = action
-        before = self.total_reward
+        before = self.run_reward
         res = self.env.step(index)
         if len(res) == 5:
             obs, reward, terminated, truncated, info = res
@@ -369,17 +398,37 @@ class Adapter:
             obs, reward, done, info = res
             done = bool(_scalar(done))
         self.steps += 1
-        self.total_reward += float(_scalar(reward))
-        self._wins = int(getattr(self.env.player, 'wins', 0))
-        self._lives = int(getattr(self.env.player, 'lives', 0))
-        self._turn = int(getattr(self.env.player, 'turn', 0))
-        self.native_done = bool(done)
-        objective = self._wins >= self.target_wins
-        self.terminated = bool(self.native_done or objective)
-        self.truncated = bool(not self.terminated and self.steps >= self.max_steps)
-        self.ended = bool(self.terminated or self.truncated)
-        return Transition(float(self.total_reward - before), self.terminated, self.truncated)
-
+        self.run_steps += 1
+        reward_value = float(_scalar(reward))
+        self.run_reward += reward_value
+        self.total_reward += reward_value
+        player = self.env.player
+        self._wins = int(getattr(player, 'wins', 0))
+        self._lives = int(getattr(player, 'lives', 0))
+        self._turn = int(getattr(player, 'turn', 0))
+        if self._lives < self._prev_lives:
+            self._losses += 1
+        self._prev_lives = self._lives
+        run_won = bool(self._wins >= self.target_wins and
+                       (self._max_losses is None or self._losses <= int(self._max_losses)))
+        over_losses = self._max_losses is not None and self._losses > int(self._max_losses)
+        run_budget = self.run_steps >= self.per_run_budget
+        run_objective = bool(run_won or self._lives <= 0 or over_losses or done)
+        run_terminated = bool(run_won or self._lives <= 0 or over_losses or (done and not run_budget))
+        run_truncated = bool(not run_terminated and run_budget)
+        if run_objective or run_truncated:
+            self.run_results.append({'won': int(run_won), 'wins': self._wins, 'lives': self._lives,
+                                     'losses': self._losses, 'steps': self.run_steps,
+                                     'terminated': int(run_terminated)})
+            if self.run_index + 1 < self.runs:
+                self._start_run(self.run_index + 1)
+                return Transition(reward_value, False, False)
+            self.ended = True
+            self.native_done = run_terminated
+            self.terminated = run_terminated
+            self.truncated = run_truncated
+            return Transition(reward_value, run_terminated, run_truncated)
+        return Transition(reward_value, False, False)
 
     def frame(self):
         """Live audit-video frame: Super-Auto-Pets-style board drawn from the live state."""
@@ -388,27 +437,42 @@ class Adapter:
             'env_id': self.instance.get('env_id', ''), 'steps': self.steps,
             'ended': self.ended, 'success': self.success(),
             'last_action': getattr(self, '_last_action', None),
-            'caption': 'LIVE AUDIT - SAPAI-GYM + SAPAI@E4C2496D - STEP %d' % self.steps,
+            'caption': 'LIVE AUDIT - SAPAI-GYM + SAPAI@E4C2496D - RUN %d/%d - STEP %d' % (
+                self.run_index + 1, self.runs, self.steps),
         })
         return np.asarray(render(view), dtype=np.uint8)
 
     def success(self):
-        return bool(self._wins >= self.target_wins)
+        if len(self.run_results) < self.runs:
+            return False
+        return bool(sum(r['won'] for r in self.run_results) >= self.runs_required)
 
     def metrics(self):
         success = int(self.success())
+        last = self.run_results[-1] if self.run_results else {'wins': self._wins, 'lives': self._lives,
+                                                              'losses': self._losses, 'terminated': int(self.native_done)}
         return {'success': success, 'completion_score': 100 * success,
                 'native_steps': self.steps, 'native_max_steps': self.max_steps,
                 'native_return': self.total_reward,
-                'wins': self._wins, 'lives': self._lives, 'turn': self._turn,
-                'target_wins': self.target_wins, 'native_done': self.native_done}
+                'wins': int(last['wins']), 'lives': int(last['lives']),
+                'turn': self._turn, 'target_wins': self.target_wins,
+                'losses': int(last['losses']), 'max_losses': self.max_losses,
+                'runs_played': len(self.run_results), 'runs_total': self.runs,
+                'runs_won': sum(r['won'] for r in self.run_results),
+                'runs_required_success': self.runs_required,
+                'native_done': bool(self.native_done)}
 
     def fingerprint(self):
-        player = self.env.player
+        snap = self._snapshot()
+        team = [None if p is None else p.get('name') for p in (snap.get('team') or [])]
         return state_hash({'adapter': 'sapai', 'family': self.instance['family'],
-                           'steps': self.steps, 'wins': self._wins, 'lives': self._lives,
-                           'turn': self._turn, 'gold': int(getattr(player, 'gold', 0)),
-                           'terminated': self.terminated, 'native_done': self.native_done})
+                           'seed': self.seed, 'runs': self.runs,
+                           'run_seeds': list(self.run_seeds),
+                           'target_wins': self.target_wins,
+                           'max_losses': self.max_losses,
+                           'obs': {'gold': snap.get('gold'), 'wins': snap.get('wins'),
+                                   'lives': snap.get('lives'), 'turn': snap.get('turn'),
+                                   'team': team}})
 
     def close(self):
         try:

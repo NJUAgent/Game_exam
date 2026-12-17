@@ -2,8 +2,8 @@
 
 Exam folder: `sapai-team-building-i01-standard` (benchmark `SAPAI Gym`).
 
-- **Task**: Build a legal five-pet team and win one battle against the frozen seeded opponent lineup. The episode ends when the native environment ends or the first win is achieved.
-- **Controls**: You play Super Auto Pets (sapai-gym environment); the player starts with the default team and shop, and the opponent lineup is frozen by a seeded generator.
+- **Task**: Build a legal five-pet team and win one battle against the frozen seeded random opponent lineup before the 100-action budget is exhausted.
+- **Controls**: The player starts with the default team and shop; the opponent lineup is frozen by a seeded random generator.
 - **Input → output**: JSON state → text action
 - **Budget**: native 100; agent wall-clock 600 s; one episode, reset budget 0.
 - **Scoring**: 100 if you reach at least 1 win before the step budget is exhausted (the frozen win target); else 0.
@@ -47,7 +47,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"env_id": "SAPAI-TeamBuilding", "family": "team-building", "native_max_steps": 100, "observation_profile": "state-json-v1", "opponent": "random", "opponent_seed": 0, "target_wins": 1}`
+Instance fields (frozen): `{"env_id": "SAPAI-TeamBuilding", "family": "team-building", "max_losses": null, "native_max_steps": 100, "observation_profile": "state-json-v1", "opponent": "random", "opponent_seed": 0, "run_seeds": null, "runs": 1, "runs_required": 1, "target_wins": 1}`
 
 ## Demo status
 

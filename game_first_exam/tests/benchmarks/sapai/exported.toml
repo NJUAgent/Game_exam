@@ -15,3 +15,8 @@ protocol = "game-standard/2.2"
 name = "sapai-arena-10wins-i03-standard"
 source_task = "SAPAI-Arena10Wins"
 protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sapai-multi-seed-10wins-i04-standard"
+source_task = "SAPAI-MultiSeed10Wins"
+protocol = "game-standard/2.2"

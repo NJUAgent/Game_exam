@@ -17,12 +17,16 @@
   "opponent": "random",
   "opponent_seed": 0,
   "target_wins": 1,
+  "max_losses": null,
+  "runs": 1,
+  "runs_required": 1,
+  "run_seeds": null,
   "engine_versions": {
     "gym": "0.26.2",
     "numpy": "1.26.4"
   },
   "engine_commit": "e4c2496ded1f4f79cba1de9d10f2e7aaea11829a",
-  "initial_state_sha256": "6d391e8e297ac3f0d7506e27183e191830fa54c9a31497c0e1e87ff57bcf401c",
+  "initial_state_sha256": "f48cd0874842e8a6b60b8b949c7fa5a3e0d884fba647085dc6e72fd522381172",
   "observation_profile": "state-json-v1",
   "metric_spec": {
     "primary": "completion_score",

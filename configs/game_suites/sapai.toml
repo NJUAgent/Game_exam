@@ -18,3 +18,8 @@ family = "arena-5wins"
 name = "sapai-arena-10wins-i03-standard"
 benchmark = "sapai"
 family = "arena-10wins"
+
+[[tasks]]
+name = "sapai-multi-seed-10wins-i04-standard"
+benchmark = "sapai"
+family = "multi-seed-10wins"
