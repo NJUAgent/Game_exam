@@ -23,6 +23,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 from contracts import Capabilities, Transition
 from encoding import state_hash
 
@@ -93,6 +94,8 @@ class Adapter:
         self.winner = None
         self.final_reward = None
         self.win_reason = None
+        self._recent = []
+        self._last_action = None
         if self.opponent == 'pretrained':
             checkpoint = instance.get('opponent_checkpoint')
             if not checkpoint or not Path(checkpoint).is_file():
@@ -159,6 +162,7 @@ class Adapter:
 
     def _env_step(self, action):
         acting = self._to_play()
+        n_before = self._num_options()
         res = self.env.step(np.asarray([int(action)], dtype=np.int32))
         if len(res) == 5:
             obs, rewards, terminated, truncated, info = res
@@ -169,6 +173,8 @@ class Adapter:
         self.obs, self.info = obs, info
         reward = float(_idx(rewards))
         self.total_reward += reward
+        self._recent.append({'step': self.steps, 'seat': acting, 'action': int(action), 'options': n_before, 'reward': reward})
+        self._recent = self._recent[-8:]
         if done:
             self.native_done = True
             self.final_reward = self.total_reward
@@ -199,6 +205,7 @@ class Adapter:
             raise ValueError('action must be a legal option index')
         if not 0 <= index < self._num_options():
             raise ValueError('action outside the legal options')
+        self._last_action = action
         if self._to_play() != 0:
             self._advance_opponent()
         reward = self._env_step(index)
@@ -212,6 +219,40 @@ class Adapter:
         if not self.ended:
             truncated = False
         return Transition(reward, bool(self.native_done), bool(truncated))
+
+
+    def frame(self):
+        """Live audit-video frame: authored structured-state visualisation (no game pixels)."""
+        W, H = 640, 360
+        img = Image.new('RGB', (W, H), (16, 18, 30))
+        dr = ImageDraw.Draw(img)
+        def f(sz):
+            try:
+                return ImageFont.load_default(size=sz)
+            except Exception:
+                return ImageFont.load_default()
+        f13, f11, f18 = f(13), f(11), f(18)
+        dr.text((12, 10), 'YGOEnv ' + str(self.instance.get('env_id', '')) + ' - live audit visualisation (structured state, not native game pixels)', font=f13, fill=(255, 235, 150))
+        dr.text((12, 32), 'pinned ygoenv; seat 0 = agent; opponent = %s (play_mode %s)' % (self.opponent, self.play_mode), font=f11, fill=(190, 200, 230))
+        dr.rectangle([16, 58, 220, 180], fill=(26, 30, 56), outline=(110, 120, 190))
+        dr.text((26, 64), 'You (seat 0)', font=f18, fill=(190, 205, 255))
+        dr.text((26, 100), 'decisions: %d' % self.steps, font=f13, fill=(220, 225, 240))
+        dr.text((26, 126), 'to_play: %d  options: %d' % (self._to_play(), self._num_options()), font=f11, fill=(200, 210, 235))
+        dr.rectangle([W - 220, 58, W - 16, 180], fill=(56, 34, 26), outline=(200, 150, 110))
+        dr.text((W - 210, 64), 'Opponent', font=f18, fill=(255, 215, 180))
+        dr.text((W - 210, 100), str(self.opponent), font=f13, fill=(235, 215, 195))
+        dr.text((232, 62), 'decision %d: legal options = %d (last agent action: %s)' % (self.steps, self._num_options(), getattr(self, '_last_action', None)), font=f13, fill=(230, 230, 240))
+        dr.rectangle([16, 200, W - 16, 330], fill=(22, 24, 40), outline=(90, 100, 150))
+        dr.text((26, 208), 'Last decisions (seat / action / legal options / reward):', font=f11, fill=(170, 185, 220))
+        for i, rec in enumerate(self._recent[-6:]):
+            dr.text((26, 230 + i * 16), 'step %d  seat %s  action %s of %s  reward %.3f' % (rec['step'], rec['seat'], rec['action'], rec['options'], rec['reward']), font=f11, fill=(220, 225, 240))
+        if self.ended:
+            win = self.success()
+            dr.rectangle([W - 260, 120, W - 30, 176], fill=(18, 60, 30) if win else (90, 30, 30), outline=(255, 220, 120), width=3)
+            dr.text((W - 248, 132), 'RESULT: ' + ('WIN' if win else 'LOSS'), font=f18, fill=(255, 240, 170))
+        dr.rectangle([0, H - 20, W, H], fill=(18, 18, 22))
+        dr.text((8, H - 18), 'live audit video - authored structured-state visualisation; recording never decides the grade', font=f11, fill=(190, 190, 200))
+        return np.asarray(img, dtype=np.uint8)
 
     def success(self):
         return bool(self.native_done and self.winner == 0)

@@ -67,3 +67,7 @@ First recorded step: step 1, action `5`, to_play=0, num_options=5, reward=0.0, t
 Last recorded step: step 58, action `1`, to_play=0, num_options=1, reward=0.5400000214576721, terminated=True.
 
 The full trajectory JSON and a per-exam HTML replay live in the local `output/ygoenv-replays/` directory (untracked, like the VGC/Pyleste demos).
+
+![recorded demo](demo-blue-eyes.png)
+
+The PNG above is a contact sheet rendered from the genuine recorded adapter trajectory (state-only observation visualisation, not native game pixels).

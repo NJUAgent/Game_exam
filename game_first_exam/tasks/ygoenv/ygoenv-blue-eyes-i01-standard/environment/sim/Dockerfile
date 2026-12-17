@@ -2,7 +2,7 @@ FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49
 ENV PYTHONUNBUFFERED=1
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates build-essential curl \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/mll-lab-nu/efe:ygoenv-files-0.1.0@sha256:075fc0e054a4892f6d16419939102f45f9c88e4a6ed01764333fe1700c0d31d4 /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:ygoenv-files-0.1.0@sha256:a182edb984f7ec6dea0a3616770cc6198fc6ef605da6dfb54c56d58d2d06ba4b /requirements.txt /srv/requirements.txt
 RUN pip install --no-cache-dir -r /srv/requirements.txt
 RUN git clone https://github.com/sbl1996/ygo-agent /srv/ygo-agent \
     && git -C /srv/ygo-agent checkout dbf5142d49aab2e6beb4150788d4fffec39ae3e5 \
@@ -25,8 +25,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:ygoenv-files-0.1.0@sha256:075fc0e054a4892f6d16419939102f45f9c88e4a6ed01764333fe1700c0d31d4 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:ygoenv-files-0.1.0@sha256:075fc0e054a4892f6d16419939102f45f9c88e4a6ed01764333fe1700c0d31d4 /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:ygoenv-files-0.1.0@sha256:a182edb984f7ec6dea0a3616770cc6198fc6ef605da6dfb54c56d58d2d06ba4b /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:ygoenv-files-0.1.0@sha256:a182edb984f7ec6dea0a3616770cc6198fc6ef605da6dfb54c56d58d2d06ba4b /instance_schema.py /srv/instance_schema.py
 COPY instance.json /srv/instance.json
 ENV YGO_DIR=/srv/ygo-agent
 ENV YGO_COMMIT_FILE=/srv/ygo_commit.txt

@@ -21,7 +21,7 @@ Second YGOEnv exam: same decks against the native GreedyAI rule opponent; the fr
 None shipped (`oracle = none`). No reference solution has been validated. See the benchmark README for the calibration status of the initial-state pin.
 
 ## Verification
-The isolated verifier checks the sealed trusted record: `completion_score` is 100 only when the native duel ended with the agent seat (`winner = 0`), `native_steps` equals the accepted decision count, `native_max_steps` equals the frozen decision budget, and a truncation requires the native decision budget. It does not replay the trajectory.
+The isolated verifier checks the sealed trusted record: `completion_score` is 100 only when the native duel ended with the agent seat (`winner = 0`), `native_steps` equals the accepted decision count, `native_max_steps` equals the frozen decision budget, and a truncation requires the native decision budget. It does not replay the trajectory. The simulator writes a live audit video (`replay.mp4`, `replay.last.png`) rendered from the live state; it never decides the grade.
 
 ## Resources
 Caps per container (PROTOCOL §6).
