@@ -47,7 +47,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"env_id": "SAPAI-MultiSeed10Wins", "family": "multi-seed-10wins", "max_losses": null, "native_max_steps": 5000, "observation_profile": "state-json-v1", "opponent": "biggest_numbers_horizontal", "opponent_seed": 3, "run_seeds": [2, 7, 11, 16, 20], "runs": 5, "runs_required": 4, "target_wins": 10}`
+Instance fields (frozen): `{"env_id": "SAPAI-MultiSeed10Wins", "family": "multi-seed-10wins", "max_losses": null, "native_max_steps": 5000, "observation_profile": "state-json-v1", "opponent": "biggest_numbers_horizontal", "opponent_seed": 3, "run_seeds": "<hidden test data>", "runs": 5, "runs_required": 4, "target_wins": 10}`
 
 ## Demo status
 
