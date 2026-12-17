@@ -58,12 +58,8 @@ def _idx(value):
 
 # ---- authored duel-field display (structured observation visualisation) ----
 FONT_CANDIDATES = [
-    os.environ.get('DEMO_FONT', ''),
     '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
-    'C:/Windows/Fonts/arialbd.ttf',
-    'C:/Windows/Fonts/segoeuib.ttf',
     '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
-    'C:/Windows/Fonts/arial.ttf',
 ]
 PHASES = {0: 'DRAW PHASE', 1: 'STANDBY PHASE', 2: 'MAIN PHASE 1', 3: 'BATTLE START',
           4: 'BATTLE STEP', 5: 'BATTLE PHASE', 6: 'MAIN PHASE 2', 7: 'END PHASE'}
