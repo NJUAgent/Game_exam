@@ -1,6 +1,6 @@
 # Mario Kart 64 · MK64-ThreeCourses
 
-You control a driver in Mario Kart 64 (mupen64plus emulator). You start at the frozen Time Trial start save; after each race ends the next hidden course starts in the same episode. The observation is the emulator screen only (no course names or timers are disclosed); courses: MooMooFarm, KoopaTroopaBeach, RoyalRaceway (hidden test tracks).
+You control a driver in Mario Kart 64 (mupen64plus emulator). You start at the frozen Time Trial start save; after each race ends the next hidden course starts in the same episode. The observation is the emulator screen only (no course names or timers are disclosed).
 
 **Task.** This episode runs three consecutive three-lap Time Trial races on three different courses inside the same episode, with one program; finish three laps on every course within that course's frozen time limit (the course names and limits are hidden test data in the frozen instance).
 
