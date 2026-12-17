@@ -30,6 +30,218 @@ OPPONENT = 'p2'
 ENGINE_COMMIT = 'f0c36a81686b409a427e05ced0098ed5c65b78ad'
 
 
+
+# ---- authored pixel-art display (state visualisation, not emulator pixels) ----
+WHITE = (250, 250, 248)
+BLACK = (20, 20, 22)
+
+FONT = {
+    'A': ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+    'B': ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+    'C': ["01110", "10001", "10000", "10000", "10000", "10001", "01110"],
+    'D': ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
+    'E': ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+    'F': ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+    'G': ["01110", "10001", "10000", "10111", "10001", "10001", "01111"],
+    'H': ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+    'I': ["01110", "00100", "00100", "00100", "00100", "00100", "01110"],
+    'J': ["00111", "00010", "00010", "00010", "00010", "10010", "01100"],
+    'K': ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+    'L': ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+    'M': ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
+    'N': ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+    'O': ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+    'P': ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+    'Q': ["01110", "10001", "10001", "10001", "10101", "10010", "01101"],
+    'R': ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+    'S': ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+    'T': ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+    'U': ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+    'V': ["10001", "10001", "10001", "10001", "10001", "01010", "00100"],
+    'W': ["10001", "10001", "10001", "10101", "10101", "10101", "01010"],
+    'X': ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
+    'Y': ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
+    'Z': ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
+    '0': ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
+    '1': ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+    '2': ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
+    '3': ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
+    '4': ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+    '5': ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
+    '6': ["00110", "01000", "10000", "11110", "10001", "10001", "01110"],
+    '7': ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+    '8': ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+    '9': ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
+    '-': ["00000", "00000", "00000", "11111", "00000", "00000", "00000"],
+    '.': ["00000", "00000", "00000", "00000", "00000", "00110", "00110"],
+    '/': ["00001", "00010", "00010", "00100", "01000", "01000", "10000"],
+    ':': ["00000", "00110", "00110", "00000", "00110", "00110", "00000"],
+    '!': ["00100", "00100", "00100", "00100", "00100", "00000", "00100"],
+    '(': ["00010", "00100", "01000", "01000", "01000", "00100", "00010"],
+    ')': ["01000", "00100", "00010", "00010", "00010", "00100", "01000"],
+    '&': ["01100", "10010", "10100", "01000", "10101", "10010", "01101"],
+    '+': ["00000", "00100", "00100", "11111", "00100", "00100", "00000"],
+    ' ': ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
+}
+
+
+def pixel_text(dr, x, y, s, scale=1, fill=BLACK, center=None):
+    s = str(s).upper()
+    width = len(s) * 6 * scale
+    if center is not None:
+        x = int(center - width / 2)
+    for ch in s:
+        glyph = FONT.get(ch, FONT[' '])
+        for gy, row in enumerate(glyph):
+            for gx, bit in enumerate(row):
+                if bit == '1':
+                    dr.rectangle([x + gx * scale, y + gy * scale,
+                                  x + gx * scale + scale - 1, y + gy * scale + scale - 1], fill=fill)
+        x += 6 * scale
+
+
+def _clip(v, lo, hi):
+    return max(lo, min(hi, float(v)))
+
+
+def _bone(dr, a, b, width=9):
+    dr.line([a, b], fill=BLACK, width=width)
+    dr.line([a, b], fill=WHITE, width=max(2, width - 4))
+    dr.ellipse([a[0] - width / 2, a[1] - width / 2, a[0] + width / 2, a[1] + width / 2], fill=WHITE, outline=BLACK, width=2)
+    dr.ellipse([b[0] - width / 2, b[1] - width / 2, b[0] + width / 2, b[1] + width / 2], fill=WHITE, outline=BLACK, width=2)
+
+
+def _head(dr, cx, cy, r=10):
+    dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=WHITE, outline=BLACK, width=2)
+    dr.line([cx - r + 1, cy - 3, cx + r - 1, cy - 3], fill=BLACK, width=2)
+    # headband tails
+    dr.line([cx - r, cy - 3, cx - r - 5, cy - 7], fill=BLACK, width=2)
+    dr.line([cx - r, cy - 3, cx - r - 5, cy], fill=BLACK, width=2)
+
+
+def _fighter(dr, x, ground, facing, pose='stand'):
+    """Hollow black-outline karate fighter, drawn with bone capsules."""
+    f = 1 if facing > 0 else -1
+
+    def P(px, py):
+        return (x + px * f, ground + py)
+
+    if pose == 'attack':
+        hip = P(0, -18)
+        _bone(dr, hip, P(-10, 0), 9)
+        _bone(dr, hip, P(12, 0), 9)
+        _bone(dr, P(2, -36), hip, 10)
+        _bone(dr, P(2, -34), P(20, -32), 8)      # front arm punch
+        _bone(dr, P(2, -34), P(-8, -24), 8)      # back arm
+        _head(dr, P(6, -44)[0], P(6, -44)[1], 10)
+    elif pose == 'crouch':
+        hip = P(0, -10)
+        _bone(dr, hip, P(-12, 1), 9)
+        _bone(dr, hip, P(12, 1), 9)
+        _bone(dr, P(0, -24), hip, 10)
+        _bone(dr, P(0, -23), P(-9, -14), 8)
+        _bone(dr, P(0, -23), P(9, -16), 8)
+        _head(dr, P(0, -31)[0], P(0, -31)[1], 10)
+    elif pose == 'back':
+        hip = P(-2, -18)
+        _bone(dr, hip, P(-8, 0), 9)
+        _bone(dr, hip, P(6, 0), 9)
+        _bone(dr, P(-3, -36), hip, 10)
+        _bone(dr, P(-3, -34), P(6, -28), 8)
+        _bone(dr, P(-3, -34), P(-12, -30), 8)
+        _head(dr, P(-5, -44)[0], P(-5, -44)[1], 10)
+    elif pose == 'jump':
+        hip = P(0, -26)
+        _bone(dr, hip, P(-10, -12), 9)
+        _bone(dr, hip, P(9, -14), 9)
+        _bone(dr, P(0, -44), hip, 10)
+        _bone(dr, P(0, -42), P(-10, -36), 8)
+        _bone(dr, P(0, -42), P(10, -38), 8)
+        _head(dr, P(0, -52)[0], P(0, -52)[1], 10)
+    else:  # stand guard
+        hip = P(0, -18)
+        _bone(dr, hip, P(-9, 0), 9)
+        _bone(dr, hip, P(9, 0), 9)
+        _bone(dr, P(0, -36), hip, 10)
+        _bone(dr, P(0, -35), P(-9, -26), 8)
+        _bone(dr, P(-9, -26), P(-4, -38), 8)
+        _bone(dr, P(0, -35), P(9, -28), 8)
+        _bone(dr, P(9, -28), P(6, -40), 8)
+        _head(dr, P(0, -44)[0], P(0, -44)[1], 10)
+    dr.line([P(-11, 1), P(-3, 1)], fill=BLACK, width=3)
+    dr.line([P(3, 1), P(11, 1)], fill=BLACK, width=3)
+
+
+def _shield(dr, x, y, filled):
+    pts = [(x, y), (x + 14, y), (x + 14, y + 8), (x + 7, y + 15), (x, y + 8)]
+    dr.polygon(pts, fill=WHITE)
+    dr.line(pts + [pts[0]], fill=BLACK, width=2)
+    if filled:
+        dr.rectangle([x + 4, y + 3, x + 10, y + 8], fill=BLACK)
+    else:
+        dr.rectangle([x + 4, y + 3, x + 10, y + 8], fill=WHITE, outline=BLACK, width=1)
+
+
+def _pose_for(action, hp):
+    if hp is not None and float(hp) <= 0:
+        return 'crouch'
+    a = str(action or 'none')
+    if 'attack' in a:
+        return 'attack'
+    if a in ('back',):
+        return 'back'
+    if a.startswith('jump'):
+        return 'jump'
+    if a in ('none', 'back', 'forward') or a == '':
+        return 'stand'
+    return 'stand'
+
+
+def render(view):
+    """Draw a 800x480 RGB frame from a state view dict."""
+    W, H = 400, 240
+    img = Image.new('RGB', (W, H), WHITE)
+    dr = ImageDraw.Draw(img)
+    # stage border
+    dr.rounded_rectangle([6, 6, 394, 184], radius=12, outline=BLACK, width=4)
+    # top shields (guard pips) & center status
+    p1_guard = int(round(_clip(view.get('p1_guard', 0) or 0, 0, 3)))
+    p2_guard = int(round(_clip(view.get('p2_guard', 0) or 0, 0, 3)))
+    for i in range(3):
+        _shield(dr, 22 + i * 20, 14, i < p1_guard)
+        _shield(dr, 340 + i * 20, 14, i < p2_guard)
+    if view.get('ended'):
+        status = 'K.O.'
+    elif view.get('steps', 0) <= 1 and view.get('ready', False):
+        status = 'READY'
+    else:
+        status = 'FIGHT'
+    pixel_text(dr, 0, 20, status, scale=3, center=200)
+    # fighters
+    ground = 168
+    p1x = 200 + _clip(view.get('p1_x', 0) or 0, -8, 8) * 22
+    p2x = 200 + _clip(view.get('p2_x', 0) or 0, -8, 8) * 22
+    p1x = _clip(p1x, 45, 355)
+    p2x = _clip(p2x, 45, 355)
+    _fighter(dr, int(p2x), ground, -1, _pose_for(view.get('p2_action'), view.get('p2_hp')))
+    _fighter(dr, int(p1x), ground, 1, _pose_for(view.get('p1_action'), view.get('p1_hp')))
+    # bottom HUD
+    dr.rectangle([0, 184, W, 184], fill=BLACK)
+    dr.rounded_rectangle([140, 185, 260, 213], radius=3, fill=BLACK)
+    pixel_text(dr, 0, 192, 'FOOTSIES', scale=2, fill=WHITE, center=200)
+    h1 = _clip(view.get('p1_hp', 0) or 0, 0, 1)
+    h2 = _clip(view.get('p2_hp', 0) or 0, 0, 1)
+    for i in range(3):
+        dr.rectangle([38 + i * 16, 186, 50 + i * 16, 196], outline=BLACK, width=2, fill=BLACK if h1 > 0 else WHITE)
+        dr.rectangle([314 + i * 16, 186, 326 + i * 16, 196], outline=BLACK, width=2, fill=BLACK if h2 > 0 else WHITE)
+    pixel_text(dr, 0, 200, 'P1', scale=2, center=64)
+    pixel_text(dr, 0, 200, 'P2', scale=2, center=336)
+    # caption strip
+    dr.rectangle([0, 225, W, H], fill=BLACK)
+    pixel_text(dr, 6, 229, view.get('caption', 'FOOTSIESGym'), scale=1, fill=WHITE)
+    # upscale x2 nearest -> crisp pixel art
+    return img.resize((W * 2, H * 2), Image.NEAREST)
+
 def _flag(value):
     if isinstance(value, np.ndarray):
         return bool(value.ravel()[0]) if value.size else False
@@ -185,49 +397,22 @@ class Adapter:
 
 
     def frame(self):
-        """Live audit-video frame: authored state visualisation (observation is state-only)."""
-        W, H = 640, 360
-        img = Image.new('RGB', (W, H), (16, 20, 28))
-        dr = ImageDraw.Draw(img)
-        def f(sz):
-            try:
-                return ImageFont.load_default(size=sz)
-            except Exception:
-                return ImageFont.load_default()
-        f13, f11, f18 = f(13), f(11), f(18)
-        dr.text((12, 10), 'FootsiesGym ' + str(self.instance.get('env_id', '')) + ' - live audit visualisation (state-only, not native game pixels)', font=f13, fill=(255, 235, 150))
-        dr.text((12, 32), 'footsies-gym 1.2.0 C backend; p1 = agent; opponent = ' + str(self.opponent), font=f11, fill=(180, 200, 230))
-        dr.rectangle([16, 58, W - 16, H - 46], fill=(26, 34, 46), outline=(80, 90, 110))
-        dr.line([16, 268, W - 16, 268], fill=(90, 100, 120), width=3)
-        st = self._info()
-        p1x = float(st.get('p1_position_x', 0.0) or 0.0)
-        p2x = float(st.get('p2_position_x', 0.0) or 0.0)
-        def bar(x, y, w, frac, col):
-            frac = max(0.0, min(1.0, float(frac)))
-            dr.rectangle([x, y, x + w, y + 14], fill=(50, 50, 58), outline=(200, 200, 200))
-            if frac > 0:
-                dr.rectangle([x + 1, y + 1, x + 1 + int((w - 2) * frac), y + 13], fill=col)
-        bar(28, 64, 240, st.get('p1_vital_health', 0) or 0, (70, 140, 240))
-        bar(W - 268, 64, 240, st.get('p2_vital_health', 0) or 0, (240, 140, 60))
-        dr.text((28, 82), 'p1 health %s guard %s' % (st.get('p1_vital_health'), st.get('p1_guard_health')), font=f11, fill=(170, 195, 235))
-        dr.text((W - 268, 82), 'p2 health %s guard %s' % (st.get('p2_vital_health'), st.get('p2_guard_health')), font=f11, fill=(235, 195, 170))
-        def fighter(x, col, label):
-            xs = int(W / 2 + x * 46)
-            xs = max(34, min(W - 60, xs))
-            dr.rectangle([xs - 14, 180, xs + 14, 268], fill=col, outline=(245, 245, 245), width=2)
-            dr.ellipse([xs - 10, 160, xs + 10, 186], fill=(245, 220, 190), outline=(30, 30, 30))
-            dr.text((xs - 12, 270), label, font=f11, fill=(235, 235, 235))
-        fighter(p1x, (70, 130, 230), 'p1')
-        fighter(p2x, (230, 120, 50), 'p2')
-        dr.text((W // 2 - 30, 205), 'dx=%.2f' % abs(p1x - p2x), font=f11, fill=(220, 220, 220))
-        dr.text((24, 300), 'step %d  last action %s  p1 reward %.3f' % (self.steps, getattr(self, '_last_action', None), self.total[AGENT]), font=f13, fill=(235, 235, 235))
-        if self.ended:
-            win = self.winner == AGENT
-            dr.rectangle([W - 260, 130, W - 30, 190], fill=(18, 60, 30) if win else (90, 30, 30), outline=(255, 220, 120), width=3)
-            dr.text((W - 248, 142), 'RESULT: ' + ('WIN' if win else ('DRAW' if self.winner is None else 'LOSS')), font=f18, fill=(255, 240, 170))
-        dr.rectangle([0, H - 20, W, H], fill=(18, 18, 22))
-        dr.text((8, H - 18), 'live audit video - authored state visualisation; recording never decides the grade', font=f11, fill=(190, 190, 200))
-        return np.asarray(img, dtype=np.uint8)
+        """Live audit-video frame: B/W pixel-art Footsies stage drawn from the live state."""
+        info = self._info()
+        def val(key, default=0.0):
+            return _value(info.get(key, default))
+        view = {
+            'env_id': self.instance.get('env_id', ''), 'opponent': self.opponent,
+            'steps': self.steps, 'ready': self.steps <= 1,
+            'p1_x': val('p1_position_x'), 'p2_x': val('p2_position_x'),
+            'p1_hp': val('p1_vital_health'), 'p2_hp': val('p2_vital_health'),
+            'p1_guard': val('p1_guard_health'), 'p2_guard': val('p2_guard_health'),
+            'p1_action': getattr(self, '_last_action', 'none'),
+            'p2_action': 'attack' if (not self.ended and info.get('p2_current_action_id') == 1) else 'none',
+            'ended': self.ended, 'winner': self.winner,
+            'caption': 'LIVE AUDIT - FOOTSIESGYM 1.2.0 C BACKEND - STEP %d' % self.steps,
+        }
+        return np.asarray(render(view), dtype=np.uint8)
 
     def success(self):
         return bool(self.winner == AGENT)

@@ -34,4 +34,4 @@ Per-exam interface demos (committed; one per exam):
 - [Footsies-CounterAttack](demo-counter-attack.md) — Win a Footsies duel against a frozen defensive/counter rule opponent (FootsiesGym).
 - [Footsies-CompetitiveFight](demo-competitive-fight.md) — Win a Footsies duel against a frozen competitive rule opponent (FootsiesGym).
 
-Each demo shows the upstream native example for that exam, the this-repo client call sequence, the expected observation shape and the frozen instance parameters. The real-recorded demos so far are the FootsiesGym ones (see `output/footsies-replays/`); the other benchmarks need their native runtime calibrated first (see the Calibration TODO above).
+Each demo shows the upstream native example for that exam, the this-repo client call sequence, the expected observation shape and the frozen instance parameters. Committed per-exam demos: real recorded runs for FootsiesGym, SAPAI Gym and YGOEnv; demo-only synthetic game-style displays for PokeRL and MK64 (their native runtime still needs the legally obtained game ROM; see the Calibration TODO).
