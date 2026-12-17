@@ -55,4 +55,13 @@ Instance fields (frozen): `{"action_delay": 8, "agent_id": "p1", "backend": "c",
 
 ## Demo status
 
-The native stack for this benchmark was exercised and calibrated with real runs; no per-exam recording is shipped for this redesign yet. This demo documents the exact interface and the upstream/native example; see the benchmark README's Calibration TODO.
+Recorded with the repo adapter on `footsies-gym==1.2.0` (C backend) in a local Linux container, None as p1 vs the exam's frozen opponent: **1382 steps**, success=0, winner `p2`, p1_reward=1.0, p2_reward=-1.0, phases_won=3/5 (need 4), native_done=True (run took 0.16 s).
+
+First recorded frame: step 1, action `forward`, p1_x=-2.0, p2_x=2.0, p1_health=1, p2_health=1.
+
+Last recorded frame: step 1382, action `back_attack`, p1_x=-0.667, p2_x=1.093, p1_health=1, p2_health=1.
+
+
+![recorded demo](demo-five-strong-games.png)
+
+The PNG above is a contact sheet of the genuine recorded run rendered by the adapter frame()/recorded trajectory as a game-style board (state-only observations; authored display, not native game pixels).
