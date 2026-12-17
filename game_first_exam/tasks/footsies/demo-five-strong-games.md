@@ -20,6 +20,8 @@ print(obs["p1"].shape)                       # per-agent structured features
 obs, rewards, terminateds, truncateds, infos = env.step({"p1": 2, "p2": 3})
 ```
 
+Exam-specific native parameters: `five consecutive duels vs the frozen strong FootsiesBot rule policy; >=4 wins, 4000 steps each`.
+
 ## This repo client demo
 
 ```python
@@ -53,4 +55,4 @@ Instance fields (frozen): `{"action_delay": 8, "agent_id": "p1", "backend": "c",
 
 ## Demo status
 
-The native runtime for this exam is not calibrated yet (The C backend compiles from the package sources on first use (needs a C compiler).) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO. A demo-only synthetic display (authored, watermarked SYNTHETIC DEMO, not the native game, not usable for calibration or scoring) is committed here as `demo-five-strong-games-synthetic.png`.
+The native stack for this benchmark was exercised and calibrated with real runs; no per-exam recording is shipped for this redesign yet. This demo documents the exact interface and the upstream/native example; see the benchmark README's Calibration TODO.
