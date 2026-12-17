@@ -2,7 +2,7 @@
 
 Upstream: bzier/gym-mupen64plus at the pinned commit (unmodified MarioKart64
 environments). The adapter wraps MarioKartDiscreteEnv (character and course
-frozen by the instance). The agent sees the live emulator screen as a PNG and
+frozen by the instance). The agent sees the full native 640x480 emulator screen as a PNG and
 submits one of the 12 discrete joystick/button actions. A Mario Kart 64 ROM
 (user supplied, not redistributed) and a working mupen64plus + display are
 required; the frozen instance names the course. The frozen
@@ -87,7 +87,7 @@ class Adapter:
             rgb = np.clip(rgb, 0, 255).astype(np.uint8)
         if rgb.ndim == 2:
             rgb = np.repeat(rgb[:, :, None], 3, axis=2)
-        return np.ascontiguousarray(rgb[:240] if rgb.shape[0] > 240 else rgb)
+        return np.ascontiguousarray(rgb)
 
     def observe(self):
         rgb = self._rgb()

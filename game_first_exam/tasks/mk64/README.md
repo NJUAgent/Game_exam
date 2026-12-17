@@ -13,7 +13,8 @@ Source: `https://github.com/bzier/gym-mupen64plus` at commit `61228ff1d028f0eaf7
 
 ## Native settings
 - Engine: `MarioKartDiscreteEnv(character='mario', course=...)` (gym-mupen64plus, mupen64plus + Xvfb), 12 discrete controller actions; one action = one native emulator frame.
-- Observation: the live emulator screen (PNG); the HUD shows the lap counter and race timer. No numbers beyond the frame.
+- Observation: the full native 640x480 RGB emulator frame as PNG (`image_height` 480, `image_width` 640); the HUD shows the lap counter and race timer; no state numbers are supplied beyond the frame.
+- Native environment complexity: the real environment runs Mario Kart 64 on the mupen64plus emulator (Xvfb + OpenGL plugin) with a legally obtained ROM: 3D track/physics rendering, 3-lap Time Trial, 12 discrete controller actions (joystick X/Y plus A/B button combinations mapped from the upstream `MarioKartDiscreteEnv`), HUD-pixel checkpoint/lap progress rewards and end-race pixel detection, 8 characters and 16 courses selected through native menu navigation, and restart requires menu navigation. The repo demo images are authored pseudo-3D illustrations (watermarked SYNTHETIC DEMO), not emulator captures, because the ROM is not redistributed; they document the interface, controls and objective limits only, not native visual fidelity.
 - Courses: the upstream `MarioKartEnv` course map has 16 native courses (`_set_course` + menu navigation); the Easy/Medium/Hard exams use LuigiRaceway, the Expert exam freezes three hidden courses in the instance and runs them consecutively in one episode (fresh native env per course).
 - Hard target: `target_time_s = 1.25 * expert_reference_time_s`; the current 120 s / 150 s values are calibration placeholders until a valid expert trajectory is recorded.
 - Expert hidden test data: course list and per-course targets are stored in the frozen instance and not disclosed in the instruction or observation; one frozen program must handle the reset/menu transition between courses.
@@ -33,6 +34,7 @@ Source: `https://github.com/bzier/gym-mupen64plus` at commit `61228ff1d028f0eaf7
 - The Mario Kart 64 ROM is not redistributed. The sim image needs a working `mupen64plus` + X display (`xvfb`) and the user's own ROM at `/srv/gym-mupen64plus/ROMs/marioKart.n64` (or the configured `ROM_NAME`); without it the emulator fails at init (environment fault).
 - The Hard exam requires a recorded valid expert trajectory to calibrate the expert reference time; the Expert exam requires recorded expert trajectories (or verified time limits) for its three hidden courses. The current targets/course list are placeholders.
 - The Expert multi-course path uses the upstream course map/menu navigation; it has not been validated against a real ROM. The upstream gym-mupen64plus code also targets gym==0.7.4; the adapter fails closed on the gym API layer as well as on the calibration pin.
+- The adapter now exposes the full 640x480 emulator frame (an earlier crop kept only the top 240 rows; fixed) and the full observation shape is documented in the demo docs; this must still be validated against a real ROM.
 - The Dockerfile's apt packages were checked on Debian bookworm and the Python requirements install on Python 3.12; the full image build and emulator start were not run here (no game ROM is shipped with the repository).
 - Emulator FPS (60) must be calibrated on the real game.
 - `oracle = none`: no reference solution is shipped and no Harbor oracle or coding-agent trial has been run yet.

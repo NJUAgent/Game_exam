@@ -11,16 +11,21 @@ Exam folder: `mk64-luigi-3laps-i02-standard` (benchmark `Mario Kart 64`).
 ## Native example (upstream)
 
 ```python
-# needs a Mario Kart 64 ROM at gym_mupen64plus/ROMs/marioKart.n64 and a display (Xvfb)
+# needs a legally obtained Mario Kart 64 ROM at gym_mupen64plus/ROMs/marioKart.n64 + mupen64plus/Xvfb
 from gym_mupen64plus.envs.MarioKart64.discrete_envs import MarioKartDiscreteEnv
 
 env = MarioKartDiscreteEnv(character="mario", course="LuigiRaceway")
 obs = env.reset()
-obs, reward, done, info = env.step(1)      # 1 = STRAIGHT
-print(obs.shape, reward, done)             # live emulator frame, reward, race end
+print(obs.shape)                           # (480, 640, 3) full RGB emulator frame
+obs, reward, done, info = env.step(1)      # 1 = STRAIGHT (12 discrete joystick/button actions)
+print(obs.shape, reward, done)             # HUD-pixel reward, end-race pixel done
 ```
 
 Exam-specific native parameters: `MarioKartDiscreteEnv(character="mario", course="LuigiRaceway")`.
+
+## What the native environment really is
+
+The real exam runs Mario Kart 64 on the mupen64plus emulator (Xvfb + OpenGL, legally obtained ROM, not shipped). The screen capture is a full 640x480 RGB emulator frame; the policy chooses one of 12 discrete controller actions per frame (joystick X/Y plus A/B combinations from `MarioKartDiscreteEnv`); rewards come from HUD-pixel checkpoint/lap tracking and the end-race pixel; laps/times are read from the game HUD; courses/characters are chosen through native menu navigation (8 characters, 16 courses, 3-lap Time Trial); reset/restart uses menu navigation and the upstream code targets the legacy gym API. The committed demo image is an authored pseudo-3D illustration with explicit SYNTHETIC DEMO watermarks, not an emulator capture, not the native screen and not usable for calibration or scoring - the ROM is not redistributed, so no real capture can be committed here.
 
 ## This repo client demo
 
@@ -42,8 +47,8 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 
 ```json
 {
-  "image_png_base64": "<PNG of the live mupen64plus screen>",
-  "image_height": 240,
+  "image_png_base64": "<PNG of the full 640x480 live mupen64plus screen>",
+  "image_height": 480,
   "image_width": 640
 }
 ```
