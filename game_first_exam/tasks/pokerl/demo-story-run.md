@@ -19,6 +19,8 @@ obs, info = env.reset()
 print(obs.shape, info)            # (72, 80, 8), {'map_id': ..., 'player_x': ..., ...}
 ```
 
+Exam-specific native parameters: `training_mode=None, rom_path="roms/sequence1_house_exit/PokemonRed.gb"; engine memory/history plus a story-progress validator (save state must contain the bedroom start)`.
+
 ## This repo client demo
 
 ```python
@@ -49,4 +51,4 @@ Instance fields (frozen): `{"env_id": "PokeRL-StoryRun", "family": "story-run", 
 
 ## Demo status
 
-The native runtime for this exam is not calibrated yet (Requires a legally obtained Pokemon Red ROM and the sequence save state (not shipped): the Python dependencies and the pokemon_env import were verified in a Linux container, the ROM is the remaining blocker for a live recording.) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO. A demo-only synthetic display (authored, watermarked SYNTHETIC DEMO, not the native game, not usable for calibration or scoring) is committed here as `demo-story-run-synthetic.png`.
+The native runtime for this exam is not calibrated in this repository (Requires a legally obtained Pokemon Red ROM and the sequence save states (not shipped); the story/win validators read Pokemon Red memory and are code-complete but unvalidated without the ROM and frozen saves.) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO.
