@@ -18,6 +18,8 @@ different build fails closed until recalibrated.
 """
 import importlib.metadata
 import os
+import pathlib
+import sqlite3
 import sys
 from dataclasses import asdict
 from pathlib import Path
@@ -52,6 +54,332 @@ def _idx(value):
         return value[0] if value else value
     return value
 
+
+
+# ---- authored duel-field display (structured observation visualisation) ----
+FONT_CANDIDATES = [
+    os.environ.get('DEMO_FONT', ''),
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+    'C:/Windows/Fonts/arialbd.ttf',
+    'C:/Windows/Fonts/segoeuib.ttf',
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+    'C:/Windows/Fonts/arial.ttf',
+]
+PHASES = {0: 'DRAW PHASE', 1: 'STANDBY PHASE', 2: 'MAIN PHASE 1', 3: 'BATTLE START',
+          4: 'BATTLE STEP', 5: 'BATTLE PHASE', 6: 'MAIN PHASE 2', 7: 'END PHASE'}
+FONT_KIND = {
+    'monster': ((255, 176, 68), (150, 86, 20)),
+    'spell': ((74, 168, 112), (30, 90, 50)),
+    'trap': ((214, 92, 168), (120, 36, 92)),
+    'fusion': ((176, 106, 214), (86, 34, 120)),
+    'synchro': ((238, 238, 238), (90, 90, 90)),
+    'xyz': ((34, 34, 40), (220, 200, 120)),
+    'link': ((60, 110, 200), (20, 50, 120)),
+    'unknown': ((180, 180, 180), (90, 90, 90)),
+}
+
+
+def font(size):
+    for path in FONT_CANDIDATES:
+        if path and os.path.isfile(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except Exception:
+                continue
+    try:
+        return ImageFont.load_default(size=size)
+    except Exception:
+        return ImageFont.load_default()
+
+
+def txt(dr, xy, s, size=14, fill=(240, 240, 245), anchor=None):
+    dr.text(xy, str(s), font=font(size), fill=fill, anchor=anchor)
+
+
+class CardDB:
+    def __init__(self, root):
+        self.root = str(root)
+        self.codes = []
+        cl = os.path.join(self.root, 'scripts', 'code_list.txt')
+        if os.path.isfile(cl):
+            with open(cl, 'r', encoding='utf-8', errors='ignore') as fh:
+                for line in fh:
+                    parts = line.split()
+                    if parts:
+                        self.codes.append(parts[0])
+        self.conn = None
+        dbp = os.path.join(self.root, 'assets', 'locale', 'en', 'cards.cdb')
+        if os.path.isfile(dbp):
+            try:
+                self.conn = sqlite3.connect(pathlib.Path(dbp).resolve().as_uri() + '?mode=ro', uri=True)
+            except Exception:
+                self.conn = None
+        self._cache = {}
+
+    def info(self, cid):
+        cid = int(cid or 0)
+        if cid <= 0 or cid > len(self.codes):
+            return None, 'unknown'
+        code = self.codes[cid - 1]
+        if code in self._cache:
+            return self._cache[code]
+        name, kind = None, 'unknown'
+        if self.conn is not None:
+            try:
+                row = self.conn.execute('select t.name, d.type from datas d join texts t on t.id = d.id where d.id = ?', (int(code),)).fetchone()
+            except Exception:
+                row = None
+            if row:
+                name = row[0]
+                t = int(row[1] or 0)
+                if t & 0x1:
+                    kind = 'monster'
+                    if t & 0x40:
+                        kind = 'fusion'
+                    elif t & 0x2000:
+                        kind = 'synchro'
+                    elif t & 0x800000:
+                        kind = 'xyz'
+                    elif t & 0x1000000:
+                        kind = 'link'
+                elif t & 0x2:
+                    kind = 'spell'
+                elif t & 0x4:
+                    kind = 'trap'
+        self._cache[code] = (name, kind)
+        return name, kind
+
+    def name(self, cid):
+        return self.info(cid)[0]
+
+
+def _arr0(value):
+    a = np.asarray(value)
+    if a.ndim and a.shape[0] == 1:
+        return a[0]
+    return a
+
+
+def _vi(value):
+    if isinstance(value, np.ndarray):
+        return value.ravel()[0] if value.size else 0
+    if isinstance(value, (list, tuple)):
+        return value[0] if value else 0
+    return value
+
+
+def _s16(hi, lo):
+    v = (int(hi) << 8) | int(lo)
+    return v - 0x10000 if v >= 0x8000 else v
+
+
+def decode(obs, info, db):
+    cards = _arr0(obs['cards_']).astype(int) if 'cards_' in obs else np.zeros((0, 41), int)
+    g = _arr0(obs['global_']).astype(int) if 'global_' in obs else np.zeros((23,), int)
+    counts = [int(g[8 + i]) if 8 + i < len(g) else 0 for i in range(14)]
+    actor = int(_vi(info.get('to_play', 0)))
+    lp_actor = int(g[0]) * 256 + int(g[1])
+    lp_other = int(g[2]) * 256 + int(g[3])
+
+    def card_of(row):
+        # ygoenv's cards_ mode does not write card ids (only spec/action rows carry ids);
+        # visible cards are identified by their feature vector, hidden ones are all-zero.
+        cid = (int(row[0]) << 8) | int(row[1])
+        visible = any(int(row[i]) for i in range(7, 40))
+        if not visible and cid == 0:
+            return {'hidden': True, 'name': None, 'kind': 'hidden', 'atk': None, 'def': None, 'level': 0}
+        name, kind = db.info(cid) if cid else (None, 'unknown')
+        atk = _s16(row[12], row[13])
+        df = _s16(row[14], row[15])
+        lvl = int(row[9])
+        if kind == 'unknown':
+            kind = 'monster' if (lvl or atk or df) else 'spell'
+        if not name:
+            name = ('Lv %d' % lvl) if kind == 'monster' else 'Spell / Trap'
+        return {'hidden': False, 'name': name, 'kind': kind, 'atk': atk, 'def': df, 'level': lvl}
+
+    pos = 0
+    players = []
+    for sec in range(2):
+        zones = {}
+        for zi, zname in enumerate(('deck', 'hand', 'mzone', 'szone', 'grave', 'removed', 'extra')):
+            n = counts[sec * 7 + zi] if sec * 7 + zi < len(counts) else 0
+            lst = []
+            for _ in range(n):
+                if pos < len(cards):
+                    lst.append(card_of(cards[pos]))
+                pos += 1
+            zones[zname] = lst
+        players.append(zones)
+    if actor == 0:
+        your, opp, lp_you, lp_opp = players[0], players[1], lp_actor, lp_other
+    else:
+        your, opp, lp_you, lp_opp = players[1], players[0], lp_other, lp_actor
+
+    options = []
+    nopt = int(_vi(info.get('num_options', 0)))
+    if 'actions_' in obs:
+        acts = _arr0(obs['actions_']).astype(int)
+        for i in range(min(nopt, len(acts))):
+            b = acts[i]
+            if not bool(np.asarray(b).any()):
+                continue
+            cid = (int(b[1]) << 8) | int(b[2])
+            name = db.name(cid) if cid else None
+            if name:
+                label = name
+            elif len(b) > 5 and int(b[5]) == 1:
+                label = 'Done'
+            else:
+                label = f'Option {i}'
+            options.append({'index': i, 'label': label})
+    return {'actor': actor, 'lp_you': lp_you, 'lp_opp': lp_opp,
+            'turn': int(g[4]) if len(g) > 4 else 0, 'phase': int(g[5]) if len(g) > 5 else 0,
+            'your': your, 'opp': opp, 'options': options, 'num_options': nopt}
+
+
+def _back(dr, x, y, w, h):
+    dr.rounded_rectangle([x, y, x + w, y + h], radius=4, fill=(32, 52, 128), outline=(226, 200, 120), width=2)
+    dr.ellipse([x + w * 0.22, y + h * 0.14, x + w * 0.78, y + h * 0.86], outline=(88, 120, 200), width=2)
+    dr.ellipse([x + w * 0.36, y + h * 0.32, x + w * 0.64, y + h * 0.68], fill=(24, 40, 104), outline=(120, 150, 220), width=1)
+
+
+def _card(dr, x, y, w, h, card, small=False):
+    if card.get('hidden'):
+        _back(dr, x, y, w, h)
+        return
+    kind = card.get('kind') or 'unknown'
+    face, edge = FONT_KIND.get(kind, FONT_KIND['unknown'])
+    dr.rounded_rectangle([x, y, x + w, y + h], radius=4, fill=face, outline=edge, width=2)
+    dr.rounded_rectangle([x + 3, y + 3, x + w - 3, y + h - 3], radius=2, fill=(248, 244, 228), outline=edge, width=1)
+    name = card.get('name') or ''
+    fs = max(7, int(w / 7))
+    if not small and card.get('kind', '').startswith(('monster', 'fusion', 'synchro', 'xyz', 'link')):
+        # star row
+        lvl = min(12, int(card.get('level') or 0))
+        for i in range(lvl):
+            sx = x + w - 8 - (i % 6) * 7
+            sy = y + 5 + (i // 6) * 7
+            dr.ellipse([sx - 2, sy - 2, sx + 2, sy + 2], fill=(230, 170, 40), outline=(120, 80, 20))
+        lines = _wrap(name, max(5, int((w - 10) / (fs * 0.58))))
+        for li, line in enumerate(lines[:3]):
+            dr.text((x + w / 2, y + h * 0.32 + li * (fs + 1)), line, font=font(fs), fill=(40, 32, 20), anchor='mm')
+        if not small:
+            stat = f"{card.get('atk', 0)}/{card.get('def', 0)}"
+            dr.text((x + w - 4, y + h - 5), stat, font=font(max(6, int(fs * 0.9))), fill=(150, 60, 10), anchor='rs')
+    else:
+        lines = _wrap(name, max(5, int((w - 10) / (fs * 0.58))))
+        ty = y + (h / 2 - (len(lines[:2]) * (fs + 1)) / 2) if small else y + h * 0.36
+        for li, line in enumerate(lines[:2]):
+            dr.text((x + w / 2, ty + li * (fs + 1)), line, font=font(fs), fill=(40, 32, 20), anchor='mm')
+
+
+def _wrap(name, maxchars):
+    words = str(name or '').split()
+    lines, cur = [], ''
+    for w in words:
+        while len(w) > maxchars:
+            if cur:
+                lines.append(cur)
+                cur = ''
+            lines.append(w[:maxchars])
+            w = w[maxchars:]
+        trial = (cur + ' ' + w).strip()
+        if len(trial) <= maxchars:
+            cur = trial
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines or ['']
+
+
+def _zone(dr, x, y, w, h):
+    dr.rounded_rectangle([x, y, x + w, y + h], radius=4, outline=(150, 168, 140), width=2)
+
+
+def _pile(dr, x, y, label, count, back=True):
+    w, h = 92, 56
+    dr.rounded_rectangle([x, y, x + w, y + h], radius=6, fill=(56, 72, 58), outline=(140, 158, 132), width=2)
+    if count:
+        _back(dr, x + 6, y + 8, 26, 36)
+    txt(dr, (x + w - 8, y + 6), str(count), 16, (255, 240, 190), anchor='ra')
+    txt(dr, (x + 8, y + h - 16), label, 11, (210, 225, 205))
+
+
+def render(view):
+    W, H = 800, 480
+    img = Image.new('RGB', (W, H), (12, 18, 38))
+    dr = ImageDraw.Draw(img)
+    # header
+    dr.rectangle([0, 0, W, 56], fill=(14, 24, 52))
+    dr.rounded_rectangle([14, 6, 330, 50], radius=10, fill=(26, 44, 88), outline=(230, 200, 110), width=2)
+    txt(dr, (26, 10), 'YOU', 14, (200, 220, 255))
+    txt(dr, (26, 26), f"LP {view.get('lp_you', 8000)}", 22, (255, 255, 255))
+    hp = view.get('lp_you', 8000)
+    dr.rounded_rectangle([190, 32, 318, 44], radius=5, fill=(30, 30, 40), outline=(200, 210, 230))
+    dr.rounded_rectangle([191, 33, 191 + int(125 * max(0, min(1, hp / 8000))), 43], radius=4, fill=(90, 200, 120))
+    dr.rounded_rectangle([470, 6, 786, 50], radius=10, fill=(74, 30, 44), outline=(230, 200, 110), width=2)
+    txt(dr, (758, 10), 'OPPONENT', 14, (255, 220, 220), anchor='ra')
+    txt(dr, (758, 26), f"LP {view.get('lp_opp', 8000)}", 22, (255, 255, 255), anchor='ra')
+    dr.rounded_rectangle([482, 32, 610, 44], radius=5, fill=(30, 30, 40), outline=(200, 210, 230))
+    dr.rounded_rectangle([483, 33, 483 + int(125 * max(0, min(1, view.get('lp_opp', 8000) / 8000))), 43], radius=4, fill=(230, 100, 100))
+    ph = PHASES.get(int(view.get('phase', -1)), f"PHASE {view.get('phase', 0)}")
+    txt(dr, (400, 8), f"TURN {view.get('turn', 1)}", 20, (255, 240, 190), anchor='ma')
+    txt(dr, (400, 34), ph, 13, (200, 215, 240), anchor='ma')
+    # duel mat
+    dr.rounded_rectangle([24, 58, 776, 392], radius=18, fill=(96, 116, 88), outline=(214, 200, 156), width=3)
+    dr.rounded_rectangle([34, 66, 766, 384], radius=14, outline=(140, 160, 130), width=1)
+    your = view.get('your') or {}
+    opp = view.get('opp') or {}
+    # zone columns
+    cols = [190 + i * 82 for i in range(5)]
+    for label, row_y, mrow, srow in (('OPP', 86, 150, 84), ('YOU', 268, 332, 266)):
+        pass
+    # rows: opponent S/T, opponent M, your M, your S/T
+    for i, x in enumerate(cols):
+        for y in (70, 140, 252, 322):
+            _zone(dr, x, y, 66, 62)
+    # piles
+    _pile(dr, 40, 70, 'OPP DECK', len(opp.get('deck') or []))
+    _pile(dr, 40, 150, 'OPP EXTRA', len(opp.get('extra') or []))
+    _pile(dr, 40, 252, 'YOUR DECK', len(your.get('deck') or []))
+    _pile(dr, 40, 322, 'YOUR EXTRA', len(your.get('extra') or []))
+    _pile(dr, 668, 70, 'OPP GRAVE', len(opp.get('grave') or []))
+    _pile(dr, 668, 150, 'OPP BANISH', len(opp.get('removed') or []))
+    _pile(dr, 668, 252, 'YOUR GRAVE', len(your.get('grave') or []))
+    _pile(dr, 668, 322, 'YOUR BANISH', len(your.get('removed') or []))
+    # center info
+    txt(dr, (400, 198), f"LEGAL OPTIONS: {view.get('num_options', 0)}", 15, (255, 245, 200), anchor='ma')
+    txt(dr, (400, 218), f"last move: {str(view.get('last_action') or '-')[:40]}", 12, (225, 235, 220), anchor='ma')
+    # cards on field
+    def place(zones_cards, row_y):
+        for i, card in enumerate((zones_cards or [])[:5]):
+            _card(dr, cols[i] + 3, row_y + 1, 60, 58, card)
+    place(opp.get('szone'), 70)
+    place(opp.get('mzone'), 140)
+    place(your.get('mzone'), 252)
+    place(your.get('szone'), 322)
+    # hands at bottom
+    dr.rectangle([0, 396, W, 432], fill=(10, 16, 34))
+    hand = your.get('hand') or []
+    for i, card in enumerate(hand[:12]):
+        _card(dr, 24 + i * 36, 398, 32, 32, card, small=True)
+    txt(dr, (W - 16, 400), f"OPP hand {len(opp.get('hand') or [])}  ·  YOUR hand {len(hand)}  ·  OPP deck {len(opp.get('deck') or [])}", 12, (190, 205, 230), anchor='ra')
+    # current options preview
+    labels = [o.get('label') for o in (view.get('options') or []) if o.get('label')]
+    if labels:
+        txt(dr, (16, 434), 'options: ' + ' | '.join(str(x) for x in labels[:6])[:120], 11, (180, 200, 225))
+    if view.get('ended'):
+        win = bool(view.get('success'))
+        col = (40, 140, 80) if win else (170, 50, 60)
+        dr.rounded_rectangle([230, 170, 570, 270], radius=26, fill=col, outline=(255, 240, 190), width=4)
+        txt(dr, (400, 220), 'YOU WIN!' if win else 'YOU LOSE', 46, (255, 255, 255), anchor='mm')
+    dr.rectangle([0, H - 22, W, H], fill=(8, 12, 26))
+    txt(dr, (8, H - 19), view.get('caption', 'YGOEnv'), 11, (185, 195, 215))
+    return img
 
 class Adapter:
     def __init__(self, instance, assets=None):
@@ -206,6 +534,8 @@ class Adapter:
         if not 0 <= index < self._num_options():
             raise ValueError('action outside the legal options')
         self._last_action = action
+        _labels = self._option_labels()
+        self._last_label = _labels.get(index, 'Option %d' % index)
         if self._to_play() != 0:
             self._advance_opponent()
         reward = self._env_step(index)
@@ -221,38 +551,35 @@ class Adapter:
         return Transition(reward, bool(self.native_done), bool(truncated))
 
 
+    def _db(self):
+        if getattr(self, '_carddb', None) is None:
+            self._carddb = CardDB(os.environ.get('YGO_DIR', '/srv/ygo-agent'))
+        return self._carddb
+
+    def _option_labels(self):
+        labels = {}
+        if 'actions_' in self.obs:
+            acts = np.asarray(_arr0(self.obs['actions_'])).astype(int)
+            db = self._db()
+            for i in range(min(self._num_options(), len(acts))):
+                b = acts[i]
+                if not bool(np.asarray(b).any()):
+                    continue
+                cid = (int(b[1]) << 8) | int(b[2])
+                name = db.name(cid) if cid else None
+                labels[i] = name if name else ('Done' if len(b) > 5 and int(b[5]) == 1 else 'Option %d' % i)
+        return labels
+
     def frame(self):
-        """Live audit-video frame: authored structured-state visualisation (no game pixels)."""
-        W, H = 640, 360
-        img = Image.new('RGB', (W, H), (16, 18, 30))
-        dr = ImageDraw.Draw(img)
-        def f(sz):
-            try:
-                return ImageFont.load_default(size=sz)
-            except Exception:
-                return ImageFont.load_default()
-        f13, f11, f18 = f(13), f(11), f(18)
-        dr.text((12, 10), 'YGOEnv ' + str(self.instance.get('env_id', '')) + ' - live audit visualisation (structured state, not native game pixels)', font=f13, fill=(255, 235, 150))
-        dr.text((12, 32), 'pinned ygoenv; seat 0 = agent; opponent = %s (play_mode %s)' % (self.opponent, self.play_mode), font=f11, fill=(190, 200, 230))
-        dr.rectangle([16, 58, 220, 180], fill=(26, 30, 56), outline=(110, 120, 190))
-        dr.text((26, 64), 'You (seat 0)', font=f18, fill=(190, 205, 255))
-        dr.text((26, 100), 'decisions: %d' % self.steps, font=f13, fill=(220, 225, 240))
-        dr.text((26, 126), 'to_play: %d  options: %d' % (self._to_play(), self._num_options()), font=f11, fill=(200, 210, 235))
-        dr.rectangle([W - 220, 58, W - 16, 180], fill=(56, 34, 26), outline=(200, 150, 110))
-        dr.text((W - 210, 64), 'Opponent', font=f18, fill=(255, 215, 180))
-        dr.text((W - 210, 100), str(self.opponent), font=f13, fill=(235, 215, 195))
-        dr.text((232, 62), 'decision %d: legal options = %d (last agent action: %s)' % (self.steps, self._num_options(), getattr(self, '_last_action', None)), font=f13, fill=(230, 230, 240))
-        dr.rectangle([16, 200, W - 16, 330], fill=(22, 24, 40), outline=(90, 100, 150))
-        dr.text((26, 208), 'Last decisions (seat / action / legal options / reward):', font=f11, fill=(170, 185, 220))
-        for i, rec in enumerate(self._recent[-6:]):
-            dr.text((26, 230 + i * 16), 'step %d  seat %s  action %s of %s  reward %.3f' % (rec['step'], rec['seat'], rec['action'], rec['options'], rec['reward']), font=f11, fill=(220, 225, 240))
-        if self.ended:
-            win = self.success()
-            dr.rectangle([W - 260, 120, W - 30, 176], fill=(18, 60, 30) if win else (90, 30, 30), outline=(255, 220, 120), width=3)
-            dr.text((W - 248, 132), 'RESULT: ' + ('WIN' if win else 'LOSS'), font=f18, fill=(255, 240, 170))
-        dr.rectangle([0, H - 20, W, H], fill=(18, 18, 22))
-        dr.text((8, H - 18), 'live audit video - authored structured-state visualisation; recording never decides the grade', font=f11, fill=(190, 190, 200))
-        return np.asarray(img, dtype=np.uint8)
+        """Live audit-video frame: YGO duel field decoded from the live structured observation."""
+        view = decode(self.obs, self.info, self._db())
+        view.update({
+            'env_id': self.instance.get('env_id', ''), 'steps': self.steps,
+            'ended': self.ended, 'success': self.success(),
+            'last_action': getattr(self, '_last_label', None),
+            'caption': 'LIVE AUDIT - YGOENV (YGO-AGENT PINNED) - %s vs %s - STEP %d' % (self.opponent, self.play_mode, self.steps),
+        })
+        return np.asarray(render(view), dtype=np.uint8)
 
     def success(self):
         return bool(self.native_done and self.winner == 0)
