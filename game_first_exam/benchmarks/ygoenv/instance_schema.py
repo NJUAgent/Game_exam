@@ -12,13 +12,14 @@ PROFILES = {'state-json-v1'}
 REDUCERS = {('family_macro', '1.0.0')}
 # family -> (agent decision budget, frozen native play_mode, frozen opponent name)
 # play_mode freezes the opponent seat inside the native engine: random = RandomAI,
-# bot = GreedyAI; self is the RL-challenge placeholder (pretrained opponent, fail closed).
+# bot = GreedyAI; self = the RL-challenge exam where the adapter drives seat 1 with the
+# upstream pretrained ygoai agent (release v0.1 0546_22750M.flax_model).
 TASKS = {
     'blue-eyes': (1000, 'random', 'random'),
     'mirror-match': (1000, 'bot', 'rule'),
     'rl-challenge': (2000, 'self', 'pretrained'),
 }
-ENGINE_VERSIONS = {'gym': '0.26.2', 'gymnasium': '1.1.1', 'numpy': '1.26.4'}
+ENGINE_VERSIONS = {'gym': '0.26.2', 'gymnasium': '1.1.1', 'numpy': '1.26.4', 'jax': '0.4.28', 'flax': '0.8.4'}
 ENGINE_COMMIT = 'dbf5142d49aab2e6beb4150788d4fffec39ae3e5'
 
 
@@ -37,8 +38,8 @@ def validate(value):
             raise ValueError(f'YGOEnv requires a frozen native deck name for {name}')
     checkpoint = value['opponent_checkpoint']
     if opponent == 'pretrained':
-        if not isinstance(checkpoint, str) or not checkpoint.startswith('/'):
-            raise ValueError('the YGOEnv RL-challenge exam needs a frozen absolute opponent checkpoint path')
+        if not isinstance(checkpoint, str) or not checkpoint.startswith('/') or not checkpoint.endswith('.flax_model'):
+            raise ValueError('the YGOEnv RL-challenge exam needs a frozen absolute opponent .flax_model checkpoint path')
     elif checkpoint is not None:
         raise ValueError('a non-pretrained YGOEnv exam carries no opponent checkpoint')
     if value['max_options'] != 24 or value['n_history_actions'] != 32:

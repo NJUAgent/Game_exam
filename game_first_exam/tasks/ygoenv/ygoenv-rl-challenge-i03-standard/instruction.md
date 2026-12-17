@@ -12,7 +12,7 @@ You play a Yu-Gi-Oh! duel on the native ygopro engine through the ygoenv environ
 - **Nothing is put into your context automatically.** Observations come back as a JSON dictionary in Python. What you print, inspect and store is your code's decision.
 
 ## Scoring
-You earn **100 points** if you win the duel against the frozen pretrained RL opponent (the native final reward is positive for seat 0). A loss, a decision-budget timeout or any other outcome earns **0 points**.
+You earn **100 points** if you win the duel against the frozen pretrained RL opponent (the native duel result; in self play the adapter derives the winner from the last acting seat and the final reward). A loss, a decision-budget timeout or any other outcome earns **0 points**.
 
 ## Client (`/app/game_client.py`)
 ```python

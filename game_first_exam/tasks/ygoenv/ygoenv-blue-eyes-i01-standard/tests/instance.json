@@ -25,7 +25,9 @@
   "engine_versions": {
     "gym": "0.26.2",
     "gymnasium": "1.1.1",
-    "numpy": "1.26.4"
+    "numpy": "1.26.4",
+    "jax": "0.4.28",
+    "flax": "0.8.4"
   },
   "engine_commit": "dbf5142d49aab2e6beb4150788d4fffec39ae3e5",
   "initial_state_sha256": "53a4825ca3ab98531e74092e2072dbf83097864947c96badde3cde73a2fca11c",

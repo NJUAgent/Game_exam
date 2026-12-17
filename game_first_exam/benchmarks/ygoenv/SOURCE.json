@@ -2,5 +2,5 @@
   "upstream": "https://github.com/sbl1996/ygo-agent",
   "commit": "dbf5142d49aab2e6beb4150788d4fffec39ae3e5",
   "license": "Apache-2.0 (envpool-derived ygoenv code) and MIT (ygoai)",
-  "notes": "The adapter imports the pinned ygoenv package only. The sim image installs the pinned ygo-agent checkout (deck assets, scripts/code_list.txt), the prebuilt ygopro_ygoenv extension (release v0.1, cp312) and the card database (mycard/ygopro-database 7b1874301fc1aa52bd60585589f771e372ff52cc); the scripts are cloned from mycard/ygopro-scripts at 8e7fde9. The pretrained RL opponent checkpoint for the RL-challenge exam is not shipped (fail closed)."
+  "notes": "The adapter imports the pinned ygoenv and ygoai packages only. The sim image installs the pinned ygo-agent checkout (deck assets, scripts/code_list.txt), the prebuilt ygopro_ygoenv extension (release v0.1, cp312), the card database (mycard/ygopro-database 7b1874301fc1aa52bd60585589f771e372ff52cc), the ygopro scripts (mycard/ygopro-scripts 8e7fde9) and the upstream pretrained opponent checkpoint (release v0.1 0546_22750M.flax_model)."
 }

@@ -6,7 +6,7 @@ Exam folder: `ygoenv-rl-challenge-i03-standard` (benchmark `YGOEnv`).
 - **Controls**: You play seat 0 in a Yu-Gi-Oh! duel (ygopro engine through the ygoenv environment) against a frozen pretrained RL opponent.
 - **Input → output**: JSON state → text action
 - **Budget**: native 2000; agent wall-clock 600 s; one episode, reset budget 0.
-- **Scoring**: 100 if you win the duel against the frozen pretrained RL opponent (the native final reward is positive for seat 0); else 0.
+- **Scoring**: 100 if you win the duel against the frozen pretrained RL opponent (the native duel result; in self play the adapter derives the winner from the last acting seat and the final reward); else 0.
 
 ## Native example (upstream)
 
@@ -26,7 +26,7 @@ print(list(obs), info["num_options"], info["to_play"])
 obs, reward, terminated, truncated, info = env.step(np.array([0], dtype=np.int32))
 ```
 
-Exam-specific native parameters: `play_mode="self" (pretrained opponent checkpoint not shipped; fail closed)`.
+Exam-specific native parameters: `play_mode="self", seat 1 = upstream pretrained ygoai agent (release v0.1 0546_22750M.flax_model)`.
 
 ## This repo client demo
 
@@ -56,8 +56,14 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "env_id": "YGOEnv-RLChallenge", "family": "rl-challenge", "max_options": 24, "n_history_actions": 32, "native_env_id": "YGOPro-v1", "native_max_steps": 2000, "observation_profile": "state-json-v1", "opponent": "pretrained", "opponent_checkpoint": "/srv/ygo-agent/checkpoints/blueeyes_rl.msgpack", "play_mode": "self"}`
+Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "env_id": "YGOEnv-RLChallenge", "family": "rl-challenge", "max_options": 24, "n_history_actions": 32, "native_env_id": "YGOPro-v1", "native_max_steps": 2000, "observation_profile": "state-json-v1", "opponent": "pretrained", "opponent_checkpoint": "/srv/ygo-agent/checkpoints/0546_22750M.flax_model", "play_mode": "self"}`
 
 ## Demo status
 
-The native runtime for this exam is not calibrated on this development host (Verified in a local Linux container: pinned ygo-agent checkout + prebuilt ygopro_ygoenv cp312 extension + mycard card database + ygopro scripts + decks. The RL-challenge pretrained opponent is a TODO (fail closed).) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO.
+Recorded with the repo adapter on the pinned ygoenv build in a local Linux container, a seeded random legal-option policy as p1 vs the exam's native opponent: **36 decisions**, success=0, winner=1, final_reward=0.5909090638160706, win_reason=1, native_done=True (run took 1.71 s).
+
+First recorded step: step 1, action `5`, to_play=0, num_options=8, reward=0.0, terminated=False.
+
+Last recorded step: step 36, action `2`, to_play=1, num_options=1, reward=0.0, terminated=True.
+
+The full trajectory JSON and a per-exam HTML replay live in the local `output/ygoenv-replays/` directory (untracked, like the VGC/Pyleste demos).

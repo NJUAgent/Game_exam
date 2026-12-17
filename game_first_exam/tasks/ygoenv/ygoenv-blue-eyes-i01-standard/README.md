@@ -7,7 +7,7 @@
 | Twin | — (none: YGOEnv has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `ygoenv` / `game-agent` |
 | Family / instance | `blue-eyes` / seed 0 |
-| Oracle | `none` — No reference solution yet: the YGOEnv stack was exercised locally (blue-eyes and mirror-match demos), but the pretrained RL-challenge opponent checkpoint is not shipped (fail closed; see the benchmark README). |
+| Oracle | `none` — No reference solution yet: the YGOEnv stack (blue-eyes, mirror-match, rl-challenge) was exercised locally with the pinned ygoenv + ygoai release checkpoint; see the benchmark README. |
 | Agent time budget | 600 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 

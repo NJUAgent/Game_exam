@@ -18,17 +18,19 @@
   "deck1": "BlueEyes",
   "deck2": "BlueEyes",
   "opponent": "pretrained",
-  "opponent_checkpoint": "/srv/ygo-agent/checkpoints/blueeyes_rl.msgpack",
+  "opponent_checkpoint": "/srv/ygo-agent/checkpoints/0546_22750M.flax_model",
   "max_options": 24,
   "n_history_actions": 32,
   "play_mode": "self",
   "engine_versions": {
     "gym": "0.26.2",
     "gymnasium": "1.1.1",
-    "numpy": "1.26.4"
+    "numpy": "1.26.4",
+    "jax": "0.4.28",
+    "flax": "0.8.4"
   },
   "engine_commit": "dbf5142d49aab2e6beb4150788d4fffec39ae3e5",
-  "initial_state_sha256": "888319b9a5056e298fb59fcba9435b0f2d5ce73df0dfb256176db34408080c93",
+  "initial_state_sha256": "bb1944c4482ffe50736c4c59684e32eb617b85babff2fdabbc255e83b3d89517",
   "observation_profile": "state-json-v1",
   "metric_spec": {
     "primary": "completion_score",

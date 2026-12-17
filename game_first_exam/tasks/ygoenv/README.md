@@ -7,8 +7,8 @@ Source: `https://github.com/sbl1996/ygo-agent` at commit `dbf5142d49aab2e6beb415
 - Engine: `ygoenv.make(task_id='YGOPro-v1', env_type='gymnasium', num_envs=1, ...)` after `ygoenv.ygopro.init_module(cards.cdb, scripts/code_list.txt, decks)` (the same initialization ygoai's `init_ygopro` does).
 - Observation: the native observation dictionary `cards_`, `global_`, `actions_`, `h_actions_`, `mask_` serialized to JSON (leading batch dimension removed); the adapter also exposes the legal option indices, `to_play` and `steps_left`.
 - Actions: a legal option index as a text string (0 .. `num_options - 1`).
-- Player/opponent: `player=0`; `play_mode` freezes the opponent seat inside the native engine (`random` = native RandomAI, `bot` = native GreedyAI; `self` only for the RL-challenge placeholder). Each adapter step is one agent decision; the opponent seat plays automatically.
-- Win convention: in bot/random modes the native final reward is relative to the agent seat (`player=0`); a positive final reward is a win (`win_reason` recorded).
+- Player/opponent: `player=0`; `play_mode` freezes the opponent seat: `random` = native RandomAI, `bot` = native GreedyAI (the opponent seat plays automatically inside the native engine); `self` for the RL-challenge exam, where the adapter drives seat 1 with the upstream pretrained ygoai agent (release v0.1 `0546_22750M.flax_model`, JAX/Flax). Each adapter step is one agent decision.
+- Win convention: in bot/random modes the native final reward is relative to the agent seat (`player=0`); in self-play it is relative to the last acting seat (the adapter derives the winner from `to_play` and the final reward; `win_reason` recorded).
 - Decks: native deck names (`BlueEyes`) resolved from the pinned repository's `assets/deck/*.ydk`.
 - Budget: native decision budgets 1000 / 1000 / 2000 (agent decisions), from the exam table.
 - Network: agent allowlist (model API and package registries only).
@@ -21,9 +21,9 @@ Source: `https://github.com/sbl1996/ygo-agent` at commit `dbf5142d49aab2e6beb415
 | `ygoenv-rl-challenge-i03-standard` | `rl-challenge` | `YGOEnv-RLChallenge` | 2000 decisions |
 
 ## Interface audit / calibration TODO
-- `initial_state_sha256` for `blue-eyes` and `mirror-match` is calibrated from a real run of the pinned ygoenv build (verified deterministic across two runs); the pin fails closed on a different build. The `rl-challenge` exam is not calibrated: its pretrained opponent fails closed (see below).
+- `initial_state_sha256` for all three exams is calibrated from a real run of the pinned ygoenv + ygoai build (verified deterministic across two runs); the pin fails closed on a different build.
 - The sim image clones the pinned ygo-agent repository, downloads the prebuilt `ygopro_ygoenv_cp312` extension (release v0.1), the card database (mycard/ygopro-database `7b1874301fc1aa52bd60585589f771e372ff52cc`) and the ygopro scripts (mycard/ygopro-scripts `8e7fde9`), and installs `ygoenv` editable. The local demo validated these pieces in a Linux container (pinned extension + card database + scripts + decks).
-- The `rl-challenge` exam's pretrained opponent inference is a TODO: the adapter fails closed until the pinned ygoai checkpoint and inference path are shipped.
+- The `rl-challenge` exam's opponent is the upstream ygoai RNNAgent (release v0.1 `0546_22750M.flax_model`, JAX/Flax CPU) loaded by the adapter in `play_mode='self'`; a seeded random legal-option agent loses to it in the recorded demo. The checkpoint is downloaded at sim image build.
 - `oracle = none`: no reference solution is shipped and no Harbor oracle or coding-agent trial has been run yet.
 
 ## Demo

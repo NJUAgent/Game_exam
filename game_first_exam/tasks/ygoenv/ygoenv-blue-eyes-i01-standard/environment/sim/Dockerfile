@@ -2,7 +2,7 @@ FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49
 ENV PYTHONUNBUFFERED=1
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates build-essential curl \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/mll-lab-nu/efe:ygoenv-files-0.1.0@sha256:ef8f456dcfe73c6c27751a59eb3aa8f76274a8c1f65f88cdf6b52e1eda6105ae /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:ygoenv-files-0.1.0@sha256:075fc0e054a4892f6d16419939102f45f9c88e4a6ed01764333fe1700c0d31d4 /requirements.txt /srv/requirements.txt
 RUN pip install --no-cache-dir -r /srv/requirements.txt
 RUN git clone https://github.com/sbl1996/ygo-agent /srv/ygo-agent \
     && git -C /srv/ygo-agent checkout dbf5142d49aab2e6beb4150788d4fffec39ae3e5 \
@@ -17,6 +17,7 @@ RUN mkdir -p /srv/ygo-agent/assets/locale/en \
 RUN git clone https://github.com/mycard/ygopro-scripts /srv/ygopro-scripts \
     && git -C /srv/ygopro-scripts checkout 8e7fde9 \
     && ln -sfn /srv/ygopro-scripts /srv/ygo-agent/scripts/script
+RUN mkdir -p /srv/ygo-agent/checkpoints     && curl -fsSL -o /srv/ygo-agent/checkpoints/0546_22750M.flax_model        https://github.com/sbl1996/ygo-agent/releases/download/v0.1/0546_22750M.flax_model
 RUN pip install --no-cache-dir --no-deps -e /srv/ygo-agent/ygoenv
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /server.py /srv/server.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /reducers.py /srv/reducers.py
@@ -24,8 +25,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:ygoenv-files-0.1.0@sha256:ef8f456dcfe73c6c27751a59eb3aa8f76274a8c1f65f88cdf6b52e1eda6105ae /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:ygoenv-files-0.1.0@sha256:ef8f456dcfe73c6c27751a59eb3aa8f76274a8c1f65f88cdf6b52e1eda6105ae /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:ygoenv-files-0.1.0@sha256:075fc0e054a4892f6d16419939102f45f9c88e4a6ed01764333fe1700c0d31d4 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:ygoenv-files-0.1.0@sha256:075fc0e054a4892f6d16419939102f45f9c88e4a6ed01764333fe1700c0d31d4 /instance_schema.py /srv/instance_schema.py
 COPY instance.json /srv/instance.json
 ENV YGO_DIR=/srv/ygo-agent
 ENV YGO_COMMIT_FILE=/srv/ygo_commit.txt

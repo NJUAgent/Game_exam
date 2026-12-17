@@ -5,3 +5,8 @@ numpy==1.26.4
 optree==0.13.1
 packaging==24.1
 Pillow==11.1.0
+jax==0.4.28
+jaxlib==0.4.28
+flax==0.8.4
+chex==0.1.86
+distrax==0.1.5
