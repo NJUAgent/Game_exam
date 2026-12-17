@@ -2,8 +2,8 @@
 
 Exam folder: `ygoenv-blue-eyes-i01-standard` (benchmark `YGOEnv`).
 
-- **Task**: Win a Yu-Gi-Oh! duel with the frozen Blue-Eyes deck against the native random-policy opponent (seat 1). The duel ends on the native win/loss signal.
-- **Controls**: You play seat 0 in a Yu-Gi-Oh! duel (ygopro engine through the ygoenv environment), using the native BlueEyes deck; the opponent seat is the native RandomAI.
+- **Task**: Win a Yu-Gi-Oh! duel with the frozen Blue-Eyes deck against the native random-policy opponent. The duel ends on the native win/loss signal.
+- **Controls**: You play seat 0 with the BlueEyes deck; the opponent seat is driven inside the native engine by the frozen native RandomAI.
 - **Input → output**: JSON state → text action
 - **Budget**: native 1000; agent wall-clock 600 s; one episode, reset budget 0.
 - **Scoring**: 100 if you win the duel (the native final reward is positive for seat 0); else 0.
@@ -56,7 +56,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "env_id": "YGOEnv-BlueEyes", "family": "blue-eyes", "max_options": 24, "n_history_actions": 32, "native_env_id": "YGOPro-v1", "native_max_steps": 1000, "observation_profile": "state-json-v1", "opponent": "random", "opponent_checkpoint": null, "play_mode": "random"}`
+Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "duel_decks": null, "duel_seeds": null, "duels_required": 1, "duels_total": 1, "env_id": "YGOEnv-BlueEyes", "family": "blue-eyes", "max_options": 24, "n_history_actions": 32, "native_env_id": "YGOPro-v1", "native_max_steps": 1000, "observation_profile": "state-json-v1", "opponent": "random", "opponent_checkpoint": null, "phase_max_steps": 1000, "play_mode": "random"}`
 
 ## Demo status
 

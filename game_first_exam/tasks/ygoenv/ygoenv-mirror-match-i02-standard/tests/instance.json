@@ -13,7 +13,7 @@
   "family": "mirror-match",
   "seed": 1,
   "max_steps": null,
-  "native_max_steps": 1000,
+  "native_max_steps": 1500,
   "native_env_id": "YGOPro-v1",
   "deck1": "BlueEyes",
   "deck2": "BlueEyes",
@@ -22,6 +22,11 @@
   "max_options": 24,
   "n_history_actions": 32,
   "play_mode": "bot",
+  "duel_seeds": null,
+  "duel_decks": null,
+  "duels_total": 1,
+  "duels_required": 1,
+  "phase_max_steps": 1500,
   "engine_versions": {
     "gym": "0.26.2",
     "gymnasium": "1.1.1",
@@ -30,7 +35,7 @@
     "flax": "0.8.4"
   },
   "engine_commit": "dbf5142d49aab2e6beb4150788d4fffec39ae3e5",
-  "initial_state_sha256": "518b84e5bdbcc04c078aa9a6f8c6129721435cdae15e7748f7f76edcf221b4db",
+  "initial_state_sha256": "c97ae09e4dd1e2c905969e343abb3d79791a4cff9a82de33563cd1e6d36094a2",
   "observation_profile": "state-json-v1",
   "metric_spec": {
     "primary": "completion_score",

@@ -15,6 +15,11 @@ benchmark = "ygoenv"
 family = "mirror-match"
 
 [[tasks]]
-name = "ygoenv-rl-challenge-i03-standard"
+name = "ygoenv-rl-best-of-5-i03-standard"
 benchmark = "ygoenv"
-family = "rl-challenge"
+family = "rl-best-of-5"
+
+[[tasks]]
+name = "ygoenv-rl-three-decks-i04-standard"
+benchmark = "ygoenv"
+family = "rl-three-decks"

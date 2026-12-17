@@ -22,6 +22,11 @@
   "max_options": 24,
   "n_history_actions": 32,
   "play_mode": "random",
+  "duel_seeds": null,
+  "duel_decks": null,
+  "duels_total": 1,
+  "duels_required": 1,
+  "phase_max_steps": 1000,
   "engine_versions": {
     "gym": "0.26.2",
     "gymnasium": "1.1.1",
@@ -30,7 +35,7 @@
     "flax": "0.8.4"
   },
   "engine_commit": "dbf5142d49aab2e6beb4150788d4fffec39ae3e5",
-  "initial_state_sha256": "53a4825ca3ab98531e74092e2072dbf83097864947c96badde3cde73a2fca11c",
+  "initial_state_sha256": "5cd489bbc651f355ad7a70d2e7968af565624bbbca2172a8cd24b1bcd81378a9",
   "observation_profile": "state-json-v1",
   "metric_spec": {
     "primary": "completion_score",

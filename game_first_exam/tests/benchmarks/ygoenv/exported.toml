@@ -12,6 +12,11 @@ source_task = "YGOEnv-MirrorMatch"
 protocol = "game-standard/2.2"
 
 [[tasks]]
-name = "ygoenv-rl-challenge-i03-standard"
-source_task = "YGOEnv-RLChallenge"
+name = "ygoenv-rl-best-of-5-i03-standard"
+source_task = "YGOEnv-RLBestOf5"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ygoenv-rl-three-decks-i04-standard"
+source_task = "YGOEnv-RLThreeDecks"
 protocol = "game-standard/2.2"

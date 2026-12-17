@@ -20,7 +20,7 @@ family = "blue-eyes"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "none"
-oracle_evidence = "No reference solution yet: the YGOEnv stack (blue-eyes, mirror-match, rl-challenge) was exercised locally with the pinned ygoenv + ygoai release checkpoint; see the benchmark README."
+oracle_evidence = "No reference solution yet: the YGOEnv multi-duel exam suite was exercised with real pinned ygoenv + ygoai release-checkpoint runs and calibrated; see the benchmark README."
 instance_seed = 0
 expert_time_estimate_hours = 0.5
 

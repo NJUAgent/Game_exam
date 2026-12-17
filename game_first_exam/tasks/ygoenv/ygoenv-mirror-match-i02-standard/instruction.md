@@ -1,13 +1,13 @@
 # YGOEnv · YGOEnv-MirrorMatch
 
-You play a Yu-Gi-Oh! duel on the native ygopro engine through the ygoenv environment. You play seat 0 in a mirror Yu-Gi-Oh! duel (ygopro engine through the ygoenv environment); both decks are the native BlueEyes deck and the opponent seat is the native GreedyAI. You play seat 0; the opponent seat is driven inside the native engine by the exam's frozen play mode.
+You play a Yu-Gi-Oh! duel on the native ygopro engine through the ygoenv environment. Both seats use the BlueEyes deck; the opponent seat is driven inside the native engine by the frozen native GreedyAI rule policy.
 
-**Task.** Win a mirror match: both seats play the frozen Blue-Eyes deck, and seat 1 is the native GreedyAI rule opponent. The duel ends on the native win/loss signal.
+**Task.** Win a mirror match with the frozen Blue-Eyes deck against the native GreedyAI rule opponent. The duel ends on the native win/loss signal.
 
 ## Rules
 - **Drive the duel with a program.** Use the Python client to read the state observation and submit one legal option index per decision. Your program may run many decisions in one execution.
 - **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
-- **One action = one native decision.** Each accepted action is one legal option index for your seat; the opponent seat plays automatically inside the native environment. The native decision budget is 1000 decisions. The episode ends early when the duel ends (success or loss) or the budget is exhausted (failure).
+- **One action = one native decision.** Each accepted action is one legal option index for your seat; the opponent seat plays inside the native environment. Each duel has a native decision budget of 1500 decisions; the episode's total budget is 1500 accepted decisions.
 - The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
 - **Nothing is put into your context automatically.** Observations come back as a JSON dictionary in Python. What you print, inspect and store is your code's decision.
 
@@ -24,11 +24,12 @@ print(spec["action_schema"])                  # the action format (a legal optio
 print(spec["reset_budget"])                   # 0: no resets
 
 obs = game.observe()                          # current snapshot without spending a decision
-print(obs["step"], obs["done"])               # accepted decisions so far and whether the duel ended
+print(obs["step"], obs["done"])               # accepted decisions so far and whether the episode ended
 if not obs["done"]:
     data = obs["observation"]                 # native observation dictionary (JSON lists)
     print(data["legal_actions"])              # legal option indices for this decision
     print(data["to_play"])                    # 0 (this is your seat)
+    print(data["duel"], data["duels_total"], data["duels_required"])
 
 # Replace "0" with a legal option index chosen from the observation.
 # if not obs["done"]:
@@ -37,10 +38,10 @@ if not obs["done"]:
 ```
 
 ### Observations
-`observation` holds `observation` (the native ygoenv observation dictionary, its arrays serialized as JSON lists: `cards_` shape [160, 41], `global_` [23], `actions_` [24, 12], `h_actions_` [32, 14], `mask_` [160, 14]), `legal_actions` (the option indices accepted at this decision), `to_play` (0 is you), `agent_seat` (0) and `steps_left` (your remaining decisions).
+`observation` holds `observation` (the native ygoenv observation dictionary, its arrays serialized as JSON lists: `cards_` shape [160, 41], `global_` [23], `actions_` [24, 12], `h_actions_` [32, 14], `mask_` [160, 14]), `legal_actions` (the option indices accepted at this decision), `to_play` (0 is you), `agent_seat` (0), `steps_left` (remaining decisions in this duel), `duel` (1-based current duel), `duels_total`, `duels_required`, `duel_wins` (1/0 for each finished duel) and `completed_duels`.
 
 ### Actions and feedback
-Each `step()` applies one legal option index for your seat and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts your accepted decisions; the native budget ends the episode at 1000. `done` becomes true when the duel ends or the budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
+Each `step()` applies one legal option index for your seat and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted decisions across all duels; the native budget ends the episode after 1500 accepted decisions. `done` becomes true when the last duel ends or its budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
 
 Actions are the legal option index as a decimal string (for example `"0"`, `"1"`, `"2"`), chosen from `legal_actions`. Pass the current `step` as `expected_step`. An unknown action, an illegal index or a stale step raises `ValueError` without executing anything; call `observe()` before choosing your next move if a response was lost. A single `observe()` costs nothing; every accepted action advances the duel.
 

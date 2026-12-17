@@ -2,10 +2,10 @@
 
 Exam folder: `ygoenv-mirror-match-i02-standard` (benchmark `YGOEnv`).
 
-- **Task**: Win a mirror match: both seats play the frozen Blue-Eyes deck, and seat 1 is the native GreedyAI rule opponent. The duel ends on the native win/loss signal.
-- **Controls**: You play seat 0 in a mirror Yu-Gi-Oh! duel (ygopro engine through the ygoenv environment); both decks are the native BlueEyes deck and the opponent seat is the native GreedyAI.
+- **Task**: Win a mirror match with the frozen Blue-Eyes deck against the native GreedyAI rule opponent. The duel ends on the native win/loss signal.
+- **Controls**: Both seats use the BlueEyes deck; the opponent seat is driven inside the native engine by the frozen native GreedyAI rule policy.
 - **Input → output**: JSON state → text action
-- **Budget**: native 1000; agent wall-clock 600 s; one episode, reset budget 0.
+- **Budget**: native 1500; agent wall-clock 600 s; one episode, reset budget 0.
 - **Scoring**: 100 if you win the duel against the native GreedyAI (the native final reward is positive for seat 0); else 0.
 
 ## Native example (upstream)
@@ -56,7 +56,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "env_id": "YGOEnv-MirrorMatch", "family": "mirror-match", "max_options": 24, "n_history_actions": 32, "native_env_id": "YGOPro-v1", "native_max_steps": 1000, "observation_profile": "state-json-v1", "opponent": "rule", "opponent_checkpoint": null, "play_mode": "bot"}`
+Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "duel_decks": null, "duel_seeds": null, "duels_required": 1, "duels_total": 1, "env_id": "YGOEnv-MirrorMatch", "family": "mirror-match", "max_options": 24, "n_history_actions": 32, "native_env_id": "YGOPro-v1", "native_max_steps": 1500, "observation_profile": "state-json-v1", "opponent": "rule", "opponent_checkpoint": null, "phase_max_steps": 1500, "play_mode": "bot"}`
 
 ## Demo status
 

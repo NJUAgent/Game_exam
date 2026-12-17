@@ -389,60 +389,75 @@ class Adapter:
             raise ValueError('ygoenv source commit pin mismatch; start with the pinned simulator source')
         self.opponent = instance['opponent']
         self.play_mode = instance['play_mode']
-        self._model = None
         import ygoenv
         from ygoenv.ygopro import init_module
 
-        root = Path(directory)
-        db_path = root / 'assets/locale/en/cards.cdb'
-        code_list = root / 'scripts/code_list.txt'
-        decks = {p.stem: str(p) for p in (root / 'assets/deck').glob('*.ydk')}
-        for name in (instance['deck1'], instance['deck2']):
+        self._ygoenv = ygoenv
+        self._root = Path(directory)
+        db_path = self._root / 'assets/locale/en/cards.cdb'
+        code_list = self._root / 'scripts/code_list.txt'
+        decks = {p.stem: str(p) for p in (self._root / 'assets/deck').glob('*.ydk')}
+        self.duels_total = int(instance.get('duels_total') or 1)
+        self.duels_required = int(instance.get('duels_required') or 1)
+        self.phase_max_steps = int(instance['phase_max_steps'])
+        self.max_steps = int(instance['native_max_steps'])
+        self.duel_seeds = list(instance.get('duel_seeds') or [int(instance['seed'])] * self.duels_total)
+        self.duel_decks = list(instance.get('duel_decks') or [instance['deck1']] * self.duels_total)
+        self.opponent_deck = instance['deck2']
+        for name in [instance['deck1'], instance['deck2']] + self.duel_decks:
             if name not in decks:
                 raise ValueError('unknown YGOEnv deck: ' + str(name))
-        init_module(str(db_path), str(code_list), decks)
-        self.env = ygoenv.make(
-            task_id=instance['native_env_id'], env_type='gymnasium', num_envs=1, num_threads=1,
-            seed=int(instance['seed']), deck1=instance['deck1'], deck2=instance['deck2'],
-            player=0, max_options=int(instance['max_options']),
-            n_history_actions=int(instance['n_history_actions']),
-            play_mode=self.play_mode, async_reset=False, verbose=False, record=False)
-        obs, info = self.env.reset()
-        self.obs = obs
-        self.info = info
-        self.steps = 0
-        self.max_steps = instance['native_max_steps']
-        self.ended = False
-        self.native_done = False
-        self.total_reward = 0.0
-        self.winner = None
-        self.final_reward = None
-        self.win_reason = None
-        self._recent = []
-        self._last_action = None
         if self.opponent == 'pretrained':
             checkpoint = instance.get('opponent_checkpoint')
             if not checkpoint or not Path(checkpoint).is_file():
                 raise ValueError('YGOEnv pretrained opponent checkpoint missing: ' + str(checkpoint))
             if self.play_mode != 'self':
                 raise ValueError('YGOEnv pretrained opponent requires play_mode self')
-            self._load_pretrained(Path(checkpoint), root)
-            if self._to_play() != 0:
-                self._advance_opponent()
-        elif self.play_mode == 'self':
-            raise ValueError('YGOEnv self play requires the pretrained opponent')
+            self._checkpoint = Path(checkpoint)
+        else:
+            if self.play_mode == 'self':
+                raise ValueError('YGOEnv self play requires the pretrained opponent')
+            self._checkpoint = None
+        init_module(str(db_path), str(code_list), decks)
+        self._jnp = None
+        self._step_fn = None
+        self._params = None
+        self._init_rstate = None
+        self._rstate = None
+        self.steps = 0
+        self.duel_index = -1
+        self.duel_steps = 0
+        self.duel_results = []
+        self.duel_reward = 0.0
+        self.total_reward = 0.0
+        self.duel_winner = None
+        self.duel_native_done = False
+        self.duel_final_reward = None
+        self.duel_win_reason = None
+        self.ended = False
+        self.native_done = False
+        self.truncated = False
+        self.winner = None
+        self.final_reward = None
+        self.win_reason = None
+        self._recent = []
+        self._last_action = None
+        self._last_label = None
+        self.obs = {}
+        self.info = {}
+        self._start_duel(0)
 
-    def _load_pretrained(self, checkpoint, root):
+    def _load_pretrained(self, checkpoint):
         import jax
         import jax.numpy as jnp
         import flax
 
-        if str(root) not in sys.path:
-            sys.path.append(str(root))
+        if str(self._root) not in sys.path:
+            sys.path.append(str(self._root))
         from ygoai.rl.jax.agent import RNNAgent, ModelArgs
 
         agent = RNNAgent(**asdict(ModelArgs()), embedding_shape=None)
-        key = jax.random.PRNGKey(int(self.instance['seed']))
+        key = jax.random.PRNGKey(int(self.duel_seeds[0]))
         sample_obs = jax.tree.map(lambda x: jnp.array([x]), self.env.observation_space.sample())
         rstate = agent.init_rnn_state(1)
         params = jax.jit(agent.init)(key, sample_obs, rstate)
@@ -454,22 +469,50 @@ class Adapter:
             next_rstate, logits, value = agent.apply(params, obs, rstate)[:3]
             return next_rstate, jax.nn.softmax(logits, axis=-1)
 
-        self._model = (jnp, step_fn, params, rstate)
+        self._jnp = jnp
+        self._step_fn = step_fn
+        self._params = params
+        self._init_rstate = agent.init_rnn_state
 
     def _model_action(self):
-        if self._model is None:
+        if self._step_fn is None:
             raise ValueError('no opponent policy loaded')
-        jnp, step_fn, params, rstate = self._model
+        jnp = self._jnp
         obs = {k: jnp.asarray(np.asarray(v)) for k, v in self.obs.items() if k in OBS_KEYS}
-        rstate, probs = step_fn(params, rstate, obs)
-        self._model = (jnp, step_fn, params, rstate)
+        rstate, probs = self._step_fn(self._params, self._rstate, obs)
+        self._rstate = rstate
         return int(np.argmax(np.asarray(probs)[0]))
+
+    def _start_duel(self, index):
+        self.duel_index = index
+        self.duel_steps = 0
+        self.duel_reward = 0.0
+        self.duel_winner = None
+        self.duel_native_done = False
+        self.duel_final_reward = None
+        self.duel_win_reason = None
+        deck = self.duel_decks[index]
+        seed = int(self.duel_seeds[index])
+        self.env = self._ygoenv.make(
+            task_id=self.instance['native_env_id'], env_type='gymnasium', num_envs=1, num_threads=1,
+            seed=seed, deck1=deck, deck2=self.opponent_deck, player=0,
+            max_options=int(self.instance['max_options']),
+            n_history_actions=int(self.instance['n_history_actions']),
+            play_mode=self.play_mode, async_reset=False, verbose=False, record=False)
+        obs, info = self.env.reset()
+        self.obs, self.info = obs, info
+        if self.opponent == 'pretrained':
+            if self._step_fn is None:
+                self._load_pretrained(self._checkpoint)
+            self._rstate = self._init_rstate(1)
+            if self._to_play() != 0:
+                self._advance_opponent()
 
     def spec(self):
         return {'adapter_version': '1.0.0',
                 'capabilities': Capabilities(images=False, action_mode='text', native_truncation=True).to_dict(),
                 'action_schema': {'type': 'string', 'max_length': 4},
-                'observation': 'Native ygoenv observation dictionary (cards_/global_/actions_/h_actions_/mask_) as JSON plus the legal option indices.'}
+                'observation': 'Native ygoenv observation dictionary (cards_/global_/actions_/h_actions_/mask_) as JSON plus the legal option indices and duel progress.'}
 
     def _to_play(self):
         return int(_idx(self.info.get('to_play', 0)))
@@ -480,9 +523,12 @@ class Adapter:
     def observe(self):
         return {'observation': {k: _jsonable(self.obs[k]) for k in OBS_KEYS if k in self.obs},
                 'legal_actions': list(range(self._num_options())),
-                'to_play': self._to_play(),
-                'agent_seat': 0,
-                'steps_left': max(0, self.max_steps - self.steps)}
+                'to_play': self._to_play(), 'agent_seat': 0,
+                'steps_left': max(0, self.phase_max_steps - self.duel_steps),
+                'duel': self.duel_index + 1, 'duels_total': self.duels_total,
+                'duels_required': self.duels_required,
+                'duel_wins': [r['won'] for r in self.duel_results],
+                'completed_duels': [{'won': r['won'], 'steps': r['steps']} for r in self.duel_results]}
 
     def _env_step(self, action):
         acting = self._to_play()
@@ -496,25 +542,25 @@ class Adapter:
             done = bool(_idx(done))
         self.obs, self.info = obs, info
         reward = float(_idx(rewards))
+        self.duel_reward += reward
         self.total_reward += reward
-        self._recent.append({'step': self.steps, 'seat': acting, 'action': int(action), 'options': n_before, 'reward': reward})
+        self._recent.append({'step': self.steps, 'seat': acting, 'action': int(action),
+                             'options': n_before, 'reward': reward})
         self._recent = self._recent[-8:]
         if done:
-            self.native_done = True
-            self.final_reward = self.total_reward
+            self.duel_native_done = True
+            self.duel_final_reward = self.duel_reward
             if self.play_mode == 'self':
-                # ygoenv: in self play the final reward is relative to the last acting seat
-                self.winner = acting if self.final_reward > 0 else 1 - acting
+                self.duel_winner = acting if self.duel_final_reward > 0 else 1 - acting
             else:
-                self.winner = 0 if self.final_reward > 0 else 1
+                self.duel_winner = 0 if self.duel_final_reward > 0 else 1
             if 'win_reason' in self.info:
-                self.win_reason = int(_idx(self.info['win_reason']))
-            self.ended = True
+                self.duel_win_reason = int(_idx(self.info['win_reason']))
         return reward
 
     def _advance_opponent(self):
         guard = 0
-        while not self.ended and self._to_play() != 0:
+        while not self.duel_native_done and self._to_play() != 0:
             guard += 1
             if guard > 10000:
                 raise RuntimeError('YGOEnv opponent did not yield the turn')
@@ -530,21 +576,31 @@ class Adapter:
         if not 0 <= index < self._num_options():
             raise ValueError('action outside the legal options')
         self._last_action = action
-        _labels = self._option_labels()
-        self._last_label = _labels.get(index, 'Option %d' % index)
+        labels = self._option_labels()
+        self._last_label = labels.get(index, 'Option %d' % index)
         if self._to_play() != 0:
             self._advance_opponent()
         reward = self._env_step(index)
         self.steps += 1
-        if not self.ended and self.play_mode == 'self':
+        self.duel_steps += 1
+        if not self.duel_native_done and self.play_mode == 'self':
             self._advance_opponent()
-        truncated = False
-        if not self.ended and self.steps >= self.max_steps:
+        duel_truncated = bool(not self.duel_native_done and self.duel_steps >= self.phase_max_steps)
+        if self.duel_native_done or duel_truncated:
+            won = int(self.duel_native_done and self.duel_winner == 0)
+            self.duel_results.append({'won': won, 'terminated': int(self.duel_native_done),
+                                      'steps': self.duel_steps})
+            if self.duel_index + 1 < self.duels_total:
+                self._start_duel(self.duel_index + 1)
+                return Transition(reward, False, False)
             self.ended = True
-            truncated = True
-        if not self.ended:
-            truncated = False
-        return Transition(reward, bool(self.native_done), bool(truncated))
+            self.native_done = bool(self.duel_native_done)
+            self.truncated = duel_truncated
+            self.winner = self.duel_winner
+            self.final_reward = self.duel_final_reward
+            self.win_reason = self.duel_win_reason
+            return Transition(reward, bool(self.duel_native_done), duel_truncated)
+        return Transition(reward, False, False)
 
 
     def _db(self):
@@ -573,12 +629,15 @@ class Adapter:
             'env_id': self.instance.get('env_id', ''), 'steps': self.steps,
             'ended': self.ended, 'success': self.success(),
             'last_action': getattr(self, '_last_label', None),
-            'caption': 'LIVE AUDIT - YGOENV (YGO-AGENT PINNED) - %s vs %s - STEP %d' % (self.opponent, self.play_mode, self.steps),
+            'caption': 'LIVE AUDIT - YGOENV (YGO-AGENT PINNED) - %s vs %s - DUEL %d/%d - STEP %d' % (
+                self.opponent, self.play_mode, self.duel_index + 1, self.duels_total, self.steps),
         })
         return np.asarray(render(view), dtype=np.uint8)
 
     def success(self):
-        return bool(self.native_done and self.winner == 0)
+        if len(self.duel_results) < self.duels_total:
+            return False
+        return bool(sum(r['won'] for r in self.duel_results) >= self.duels_required)
 
     def metrics(self):
         success = int(self.success())
@@ -586,7 +645,10 @@ class Adapter:
                 'native_steps': self.steps, 'native_max_steps': self.max_steps,
                 'native_return': self.total_reward,
                 'final_reward': self.final_reward, 'winner': self.winner,
-                'win_reason': self.win_reason, 'native_done': self.native_done}
+                'win_reason': self.win_reason, 'native_done': bool(self.native_done),
+                'duels_played': len(self.duel_results), 'duels_total': self.duels_total,
+                'duels_won': sum(r['won'] for r in self.duel_results),
+                'duels_required': self.duels_required}
 
     def fingerprint(self):
         obs = self.obs
@@ -596,10 +658,13 @@ class Adapter:
                 if k in obs:
                     summary[k] = int(np.asarray(obs[k]).sum())
         return state_hash({'adapter': 'ygoenv', 'family': self.instance['family'],
-                           'steps': self.steps, 'to_play': self._to_play(),
+                           'seed': int(self.instance['seed']),
+                           'duel_seeds': list(self.duel_seeds),
+                           'duel_decks': list(self.duel_decks),
+                           'steps': 0, 'to_play': self._to_play(),
                            'num_options': self._num_options(),
-                           'obs': summary, 'terminated': self.native_done,
-                           'winner': self.winner})
+                           'obs': summary, 'terminated': self.duel_native_done,
+                           'winner': self.duel_winner})
 
     def close(self):
         try:

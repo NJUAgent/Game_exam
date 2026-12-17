@@ -8,20 +8,20 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
   "/app/output/"]
 
 [task]
-name = "embodied-first-exam/ygoenv-rl-challenge-i03-standard"
-description = "Win a Yu-Gi-Oh! duel with the Blue-Eyes deck against a frozen pretrained RL opponent (YGOEnv)."
+name = "embodied-first-exam/ygoenv-rl-three-decks-i04-standard"
+description = "Win one duel with each of three hidden-until-runtime YGOEnv decks against the pretrained RL opponent (YGOEnv)."
 keywords = ["game", "ygoenv", "yu-gi-oh", "card-game", "standard-mode"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "ygoenv"
 robot = "game-agent"
-family = "rl-challenge"
+family = "rl-three-decks"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "none"
-oracle_evidence = "No reference solution yet: the YGOEnv stack (blue-eyes, mirror-match, rl-challenge) was exercised locally with the pinned ygoenv + ygoai release checkpoint; see the benchmark README."
-instance_seed = 2
+oracle_evidence = "No reference solution yet: the YGOEnv multi-duel exam suite was exercised with real pinned ygoenv + ygoai release-checkpoint runs and calibrated; see the benchmark README."
+instance_seed = 3
 expert_time_estimate_hours = 0.5
 
 [verifier]
@@ -46,7 +46,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 600.0
+timeout_sec = 1800.0
 network_mode = "allowlist"
 allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com", "openrouter.ai", "*.openai.azure.com", "*.cognitiveservices.azure.com", "pypi.org", "files.pythonhosted.org", "deb.debian.org", "security.debian.org", "archive.ubuntu.com", "security.ubuntu.com", "snapshot.ubuntu.com"]
 

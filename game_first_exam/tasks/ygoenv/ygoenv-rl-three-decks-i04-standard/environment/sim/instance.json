@@ -9,11 +9,11 @@
     "native_truncation": true
   },
   "benchmark": "ygoenv",
-  "env_id": "YGOEnv-RLChallenge",
-  "family": "rl-challenge",
-  "seed": 2,
+  "env_id": "YGOEnv-RLThreeDecks",
+  "family": "rl-three-decks",
+  "seed": 3,
   "max_steps": null,
-  "native_max_steps": 2000,
+  "native_max_steps": 6000,
   "native_env_id": "YGOPro-v1",
   "deck1": "BlueEyes",
   "deck2": "BlueEyes",
@@ -22,6 +22,19 @@
   "max_options": 24,
   "n_history_actions": 32,
   "play_mode": "self",
+  "duel_seeds": [
+    7,
+    19,
+    31
+  ],
+  "duel_decks": [
+    "Hero",
+    "SkyStrikerAce",
+    "Eld"
+  ],
+  "duels_total": 3,
+  "duels_required": 3,
+  "phase_max_steps": 2000,
   "engine_versions": {
     "gym": "0.26.2",
     "gymnasium": "1.1.1",
@@ -30,7 +43,7 @@
     "flax": "0.8.4"
   },
   "engine_commit": "dbf5142d49aab2e6beb4150788d4fffec39ae3e5",
-  "initial_state_sha256": "bb1944c4482ffe50736c4c59684e32eb617b85babff2fdabbc255e83b3d89517",
+  "initial_state_sha256": "92a156d1fd54715ec901a824337c73a2c3d473b30402d78ca67ea8f3c48913e8",
   "observation_profile": "state-json-v1",
   "metric_spec": {
     "primary": "completion_score",
