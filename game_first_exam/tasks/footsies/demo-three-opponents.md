@@ -51,7 +51,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"action_delay": 8, "agent_id": "p1", "backend": "c", "env_id": "Footsies-ThreeOpponents", "family": "three-opponents", "frame_skip": 4, "hide_opponent": true, "native_max_steps": 12000, "observation_profile": "state-json-v1", "opponent": "sequence", "opponents": ["fsm_attack", "fsm_defend", "counter"], "phase_max_steps": 4000, "wins_required": 3}`
+Instance fields (frozen): `{"action_delay": 8, "agent_id": "p1", "backend": "c", "env_id": "Footsies-ThreeOpponents", "family": "three-opponents", "frame_skip": 4, "hide_opponent": true, "native_max_steps": 12000, "observation_profile": "state-json-v1", "opponent": "<hidden test data>", "opponents": "<hidden test data>", "phase_max_steps": 4000, "wins_required": 3}`
 
 ## Demo status
 
