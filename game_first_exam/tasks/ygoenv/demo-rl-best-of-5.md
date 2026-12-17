@@ -48,11 +48,22 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 
 ```json
 {
-  "observation": {"cards": [...], "global": [...], "actions": [...], "h_actions": [...], "mask": [...]},
+  "observation": {
+    "cards_": "<160 x 41 uint8 nested lists>",
+    "global_": "<23 uint8 values>",
+    "actions_": "<24 x 12 uint8 nested lists>",
+    "h_actions_": "<32 x 14 uint8 nested lists>",
+    "mask_": "<160 x 14 uint8 nested lists>"
+  },
   "legal_actions": [0, 1, 2],
   "to_play": 0,
   "agent_seat": 0,
-  "steps_left": 1000
+  "steps_left": 2000,
+  "duel": 1,
+  "duels_total": 1,
+  "duels_required": 1,
+  "duel_wins": [],
+  "completed_duels": []
 }
 ```
 
