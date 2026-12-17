@@ -52,3 +52,7 @@ Instance fields (frozen): `{"env_id": "PokeRL-StoryRun", "family": "story-run", 
 ## Demo status
 
 The native runtime for this exam is not calibrated in this repository (Requires a legally obtained Pokemon Red ROM and the sequence save states (not shipped); the story/win validators read Pokemon Red memory and are code-complete but unvalidated without the ROM and frozen saves.) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO.
+
+A demo-only synthetic display (authored, watermarked SYNTHETIC DEMO, not the native game, not usable for calibration or scoring) is committed here as `demo-story-run-synthetic.png`.
+
+![synthetic demo](demo-story-run-synthetic.png)
