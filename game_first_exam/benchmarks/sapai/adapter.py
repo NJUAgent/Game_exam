@@ -35,12 +35,8 @@ def _scalar(value):
 
 # ---- authored board display (state visualisation, not game pixels) ----
 FONT_CANDIDATES = [
-    os.environ.get('DEMO_FONT', ''),
     '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
-    'C:/Windows/Fonts/arialbd.ttf',
-    'C:/Windows/Fonts/segoeuib.ttf',
     '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
-    'C:/Windows/Fonts/arial.ttf',
 ]
 
 BG = (247, 241, 227)

@@ -57,7 +57,6 @@ First recorded frame: step 1, action `3`, wins=0, lives=10, turn=1, gold=7, team
 
 Last recorded frame: step 97, action `0`, wins=10, lives=9, turn=19, gold=10, team=['pet-cricket', 'pet-duck', 'pet-mosquito', 'pet-spider', 'pet-fish'].
 
-The full trajectory JSON and a per-exam HTML replay live in the local `output/sapai-replays/` directory (untracked, like the VGC/Pyleste demos).
 
 ![recorded demo](demo-arena-10wins.png)
 
