@@ -22,7 +22,7 @@ Paper: PokeRL: Reinforcement Learning for Pokemon Red (arXiv:2604.10812).
 
 ## Interface audit / calibration TODO
 - `initial_state_sha256` is a calibration placeholder and the simulator fails closed on the fingerprint pin until recalibrated against a real ROM and save state.
-- Pokemon Red ROMs and save states are not redistributed. The evaluation host must provide a legally obtained ROM and the sequence save states at the per-instance `rom_path` (under `/srv/pokerl/roms/`); without them `PokemonRedEnv.reset()` fails (environment fault).
+- Pokemon Red ROMs and save states are not redistributed. The evaluation host must provide a legally obtained ROM and the sequence save states at the per-instance `rom_path` (under `/srv/pokerl/roms/`); without them `PokemonRedEnv.reset()` fails (environment fault). The Python requirements (pyboy==2.6.1, gymnasium==1.1.1, numpy, Pillow, opencv-python-headless) and the `pokemon_env` import were verified in a local Linux Python 3.12 container; only the ROM/save state is missing, so no live demo recording exists.
 - The house-exit success signal uses the native map-id change; the Pallet Town signal uses the native `in_grass` flag.
 - The rival-battle success signal (`battle_seen` and first party Pokemon alive after the battle) is a best-effort RAM reading; the native `_get_info()` exposes no battle-won flag and this must be calibrated on a real ROM.
 - The observation channel extraction (latest stacked screen channel) must be verified on the real environment.

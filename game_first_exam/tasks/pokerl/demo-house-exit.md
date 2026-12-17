@@ -51,4 +51,4 @@ Instance fields (frozen): `{"env_id": "PokeRL-HouseExit", "family": "house-exit"
 
 ## Demo status
 
-The native runtime for this exam is not calibrated on this development host (Requires a legally obtained Pokemon Red ROM and the sequence save state (not shipped).) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO.
+The native runtime for this exam is not calibrated on this development host (Requires a legally obtained Pokemon Red ROM and the sequence save state (not shipped): the Python dependencies and the pokemon_env import were verified in a Linux container, the ROM is the remaining blocker for a live recording.) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO.
