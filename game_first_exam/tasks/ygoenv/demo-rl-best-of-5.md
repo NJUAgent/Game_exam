@@ -60,7 +60,7 @@ Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "duel_deck
 
 ## Demo status
 
-Recorded with the repo adapter on the pinned ygoenv build in a local Linux container, a seeded random legal-option policy as p1 vs the exam's native opponent: **205 decisions**, success=0, winner=1, final_reward=0.6111111044883728, win_reason=1, native_done=True, duels_won=1/5 (required 3; run took 13.55 s).
+Recorded with the repo adapter on the pinned ygoenv build in a local Linux container, a seeded random legal-option policy as p1 vs the exam's native opponent: **205 decisions**, success=0, winner=1, final_reward=0.6111111044883728, win_reason=1, native_done=True, duels_won=1/5 (required 3; run took 14.66 s). The audit frames decode the live observation accurately (zones/positions/types/level/ATK-DEF/attribute, card names from action card ids and unique deck-signature matches; ambiguous cards show their type label because ygoenv's cards_ tensor leaves card-id bytes zero; opponent hidden cards stay face-down).
 
 First recorded step: step 1, action `3`, to_play=0, num_options=5, reward=0.0, terminated=False.
 

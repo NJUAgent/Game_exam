@@ -62,7 +62,8 @@ FONT_CANDIDATES = [
     '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
 ]
 PHASES = {0: 'DRAW PHASE', 1: 'STANDBY PHASE', 2: 'MAIN PHASE 1', 3: 'BATTLE START',
-          4: 'BATTLE STEP', 5: 'BATTLE PHASE', 6: 'MAIN PHASE 2', 7: 'END PHASE'}
+          4: 'BATTLE STEP', 5: 'DAMAGE STEP', 6: 'DAMAGE CALC', 7: 'BATTLE PHASE',
+          8: 'MAIN PHASE 2', 9: 'END PHASE'}
 FONT_KIND = {
     'monster': ((255, 176, 68), (150, 86, 20)),
     'spell': ((74, 168, 112), (30, 90, 50)),
@@ -72,7 +73,46 @@ FONT_KIND = {
     'xyz': ((34, 34, 40), (220, 200, 120)),
     'link': ((60, 110, 200), (20, 50, 120)),
     'unknown': ((180, 180, 180), (90, 90, 90)),
+    'hidden': ((32, 52, 128), (226, 200, 120)),
 }
+# order of the encoding tables in ygoenv/ygopro/ygopro.h (sorted raw constants)
+ATTRIBUTE_NAMES = ['None', 'Earth', 'Water', 'Fire', 'Wind', 'Light', 'Dark', 'Divine']
+RACE_NAMES = ['None', 'Warrior', 'Spellcaster', 'Fairy', 'Fiend', 'Zombie', 'Machine', 'Aqua',
+              'Pyro', 'Rock', 'Windbeast', 'Plant', 'Insect', 'Thunder', 'Dragon', 'Beast',
+              'Beast Warrior', 'Dinosaur', 'Fish', 'Sea Serpent', 'Reptile', 'Psycho', 'Divine',
+              'Creator God', 'Wyrm', 'Cyberse', 'Illusion']
+TYPE_NAMES = ['Monster', 'Spell', 'Trap', 'Normal', 'Effect', 'Fusion', 'Ritual', 'Trap Monster',
+              'Spirit', 'Union', 'Dual', 'Tuner', 'Synchro', 'Token', 'Quick-play', 'Continuous',
+              'Equip', 'Field', 'Counter', 'Flip', 'Toon', 'XYZ', 'Pendulum', 'Special', 'Link']
+TYPE_BITS = [0x1, 0x2, 0x4, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0x400, 0x800, 0x1000,
+             0x2000, 0x4000, 0x10000, 0x20000, 0x40000, 0x80000, 0x100000, 0x200000,
+             0x400000, 0x800000, 0x1000000, 0x2000000, 0x4000000]
+ATTR_RAW_TO_ID = {0: 0, 1: 1, 2: 2, 4: 3, 8: 4, 16: 5, 32: 6, 64: 7}
+RACE_RAW_TO_ID = {0: 0, 0x1: 1, 0x2: 2, 0x4: 3, 0x8: 4, 0x10: 5, 0x20: 6, 0x40: 7, 0x80: 8,
+                  0x100: 9, 0x200: 10, 0x400: 11, 0x800: 12, 0x1000: 13, 0x2000: 14,
+                  0x4000: 15, 0x8000: 16, 0x10000: 17, 0x20000: 18, 0x40000: 19,
+                  0x80000: 20, 0x100000: 21, 0x200000: 22, 0x400000: 23, 0x800000: 24,
+                  0x1000000: 25, 0x2000000: 26}
+POSITION_NAMES = ['none', 'face-up attack', 'face-down attack', 'attack', 'face-up defense',
+                  'face-up', 'face-down defense', 'face-down', 'defense']
+LOC_BY_ID = {1: 'deck', 2: 'hand', 3: 'mzone', 4: 'szone', 5: 'grave', 6: 'removed', 7: 'extra'}
+ACTION_MSGS = {1: 'IDLE COMMAND', 2: 'CHAIN', 3: 'SELECT CARD', 4: 'SELECT TRIBUTE',
+               5: 'SELECT POSITION', 6: 'ACTIVATE EFFECT?', 7: 'YES / NO', 8: 'BATTLE COMMAND',
+               9: 'SELECT UNUSED CARD', 10: 'SELECT OPTION', 11: 'SELECT PLACE',
+               12: 'SELECT SUM', 13: 'SELECT DISFIELD', 14: 'ANNOUNCE ATTRIBUTE',
+               15: 'ANNOUNCE NUMBER', 16: 'ANNOUNCE CARD'}
+ACTION_ACTS = {0: 'None', 1: 'Set', 2: 'Change position', 3: 'Special Summon', 4: 'Normal Summon',
+               5: 'Set', 6: 'Attack', 7: 'Direct attack', 8: 'Activate', 9: 'Cancel'}
+ACTION_PHASES = {1: 'Enter Battle Phase', 2: 'Enter Main Phase 2', 3: 'End Turn'}
+PLACE_NAMES = (['None'] + [f'm{i}' for i in range(1, 8)] + [f's{i}' for i in range(1, 9)] +
+               [f'om{i}' for i in range(1, 8)] + [f'os{i}' for i in range(1, 9)])
+SUBTYPE_LABELS = [(14, 'QUICK'), (15, 'CONT'), (16, 'EQUIP'), (17, 'FIELD'), (18, 'COUNTER'),
+                  (6, 'RITUAL'), (3, 'NORMAL'), (4, 'EFFECT'), (9, 'UNION'), (10, 'DUAL'),
+                  (11, 'TUNER'), (13, 'TOKEN'), (19, 'FLIP'), (20, 'TOON'), (22, 'PEND')]
+KIND_GENERIC = {'monster': 'Monster', 'fusion': 'Fusion', 'synchro': 'Synchro', 'xyz': 'XYZ',
+                'link': 'Link', 'spell': 'Spell', 'trap': 'Trap', 'unknown': 'Card'}
+ATTR_LETTER = {'Earth': 'E', 'Water': 'W', 'Fire': 'F', 'Wind': 'I', 'Light': 'L', 'Dark': 'D',
+               'Divine': 'V'}
 
 
 def font(size):
@@ -96,13 +136,19 @@ class CardDB:
     def __init__(self, root):
         self.root = str(root)
         self.codes = []
+        self.code_to_cid = {}
         cl = os.path.join(self.root, 'scripts', 'code_list.txt')
         if os.path.isfile(cl):
             with open(cl, 'r', encoding='utf-8', errors='ignore') as fh:
                 for line in fh:
                     parts = line.split()
                     if parts:
+                        cid = len(self.codes) + 1
                         self.codes.append(parts[0])
+                        try:
+                            self.code_to_cid[int(parts[0])] = cid
+                        except ValueError:
+                            pass
         self.conn = None
         dbp = os.path.join(self.root, 'assets', 'locale', 'en', 'cards.cdb')
         if os.path.isfile(dbp):
@@ -111,6 +157,9 @@ class CardDB:
             except Exception:
                 self.conn = None
         self._cache = {}
+        self._raw_cache = {}
+        self._deck_cache = {}
+        self._map_cache = {}
 
     def info(self, cid):
         cid = int(cid or 0)
@@ -136,7 +185,7 @@ class CardDB:
                         kind = 'synchro'
                     elif t & 0x800000:
                         kind = 'xyz'
-                    elif t & 0x1000000:
+                    elif t & 0x4000000:
                         kind = 'link'
                 elif t & 0x2:
                     kind = 'spell'
@@ -147,6 +196,74 @@ class CardDB:
 
     def name(self, cid):
         return self.info(cid)[0]
+
+    def raw(self, cid):
+        cid = int(cid or 0)
+        if cid <= 0 or cid > len(self.codes):
+            return None
+        code = self.codes[cid - 1]
+        if code in self._raw_cache:
+            return self._raw_cache[code]
+        info = None
+        if self.conn is not None:
+            try:
+                row = self.conn.execute(
+                    'select t.name, d.type, d.attribute, d.race, d.level, d.atk, d.def '
+                    'from datas d join texts t on t.id = d.id where d.id = ?', (int(code),)).fetchone()
+            except Exception:
+                row = None
+            if row:
+                info = {'name': row[0], 'type': int(row[1] or 0), 'attribute': int(row[2] or 0),
+                        'race': int(row[3] or 0), 'level': int(row[4] or 0),
+                        'atk': int(row[5] if row[5] is not None else 0),
+                        'def': int(row[6] if row[6] is not None else 0), 'cid': cid}
+        self._raw_cache[code] = info
+        return info
+
+    def deck_cards(self, deck_names):
+        key = tuple(n for n in (deck_names or []) if n)
+        if key in self._deck_cache:
+            return self._deck_cache[key]
+        cids = set()
+        for name in key:
+            path = os.path.join(self.root, 'assets', 'deck', str(name) + '.ydk')
+            if not os.path.isfile(path):
+                continue
+            try:
+                with open(path, 'r', encoding='utf-8', errors='ignore') as fh:
+                    for line in fh:
+                        line = line.strip()
+                        if not line or line.startswith('#') or line.startswith('!'):
+                            continue
+                        try:
+                            code = int(line)
+                        except ValueError:
+                            continue
+                        cid = self.code_to_cid.get(code)
+                        if cid:
+                            cids.add(cid)
+            except Exception:
+                continue
+        cards = []
+        for cid in sorted(cids):
+            info = self.raw(cid)
+            if info:
+                cards.append(info)
+        self._deck_cache[key] = cards
+        return cards
+
+    def deck_maps(self, deck_names):
+        key = tuple(n for n in (deck_names or []) if n)
+        if key in self._map_cache:
+            return self._map_cache[key]
+        exact, relaxed = {}, {}
+        for info in self.deck_cards(key):
+            ex, rel = _candidate_signature(info)
+            exact.setdefault(ex, set()).add(info['name'])
+            relaxed.setdefault(rel, set()).add(info['name'])
+        out = (exact, relaxed)
+        self._map_cache[key] = out
+        return out
 
 
 def _arr0(value):
@@ -169,43 +286,249 @@ def _s16(hi, lo):
     return v - 0x10000 if v >= 0x8000 else v
 
 
-def decode(obs, info, db):
+def _type_tuple(row):
+    return tuple(1 if int(row[16 + j]) else 0 for j in range(len(TYPE_NAMES)))
+
+
+def _type_tuple_raw(raw_type):
+    return tuple(1 if (int(raw_type or 0) & bit) else 0 for bit in TYPE_BITS)
+
+
+def _kind_from_types(t):
+    if not any(t):
+        return 'unknown'
+    if t[1]:
+        return 'spell'
+    if t[2]:
+        return 'trap'
+    if t[24]:
+        return 'link'
+    if t[21]:
+        return 'xyz'
+    if t[12]:
+        return 'synchro'
+    if t[5]:
+        return 'fusion'
+    if t[0]:
+        return 'monster'
+    return 'unknown'
+
+
+def _subtype_from_types(t, kind):
+    if kind in ('link', 'xyz', 'synchro', 'fusion'):
+        return {'link': 'LINK', 'xyz': 'XYZ', 'synchro': 'SYNCHRO', 'fusion': 'FUSION'}[kind]
+    for idx, label in SUBTYPE_LABELS:
+        if t[idx]:
+            return label
+    return {'monster': 'MONSTER', 'spell': 'SPELL', 'trap': 'TRAP'}.get(kind, '')
+
+
+def _candidate_signature(info):
+    types = _type_tuple_raw(info['type'])
+    kind = _kind_from_types(types)
+    attr = ATTR_RAW_TO_ID.get(int(info['attribute'] or 0), 0)
+    race = RACE_RAW_TO_ID.get(int(info['race'] or 0), 0)
+    level = int(info['level'] or 0)
+    atk = int(info['atk'] if info['atk'] is not None else 0)
+    df = int(info['def'] if info['def'] is not None else 0)
+    relaxed = (types, attr, race, level)
+    if kind == 'link':
+        return (types, attr, race, level, atk, None), relaxed
+    return (types, attr, race, level, atk, df), relaxed
+
+
+def _parse_action_row(b, i):
+    b = [int(x) for x in b]
+    return {
+        'index': i,
+        'spec': b[0] if len(b) > 0 else 0,
+        'cid': ((b[1] << 8) | b[2]) if len(b) > 2 else 0,
+        'msg': b[3] if len(b) > 3 else 0,
+        'act': b[4] if len(b) > 4 else 0,
+        'finish': b[5] if len(b) > 5 else 0,
+        'effect': b[6] if len(b) > 6 else 0,
+        'phase': b[7] if len(b) > 7 else 0,
+        'position': b[8] if len(b) > 8 else 0,
+        'number': b[9] if len(b) > 9 else 0,
+        'place': b[10] if len(b) > 10 else 0,
+        'attrib': b[11] if len(b) > 11 else 0,
+    }
+
+
+def _action_label(a, name):
+    msg, act, finish = a['msg'], a['act'], a['finish']
+    msg_name = ACTION_MSGS.get(msg, f'OPTION {a["index"]}')
+    if msg in (3, 4, 9, 12) and finish:
+        return 'Confirm selection'
+    if msg in (6, 7):
+        if act == 9:
+            return 'No / Cancel'
+        if name:
+            return f'Yes: {name}'
+        return 'Yes'
+    if msg in (1, 2, 8):
+        if act == 9:
+            return 'Cancel'
+        if act == 0:
+            if a['phase'] in ACTION_PHASES:
+                return ACTION_PHASES[a['phase']]
+            return msg_name
+        label = ACTION_ACTS.get(act, 'Action')
+        return f'{label}: {name}' if name else label
+    if msg == 5:
+        pos = POSITION_NAMES[a['position']] if 0 <= a['position'] < len(POSITION_NAMES) else str(a['position'])
+        return f'{name or "Card"} -> {pos}'
+    if msg in (11, 13):
+        place = PLACE_NAMES[a['place']] if 0 <= a['place'] < len(PLACE_NAMES) else str(a['place'])
+        return f'{"Place" if msg == 11 else "Disfield"} {place}'
+    if msg in (3, 4, 9, 12):
+        if name:
+            return name
+        return f'{msg_name} {a["index"]}'
+    if msg == 10:
+        return f'Option {a["index"]}' + (f': {name}' if name else '')
+    if msg == 14:
+        attr = ATTRIBUTE_NAMES[a['attrib']] if 0 <= a['attrib'] < len(ATTRIBUTE_NAMES) else str(a['attrib'])
+        return f'Attribute: {attr}'
+    if msg == 15:
+        return f'Number: {a["number"]}'
+    if msg == 16:
+        return name or 'Announce card'
+    if name:
+        return f'{msg_name}: {name}'
+    return f'Option {a["index"]}'
+
+
+def _field_slots(zone_cards):
+    slots = [None] * 5
+    overlays = [0] * 5
+    for card in zone_cards:
+        seq = int(card.get('seq', -1))
+        if card.get('overlay'):
+            if 0 <= seq < 5:
+                overlays[seq] += 1
+            continue
+        idx = seq if 0 <= seq < 5 else next((i for i in range(5) if slots[i] is None), -1)
+        if idx >= 0 and slots[idx] is None:
+            slots[idx] = card
+    for i, card in enumerate(slots):
+        if card is not None and overlays[i]:
+            card['overlays'] = overlays[i]
+    return slots
+
+
+def decode(obs, info, db, deck_names=None):
     cards = _arr0(obs['cards_']).astype(int) if 'cards_' in obs else np.zeros((0, 41), int)
     g = _arr0(obs['global_']).astype(int) if 'global_' in obs else np.zeros((23,), int)
     counts = [int(g[8 + i]) if 8 + i < len(g) else 0 for i in range(14)]
     actor = int(_vi(info.get('to_play', 0)))
     lp_actor = int(g[0]) * 256 + int(g[1])
     lp_other = int(g[2]) * 256 + int(g[3])
+    exact_map, relaxed_map = db.deck_maps(deck_names or [])
 
-    def card_of(row):
-        # ygoenv's cards_ mode does not write card ids (only spec/action rows carry ids);
-        # visible cards are identified by their feature vector, hidden ones are all-zero.
-        cid = (int(row[0]) << 8) | int(row[1])
-        visible = any(int(row[i]) for i in range(7, 40))
-        if not visible and cid == 0:
-            return {'hidden': True, 'name': None, 'kind': 'hidden', 'atk': None, 'def': None, 'level': 0}
-        name, kind = db.info(cid) if cid else (None, 'unknown')
-        atk = _s16(row[12], row[13])
-        df = _s16(row[14], row[15])
-        lvl = int(row[9])
-        if kind == 'unknown':
-            kind = 'monster' if (lvl or atk or df) else 'spell'
-        if not name:
-            name = ('Lv %d' % lvl) if kind == 'monster' else 'Spell / Trap'
-        return {'hidden': False, 'name': name, 'kind': kind, 'atk': atk, 'def': df, 'level': lvl}
+    # parse action rows before cards, so action card ids can name cards on the board
+    raw_actions = []
+    num_options = int(_vi(info.get('num_options', 0)))
+    if 'actions_' in obs:
+        acts = _arr0(obs['actions_']).astype(int)
+        for i in range(min(num_options, len(acts))):
+            b = acts[i]
+            if not bool(np.asarray(b).any()):
+                continue
+            raw_actions.append(_parse_action_row(b, i))
+    spec_to_cid = {}
+    for a in raw_actions:
+        if a['spec'] > 0 and a['cid'] > 0 and a['spec'] <= len(cards):
+            spec_to_cid[a['spec']] = a['cid']
 
+    parsed = []
     pos = 0
-    players = []
     for sec in range(2):
-        zones = {}
         for zi, zname in enumerate(('deck', 'hand', 'mzone', 'szone', 'grave', 'removed', 'extra')):
             n = counts[sec * 7 + zi] if sec * 7 + zi < len(counts) else 0
-            lst = []
             for _ in range(n):
-                if pos < len(cards):
-                    lst.append(card_of(cards[pos]))
+                if pos >= len(cards):
+                    parsed.append((zname, None))
+                    continue
+                row = cards[pos]
+                hidden = not (any(int(x) for x in row[7:41]) or int(row[0]) or int(row[1]))
+                if hidden:
+                    card = {'hidden': True, 'name': None, 'kind': 'hidden', 'subtype': 'HIDDEN',
+                            'attribute': 'None', 'race': 'None', 'level': 0, 'atk': None, 'def': None,
+                            'position': POSITION_NAMES[int(row[5])] if 0 <= int(row[5]) < len(POSITION_NAMES) else 'face-down',
+                            'face_down': True, 'overlay': bool(int(row[6])),
+                            'seq': int(row[3]) - 1 if int(row[2]) in (3, 4, 5) else -1,
+                            'location': LOC_BY_ID.get(int(row[2]), zname), 'row_index': pos,
+                            'overlays': 0, 'counter': 0, 'disabled': False}
+                else:
+                    types = _type_tuple(row)
+                    kind = _kind_from_types(types)
+                    attr_id = int(row[7])
+                    race_id = int(row[8])
+                    level = int(row[9])
+                    atk = _s16(row[12], row[13])
+                    df = _s16(row[14], row[15])
+                    pos_id = int(row[5])
+                    position = POSITION_NAMES[pos_id] if 0 <= pos_id < len(POSITION_NAMES) else 'none'
+                    card = {
+                        'hidden': False, 'name': None, 'kind': kind,
+                        'subtype': _subtype_from_types(types, kind),
+                        'attribute': ATTRIBUTE_NAMES[attr_id] if 0 <= attr_id < len(ATTRIBUTE_NAMES) else 'None',
+                        'race': RACE_NAMES[race_id] if 0 <= race_id < len(RACE_NAMES) else 'None',
+                        'level': level, 'atk': atk, 'def': df, 'types': types,
+                        'attr_id': attr_id, 'race_id': race_id,
+                        'position': position,
+                        'face_down': pos_id in (2, 6, 7),
+                        'overlay': bool(int(row[6])),
+                        'seq': int(row[3]) - 1 if int(row[2]) in (3, 4, 5) else -1,
+                        'location': LOC_BY_ID.get(int(row[2]), zname), 'row_index': pos,
+                        'overlays': 0, 'counter': int(row[10]), 'disabled': bool(int(row[11])),
+                        'direct_cid': ((int(row[0]) << 8) | int(row[1])),
+                    }
+                parsed.append((zname, card))
                 pos += 1
-            zones[zname] = lst
+
+    # resolve visible card names: exact action card id -> deck signature match -> generic label
+    card_names_by_spec = {}
+    for zname, card in parsed:
+        if card is None or card.get('hidden'):
+            continue
+        name = None
+        cid = card.get('direct_cid') or 0
+        spec_idx = card['row_index'] + 1
+        if not cid:
+            cid = spec_to_cid.get(spec_idx, 0)
+        if cid:
+            name = db.name(cid)
+        if not name:
+            ex = (tuple(card['types']), card['attr_id'], card['race_id'], card['level'],
+                  card['atk'], None if card['kind'] == 'link' else card['def'])
+            rel = (tuple(card['types']), card['attr_id'], card['race_id'], card['level'])
+            cand = exact_map.get(ex)
+            if cand and len(cand) == 1:
+                name = next(iter(cand))
+            else:
+                cand = relaxed_map.get(rel)
+                if cand and len(cand) == 1:
+                    name = next(iter(cand))
+        card['name'] = name
+        if name:
+            card_names_by_spec[spec_idx] = name
+
+    players = []
+    pos = 0
+    for sec in range(2):
+        zones = {}
+        for zname in ('deck', 'hand', 'mzone', 'szone', 'grave', 'removed', 'extra'):
+            n = counts[sec * 7 + list(('deck', 'hand', 'mzone', 'szone', 'grave', 'removed', 'extra')).index(zname)]
+            cards_here = []
+            for _ in range(n):
+                if pos < len(parsed):
+                    cards_here.append(parsed[pos][1])
+                pos += 1
+            zones[zname] = cards_here
+        zones['mzone_slots'] = _field_slots(zones['mzone'])
+        zones['szone_slots'] = _field_slots(zones['szone'])
         players.append(zones)
     if actor == 0:
         your, opp, lp_you, lp_opp = players[0], players[1], lp_actor, lp_other
@@ -213,61 +536,106 @@ def decode(obs, info, db):
         your, opp, lp_you, lp_opp = players[1], players[0], lp_other, lp_actor
 
     options = []
-    nopt = int(_vi(info.get('num_options', 0)))
-    if 'actions_' in obs:
-        acts = _arr0(obs['actions_']).astype(int)
-        for i in range(min(nopt, len(acts))):
-            b = acts[i]
-            if not bool(np.asarray(b).any()):
-                continue
-            cid = (int(b[1]) << 8) | int(b[2])
-            name = db.name(cid) if cid else None
-            if name:
-                label = name
-            elif len(b) > 5 and int(b[5]) == 1:
-                label = 'Done'
-            else:
-                label = f'Option {i}'
-            options.append({'index': i, 'label': label})
+    for a in raw_actions:
+        name = None
+        if a['spec'] > 0:
+            name = card_names_by_spec.get(a['spec'])
+        if not name and a['cid'] > 0 and a['cid'] <= len(cards):
+            name = db.name(a['cid'])
+        options.append({'index': a['index'], 'label': _action_label(a, name)})
+    decision = ACTION_MSGS.get(raw_actions[0]['msg'], '') if raw_actions else ''
     return {'actor': actor, 'lp_you': lp_you, 'lp_opp': lp_opp,
             'turn': int(g[4]) if len(g) > 4 else 0, 'phase': int(g[5]) if len(g) > 5 else 0,
-            'your': your, 'opp': opp, 'options': options, 'num_options': nopt}
+            'your': your, 'opp': opp, 'options': options, 'num_options': num_options,
+            'decision': decision}
 
 
 def _back(dr, x, y, w, h):
-    dr.rounded_rectangle([x, y, x + w, y + h], radius=4, fill=(32, 52, 128), outline=(226, 200, 120), width=2)
+    dr.rounded_rectangle([x, y, x + w, y + h], radius=3, fill=(32, 52, 128), outline=(226, 200, 120), width=2)
     dr.ellipse([x + w * 0.22, y + h * 0.14, x + w * 0.78, y + h * 0.86], outline=(88, 120, 200), width=2)
     dr.ellipse([x + w * 0.36, y + h * 0.32, x + w * 0.64, y + h * 0.68], fill=(24, 40, 104), outline=(120, 150, 220), width=1)
+
+
+def _position_badge(card):
+    if card.get('hidden'):
+        return 'SET'
+    pos = card.get('position') or ''
+    if pos.startswith('face-down') or pos == 'set':
+        return 'SET'
+    if 'defense' in pos:
+        return 'DEF'
+    if 'attack' in pos:
+        return 'ATK'
+    if pos == 'face-up':
+        return 'UP'
+    return ''
 
 
 def _card(dr, x, y, w, h, card, small=False):
     if card.get('hidden'):
         _back(dr, x, y, w, h)
+        badge = _position_badge(card)
+        if badge:
+            dr.rounded_rectangle([x + 2, y + 2, x + 21, y + 11], radius=2, fill=(10, 10, 18))
+            dr.text((x + 11, y + 6), badge, font=font(6), fill=(255, 240, 190), anchor='mm')
         return
     kind = card.get('kind') or 'unknown'
     face, edge = FONT_KIND.get(kind, FONT_KIND['unknown'])
     dr.rounded_rectangle([x, y, x + w, y + h], radius=4, fill=face, outline=edge, width=2)
-    dr.rounded_rectangle([x + 3, y + 3, x + w - 3, y + h - 3], radius=2, fill=(248, 244, 228), outline=edge, width=1)
-    name = card.get('name') or ''
-    fs = max(7, int(w / 7))
-    if not small and card.get('kind', '').startswith(('monster', 'fusion', 'synchro', 'xyz', 'link')):
-        # star row
-        lvl = min(12, int(card.get('level') or 0))
-        for i in range(lvl):
-            sx = x + w - 8 - (i % 6) * 7
-            sy = y + 5 + (i // 6) * 7
-            dr.ellipse([sx - 2, sy - 2, sx + 2, sy + 2], fill=(230, 170, 40), outline=(120, 80, 20))
-        lines = _wrap(name, max(5, int((w - 10) / (fs * 0.58))))
-        for li, line in enumerate(lines[:3]):
-            dr.text((x + w / 2, y + h * 0.32 + li * (fs + 1)), line, font=font(fs), fill=(40, 32, 20), anchor='mm')
-        if not small:
-            stat = f"{card.get('atk', 0)}/{card.get('def', 0)}"
-            dr.text((x + w - 4, y + h - 5), stat, font=font(max(6, int(fs * 0.9))), fill=(150, 60, 10), anchor='rs')
+    dr.rounded_rectangle([x + 2, y + 2, x + w - 2, y + h - 2], radius=2, fill=(248, 244, 228), outline=edge, width=1)
+    name = card.get('name')
+    level = int(card.get('level') or 0)
+    attr = card.get('attribute') or ''
+    if small:
+        label = (name[:6] if name else KIND_GENERIC.get(kind, '?')[:4])
+        dr.rectangle([x + 2, y + 2, x + w - 2, y + 10], fill=face)
+        dr.text((x + w / 2, y + h * 0.60), label, font=font(max(5, min(8, int(w / 4)))), fill=(40, 32, 20), anchor='mm')
+        return
+    badge = _position_badge(card)
+    if badge:
+        bcol = {'ATK': (190, 90, 30), 'DEF': (40, 100, 190), 'SET': (70, 70, 80), 'UP': (60, 120, 70)}.get(badge, (70, 70, 80))
+        dr.rounded_rectangle([x + 2, y + 2, x + 21, y + 11], radius=2, fill=bcol)
+        dr.text((x + 11, y + 6), badge, font=font(6), fill=(255, 250, 235), anchor='mm')
+    if kind in ('monster', 'fusion', 'synchro', 'xyz', 'link'):
+        if kind == 'xyz':
+            top = f'R{level}' if level else ''
+        elif kind == 'link':
+            top = f'L{level}' if level else ''
+        else:
+            top = f'Lv{level}' if level else ''
+        if top:
+            dr.text((x + 25, y + 2), top, font=font(6), fill=edge)
+        if attr:
+            dr.text((x + w - 3, y + 2), ATTR_LETTER.get(attr, attr[:1]), font=font(7), fill=edge, anchor='ra')
     else:
-        lines = _wrap(name, max(5, int((w - 10) / (fs * 0.58))))
-        ty = y + (h / 2 - (len(lines[:2]) * (fs + 1)) / 2) if small else y + h * 0.36
-        for li, line in enumerate(lines[:2]):
-            dr.text((x + w / 2, ty + li * (fs + 1)), line, font=font(fs), fill=(40, 32, 20), anchor='mm')
+        sub = (card.get('subtype') or '')[:7]
+        if sub:
+            dr.text((x + 25, y + 2), sub, font=font(6), fill=edge)
+    disp_name = name or KIND_GENERIC.get(kind, 'Card')
+    fs = max(6, int(w / 9.5))
+    lines = _wrap(disp_name, max(4, int((w - 8) / (fs * 0.58))))
+    max_lines = 3
+    ty = y + h * 0.44 - (min(len(lines), max_lines) - 1) * (fs + 1) * 0.5
+    for li, line in enumerate(lines[:max_lines]):
+        dr.text((x + w / 2, ty + li * (fs + 1)), line, font=font(fs), fill=(40, 32, 20), anchor='mm')
+    if kind in ('monster', 'fusion', 'synchro', 'xyz', 'link'):
+        atk = card.get('atk')
+        df = card.get('def')
+        a = '?' if atk is None or int(atk) < 0 else str(int(atk))
+        if kind == 'link':
+            stat = f'{a}/-'
+        else:
+            d = '?' if df is None or int(df) < 0 else str(int(df))
+            stat = f'{a}/{d}'
+        dr.text((x + w - 3, y + h - 2), stat, font=font(max(6, int(fs * 0.9))), fill=(150, 60, 10), anchor='rs')
+    ov = int(card.get('overlays') or 0)
+    if ov:
+        dr.text((x + 3, y + h - 2), f'*{ov}', font=font(7), fill=(30, 40, 100), anchor='ls')
+    cnt = int(card.get('counter') or 0)
+    if cnt:
+        dr.text((x + 3, y + h - 11), f'C{cnt}', font=font(6), fill=(90, 60, 140), anchor='ls')
+    if card.get('disabled'):
+        dr.line([x + 3, y + h * 0.5, x + w - 3, y + h * 0.5], fill=(170, 40, 40), width=1)
 
 
 def _wrap(name, maxchars):
@@ -296,86 +664,113 @@ def _zone(dr, x, y, w, h):
     dr.rounded_rectangle([x, y, x + w, y + h], radius=4, outline=(150, 168, 140), width=2)
 
 
-def _pile(dr, x, y, label, count, back=True):
-    w, h = 92, 56
+def _pile(dr, x, y, label, count, w=96, h=64):
     dr.rounded_rectangle([x, y, x + w, y + h], radius=6, fill=(56, 72, 58), outline=(140, 158, 132), width=2)
     if count:
-        _back(dr, x + 6, y + 8, 26, 36)
+        _back(dr, x + 6, y + 12, 24, 34)
     txt(dr, (x + w - 8, y + 6), str(count), 16, (255, 240, 190), anchor='ra')
-    txt(dr, (x + 8, y + h - 16), label, 11, (210, 225, 205))
+    txt(dr, (x + 8, y + h - 16), label, 10, (210, 225, 205))
+
+
+def _option_lines(options, width=132, max_lines=3):
+    lines, cur = [], 'options: '
+    for o in options:
+        if not o.get('label'):
+            continue
+        part = f"{o.get('index')}: {o.get('label')}"
+        trial = cur + (' | ' if len(cur) > 9 else '') + part
+        if len(trial) <= width:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur = '   ' + part
+            if len(lines) >= max_lines:
+                break
+    if cur and len(lines) < max_lines:
+        lines.append(cur)
+    return lines[:max_lines]
 
 
 def render(view):
-    W, H = 800, 480
+    W, H = 960, 690
     img = Image.new('RGB', (W, H), (12, 18, 38))
     dr = ImageDraw.Draw(img)
     # header
-    dr.rectangle([0, 0, W, 56], fill=(14, 24, 52))
-    dr.rounded_rectangle([14, 6, 330, 50], radius=10, fill=(26, 44, 88), outline=(230, 200, 110), width=2)
-    txt(dr, (26, 10), 'YOU', 14, (200, 220, 255))
-    txt(dr, (26, 26), f"LP {view.get('lp_you', 8000)}", 22, (255, 255, 255))
-    hp = view.get('lp_you', 8000)
-    dr.rounded_rectangle([190, 32, 318, 44], radius=5, fill=(30, 30, 40), outline=(200, 210, 230))
-    dr.rounded_rectangle([191, 33, 191 + int(125 * max(0, min(1, hp / 8000))), 43], radius=4, fill=(90, 200, 120))
-    dr.rounded_rectangle([470, 6, 786, 50], radius=10, fill=(74, 30, 44), outline=(230, 200, 110), width=2)
-    txt(dr, (758, 10), 'OPPONENT', 14, (255, 220, 220), anchor='ra')
-    txt(dr, (758, 26), f"LP {view.get('lp_opp', 8000)}", 22, (255, 255, 255), anchor='ra')
-    dr.rounded_rectangle([482, 32, 610, 44], radius=5, fill=(30, 30, 40), outline=(200, 210, 230))
-    dr.rounded_rectangle([483, 33, 483 + int(125 * max(0, min(1, view.get('lp_opp', 8000) / 8000))), 43], radius=4, fill=(230, 100, 100))
+    dr.rectangle([0, 0, W, 64], fill=(14, 24, 52))
+    dr.rounded_rectangle([16, 8, 380, 56], radius=10, fill=(26, 44, 88), outline=(230, 200, 110), width=2)
+    txt(dr, (28, 12), 'YOU', 13, (200, 220, 255))
+    lp_you = view.get('lp_you', 8000)
+    txt(dr, (28, 30), f'LP {lp_you}', 20, (255, 255, 255))
+    dr.rounded_rectangle([200, 36, 360, 48], radius=5, fill=(30, 30, 40), outline=(200, 210, 230))
+    dr.rounded_rectangle([201, 37, 201 + int(158 * max(0, min(1, lp_you / 8000))), 47], radius=4, fill=(90, 200, 120))
+    dr.rounded_rectangle([580, 8, 944, 56], radius=10, fill=(74, 30, 44), outline=(230, 200, 110), width=2)
+    lp_opp = view.get('lp_opp', 8000)
+    txt(dr, (932, 12), 'OPPONENT', 13, (255, 220, 220), anchor='ra')
+    txt(dr, (932, 30), f'LP {lp_opp}', 20, (255, 255, 255), anchor='ra')
+    dr.rounded_rectangle([600, 36, 760, 48], radius=5, fill=(30, 30, 40), outline=(200, 210, 230))
+    dr.rounded_rectangle([601, 37, 601 + int(158 * max(0, min(1, lp_opp / 8000))), 47], radius=4, fill=(230, 100, 100))
     ph = PHASES.get(int(view.get('phase', -1)), f"PHASE {view.get('phase', 0)}")
-    txt(dr, (400, 8), f"TURN {view.get('turn', 1)}", 20, (255, 240, 190), anchor='ma')
-    txt(dr, (400, 34), ph, 13, (200, 215, 240), anchor='ma')
+    txt(dr, (480, 8), f'TURN {view.get("turn", 1)}', 20, (255, 240, 190), anchor='ma')
+    txt(dr, (480, 34), ph, 13, (200, 215, 240), anchor='ma')
     # duel mat
-    dr.rounded_rectangle([24, 58, 776, 392], radius=18, fill=(96, 116, 88), outline=(214, 200, 156), width=3)
-    dr.rounded_rectangle([34, 66, 766, 384], radius=14, outline=(140, 160, 130), width=1)
+    dr.rounded_rectangle([20, 66, 940, 456], radius=18, fill=(96, 116, 88), outline=(214, 200, 156), width=3)
+    dr.rounded_rectangle([30, 74, 930, 448], radius=14, outline=(140, 160, 130), width=1)
     your = view.get('your') or {}
     opp = view.get('opp') or {}
-    # zone columns
-    cols = [190 + i * 82 for i in range(5)]
-    for label, row_y, mrow, srow in (('OPP', 86, 150, 84), ('YOU', 268, 332, 266)):
-        pass
-    # rows: opponent S/T, opponent M, your M, your S/T
-    for i, x in enumerate(cols):
-        for y in (70, 140, 252, 322):
-            _zone(dr, x, y, 66, 62)
+    # zone grid: 5 columns, 4 rows (opp S/T, opp M, your M, your S/T)
+    slot_w, slot_h, pitch, start_x = 86, 76, 96, 212
+    cols = [start_x + i * pitch for i in range(5)]
+    rows = [82, 168, 284, 370]
+    for x in cols:
+        for y in rows:
+            _zone(dr, x, y, slot_w, slot_h)
     # piles
-    _pile(dr, 40, 70, 'OPP DECK', len(opp.get('deck') or []))
-    _pile(dr, 40, 150, 'OPP EXTRA', len(opp.get('extra') or []))
-    _pile(dr, 40, 252, 'YOUR DECK', len(your.get('deck') or []))
-    _pile(dr, 40, 322, 'YOUR EXTRA', len(your.get('extra') or []))
-    _pile(dr, 668, 70, 'OPP GRAVE', len(opp.get('grave') or []))
-    _pile(dr, 668, 150, 'OPP BANISH', len(opp.get('removed') or []))
-    _pile(dr, 668, 252, 'YOUR GRAVE', len(your.get('grave') or []))
-    _pile(dr, 668, 322, 'YOUR BANISH', len(your.get('removed') or []))
-    # center info
-    txt(dr, (400, 198), f"LEGAL OPTIONS: {view.get('num_options', 0)}", 15, (255, 245, 200), anchor='ma')
-    txt(dr, (400, 218), f"last move: {str(view.get('last_action') or '-')[:40]}", 12, (225, 235, 220), anchor='ma')
-    # cards on field
-    def place(zones_cards, row_y):
-        for i, card in enumerate((zones_cards or [])[:5]):
-            _card(dr, cols[i] + 3, row_y + 1, 60, 58, card)
-    place(opp.get('szone'), 70)
-    place(opp.get('mzone'), 140)
-    place(your.get('mzone'), 252)
-    place(your.get('szone'), 322)
-    # hands at bottom
-    dr.rectangle([0, 396, W, 432], fill=(10, 16, 34))
+    _pile(dr, 34, 82, 'OPP DECK', len(opp.get('deck') or []), w=90, h=72)
+    _pile(dr, 34, 168, 'OPP EXTRA', len(opp.get('extra') or []), w=90, h=72)
+    _pile(dr, 34, 284, 'YOUR DECK', len(your.get('deck') or []), w=90, h=72)
+    _pile(dr, 34, 370, 'YOUR EXTRA', len(your.get('extra') or []), w=90, h=72)
+    _pile(dr, 836, 82, 'OPP GRAVE', len(opp.get('grave') or []), w=90, h=72)
+    _pile(dr, 836, 168, 'OPP BANISH', len(opp.get('removed') or []), w=90, h=72)
+    _pile(dr, 836, 284, 'YOUR GRAVE', len(your.get('grave') or []), w=90, h=72)
+    _pile(dr, 836, 370, 'YOUR BANISH', len(your.get('removed') or []), w=90, h=72)
+    # center decision info between the battle rows
+    decision = view.get('decision') or ''
+    txt(dr, (480, 250), f'DECISION: {decision or "-"}   ·   LEGAL OPTIONS: {view.get("num_options", 0)}',
+        12, (255, 245, 200), anchor='ma')
+    txt(dr, (480, 266), f'last move: {str(view.get("last_action") or "-")[:62]}', 11, (225, 235, 220), anchor='ma')
+    # field cards by exact zone sequence
+    def place(slots, row_y):
+        for i in range(5):
+            card = slots[i] if slots and i < len(slots) else None
+            if card is None:
+                continue
+            _card(dr, cols[i] + 3, row_y + 2, slot_w - 6, slot_h - 4, card)
+    place(opp.get('szone_slots'), 82)
+    place(opp.get('mzone_slots'), 168)
+    place(your.get('mzone_slots'), 284)
+    place(your.get('szone_slots'), 370)
+    # opponent hand backs (hidden cards)
+    opp_hand = opp.get('hand') or []
+    txt(dr, (28, 468), f'OPPONENT HAND {len(opp_hand)}', 11, (205, 215, 235))
+    for i in range(min(len(opp_hand), 14)):
+        _back(dr, 200 + i * 21, 460, 17, 24)
+    # your hand (visible to the owner; hidden opponent cards are never in this list)
     hand = your.get('hand') or []
-    for i, card in enumerate(hand[:12]):
-        _card(dr, 24 + i * 36, 398, 32, 32, card, small=True)
-    txt(dr, (W - 16, 400), f"OPP hand {len(opp.get('hand') or [])}  ·  YOUR hand {len(hand)}  ·  OPP deck {len(opp.get('deck') or [])}", 12, (190, 205, 230), anchor='ra')
-    # current options preview
-    labels = [o.get('label') for o in (view.get('options') or []) if o.get('label')]
-    if labels:
-        txt(dr, (16, 434), 'options: ' + ' | '.join(str(x) for x in labels[:6])[:120], 11, (180, 200, 225))
+    txt(dr, (28, 508), f'YOUR HAND {len(hand)}', 11, (205, 215, 235))
+    for i, card in enumerate(hand[:14]):
+        _card(dr, 200 + i * 44, 494, 40, 52, card, small=True)
+    # options preview (decoded option indices + labels, wrapped)
+    for li, line in enumerate(_option_lines(view.get('options') or [])):
+        txt(dr, (20, 558 + li * 17), line, 10, (180, 200, 225))
     if view.get('ended'):
         win = bool(view.get('success'))
         col = (40, 140, 80) if win else (170, 50, 60)
-        dr.rounded_rectangle([230, 170, 570, 270], radius=26, fill=col, outline=(255, 240, 190), width=4)
-        txt(dr, (400, 220), 'YOU WIN!' if win else 'YOU LOSE', 46, (255, 255, 255), anchor='mm')
-    dr.rectangle([0, H - 22, W, H], fill=(8, 12, 26))
-    txt(dr, (8, H - 19), view.get('caption', 'YGOEnv'), 11, (185, 195, 215))
+        dr.rounded_rectangle([300, 200, 660, 310], radius=26, fill=col, outline=(255, 240, 190), width=4)
+        txt(dr, (480, 255), 'YOU WIN!' if win else 'YOU LOSE', 46, (255, 255, 255), anchor='mm')
+    dr.rectangle([0, H - 24, W, H], fill=(8, 12, 26))
+    txt(dr, (8, H - 20), view.get('caption', 'YGOEnv'), 11, (185, 195, 215))
     return img
+
 
 class Adapter:
     def __init__(self, instance, assets=None):
@@ -608,23 +1003,28 @@ class Adapter:
             self._carddb = CardDB(os.environ.get('YGO_DIR', '/srv/ygo-agent'))
         return self._carddb
 
+    def _deck_names(self):
+        try:
+            name = None
+            if 0 <= getattr(self, 'duel_index', -1) < len(getattr(self, 'duel_decks', [])):
+                name = self.duel_decks[self.duel_index]
+            return [name, getattr(self, 'opponent_deck', None)]
+        except Exception:
+            return []
+
     def _option_labels(self):
         labels = {}
-        if 'actions_' in self.obs:
-            acts = np.asarray(_arr0(self.obs['actions_'])).astype(int)
-            db = self._db()
-            for i in range(min(self._num_options(), len(acts))):
-                b = acts[i]
-                if not bool(np.asarray(b).any()):
-                    continue
-                cid = (int(b[1]) << 8) | int(b[2])
-                name = db.name(cid) if cid else None
-                labels[i] = name if name else ('Done' if len(b) > 5 and int(b[5]) == 1 else 'Option %d' % i)
+        try:
+            view = decode(self.obs, self.info, self._db(), self._deck_names())
+            for option in view.get('options') or []:
+                labels[int(option['index'])] = option['label']
+        except Exception:
+            pass
         return labels
 
     def frame(self):
         """Live audit-video frame: YGO duel field decoded from the live structured observation."""
-        view = decode(self.obs, self.info, self._db())
+        view = decode(self.obs, self.info, self._db(), self._deck_names())
         view.update({
             'env_id': self.instance.get('env_id', ''), 'steps': self.steps,
             'ended': self.ended, 'success': self.success(),
