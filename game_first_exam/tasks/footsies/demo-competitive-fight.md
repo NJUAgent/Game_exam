@@ -61,7 +61,6 @@ First recorded frame: step 1, action `forward`, p1_x=-2.0, p2_x=2.0, p1_health=1
 
 Last recorded frame: step 61, action `back`, p1_x=-2.097, p2_x=0.613, p1_health=1, p2_health=1.
 
-The full trajectory JSON and a per-exam HTML replay live in the local `output/footsies-replays/` directory (untracked, like the VGC/Pyleste demos).
 
 ![recorded demo](demo-competitive-fight.png)
 
