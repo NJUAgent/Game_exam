@@ -28,22 +28,23 @@ def validate_metrics(final, instance):
         raise ValueError('inconsistent Mario Kart 64 native-done flag')
     family = instance['family']
     phases = len(instance['courses']) if instance['courses'] else 1
-    if metrics['courses_total'] != phases or metrics['courses_played'] != phases:
+    if metrics['courses_total'] != phases or not 0 <= metrics['courses_played'] <= phases:
         raise ValueError('Mario Kart 64 phase count disagrees with the instance')
     if not 0 <= metrics['courses_won'] <= metrics['courses_played']:
         raise ValueError('invalid Mario Kart 64 course wins')
+    complete = metrics['courses_played'] == phases
     if family == 'luigi-lap1':
-        expected = int(metrics['max_lap'] >= 2)
+        expected = int(complete and metrics['max_lap'] >= 2)
     elif family == 'luigi-3laps':
-        expected = int(metrics['race_finished'] and metrics['max_lap'] >= 3)
+        expected = int(complete and metrics['race_finished'] and metrics['max_lap'] >= 3)
     elif family == 'luigi-target':
         target = instance['target_time_s']
-        expected = int(metrics['race_finished'] and metrics['max_lap'] >= 3
+        expected = int(complete and metrics['race_finished'] and metrics['max_lap'] >= 3
                        and metrics['elapsed_seconds'] <= target + 1e-9)
         if metrics.get('target_time_s') != target:
             raise ValueError('inconsistent Mario Kart 64 target time')
     else:
-        expected = int(metrics['courses_won'] == phases)
+        expected = int(complete and metrics['courses_won'] == phases)
         if phases != 3:
             raise ValueError('the Expert exam must count three hidden courses')
     if success != expected:

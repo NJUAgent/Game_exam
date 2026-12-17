@@ -3,9 +3,9 @@
   "SOURCE.json": "a996135a8d0fd6e662e05d2821ce0c6e6f041a1ed87e1313832f5f05728a78b8",
   "adapter.py": "c75a0945811e8f3bfe15e4a4744966da9b9245f4d3356ef25e7d8b830861c654",
   "instance_schema.py": "349aced24f454a7f4a0814a8325c40eb45ddff5d3defcd544b0f86ac3921e5c9",
-  "metric_rules.py": "05e0f3c4b1192a317851cba7e1f4409580fa61f49f9754ab59f99ee2d1c4ec3a",
+  "metric_rules.py": "c9f45ff1b3e3f101df4192df7256cd7bd2f7ba35ab3c97a646d177e2a85655d0",
   "requirements.txt": "a9c3decf3d9c7eadc59e501b109d7eb1c97484682c6f605491b69463053ff8c0"
  },
- "image": "ghcr.io/mll-lab-nu/efe:mk64-files-0.1.0@sha256:7ec4ca05168d6389be0cf7655711e6e59e6cf8b40f77f948ae1788c8fc819f12",
+ "image": "ghcr.io/mll-lab-nu/efe:mk64-files-0.1.0@sha256:22c0985ba87531a5bf7f81ddcff7480c1d18f4cce0a24ac32615bed8516d6d19",
  "source": "game_first_exam/benchmarks/mk64"
 }
