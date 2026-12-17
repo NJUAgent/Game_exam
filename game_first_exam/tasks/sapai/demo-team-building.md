@@ -20,7 +20,7 @@ print(env._avail_actions().keys())      # legal action indices
 obs, reward, done, info = env.step(0)   # old gym API (4-tuple)
 ```
 
-Exam-specific native parameters: `opponent generator: random (frozen seed)`.
+Exam-specific native parameters: `opponent generator: random (frozen seed), target 1 win, 100 actions`.
 
 ## This repo client demo
 

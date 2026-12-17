@@ -20,6 +20,8 @@ print(env._avail_actions().keys())      # legal action indices
 obs, reward, done, info = env.step(0)   # old gym API (4-tuple)
 ```
 
+Exam-specific native parameters: `five consecutive runs with hidden seeds [2, 7, 11, 16, 20], each 1000 actions and target 10 wins; at least 4 successful runs`.
+
 ## This repo client demo
 
 ```python
@@ -49,4 +51,4 @@ Instance fields (frozen): `{"env_id": "SAPAI-MultiSeed10Wins", "family": "multi-
 
 ## Demo status
 
-The native runtime for this exam is not calibrated yet (Installs from pinned git commits (not on PyPI): sapai@e4c2496d (has Shop.shop_slots) + sapai-gym@8d7e317, gym==0.26.2, scikit-learn==1.3.2 on Python 3.12; verified in a real local run (see the per-exam demos).) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO. A demo-only synthetic display (authored, watermarked SYNTHETIC DEMO, not the native game, not usable for calibration or scoring) is committed here as `demo-multi-seed-10wins-synthetic.png`.
+The native stack for this benchmark was exercised and calibrated with real runs; no per-exam recording is shipped for this redesign yet. This demo documents the exact interface and the upstream/native example; see the benchmark README's Calibration TODO.
