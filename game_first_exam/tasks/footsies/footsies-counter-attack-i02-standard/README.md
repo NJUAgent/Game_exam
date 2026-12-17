@@ -21,7 +21,7 @@ Second FootsiesGym exam: beat a rule opponent with defence and counter behaviour
 None shipped (`oracle = none`). No reference solution has been validated; the rule opponent is a frozen placeholder. The frozen `initial_state_sha256` is a calibration placeholder until a real footsies-gym run is calibrated (see the benchmark README).
 
 ## Verification
-The isolated verifier checks the sealed trusted record: `completion_score` is 100 only when the native round ended with seat p1's total duel reward higher than seat p2's, `native_steps` equals the accepted step count, `native_max_steps` equals the frozen step budget, and a truncation requires the native step budget. It does not replay the trajectory.
+The isolated verifier checks the sealed trusted record: `completion_score` is 100 only when the native round ended with seat p1's total duel reward higher than seat p2's, `native_steps` equals the accepted step count, `native_max_steps` equals the frozen step budget, and a truncation requires the native step budget. It does not replay the trajectory. The simulator writes a live audit video (`replay.mp4`, `replay.last.png`) rendered from the live state; it never decides the grade.
 
 ## Resources
 Caps per container (PROTOCOL §6).

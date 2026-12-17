@@ -55,10 +55,14 @@ Instance fields (frozen): `{"action_delay": 8, "agent_id": "p1", "backend": "c",
 
 ## Demo status
 
-Recorded with the repo adapter on `footsies-gym==1.2.0` (C backend) in a local Linux container, scripted p1 (close → attack, otherwise forward) vs the exam's frozen opponent: **447 steps**, winner `p2`, p1_reward=-1.0, p2_reward=1.0, truncated=True (run took 0.06 s).
+Recorded with the repo adapter on `footsies-gym==1.2.0` (C backend) in a local Linux container, upstream `FootsiesBot` rule AI as p1 vs the exam's frozen opponent: **447 steps**, winner `p2`, p1_reward=-1.0, p2_reward=1.0, native_done=True (run took 0.06 s).
 
 First recorded frame: step 1, action `forward`, p1_x=-2.0, p2_x=2.0, p1_health=1, p2_health=1.
 
 Last recorded frame: step 447, action `back_attack`, p1_x=1.507, p2_x=3.517, p1_health=1, p2_health=1.
 
 The full trajectory JSON and a per-exam HTML replay live in the local `output/footsies-replays/` directory (untracked, like the VGC/Pyleste demos).
+
+![recorded demo](demo-counter-attack.png)
+
+The PNG above is a contact sheet rendered from the genuine recorded adapter trajectory (state-only observation visualisation, not native game pixels).

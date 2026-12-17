@@ -6,9 +6,9 @@ bit-identical in-process port) as a single-game PettingZoo environment, plays
 seat `p1` with the agent's action and drives seat `p2` with the exam's frozen
 opponent policy. The observation is the native per-agent info dictionary (the
 named `p1_*`/`p2_*` state fields) serialized to JSON, plus the action list.
-The C backend is deterministic: the pinned initial_state_sha256 is a real
-calibrated digest of the frozen start state (pinned footsies-gym 1.2.0 C backend);
-a different build fails closed until recalibrated (see the benchmark README).
+The frozen initial_state_sha256 is a calibration placeholder until the instance
+is recalibrated against a real footsies-gym run (fail closed, see the benchmark
+README).
 
 The `counter` and `competitive` opponents use the upstream hand-coded Footsies
 BattleAI (`footsiesgym.footsies.game.footsies_bot.FootsiesBot`); a trained
@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 from contracts import Capabilities, Transition
 from encoding import state_hash
 
@@ -83,6 +84,7 @@ class Adapter:
         self.truncated = False
         self.total = {AGENT: 0.0, OPPONENT: 0.0}
         self.winner = None
+        self._last_action = None
 
     def spec(self):
         return {'adapter_version': '1.0.0',
@@ -156,6 +158,7 @@ class Adapter:
             raise ValueError('episode closed')
         if action not in ACTIONS:
             raise ValueError('unknown FootsiesGym action: ' + str(action))
+        self._last_action = action
         result = self.env.step({AGENT: ACTIONS.index(action),
                                 OPPONENT: self._opponent_action()})
         obs, rewards, terminateds, truncateds, infos = result
@@ -179,6 +182,52 @@ class Adapter:
             self.ended = True
             self.truncated = True
         return Transition(r1, bool(term), bool(trunc))
+
+
+    def frame(self):
+        """Live audit-video frame: authored state visualisation (observation is state-only)."""
+        W, H = 640, 360
+        img = Image.new('RGB', (W, H), (16, 20, 28))
+        dr = ImageDraw.Draw(img)
+        def f(sz):
+            try:
+                return ImageFont.load_default(size=sz)
+            except Exception:
+                return ImageFont.load_default()
+        f13, f11, f18 = f(13), f(11), f(18)
+        dr.text((12, 10), 'FootsiesGym ' + str(self.instance.get('env_id', '')) + ' - live audit visualisation (state-only, not native game pixels)', font=f13, fill=(255, 235, 150))
+        dr.text((12, 32), 'footsies-gym 1.2.0 C backend; p1 = agent; opponent = ' + str(self.opponent), font=f11, fill=(180, 200, 230))
+        dr.rectangle([16, 58, W - 16, H - 46], fill=(26, 34, 46), outline=(80, 90, 110))
+        dr.line([16, 268, W - 16, 268], fill=(90, 100, 120), width=3)
+        st = self._info()
+        p1x = float(st.get('p1_position_x', 0.0) or 0.0)
+        p2x = float(st.get('p2_position_x', 0.0) or 0.0)
+        def bar(x, y, w, frac, col):
+            frac = max(0.0, min(1.0, float(frac)))
+            dr.rectangle([x, y, x + w, y + 14], fill=(50, 50, 58), outline=(200, 200, 200))
+            if frac > 0:
+                dr.rectangle([x + 1, y + 1, x + 1 + int((w - 2) * frac), y + 13], fill=col)
+        bar(28, 64, 240, st.get('p1_vital_health', 0) or 0, (70, 140, 240))
+        bar(W - 268, 64, 240, st.get('p2_vital_health', 0) or 0, (240, 140, 60))
+        dr.text((28, 82), 'p1 health %s guard %s' % (st.get('p1_vital_health'), st.get('p1_guard_health')), font=f11, fill=(170, 195, 235))
+        dr.text((W - 268, 82), 'p2 health %s guard %s' % (st.get('p2_vital_health'), st.get('p2_guard_health')), font=f11, fill=(235, 195, 170))
+        def fighter(x, col, label):
+            xs = int(W / 2 + x * 46)
+            xs = max(34, min(W - 60, xs))
+            dr.rectangle([xs - 14, 180, xs + 14, 268], fill=col, outline=(245, 245, 245), width=2)
+            dr.ellipse([xs - 10, 160, xs + 10, 186], fill=(245, 220, 190), outline=(30, 30, 30))
+            dr.text((xs - 12, 270), label, font=f11, fill=(235, 235, 235))
+        fighter(p1x, (70, 130, 230), 'p1')
+        fighter(p2x, (230, 120, 50), 'p2')
+        dr.text((W // 2 - 30, 205), 'dx=%.2f' % abs(p1x - p2x), font=f11, fill=(220, 220, 220))
+        dr.text((24, 300), 'step %d  last action %s  p1 reward %.3f' % (self.steps, getattr(self, '_last_action', None), self.total[AGENT]), font=f13, fill=(235, 235, 235))
+        if self.ended:
+            win = self.winner == AGENT
+            dr.rectangle([W - 260, 130, W - 30, 190], fill=(18, 60, 30) if win else (90, 30, 30), outline=(255, 220, 120), width=3)
+            dr.text((W - 248, 142), 'RESULT: ' + ('WIN' if win else ('DRAW' if self.winner is None else 'LOSS')), font=f18, fill=(255, 240, 170))
+        dr.rectangle([0, H - 20, W, H], fill=(18, 18, 22))
+        dr.text((8, H - 18), 'live audit video - authored state visualisation; recording never decides the grade', font=f11, fill=(190, 190, 200))
+        return np.asarray(img, dtype=np.uint8)
 
     def success(self):
         return bool(self.winner == AGENT)
