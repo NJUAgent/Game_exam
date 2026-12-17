@@ -17,7 +17,7 @@ TASKS = {
     'luigi-3laps': ('LuigiRaceway', 300 * 60, None),
     'luigi-target': ('LuigiRaceway', 180 * 60, 150),
 }
-ENGINE_VERSIONS = {'gym': '0.21.0', 'numpy': '1.26.4', 'Pillow': '11.1.0'}
+ENGINE_VERSIONS = {'gym': '0.25.2', 'numpy': '1.26.4', 'Pillow': '11.1.0'}
 ENGINE_COMMIT = '61228ff1d028f0eaf7215bd4446aee6ff7883951'
 
 

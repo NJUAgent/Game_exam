@@ -19,7 +19,7 @@
   "race_mode": "time_trial",
   "target_time_s": null,
   "engine_versions": {
-    "gym": "0.21.0",
+    "gym": "0.25.2",
     "numpy": "1.26.4",
     "Pillow": "11.1.0"
   },

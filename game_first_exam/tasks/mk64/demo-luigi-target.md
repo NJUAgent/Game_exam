@@ -52,4 +52,4 @@ Instance fields (frozen): `{"character": "mario", "course": "LuigiRaceway", "env
 
 ## Demo status
 
-The native runtime for this exam is not calibrated on this development host (Requires a legally obtained Mario Kart 64 ROM (MD5 e19398a0fd1cc12df64fca7fbcaa82cc), mupen64plus and an X display; FPS and the target time still need calibration.) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO.
+The native runtime for this exam is not calibrated on this development host (Requires a legally obtained Mario Kart 64 ROM (MD5 e19398a0fd1cc12df64fca7fbcaa82cc), mupen64plus and an X display; the upstream gym-mupen64plus code targets gym==0.7.4 and needs a compatibility shim on modern Python, so no live recording exists yet.) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO.
