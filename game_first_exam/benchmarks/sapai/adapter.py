@@ -337,7 +337,7 @@ class Adapter:
     def spec(self):
         return {'adapter_version': '1.0.0',
                 'capabilities': Capabilities(images=False, action_mode='text', native_truncation=True).to_dict(),
-                'action_schema': {'type': 'string', 'max_length': 3},
+                'action_schema': {'type': 'string', 'pattern': r'^[0-9]+$', 'max_length': 3},
                 'observation': 'Live player/team/shop state as JSON plus the legal action indices and run progress.'}
 
     def _legal(self):
