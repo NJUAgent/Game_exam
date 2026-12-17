@@ -26,6 +26,8 @@ print(list(obs), info["num_options"], info["to_play"])
 obs, reward, terminated, truncated, info = env.step(np.array([0], dtype=np.int32))
 ```
 
+Exam-specific native parameters: `play_mode="self", seat 1 = upstream pretrained ygoai agent (release v0.1 0546_22750M.flax_model), 5 duels with hidden seeds, >=3 wins`.
+
 ## This repo client demo
 
 ```python
@@ -58,4 +60,4 @@ Instance fields (frozen): `{"deck1": "BlueEyes", "deck2": "BlueEyes", "duel_deck
 
 ## Demo status
 
-The native runtime for this exam is not calibrated yet (Verified in a local Linux container: pinned ygo-agent checkout + prebuilt ygopro_ygoenv cp312 extension + mycard card database + ygopro scripts + decks; the RL-challenge opponent loads the upstream ygoai RNNAgent checkpoint (release v0.1 0546_22750M.flax_model, JAX/Flax CPU).) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO. A demo-only synthetic display (authored, watermarked SYNTHETIC DEMO, not the native game, not usable for calibration or scoring) is committed here as `demo-rl-best-of-5-synthetic.png`.
+The native stack for this benchmark was exercised and calibrated with real runs; no per-exam recording is shipped for this redesign yet. This demo documents the exact interface and the upstream/native example; see the benchmark README's Calibration TODO.

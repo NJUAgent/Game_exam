@@ -26,7 +26,7 @@ print(list(obs), info["num_options"], info["to_play"])
 obs, reward, terminated, truncated, info = env.step(np.array([0], dtype=np.int32))
 ```
 
-Exam-specific native parameters: `play_mode="bot" (native GreedyAI opponent), player=0, deck1/deck2="BlueEyes"`.
+Exam-specific native parameters: `play_mode="bot" (native GreedyAI opponent), player=0, deck1/deck2="BlueEyes", 1500 decisions`.
 
 ## This repo client demo
 
