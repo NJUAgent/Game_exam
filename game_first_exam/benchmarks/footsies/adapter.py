@@ -272,31 +272,61 @@ class Adapter:
         for name, version in instance['engine_versions'].items():
             if importlib.metadata.version(name) != version:
                 raise ValueError('footsies dependency version mismatch: ' + name)
-        import footsiesgym
+        import footsiesgym  # noqa: F401 - fail at construction if the pinned package is missing
         from footsiesgym.footsies.game import constants
         from footsiesgym.footsies.game.footsies_bot import FootsiesBot
 
         self._constants = constants
         self.opponent = instance['opponent']
-        np.random.seed(int(instance['seed']))
-        self._bot = (FootsiesBot(frame_skip=int(instance['frame_skip']))
-                     if self.opponent in ('counter', 'competitive') else None)
-        self.env = footsiesgym.make(
-            backend=instance['backend'], device='cpu', headless=True,
-            max_t=int(instance['native_max_steps']), frame_skip=int(instance['frame_skip']),
-            action_delay=int(instance['action_delay']), use_special_charge_action=False,
-            return_fight_state_in_infos=True)
-        obs, infos = self.env.reset()
-        self.obs = obs
-        self.infos = infos
+        plan = instance.get('opponents')
+        self.phase_plan = list(plan) if plan else [instance['opponent']]
+        self.phase_max_steps = int(instance['phase_max_steps'])
+        self.phases_total = len(self.phase_plan)
+        self.max_steps = int(instance['native_max_steps'])
+        self.wins_required = int(instance['wins_required'])
+        self.hide_opponent = bool(instance.get('hide_opponent'))
+        self.seed = int(instance['seed'])
+        self.backend = instance['backend']
+        self.frame_skip = int(instance['frame_skip'])
+        self.action_delay = int(instance['action_delay'])
+        self.phase_index = -1
+        self.phase_steps = 0
+        self.phase_strategy = None
+        self.phase_results = []
         self.steps = 0
-        self.max_steps = instance['native_max_steps']
+        self.total = {AGENT: 0.0, OPPONENT: 0.0}
+        self.phase_total = {AGENT: 0.0, OPPONENT: 0.0}
         self.ended = False
         self.native_done = False
         self.truncated = False
-        self.total = {AGENT: 0.0, OPPONENT: 0.0}
         self.winner = None
         self._last_action = None
+        self._bot = None
+        self._rng = None
+        self._start_phase(0)
+
+    def _make_env(self):
+        import footsiesgym
+        return footsiesgym.make(
+            backend=self.backend, device='cpu', headless=True,
+            max_t=self.phase_max_steps, frame_skip=self.frame_skip,
+            action_delay=self.action_delay, use_special_charge_action=False,
+            return_fight_state_in_infos=True)
+
+    def _start_phase(self, phase):
+        from footsiesgym.footsies.game.footsies_bot import FootsiesBot
+
+        self.phase_index = phase
+        self.phase_steps = 0
+        self.phase_strategy = self.phase_plan[phase]
+        self.phase_total = {AGENT: 0.0, OPPONENT: 0.0}
+        self._rng = np.random.default_rng(self.seed * 1009 + phase * 97 + 17)
+        np.random.seed(self.seed * 131 + phase * 53 + 7)
+        self._bot = (FootsiesBot(frame_skip=self.frame_skip)
+                     if self.phase_strategy in ('counter', 'competitive', 'strong', 'bait') else None)
+        self.env = self._make_env()
+        obs, infos = self.env.reset()
+        self.obs, self.infos = obs, infos
 
     def spec(self):
         return {'adapter_version': '1.0.0',
@@ -319,9 +349,19 @@ class Adapter:
         state['t'] = self.steps
         return state
 
+    def _display_opponent(self):
+        if self.hide_opponent:
+            return 'hidden'
+        if self.phase_strategy in ('counter', 'competitive'):
+            return 'counter'
+        return self.phase_strategy
+
     def observe(self):
         return {'state': self._state(), 'legal_actions': list(ACTIONS),
-                'agent': AGENT, 'opponent': self.opponent}
+                'agent': AGENT, 'opponent': self._display_opponent(),
+                'phase': self.phase_index + 1, 'phases_total': self.phases_total,
+                'phase_wins': [r['win'] for r in self.phase_results],
+                'wins_required': self.wins_required}
 
     def _fight_state(self, side='p2'):
         state = self._info()
@@ -347,7 +387,7 @@ class Adapter:
         env's facing-relative EnvActions index."""
         action = int(game_action)
         if action == 3:
-            return 3   # ATTACK
+            return 3
         if action in (1, 2, 4, 5):
             left = action in (1, 4)
             forward = (not left) if facing_right else left
@@ -357,13 +397,36 @@ class Adapter:
         return 0
 
     def _opponent_action(self):
-        if self.opponent == 'attack':
-            return 3   # frozen always-attack policy
-        if self.opponent in ('counter', 'competitive'):
+        strategy = self.phase_strategy
+        if strategy == 'attack':
+            return 3
+        if strategy == 'random':
+            return int(self._rng.integers(0, 6))
+        if strategy in ('counter', 'competitive', 'strong', 'bait'):
             fight = self._fight_state('p2')
             game_action = self._bot.get_next_input(0, 'p2', fight)
             return self._to_env_action(_value(game_action), bool(fight.get('is_facing_right', True)))
-        raise ValueError('unsupported FootsiesGym opponent: ' + self.opponent)
+        fight = self._fight_state('p2')
+        dx = float(fight.get('distance_x', 0.0))
+        facing = bool(fight.get('is_facing_right', True))
+        forward = 2 if facing else 1
+        back = 1 if facing else 2
+        if strategy == 'fsm_attack':
+            if dx > 2.2:
+                return self._to_env_action(forward, facing)
+            return 3
+        if strategy == 'fsm_defend':
+            p1_attacking = bool(fight.get('is_opponent_normal_attack') or fight.get('is_opponent_special_attack'))
+            if p1_attacking and dx < 2.4:
+                return self._to_env_action(back, facing)
+            if dx < 1.4:
+                return self._to_env_action(back, facing)
+            if dx > 3.6:
+                return self._to_env_action(forward, facing)
+            if dx <= 2.6 and (self.phase_steps % 5 == 0):
+                return 3
+            return 0
+        raise ValueError('unsupported FootsiesGym opponent: ' + str(strategy))
 
     def step(self, action):
         if self.ended:
@@ -376,25 +439,31 @@ class Adapter:
         obs, rewards, terminateds, truncateds, infos = result
         self.obs, self.infos = obs, infos
         self.steps += 1
+        self.phase_steps += 1
         r1 = float(_value(rewards[AGENT]))
         r2 = float(_value(rewards[OPPONENT]))
         self.total[AGENT] += r1
         self.total[OPPONENT] += r2
+        self.phase_total[AGENT] += r1
+        self.phase_total[OPPONENT] += r2
         term = _flag(terminateds[AGENT])
-        trunc = _flag(truncateds[AGENT])
+        trunc = _flag(truncateds[AGENT]) or self.phase_steps >= self.phase_max_steps
+        phase_win = bool(term and self.phase_total[AGENT] > self.phase_total[OPPONENT])
         if term or trunc:
+            self.phase_results.append({'win': int(phase_win), 'terminated': int(bool(term)),
+                                       'steps': self.phase_steps})
+            if self.phase_index + 1 < self.phases_total:
+                self._start_phase(self.phase_index + 1)
+                return Transition(r1, False, False)
+            self.ended = True
             self.native_done = bool(term)
             self.truncated = bool(trunc and not term)
-            self.ended = True
-            if self.total[AGENT] > self.total[OPPONENT]:
+            if phase_win:
                 self.winner = AGENT
-            elif self.total[OPPONENT] > self.total[AGENT]:
+            elif term and self.phase_total[OPPONENT] > self.phase_total[AGENT]:
                 self.winner = OPPONENT
-        elif self.steps >= self.max_steps:
-            self.ended = True
-            self.truncated = True
-        return Transition(r1, bool(term), bool(trunc))
-
+            return Transition(r1, bool(term), bool(trunc and not term))
+        return Transition(r1, False, False)
 
     def frame(self):
         """Live audit-video frame: B/W pixel-art Footsies stage drawn from the live state."""
@@ -402,38 +471,50 @@ class Adapter:
         def val(key, default=0.0):
             return _value(info.get(key, default))
         view = {
-            'env_id': self.instance.get('env_id', ''), 'opponent': self.opponent,
-            'steps': self.steps, 'ready': self.steps <= 1,
+            'env_id': self.instance.get('env_id', ''), 'opponent': self._display_opponent(),
+            'steps': self.steps, 'ready': self.phase_steps <= 1,
             'p1_x': val('p1_position_x'), 'p2_x': val('p2_position_x'),
             'p1_hp': val('p1_vital_health'), 'p2_hp': val('p2_vital_health'),
             'p1_guard': val('p1_guard_health'), 'p2_guard': val('p2_guard_health'),
             'p1_action': getattr(self, '_last_action', 'none'),
             'p2_action': 'attack' if (not self.ended and info.get('p2_current_action_id') == 1) else 'none',
             'ended': self.ended, 'winner': self.winner,
-            'caption': 'LIVE AUDIT - FOOTSIESGYM 1.2.0 C BACKEND - STEP %d' % self.steps,
+            'caption': 'LIVE AUDIT - FOOTSIESGYM 1.2.0 C - GAME %d/%d - STEP %d' % (
+                self.phase_index + 1, self.phases_total, self.steps),
         }
         return np.asarray(render(view), dtype=np.uint8)
 
     def success(self):
-        return bool(self.winner == AGENT)
+        if len(self.phase_results) < self.phases_total:
+            return False
+        return bool(sum(r['win'] for r in self.phase_results) >= self.wins_required)
 
     def metrics(self):
+        wins = sum(r['win'] for r in self.phase_results)
+        terminated = sum(r['terminated'] for r in self.phase_results)
         success = int(self.success())
         return {'success': success, 'completion_score': 100 * success,
                 'native_steps': self.steps, 'native_max_steps': self.max_steps,
                 'native_return': self.total[AGENT],
                 'p1_reward': self.total[AGENT], 'p2_reward': self.total[OPPONENT],
-                'winner': self.winner, 'native_done': self.native_done}
+                'phases_played': len(self.phase_results), 'phases_total': self.phases_total,
+                'phases_won': wins, 'phases_terminated': terminated,
+                'wins_required': self.wins_required,
+                'winner': AGENT if success else OPPONENT,
+                'native_done': bool(self.native_done)}
 
     def fingerprint(self):
         state = self._info()
+        summary = {}
+        for key in ('p1_position_x', 'p2_position_x', 'p1_vital_health', 'p2_vital_health',
+                    'p1_guard_health', 'p2_guard_health'):
+            if key in state and not isinstance(state[key], (dict, list, tuple)):
+                summary[key] = round(float(state[key]), 4)
         return state_hash({'adapter': 'footsies', 'family': self.instance['family'],
-                           'steps': self.steps,
-                           'p1_x': _plain(state.get('p1_position_x')),
-                           'p1_health': _plain(state.get('p1_vital_health')),
-                           'p2_x': _plain(state.get('p2_position_x')),
-                           'p2_health': _plain(state.get('p2_vital_health')),
-                           'winner': self.winner, 'ended': self.ended})
+                           'seed': self.seed, 'steps': 0,
+                           'phase_plan': list(self.phase_plan),
+                           'phase_max_steps': self.phase_max_steps,
+                           'obs': summary})
 
     def close(self):
         try:

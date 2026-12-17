@@ -5,16 +5,21 @@ name = "games-footsies-native-smoke-v0.1.0"
 files_images = ["connection-files", "game-files", "footsies-files"]
 
 [[tasks]]
-name = "footsies-basic-fight-i01-standard"
+name = "footsies-random-fight-i01-standard"
 benchmark = "footsies"
-family = "basic-fight"
+family = "random-fight"
 
 [[tasks]]
-name = "footsies-counter-attack-i02-standard"
+name = "footsies-attack-fsm-i02-standard"
 benchmark = "footsies"
-family = "counter-attack"
+family = "attack-fsm"
 
 [[tasks]]
-name = "footsies-competitive-fight-i03-standard"
+name = "footsies-three-opponents-i03-standard"
 benchmark = "footsies"
-family = "competitive-fight"
+family = "three-opponents"
+
+[[tasks]]
+name = "footsies-five-strong-games-i04-standard"
+benchmark = "footsies"
+family = "five-strong-games"
