@@ -51,7 +51,7 @@ Instance fields (frozen): `{"env_id": "SAPAI-TeamBuilding", "family": "team-buil
 
 ## Demo status
 
-Recorded with the repo adapter on `sapai-gym` + `sapai@e4c2496d` in a local Linux container, upstream `biggest_numbers_horizontal_scaling_agent` as p1 vs the exam's frozen opponent: **5 steps**, success=1, wins=1, lives=10, turn=2, native_done=False (run took 0.01 s).
+Recorded with the repo adapter on `sapai-gym` + `sapai@e4c2496d` in a local Linux container, upstream `biggest_numbers_horizontal_scaling_agent` as p1 vs the exam's frozen opponent: **5 steps**, success=1, wins=1, lives=10, turn=2, losses=0, runs_won=1/1 (need 1), native_done=True (run took 0.39 s).
 
 First recorded frame: step 1, action `2`, wins=0, lives=10, turn=1, gold=7, team=['pet-otter', None, None, None, None].
 

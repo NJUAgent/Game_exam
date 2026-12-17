@@ -20,7 +20,7 @@ print(env._avail_actions().keys())      # legal action indices
 obs, reward, done, info = env.step(0)   # old gym API (4-tuple)
 ```
 
-Exam-specific native parameters: `five consecutive runs with hidden seeds [2, 7, 11, 16, 20], each 1000 actions and target 10 wins; at least 4 successful runs`.
+Exam-specific native parameters: `five consecutive runs with hidden frozen seeds, each 1000 actions and target 10 wins; at least 4 successful runs`.
 
 ## This repo client demo
 
@@ -51,4 +51,13 @@ Instance fields (frozen): `{"env_id": "SAPAI-MultiSeed10Wins", "family": "multi-
 
 ## Demo status
 
-The native stack for this benchmark was exercised and calibrated with real runs; no per-exam recording is shipped for this redesign yet. This demo documents the exact interface and the upstream/native example; see the benchmark README's Calibration TODO.
+Recorded with the repo adapter on `sapai-gym` + `sapai@e4c2496d` in a local Linux container, upstream `biggest_numbers_horizontal_scaling_agent` as p1 vs the exam's frozen opponent: **414 steps**, success=1, wins=10, lives=3, turn=16, losses=3, runs_won=5/5 (need 4), native_done=True (run took 49.32 s).
+
+First recorded frame: step 1, action `3`, wins=0, lives=10, turn=1, gold=7, team=['pet-cricket', None, None, None, None].
+
+Last recorded frame: step 414, action `0`, wins=10, lives=3, turn=16, gold=10, team=['pet-cricket', 'pet-otter', 'pet-beaver', 'pet-horse', 'pet-pig'].
+
+
+![recorded demo](demo-multi-seed-10wins.png)
+
+The PNG above is a contact sheet of the genuine recorded run rendered by the adapter frame()/recorded trajectory as a game-style board (state-only observations; authored display, not native game pixels).
