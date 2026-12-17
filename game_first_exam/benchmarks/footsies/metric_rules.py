@@ -32,13 +32,13 @@ def validate_metrics(final, instance):
                         ('wins_required', instance['wins_required'])):
         if type(metrics.get(name)) is not int:
             raise ValueError('invalid FootsiesGym phase counters')
-    if metrics['phases_total'] != total_games or played != total_games:
+    if metrics['phases_total'] != total_games or not 0 <= played <= total_games:
         raise ValueError('FootsiesGym phase count disagrees with the instance')
     if not 0 <= won <= terminated <= played:
         raise ValueError('invalid FootsiesGym per-game counters')
     if metrics['wins_required'] != instance['wins_required']:
         raise ValueError('inconsistent FootsiesGym win requirement')
-    expected_success = int(won >= instance['wins_required'])
+    expected_success = int(played == total_games and won >= instance['wins_required'])
     if success != expected_success:
         raise ValueError('FootsiesGym success disagrees with the per-game results')
     winner = metrics.get('winner')
