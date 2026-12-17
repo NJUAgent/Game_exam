@@ -23,7 +23,7 @@ def validate_metrics(final, instance):
             raise ValueError('invalid SAPAI Gym metric: ' + name)
     runs = int(instance.get('runs') or 1)
     required = int(instance.get('runs_required') or 1)
-    if metrics['runs_total'] != runs or metrics['runs_played'] != runs:
+    if metrics['runs_total'] != runs or not 0 <= metrics['runs_played'] <= runs:
         raise ValueError('SAPAI Gym run count disagrees with the instance')
     if metrics['runs_required_success'] != required:
         raise ValueError('inconsistent SAPAI Gym run requirement')
@@ -37,7 +37,7 @@ def validate_metrics(final, instance):
         raise ValueError('invalid SAPAI Gym wins')
     if metrics['lives'] < 0 or metrics['losses'] < 0:
         raise ValueError('invalid SAPAI Gym lives/losses')
-    expected_success = int(metrics['runs_won'] >= required)
+    expected_success = int(metrics['runs_played'] == runs and metrics['runs_won'] >= required)
     if success != expected_success:
         raise ValueError('SAPAI Gym success disagrees with the per-run validators')
     if success == 1:
