@@ -2,11 +2,11 @@
 
 Exam folder: `mk64-luigi-target-i03-standard` (benchmark `Mario Kart 64`).
 
-- **Task**: Complete all three laps of Luigi Raceway in the native Time Trial mode inside the frozen target time. The target time is an instance field; the native race must finish and the measured race time must not exceed it.
-- **Controls**: You start at the frozen Luigi Raceway Time Trial start save in Mario Kart 64 (mupen64plus emulator).
+- **Task**: Finish three laps of Luigi Raceway in the native Time Trial mode within 1.25x the frozen expert reference time (the frozen target time is 150 s in this instance) with a 180 s game-time budget.
+- **Controls**: You start at the frozen Luigi Raceway Time Trial start save; the target is derived from a frozen expert reference time (valid expert trajectory required; the 120 s reference is a calibration placeholder until that trajectory is recorded).
 - **Input → output**: PNG image → action enum
 - **Budget**: native 10800; agent wall-clock 600 s; one episode, reset budget 0.
-- **Scoring**: 100 if the race finishes three laps and the measured race time is at most the frozen target time (150 s placeholder; calibrate on the real game) within the 180 s of game time (10800 native frames) budget; else 0.
+- **Scoring**: 100 if the native race finishes with all three laps completed and the recorded game time within 1.25x the frozen expert reference time; else 0.
 
 ## Native example (upstream)
 
@@ -48,7 +48,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"character": "mario", "course": "LuigiRaceway", "env_id": "MK64-Luigi-Target", "family": "luigi-target", "native_max_steps": 10800, "observation_profile": "image-v1", "race_mode": "time_trial", "target_time_s": 150}`
+Instance fields (frozen): `{"character": "mario", "course": "LuigiRaceway", "courses": null, "env_id": "MK64-Luigi-Target", "expert_reference_time_s": 120.0, "family": "luigi-target", "native_max_steps": 10800, "observation_profile": "image-v1", "race_mode": "time_trial", "target_time_s": 150.0, "targets": null}`
 
 ## Demo status
 

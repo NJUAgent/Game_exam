@@ -2,8 +2,8 @@
 
 Exam folder: `mk64-luigi-lap1-i01-standard` (benchmark `Mario Kart 64`).
 
-- **Task**: Complete the first lap of Luigi Raceway in the native Time Trial mode from the frozen start. The race ends when the native end-of-race screen is detected; the lap counter comes from the native HUD.
-- **Controls**: You start at the frozen Luigi Raceway Time Trial start save in Mario Kart 64 (mupen64plus emulator).
+- **Task**: Complete the first lap of Luigi Raceway in the native Time Trial mode from the frozen start. The episode ends when the lap counter reaches lap 2 or the 120 s of game time (7200 native frames) budget is exhausted.
+- **Controls**: You start at the frozen Luigi Raceway Time Trial start save in Mario Kart 64 (mupen64plus emulator). The race runs in real time; the screen is the only observation.
 - **Input → output**: PNG image → action enum
 - **Budget**: native 7200; agent wall-clock 600 s; one episode, reset budget 0.
 - **Scoring**: 100 if the native lap counter reaches lap 2 within the 120 s of game time (7200 native frames) budget; else 0.
@@ -48,7 +48,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"character": "mario", "course": "LuigiRaceway", "env_id": "MK64-Luigi-Lap1", "family": "luigi-lap1", "native_max_steps": 7200, "observation_profile": "image-v1", "race_mode": "time_trial", "target_time_s": null}`
+Instance fields (frozen): `{"character": "mario", "course": "LuigiRaceway", "courses": null, "env_id": "MK64-Luigi-Lap1", "expert_reference_time_s": null, "family": "luigi-lap1", "native_max_steps": 7200, "observation_profile": "image-v1", "race_mode": "time_trial", "target_time_s": null, "targets": null}`
 
 ## Demo status
 

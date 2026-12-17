@@ -1,4 +1,4 @@
-"""Check Mario Kart 64 completion scores against the native record."""
+"""Check Mario Kart 64 completion scores and the extra course/time validators."""
 def validate_metrics(final, instance):
     metrics = final['metrics']
     success = metrics.get('success')
@@ -13,26 +13,42 @@ def validate_metrics(final, instance):
         raise ValueError('inconsistent native frame count')
     if metrics.get('native_max_steps') != instance['native_max_steps']:
         raise ValueError('inconsistent native frame limit')
+    if not 0 <= metrics['native_steps'] <= instance['native_max_steps']:
+        raise ValueError('Mario Kart 64 frame count outside the budget')
     if type(metrics.get('native_return')) not in (int, float) or metrics['native_return'] != final['return']:
         raise ValueError('inconsistent native return')
-    lap = metrics.get('lap')
-    max_lap = metrics.get('max_lap')
-    if type(lap) is not int or type(max_lap) is not int or lap < 1 or max_lap < lap:
-        raise ValueError('invalid Mario Kart 64 lap counters')
-    if type(metrics.get('race_finished')) is not bool:
-        raise ValueError('invalid Mario Kart 64 race-finished flag')
+    for name in ('lap', 'max_lap', 'courses_played', 'courses_total', 'courses_won'):
+        if type(metrics.get(name)) is not int:
+            raise ValueError('invalid Mario Kart 64 metric: ' + name)
+    if type(metrics.get('race_finished')) is not bool or type(metrics.get('native_done')) is not bool:
+        raise ValueError('invalid Mario Kart 64 flags')
+    if type(metrics.get('elapsed_seconds')) not in (int, float):
+        raise ValueError('invalid elapsed seconds')
+    if metrics['native_done'] != bool(final['terminated']):
+        raise ValueError('inconsistent Mario Kart 64 native-done flag')
     family = instance['family']
+    phases = len(instance['courses']) if instance['courses'] else 1
+    if metrics['courses_total'] != phases or metrics['courses_played'] != phases:
+        raise ValueError('Mario Kart 64 phase count disagrees with the instance')
+    if not 0 <= metrics['courses_won'] <= metrics['courses_played']:
+        raise ValueError('invalid Mario Kart 64 course wins')
     if family == 'luigi-lap1':
-        if success != int(max_lap >= 2):
-            raise ValueError('success disagrees with the first-lap evidence')
+        expected = int(metrics['max_lap'] >= 2)
     elif family == 'luigi-3laps':
-        if success and (not metrics['race_finished'] or max_lap < 3):
-            raise ValueError('three-lap exam scored without finishing the race')
-    else:
+        expected = int(metrics['race_finished'] and metrics['max_lap'] >= 3)
+    elif family == 'luigi-target':
         target = instance['target_time_s']
-        if success and (not metrics['race_finished'] or max_lap < 3):
-            raise ValueError('target-time exam scored without finishing the race')
-        if success and metrics.get('elapsed_seconds', target + 1) > target + 1e-9:
-            raise ValueError('target-time exam scored over the target time')
-    if final['truncated'] and (success or metrics['native_steps'] != instance['native_max_steps']):
-        raise ValueError('truncation without the native frame budget')
+        expected = int(metrics['race_finished'] and metrics['max_lap'] >= 3
+                       and metrics['elapsed_seconds'] <= target + 1e-9)
+        if metrics.get('target_time_s') != target:
+            raise ValueError('inconsistent Mario Kart 64 target time')
+    else:
+        expected = int(metrics['courses_won'] == phases)
+        if phases != 3:
+            raise ValueError('the Expert exam must count three hidden courses')
+    if success != expected:
+        raise ValueError('Mario Kart 64 success disagrees with the recorded validator')
+    if success and not final['terminated']:
+        raise ValueError('Mario Kart 64 success without an objective ending')
+    if final['truncated'] and success:
+        raise ValueError('Mario Kart 64 truncation with a success')

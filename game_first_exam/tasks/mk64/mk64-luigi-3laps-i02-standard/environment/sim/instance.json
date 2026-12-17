@@ -15,9 +15,12 @@
   "max_steps": null,
   "native_max_steps": 18000,
   "course": "LuigiRaceway",
+  "courses": null,
   "character": "mario",
   "race_mode": "time_trial",
   "target_time_s": null,
+  "expert_reference_time_s": null,
+  "targets": null,
   "engine_versions": {
     "gym": "0.25.2",
     "numpy": "1.26.4",

@@ -18,3 +18,8 @@ family = "luigi-3laps"
 name = "mk64-luigi-target-i03-standard"
 benchmark = "mk64"
 family = "luigi-target"
+
+[[tasks]]
+name = "mk64-three-courses-i04-standard"
+benchmark = "mk64"
+family = "three-courses"

@@ -2,11 +2,11 @@
 
 Exam folder: `mk64-luigi-3laps-i02-standard` (benchmark `Mario Kart 64`).
 
-- **Task**: Complete all three laps of Luigi Raceway in the native Time Trial mode from the frozen start. The race ends when the native end-of-race screen is detected.
-- **Controls**: You start at the frozen Luigi Raceway Time Trial start save in Mario Kart 64 (mupen64plus emulator).
+- **Task**: Complete all three laps of Luigi Raceway in the native Time Trial mode from the frozen start within the 300 s of game time (18000 native frames) budget.
+- **Controls**: You start at the frozen Luigi Raceway Time Trial start save; the race runs in real time and the screen is the only observation.
 - **Input → output**: PNG image → action enum
 - **Budget**: native 18000; agent wall-clock 600 s; one episode, reset budget 0.
-- **Scoring**: 100 if the race finishes with three laps completed (the native race-end detection) within the 300 s of game time (18000 native frames) budget; else 0.
+- **Scoring**: 100 if the native race finishes with all three laps completed within the 300 s of game time (18000 native frames) budget; else 0.
 
 ## Native example (upstream)
 
@@ -48,7 +48,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"character": "mario", "course": "LuigiRaceway", "env_id": "MK64-Luigi-3Laps", "family": "luigi-3laps", "native_max_steps": 18000, "observation_profile": "image-v1", "race_mode": "time_trial", "target_time_s": null}`
+Instance fields (frozen): `{"character": "mario", "course": "LuigiRaceway", "courses": null, "env_id": "MK64-Luigi-3Laps", "expert_reference_time_s": null, "family": "luigi-3laps", "native_max_steps": 18000, "observation_profile": "image-v1", "race_mode": "time_trial", "target_time_s": null, "targets": null}`
 
 ## Demo status
 

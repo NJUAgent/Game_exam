@@ -20,7 +20,7 @@ family = "luigi-3laps"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "none"
-oracle_evidence = "No reference solution yet: the Mario Kart 64 deployment (ROM, emulator and display) must be calibrated first (initial_state_sha256 placeholder; see the benchmark README)."
+oracle_evidence = "No reference solution yet: the Mario Kart 64 Hard/Expert time and hidden-course validators are implemented; live calibration needs a legally obtained ROM, emulator/display and recorded expert trajectories (initial_state_sha256 placeholder; see the benchmark README)."
 instance_seed = 1
 expert_time_estimate_hours = 0.5
 

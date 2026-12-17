@@ -1,13 +1,13 @@
 # Mario Kart 64 · MK64-Luigi-Lap1
 
-You control Mario in You start at the frozen Luigi Raceway Time Trial start save in Mario Kart 64 (mupen64plus emulator). The race runs in real time on the native mupen64plus emulator; the screen is the only observation.
+You control a driver in Mario Kart 64 (mupen64plus emulator). You start at the frozen Luigi Raceway Time Trial start save in Mario Kart 64 (mupen64plus emulator). The race runs in real time; the screen is the only observation.
 
-**Task.** Complete the first lap of Luigi Raceway in the native Time Trial mode from the frozen start. The race ends when the native end-of-race screen is detected; the lap counter comes from the native HUD.
+**Task.** Complete the first lap of Luigi Raceway in the native Time Trial mode from the frozen start. The episode ends when the lap counter reaches lap 2 or the 120 s of game time (7200 native frames) budget is exhausted.
 
 ## Rules
 - **Drive the race with a program.** Use the Python client to read the screen observation and submit controller actions. Your program may run many frames in one execution.
 - **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
-- **One action = one native frame.** Each accepted action advances the emulator one frame. The native frame budget is 7200 frames (120 s of game time at 60 frames per second). The episode ends early when the native race ends (success) or the budget is exhausted (failure).
+- **One action = one native frame.** Each accepted action advances the emulator one frame. The native frame budget is 7200 frames (total across the 1 race(s) in this exam). This exam is a single 3-lap race; the episode ends when lap 2 is reached or the 120 s game-time budget expires.
 - The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
 - **Nothing is put into your context automatically.** Observations come back as a PNG in a Python dictionary. What you print, inspect and store is your code's decision.
 
@@ -39,7 +39,7 @@ if not obs["done"]:
 `observation` is the live emulator screen encoded as a PNG: `image_png_base64`, `image_width` and `image_height`. Use `game.save_image(obs, path)` to write the PNG and view it. The client exposes no numbers beyond the frame; the HUD on the frame shows the lap counter and race timer.
 
 ### Actions and feedback
-Each `step()` applies one controller action for one native frame and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted frames; the native budget ends the episode at 7200. `done` becomes true when the native race ends or the budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
+Each `step()` applies one controller action for one native frame and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted frames across the races of this episode; the native budget ends the episode at 7200. `done` becomes true when the last race reaches its objective ending or its budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
 
 The 12 actions: `noop`, `straight`, `brake`, `back_up`, `soft_left`, `left`, `hard_left`, `extreme_left`, `soft_right`, `right`, `hard_right`, `extreme_right` (the upstream Luigi Raceway discrete controller; each maps to a frozen joystick X/Y and A/B button state). Pass the current `step` as `expected_step`. An unknown action or stale step raises `ValueError` without executing anything; call `observe()` before choosing your next move if a response was lost. A single `observe()` costs nothing; every accepted action advances the emulator one frame.
 

@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/mk64-luigi-target-i03-standard"
-description = "Finish three laps of Luigi Raceway (Time Trial) inside the frozen target time in Mario Kart 64."
+description = "Finish three laps of Luigi Raceway (Time Trial) within 1.25x the frozen expert reference time in Mario Kart 64."
 keywords = ["game", "mk64", "mario-kart-64", "racing", "standard-mode"]
 
 [metadata]
@@ -20,7 +20,7 @@ family = "luigi-target"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "none"
-oracle_evidence = "No reference solution yet: the Mario Kart 64 deployment (ROM, emulator and display) must be calibrated first (initial_state_sha256 placeholder; see the benchmark README)."
+oracle_evidence = "No reference solution yet: the Mario Kart 64 Hard/Expert time and hidden-course validators are implemented; live calibration needs a legally obtained ROM, emulator/display and recorded expert trajectories (initial_state_sha256 placeholder; see the benchmark README)."
 instance_seed = 2
 expert_time_estimate_hours = 0.5
 

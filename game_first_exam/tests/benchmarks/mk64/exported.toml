@@ -15,3 +15,8 @@ protocol = "game-standard/2.2"
 name = "mk64-luigi-target-i03-standard"
 source_task = "MK64-Luigi-Target"
 protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mk64-three-courses-i04-standard"
+source_task = "MK64-ThreeCourses"
+protocol = "game-standard/2.2"
