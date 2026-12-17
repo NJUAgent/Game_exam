@@ -52,6 +52,8 @@ Instance fields (frozen): `{"character": "mario", "course": "LuigiRaceway", "cou
 
 ## Demo status
 
-The native runtime for this exam is not calibrated yet (Requires a legally obtained Mario Kart 64 ROM (MD5 e19398a0fd1cc12df64fca7fbcaa82cc), mupen64plus and an X display; the upstream gym-mupen64plus code targets gym==0.7.4 and needs a compatibility shim on modern Python, so no live recording exists yet.) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO. A demo-only synthetic display (authored, watermarked SYNTHETIC DEMO, not the native game, not usable for calibration or scoring) is committed here as `demo-luigi-3laps-synthetic.png`.
+The native runtime for this exam is not calibrated in this repository (Requires a legally obtained Mario Kart 64 ROM (MD5 e19398a0fd1cc12df64fca7fbcaa82cc), mupen64plus and an X display, plus recorded valid expert trajectories for the Hard target and the Expert hidden-course limits; no live recording exists yet.) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO.
+
+A demo-only synthetic display (authored, watermarked SYNTHETIC DEMO, not the native game, not usable for calibration or scoring) is committed here as `demo-luigi-3laps-synthetic.png`.
 
 ![synthetic demo](demo-luigi-3laps-synthetic.png)
