@@ -7,11 +7,16 @@ source_task = "PokeRL-HouseExit"
 protocol = "game-standard/2.2"
 
 [[tasks]]
-name = "pokerl-pallet-town-i02-standard"
-source_task = "PokeRL-PalletTown"
+name = "pokerl-rival-battle-i02-standard"
+source_task = "PokeRL-RivalBattle"
 protocol = "game-standard/2.2"
 
 [[tasks]]
-name = "pokerl-rival-battle-i03-standard"
-source_task = "PokeRL-RivalBattle"
+name = "pokerl-story-run-i03-standard"
+source_task = "PokeRL-StoryRun"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "pokerl-starter-sweep-i04-standard"
+source_task = "PokeRL-StarterSweep"
 protocol = "game-standard/2.2"

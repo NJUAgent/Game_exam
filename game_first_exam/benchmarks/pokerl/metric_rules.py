@@ -1,4 +1,4 @@
-"""Check PokeRL completion scores against the native record."""
+"""Check PokeRL completion scores and the extra story/win validators."""
 def validate_metrics(final, instance):
     metrics = final['metrics']
     success = metrics.get('success')
@@ -13,21 +13,50 @@ def validate_metrics(final, instance):
         raise ValueError('inconsistent native step count')
     if metrics.get('native_max_steps') != instance['native_max_steps']:
         raise ValueError('inconsistent native step limit')
+    if not 0 <= metrics['native_steps'] <= instance['native_max_steps']:
+        raise ValueError('PokeRL step count outside the budget')
     if type(metrics.get('native_return')) not in (int, float) or metrics['native_return'] != final['return']:
         raise ValueError('inconsistent native return')
     if type(metrics.get('in_battle')) is not bool or type(metrics.get('battle_seen')) is not bool:
         raise ValueError('invalid PokeRL battle flags')
+    if type(metrics.get('native_done')) is not bool:
+        raise ValueError('invalid PokeRL native-done flag')
+    if metrics['native_done'] != bool(final['terminated']):
+        raise ValueError('inconsistent PokeRL native-done flag')
     family = instance['family']
     if family == 'house-exit':
-        if metrics.get('map_id') == metrics.get('start_map_id') and success:
-            raise ValueError('house exit scored without a map transition')
+        if success and (metrics.get('map_id') == metrics.get('start_map_id') or not final['terminated']):
+            raise ValueError('house exit scored without a map transition and native ending')
+    elif family == 'rival-battle':
+        if success and (not metrics.get('battle_seen') or (metrics.get('battle_hp_at_end') or 0) <= 0):
+            raise ValueError('rival battle scored without a won battle')
+    elif family in ('story-run', 'starter-sweep'):
+        for name in ('story_complete', 'visited_outside', 'visited_lab', 'rival_battle_seen', 'rival_battle_won'):
+            if type(metrics.get(name)) is not bool:
+                raise ValueError('invalid PokeRL story flag: ' + name)
+        starter = metrics.get('starter')
+        if starter is not None and starter not in ('Bulbasaur', 'Charmander', 'Squirtle'):
+            raise ValueError('invalid PokeRL starter species')
+        for name in ('runs_played', 'runs_total', 'runs_complete', 'starters_mask', 'per_run_steps'):
+            if type(metrics.get(name)) is not int:
+                raise ValueError('invalid PokeRL run counter: ' + name)
+        if metrics['runs_total'] != instance['runs'] or metrics['per_run_steps'] != instance['per_run_steps']:
+            raise ValueError('PokeRL run plan disagrees with the instance')
+        if not 0 <= metrics['runs_complete'] <= metrics['runs_played'] <= instance['runs']:
+            raise ValueError('invalid PokeRL run counters')
+        if metrics['starters_mask'] < 0 or metrics['starters_mask'] > 7:
+            raise ValueError('invalid PokeRL starter mask')
+        if family == 'story-run':
+            expected = int(metrics['runs_played'] == 1 and metrics['runs_complete'] == 1
+                           and metrics['story_complete'] and starter in ('Bulbasaur', 'Charmander', 'Squirtle')
+                           and metrics['starters_mask'] in (1, 2, 4)
+                           and metrics['visited_outside'] and metrics['visited_lab'] and metrics['rival_battle_won'])
+        else:
+            expected = int(metrics['runs_played'] == instance['runs'] and metrics['runs_complete'] == instance['runs']
+                           and metrics['starters_mask'] == 7 and starter in ('Bulbasaur', 'Charmander', 'Squirtle'))
+        if success != expected:
+            raise ValueError('PokeRL story validator disagrees with the success flag')
         if success and not final['terminated']:
-            raise ValueError('house exit scored without the native ending')
-    elif family == 'pallet-town':
-        if success and (not final['terminated'] or not metrics.get('in_grass')):
-            raise ValueError('pallet town scored without reaching the grass')
-    else:
-        if success and (not final['terminated'] or not metrics.get('battle_seen')):
-            raise ValueError('rival battle scored without a battle')
-    if final['truncated'] and (success or metrics['native_steps'] != instance['native_max_steps']):
-        raise ValueError('truncation without the native step budget')
+            raise ValueError('PokeRL story success without the objective ending')
+    if final['truncated'] and success:
+        raise ValueError('PokeRL truncation with a success')

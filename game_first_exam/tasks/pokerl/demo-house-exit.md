@@ -47,7 +47,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"env_id": "PokeRL-HouseExit", "family": "house-exit", "frame_stack": 4, "native_max_steps": 200, "observation_profile": "image-v1", "rom_path": "/srv/pokerl/roms/sequence1_house_exit/PokemonRed.gb", "training_mode": "house_exit"}`
+Instance fields (frozen): `{"env_id": "PokeRL-HouseExit", "family": "house-exit", "frame_stack": 4, "native_max_steps": 200, "observation_profile": "image-v1", "per_run_steps": 200, "rom_path": "/srv/pokerl/roms/sequence1_house_exit/PokemonRed.gb", "runs": 1, "training_mode": "house_exit"}`
 
 ## Demo status
 

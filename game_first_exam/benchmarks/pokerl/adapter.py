@@ -19,7 +19,11 @@ from contracts import Capabilities, Transition
 from encoding import png, state_hash
 
 ACTIONS = ['noop', 'up', 'down', 'left', 'right', 'a', 'b']
-FAMILY_MODES = {'house-exit': 'house_exit', 'pallet-town': 'exploration', 'rival-battle': 'battle'}
+STARTERS = {0x99: 'Bulbasaur', 0xB0: 'Charmander', 0xB5: 'Squirtle'}
+STARTER_MASK = {'Bulbasaur': 1, 'Charmander': 2, 'Squirtle': 4}
+MAP_OUTSIDE = 0
+MAP_LAB = 40
+MAP_HOUSE = (37, 38)
 ENGINE_COMMIT = '7a6710d2cc1214e6cd606a9fc984ce789de32d2e'
 
 
@@ -37,21 +41,40 @@ class Adapter:
             raise ValueError('pokerl source commit pin mismatch; start with the pinned simulator source')
         from pokemon_env import PokemonRedEnv, PokemonRedWrapper
 
-        mode = FAMILY_MODES[instance['family']]
-        env = PokemonRedEnv(rom_path=instance['rom_path'], render_mode='rgb_array',
-                            headless=True, training_mode=mode)
-        self.env = PokemonRedWrapper(env, stack_frames=instance['frame_stack'])
+        self.family = instance['family']
+        self.runs = int(instance.get('runs') or 1)
+        self.runs_required = int(instance.get('runs_required') or (self.runs if self.family == 'starter-sweep' else 1))
+        self.per_run_steps = int(instance['per_run_steps'])
+        self.max_steps = int(instance['native_max_steps'])
+        self._raw = PokemonRedEnv(rom_path=instance['rom_path'], render_mode='rgb_array',
+                                  headless=True, training_mode=instance['training_mode'])
+        self.env = PokemonRedWrapper(self._raw, stack_frames=instance['frame_stack'])
         obs, info = self.env.reset()
         self.obs = obs
         self.info = info
         self.steps = 0
-        self.max_steps = instance['native_max_steps']
         self.ended = False
+        self.native_done = False
+        self.terminated = False
+        self.truncated = False
         self.total_reward = 0.0
-        self.start_map_id = info.get('map_id')
-        self.battle_seen = bool(info.get('in_battle', False))
+        self.run_index = -1
+        self.run_steps = 0
+        self.run_results = []
+        self.run_reward = 0.0
+        self.starters_mask = 0
+        self.starter = None
+        self.story_complete = False
+        self.visited_outside = False
+        self.visited_lab = False
+        self.rival_battle_seen = False
+        self.rival_battle_won = False
+        self._in_rival_battle = False
+        self.battle_seen = False
         self.battle_ended = False
         self.battle_hp_at_end = None
+        self.start_map_id = info.get('map_id')
+        self._setup_run(0, initial=True)
 
     def spec(self):
         return {'adapter_version': '1.0.0',
@@ -64,7 +87,6 @@ class Adapter:
         if obs.ndim == 2:
             gray = obs
         elif obs.ndim == 3 and obs.shape[-1] >= 2:
-            # latest stacked frame: (screen, visited mask); screen first (calibration TODO)
             gray = obs[..., -2]
         else:
             gray = obs[..., 0]
@@ -77,32 +99,117 @@ class Adapter:
         return {'image_png_base64': png(rgb), 'image_height': int(rgb.shape[0]),
                 'image_width': int(rgb.shape[1])}
 
+    def _setup_run(self, index, initial=False):
+        if not initial:
+            obs, info = self.env.reset()
+            self.obs, self.info = obs, info
+        self.run_index = index
+        self.run_steps = 0
+        self.run_reward = 0.0
+        self.starter = None
+        self.story_complete = False
+        self.visited_outside = False
+        self.visited_lab = False
+        self.rival_battle_seen = False
+        self.rival_battle_won = False
+        self._in_rival_battle = False
+        self.battle_seen = False
+        self.battle_ended = False
+        self.battle_hp_at_end = None
+        self.start_map_id = self.info.get('map_id')
+        self._update_story()
+
+    def _update_story(self):
+        memory = getattr(self._raw, 'memory', None)
+        if memory is None:
+            return
+        try:
+            map_id = int(self.info.get('map_id') or 0)
+            party = int(memory.get_party_count())
+            in_battle = bool(self.info.get('in_battle', False))
+            if party >= 1 and not self.starter:
+                species = int(memory.read_byte(0xD16B))
+                self.starter = STARTERS.get(species, 'species_%d' % species)
+            if map_id == MAP_OUTSIDE:
+                self.visited_outside = True
+            if map_id == MAP_LAB:
+                self.visited_lab = True
+            if in_battle:
+                self.battle_seen = True
+                if self.starter and int(memory.get_battle_type()) == 2:
+                    self.rival_battle_seen = True
+                    self._in_rival_battle = True
+            elif self._in_rival_battle:
+                self._in_rival_battle = False
+                self.battle_ended = True
+                try:
+                    self.battle_hp_at_end = int(memory.get_first_pokemon_hp())
+                except Exception:
+                    self.battle_hp_at_end = None
+                if map_id not in MAP_HOUSE and self.battle_hp_at_end and self.battle_hp_at_end > 0:
+                    self.rival_battle_won = True
+            self.story_complete = bool(self.starter in STARTER_MASK and self.visited_outside
+                                       and self.visited_lab and self.rival_battle_won)
+        except Exception:
+            self.story_complete = False
+
     def step(self, action):
         if self.ended:
             raise ValueError('episode closed')
+        if action not in ACTIONS:
+            raise ValueError('unknown PokeRL action: ' + str(action))
         obs, reward, terminated, truncated, info = self.env.step(ACTIONS.index(action))
         self.obs, self.info = obs, info
         self.steps += 1
-        self.total_reward += float(reward)
-        if info.get('in_battle'):
-            self.battle_seen = True
-        elif self.battle_seen:
-            self.battle_ended = True
-            try:
-                self.battle_hp_at_end = int(self.env.memory.get_first_pokemon_hp())
-            except Exception:
-                self.battle_hp_at_end = None
-        self.ended = bool(terminated or truncated)
-        return Transition(float(reward), bool(terminated), bool(truncated))
+        self.run_steps += 1
+        reward = float(reward)
+        self.run_reward += reward
+        self.total_reward += reward
+        native_terminated = bool(terminated)
+        native_truncated = bool(truncated)
+        self._update_story()
+        if self.family in ('house-exit', 'rival-battle'):
+            run_done = bool(native_terminated or native_truncated or self.run_steps >= self.per_run_steps)
+            run_won = False
+            if self.family == 'house-exit':
+                run_won = bool(native_terminated and self.info.get('map_id') != self.start_map_id)
+            else:
+                run_won = bool(self.battle_ended and (self.battle_hp_at_end or 0) > 0)
+            run_native_done = native_terminated
+            run_truncated = bool(not native_terminated and (native_truncated or self.run_steps >= self.per_run_steps))
+        else:
+            run_won = bool(self.story_complete)
+            run_done = bool(run_won or self.run_steps >= self.per_run_steps)
+            run_native_done = run_won
+            run_truncated = bool(not run_won and self.run_steps >= self.per_run_steps)
+        if run_done:
+            self.run_results.append({'won': int(run_won), 'starter': self.starter,
+                                     'story_complete': int(self.story_complete),
+                                     'steps': self.run_steps, 'terminated': int(run_native_done)})
+            if self.starter in STARTER_MASK:
+                self.starters_mask |= STARTER_MASK[self.starter]
+            if self.run_index + 1 < self.runs:
+                self._setup_run(self.run_index + 1)
+                return Transition(reward, False, False)
+            self.ended = True
+            self.native_done = run_native_done
+            self.terminated = run_native_done
+            self.truncated = run_truncated
+            return Transition(reward, bool(run_native_done), bool(run_truncated))
+        return Transition(reward, False, False)
 
     def _objective_met(self):
-        family = self.instance['family']
-        if family == 'house-exit':
+        if self.family == 'house-exit':
             return bool(self.ended and self.info.get('map_id') != self.start_map_id)
-        if family == 'pallet-town':
-            return bool(self.ended and self.info.get('in_grass'))
-        # rival-battle: the battle ended; a win leaves the first party Pokemon alive
-        return bool(self.battle_ended and (self.battle_hp_at_end or 0) > 0)
+        if self.family == 'rival-battle':
+            return bool(self.battle_ended and (self.battle_hp_at_end or 0) > 0)
+        if self.family == 'story-run':
+            return bool(self.ended and self.story_complete and self.starter in STARTER_MASK)
+        if self.family == 'starter-sweep':
+            return bool(self.ended and len(self.run_results) == self.runs
+                        and all(r['won'] for r in self.run_results)
+                        and self.starters_mask == 7)
+        return False
 
     def success(self):
         return self._objective_met()
@@ -118,12 +225,24 @@ class Adapter:
                 'in_grass': bool(info.get('in_grass', False)),
                 'in_battle': bool(info.get('in_battle', False)),
                 'battle_seen': self.battle_seen, 'battle_hp_at_end': self.battle_hp_at_end,
-                'start_map_id': self.start_map_id}
+                'start_map_id': self.start_map_id,
+                'starter': self.starter,
+                'story_complete': bool(self.story_complete),
+                'visited_outside': bool(self.visited_outside),
+                'visited_lab': bool(self.visited_lab),
+                'rival_battle_seen': bool(self.rival_battle_seen),
+                'rival_battle_won': bool(self.rival_battle_won),
+                'runs_played': len(self.run_results), 'runs_total': self.runs,
+                'runs_complete': sum(r['won'] for r in self.run_results),
+                'starters_mask': int(self.starters_mask),
+                'per_run_steps': self.per_run_steps,
+                'native_done': bool(self.native_done)}
 
     def fingerprint(self):
         info = self.info
         return state_hash({'adapter': 'pokerl', 'family': self.instance['family'],
-                           'steps': self.steps,
+                           'runs': self.runs, 'per_run_steps': self.per_run_steps,
+                           'steps': 0,
                            'map_id': info.get('map_id'), 'player_x': info.get('player_x'),
                            'player_y': info.get('player_y'),
                            'in_battle': bool(info.get('in_battle', False)),

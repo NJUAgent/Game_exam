@@ -17,6 +17,8 @@
   "training_mode": "house_exit",
   "rom_path": "/srv/pokerl/roms/sequence1_house_exit/PokemonRed.gb",
   "frame_stack": 4,
+  "runs": 1,
+  "per_run_steps": 200,
   "engine_versions": {
     "gymnasium": "1.1.1",
     "numpy": "1.26.4",

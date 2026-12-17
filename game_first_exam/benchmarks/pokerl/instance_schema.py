@@ -3,16 +3,22 @@ from config_schema import validate_engine_versions
 
 SCHEMA_VERSION = '1.0.0'
 BENCHMARK = 'pokerl'
-FIELDS = {'training_mode', 'rom_path', 'frame_stack', 'native_max_steps', 'engine_versions', 'engine_commit'}
+FIELDS = {'training_mode', 'rom_path', 'frame_stack', 'runs', 'per_run_steps',
+          'native_max_steps', 'engine_versions', 'engine_commit'}
 METRICS = {'success', 'completion_score', 'native_steps', 'native_max_steps', 'native_return',
-           'map_id', 'in_grass', 'in_battle', 'battle_seen'}
+           'map_id', 'player_x', 'player_y', 'in_grass', 'in_battle', 'battle_seen',
+           'battle_hp_at_end', 'start_map_id', 'starter', 'story_complete',
+           'visited_outside', 'visited_lab', 'rival_battle_seen', 'rival_battle_won',
+           'runs_played', 'runs_total', 'runs_complete', 'starters_mask', 'per_run_steps',
+           'native_done'}
 PROFILES = {'image-v1'}
 REDUCERS = {('family_macro', '1.0.0')}
-# family -> (native training_mode, frozen native step budget)
+# family -> (training_mode, total step budget, runs, per-run budget, frozen ROM path)
 TASKS = {
-    'house-exit': ('house_exit', 200),
-    'pallet-town': ('exploration', 500),
-    'rival-battle': ('battle', 500),
+    'house-exit': ('house_exit', 200, 1, 200, '/srv/pokerl/roms/sequence1_house_exit/PokemonRed.gb'),
+    'rival-battle': ('battle', 500, 1, 500, '/srv/pokerl/roms/sequence3_battle/PokemonRed.gb'),
+    'story-run': (None, 3000, 1, 3000, '/srv/pokerl/roms/sequence1_house_exit/PokemonRed.gb'),
+    'starter-sweep': (None, 9000, 3, 3000, '/srv/pokerl/roms/sequence1_house_exit/PokemonRed.gb'),
 }
 ENGINE_VERSIONS = {'gymnasium': '1.1.1', 'numpy': '1.26.4', 'Pillow': '11.1.0', 'pyboy': '2.6.1'}
 ENGINE_COMMIT = '7a6710d2cc1214e6cd606a9fc984ce789de32d2e'
@@ -22,18 +28,18 @@ def validate(value):
     family = value['family']
     if family not in TASKS:
         raise ValueError('unsupported PokeRL family')
-    mode, budget = TASKS[family]
-    if value['training_mode'] != mode or value['native_max_steps'] != budget:
+    mode, budget, runs, per_run, rom = TASKS[family]
+    if (value['training_mode'], value['native_max_steps'], value['runs'], value['per_run_steps'],
+            value['rom_path']) != (mode, budget, runs, per_run, rom):
         raise ValueError('unsupported PokeRL family/defaults')
+    if value['native_max_steps'] != value['runs'] * value['per_run_steps']:
+        raise ValueError('inconsistent PokeRL step budget')
     if value['frame_stack'] != 4:
         raise ValueError('preserve the native PokeRL frame stack')
-    rom = value['rom_path']
-    if not isinstance(rom, str) or not rom.startswith('/') or not rom.endswith('.gb'):
-        raise ValueError('PokeRL requires a frozen absolute ROM path (.gb)')
     if value['max_steps'] is not None:
         raise ValueError('preserve the native PokeRL action limit without an extra cap')
     if value['capabilities']['action_mode'] != 'enum' or not value['capabilities']['images']:
-        raise ValueError('PokeRL uses the discrete action enum and image observations')
+        raise ValueError('PokeRL uses the image observation and discrete button actions')
     validate_engine_versions(value['engine_versions'], ENGINE_VERSIONS)
     if value['engine_commit'] != ENGINE_COMMIT:
         raise ValueError('unsupported PokeRL source')

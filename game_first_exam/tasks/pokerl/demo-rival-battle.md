@@ -1,12 +1,12 @@
 # Demo — PokeRL-RivalBattle
 
-Exam folder: `pokerl-rival-battle-i03-standard` (benchmark `PokeRL`).
+Exam folder: `pokerl-rival-battle-i02-standard` (benchmark `PokeRL`).
 
-- **Task**: Win the first rival battle against Blue. The native battle episode ends when the battle is over.
-- **Controls**: You start at the frozen battle save state just before the first rival battle.
+- **Task**: Win the first rival battle against Blue. The episode ends when the battle ends; the win validator requires the first party Pokemon to be alive after the battle.
+- **Controls**: You start at the frozen battle save state from the fixed starter configuration, just before the first rival battle.
 - **Input → output**: PNG image → action enum
 - **Budget**: native 500; agent wall-clock 600 s; one episode, reset budget 0.
-- **Scoring**: 100 if the battle ends with the first party Pokemon still alive (the native win signal; see the benchmark README for the calibration note); else 0.
+- **Scoring**: 100 if the battle ends with the first party Pokemon still alive (validated from the post-battle memory, not only the native terminated flag); else 0.
 
 ## Native example (upstream)
 
@@ -47,7 +47,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 }
 ```
 
-Instance fields (frozen): `{"env_id": "PokeRL-RivalBattle", "family": "rival-battle", "frame_stack": 4, "native_max_steps": 500, "observation_profile": "image-v1", "rom_path": "/srv/pokerl/roms/sequence3_battle/PokemonRed.gb", "training_mode": "battle"}`
+Instance fields (frozen): `{"env_id": "PokeRL-RivalBattle", "family": "rival-battle", "frame_stack": 4, "native_max_steps": 500, "observation_profile": "image-v1", "per_run_steps": 500, "rom_path": "/srv/pokerl/roms/sequence3_battle/PokemonRed.gb", "runs": 1, "training_mode": "battle"}`
 
 ## Demo status
 

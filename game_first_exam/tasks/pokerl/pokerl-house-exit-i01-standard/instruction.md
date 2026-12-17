@@ -7,7 +7,7 @@ You control the protagonist in Pokemon Red (1996), running on the native PyBoy e
 ## Rules
 - **Drive the game with a program.** Use the Python client to read the image observation and submit actions. Your program may run many steps in one execution.
 - **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
-- **One action = one native step.** Each accepted action advances the native PokeRL environment one step; the environment applies its own frame skip inside a step. The native step budget is 200 steps. The episode ends early when the native objective is detected (success) or the budget is exhausted (failure).
+- **One action = one native step.** Each accepted action advances the native PokeRL environment one step; the environment applies its own frame skip inside a step. Each run has a 200-step budget; the episode's total budget is 200 steps.
 - The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
 - **Nothing is put into your context automatically.** Observations come back as a PNG in a Python dictionary. What you print, inspect and store is your code's decision.
 
@@ -27,7 +27,7 @@ obs = game.observe()                          # current snapshot without spendin
 print(obs["step"], obs["done"])               # accepted steps so far and whether the episode ended
 if not obs["done"]:
     game.save_image(obs, "/app/output/frame.png")   # decode image_png_base64 to a PNG file
-    print(obs["observation"]["image_width"], obs["observation"]["image_height"])  # 80 72
+    print(obs["observation"]["image_width"], obs["observation"]["image_height"])
 
 # Replace "up" with an action chosen from the frame.
 # if not obs["done"]:
@@ -36,10 +36,10 @@ if not obs["done"]:
 ```
 
 ### Observations
-`observation` is the live game screen encoded as a PNG: `image_png_base64`, `image_width` and `image_height`. The frame shows the Game Boy screen downscaled to 80x72 pixels; use `game.save_image(obs, path)` to write the PNG and view it. The client exposes no numbers beyond the frame. The Pokemon Red ROM and the frozen save state are the native ones; the observed screen is the only information about the game state.
+`observation` is the live game screen encoded as a PNG: `image_png_base64`, `image_width` and `image_height`. The frame shows the Game Boy screen downscaled to 80x72 pixels; use `game.save_image(obs, path)` to write the PNG and view it. The client exposes no numbers beyond the frame. The Pokemon Red ROM and the frozen save states are the native ones; the observed screen is the only information about the game state.
 
 ### Actions and feedback
-Each `step()` applies one action and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted steps; the native budget ends the episode at 200. `done` becomes true when the native task ends or the budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
+Each `step()` applies one action and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted steps across all runs; the native budget ends the episode at 200. `done` becomes true when the run objective is validated or the final run's budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
 
 The 7 actions: `noop`, `up`, `down`, `left`, `right`, `a`, `b` (Start/Select are disabled by the native PokeRL environment). Pass the current `step` as `expected_step`. An unknown action or stale step raises `ValueError` without executing anything; call `observe()` before choosing your next move if a response was lost. A single `observe()` costs nothing; every accepted action advances the game.
 

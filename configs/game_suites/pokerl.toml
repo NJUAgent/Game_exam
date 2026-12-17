@@ -10,11 +10,16 @@ benchmark = "pokerl"
 family = "house-exit"
 
 [[tasks]]
-name = "pokerl-pallet-town-i02-standard"
-benchmark = "pokerl"
-family = "pallet-town"
-
-[[tasks]]
-name = "pokerl-rival-battle-i03-standard"
+name = "pokerl-rival-battle-i02-standard"
 benchmark = "pokerl"
 family = "rival-battle"
+
+[[tasks]]
+name = "pokerl-story-run-i03-standard"
+benchmark = "pokerl"
+family = "story-run"
+
+[[tasks]]
+name = "pokerl-starter-sweep-i04-standard"
+benchmark = "pokerl"
+family = "starter-sweep"
