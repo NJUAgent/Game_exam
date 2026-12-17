@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 from contracts import Capabilities, Transition
 from encoding import state_hash
 
@@ -72,6 +73,7 @@ class Adapter:
         self._wins = 0
         self._lives = 0
         self._turn = 0
+        self._last_action = None
 
     def spec(self):
         return {'adapter_version': '1.0.0',
@@ -121,6 +123,7 @@ class Adapter:
             raise ValueError('action must be a legal integer action index')
         if index not in self._legal():
             raise ValueError('action is not a legal SAPAI action')
+        self._last_action = action
         before = self.total_reward
         res = self.env.step(index)
         if len(res) == 5:
@@ -140,6 +143,49 @@ class Adapter:
         self.truncated = bool(not self.terminated and self.steps >= self.max_steps)
         self.ended = bool(self.terminated or self.truncated)
         return Transition(float(self.total_reward - before), self.terminated, self.truncated)
+
+
+    def frame(self):
+        """Live audit-video frame: authored state visualisation (observation is state-only)."""
+        W, H = 640, 360
+        img = Image.new('RGB', (W, H), (18, 22, 18))
+        dr = ImageDraw.Draw(img)
+        def f(sz):
+            try:
+                return ImageFont.load_default(size=sz)
+            except Exception:
+                return ImageFont.load_default()
+        f13, f11, f18 = f(13), f(11), f(18)
+        dr.text((12, 10), 'SAPAI Gym ' + str(self.instance.get('env_id', '')) + ' - live audit visualisation (state-only, not native game pixels)', font=f13, fill=(255, 235, 150))
+        dr.text((12, 32), 'sapai-gym + sapai@e4c2496d; p1 = agent; opponent = ' + str(self.opponent), font=f11, fill=(190, 210, 190))
+        snap = self._snapshot()
+        dr.rectangle([16, 56, 250, 214], fill=(30, 36, 30), outline=(110, 130, 110))
+        dr.text((26, 62), 'turn %s  step %d' % (snap.get('turn'), self.steps), font=f13, fill=(235, 235, 235))
+        dr.text((26, 88), 'gold %s' % snap.get('gold'), font=f13, fill=(235, 235, 235))
+        dr.text((26, 114), 'wins %s / target %s' % (snap.get('wins'), snap.get('target_wins')), font=f13, fill=(235, 235, 235))
+        dr.text((26, 140), 'lives %s' % snap.get('lives'), font=f13, fill=(235, 235, 235))
+        dr.text((26, 166), 'last action %s' % getattr(self, '_last_action', None), font=f11, fill=(200, 205, 200))
+        dr.text((270, 60), 'Team', font=f13, fill=(230, 230, 230))
+        team = snap.get('team') or []
+        for i in range(5):
+            x = 270 + i * 72
+            dr.rectangle([x, 84, x + 64, 190], fill=(36, 44, 36), outline=(120, 140, 120), width=2)
+            dr.text((x + 4, 90), 'slot %d' % (i + 1), font=f11, fill=(160, 180, 160))
+            pet = team[i] if i < len(team) else None
+            if pet:
+                name = str(pet.get('name', '')).replace('pet-', '').replace('-', ' ')
+                dr.text((x + 4, 118), name[:8], font=f11, fill=(245, 240, 200))
+                dr.text((x + 4, 142), 'atk %s' % pet.get('attack'), font=f11, fill=(210, 220, 210))
+                dr.text((x + 4, 162), 'hp %s' % pet.get('health'), font=f11, fill=(210, 220, 210))
+            else:
+                dr.text((x + 4, 124), 'empty', font=f11, fill=(120, 130, 120))
+        if self.ended:
+            win = self.success()
+            dr.rectangle([16, 230, 300, 290], fill=(18, 60, 30) if win else (90, 30, 30), outline=(255, 220, 120), width=3)
+            dr.text((26, 242), 'RESULT: ' + ('WIN' if win else 'LOSS'), font=f18, fill=(255, 240, 170))
+        dr.rectangle([0, H - 20, W, H], fill=(18, 18, 22))
+        dr.text((8, H - 18), 'live audit video - authored state visualisation; recording never decides the grade', font=f11, fill=(190, 190, 200))
+        return np.asarray(img, dtype=np.uint8)
 
     def success(self):
         return bool(self._wins >= self.target_wins)

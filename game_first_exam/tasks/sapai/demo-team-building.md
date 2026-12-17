@@ -58,3 +58,7 @@ First recorded frame: step 1, action `2`, wins=0, lives=10, turn=1, gold=7, team
 Last recorded frame: step 5, action `0`, wins=1, lives=10, turn=2, gold=10, team=['pet-otter', 'pet-fish', None, None, None].
 
 The full trajectory JSON and a per-exam HTML replay live in the local `output/sapai-replays/` directory (untracked, like the VGC/Pyleste demos).
+
+![recorded demo](demo-team-building.png)
+
+The PNG above is a contact sheet rendered from the genuine recorded adapter trajectory (state-only observation visualisation, not native game pixels).
