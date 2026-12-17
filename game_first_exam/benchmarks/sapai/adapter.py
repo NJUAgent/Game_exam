@@ -32,6 +32,246 @@ def _scalar(value):
     return value
 
 
+
+# ---- authored board display (state visualisation, not game pixels) ----
+FONT_CANDIDATES = [
+    os.environ.get('DEMO_FONT', ''),
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+    'C:/Windows/Fonts/arialbd.ttf',
+    'C:/Windows/Fonts/segoeuib.ttf',
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+    'C:/Windows/Fonts/arial.ttf',
+]
+
+BG = (247, 241, 227)
+CARD = (255, 255, 255)
+DARK = (45, 62, 70)
+TEAL = (46, 107, 102)
+CREAM = (255, 246, 224)
+GOLD = (250, 190, 40)
+ORANGE = (240, 120, 40)
+RED = (230, 80, 90)
+GREEN = (110, 170, 90)
+GREY = (160, 160, 165)
+
+
+def font(size):
+    for path in FONT_CANDIDATES:
+        if path and os.path.isfile(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except Exception:
+                continue
+    try:
+        return ImageFont.load_default(size=size)
+    except Exception:
+        return ImageFont.load_default()
+
+
+def txt(dr, xy, s, size=16, fill=DARK, anchor=None):
+    dr.text(xy, str(s), font=font(size), fill=fill, anchor=anchor)
+
+
+KINDS = {
+    'ant': ('ant', (150, 100, 60)), 'cricket': ('bug', (110, 170, 80)),
+    'mosquito': ('bug', (120, 90, 150)), 'spider': ('bug', (70, 70, 90)),
+    'fly': ('bug', (110, 110, 120)), 'beetle': ('bug', (80, 120, 70)),
+    'duck': ('bird', (250, 210, 60)), 'chick': ('bird', (250, 220, 90)),
+    'pigeon': ('bird', (150, 160, 180)), 'swan': ('bird', (250, 250, 250)),
+    'owl': ('owl', (160, 120, 80)), 'fish': ('fish', (90, 160, 220)),
+    'shrimp': ('fish', (240, 140, 110)), 'dolphin': ('fish', (110, 170, 230)),
+    'whale': ('fish', (100, 140, 210)), 'pig': ('pig', (245, 175, 185)),
+    'boar': ('pig', (170, 120, 90)), 'beaver': ('beaver', (150, 100, 60)),
+    'horse': ('horse', (170, 120, 80)), 'pony': ('horse', (210, 170, 130)),
+    'crab': ('crab', (230, 100, 90)), 'seal': ('seal', (150, 160, 170)),
+    'otter': ('otter', (150, 110, 80)), 'sloth': ('sloth', (170, 150, 120)),
+    'rabbit': ('bunny', (240, 235, 230)), 'bunny': ('bunny', (240, 235, 230)),
+    'dog': ('dog', (200, 150, 100)), 'puppy': ('dog', (210, 170, 120)),
+    'cat': ('cat', (240, 160, 80)), 'kitten': ('cat', (245, 180, 110)),
+    'monkey': ('monkey', (160, 110, 70)), 'bear': ('bear', (140, 95, 60)),
+    'panda': ('panda', (240, 240, 240)), 'tiger': ('cat', (230, 140, 60)),
+    'lion': ('cat', (220, 170, 80)), 'turtle': ('turtle', (120, 160, 90)),
+    'snail': ('snail', (170, 140, 110)), 'camel': ('camel', (210, 170, 110)),
+    'giraffe': ('giraffe', (240, 190, 100)), 'elephant': ('elephant', (150, 150, 160)),
+    'hippo': ('hippo', (170, 140, 150)), 'crocodile': ('lizard', (110, 160, 90)),
+    'dragon': ('lizard', (200, 90, 80)), 'dodo': ('bird', (200, 160, 120)),
+    'mammoth': ('elephant', (150, 120, 90)), 'skunk': ('skunk', (90, 90, 100)),
+    'hedgehog': ('hedgehog', (150, 110, 80)), 'squirrel': ('squirrel', (180, 120, 70)),
+}
+
+
+def pet_kind(name):
+    s = str(name or '').lower().replace('pet-', '').replace('_', '-')
+    for key, val in KINDS.items():
+        if key in s:
+            return val
+    return ('paw', (170, 150, 120)) if name else (None, None)
+
+
+def pet_short(name):
+    return str(name or '').replace('pet-', '').replace('-', ' ').replace('_', ' ').strip().title()
+
+
+def draw_pet(dr, cx, cy, r, name):
+    kind, colour = pet_kind(name)
+    if kind is None:
+        dr.rounded_rectangle([cx - r, cy - r, cx + r, cy + r], radius=r // 3, outline=(200, 195, 185), width=2)
+        txt(dr, (cx, cy), '?', size=int(r * 0.9), fill=(200, 195, 185), anchor='mm')
+        return
+    # ears / extras behind head
+    if kind in ('cat', 'dog', 'bug', 'panda', 'bear', 'bunny', 'horse', 'pig', 'crab'):
+        if kind == 'bunny':
+            dr.ellipse([cx - r * 0.7, cy - r * 1.5, cx - r * 0.15, cy - r * 0.4], fill=colour, outline=DARK, width=2)
+            dr.ellipse([cx + r * 0.15, cy - r * 1.5, cx + r * 0.7, cy - r * 0.4], fill=colour, outline=DARK, width=2)
+        elif kind in ('cat', 'dog', 'panda', 'bear'):
+            for sx in (-1, 1):
+                dr.polygon([(cx + sx * r * 0.85, cy - r * 0.55), (cx + sx * r * 0.5, cy - r * 1.25),
+                            (cx + sx * r * 0.15, cy - r * 0.8)], fill=colour, outline=DARK)
+        elif kind == 'horse':
+            dr.polygon([(cx - r * 0.15, cy - r * 1.1), (cx + r * 0.15, cy - r * 1.1), (cx, cy - r * 0.5)], fill=colour, outline=DARK)
+    head = [cx - r, cy - r, cx + r, cy + r]
+    dr.ellipse(head, fill=colour, outline=DARK, width=2)
+    eye = max(2, int(r * 0.12))
+    for sx in (-1, 1):
+        dr.ellipse([cx + sx * r * 0.38 - eye, cy - r * 0.22 - eye, cx + sx * r * 0.38 + eye, cy - r * 0.22 + eye], fill=DARK)
+    # face details
+    if kind == 'bird':
+        dr.polygon([(cx - r * 0.25, cy + r * 0.1), (cx + r * 0.25, cy + r * 0.1), (cx, cy + r * 0.55)], fill=ORANGE, outline=DARK)
+    elif kind == 'pig':
+        dr.ellipse([cx - r * 0.35, cy + r * 0.12, cx + r * 0.35, cy + r * 0.6], fill=(240, 140, 155), outline=DARK, width=2)
+        dr.ellipse([cx - r * 0.12, cy + r * 0.3, cx - r * 0.04, cy + r * 0.4], fill=DARK)
+        dr.ellipse([cx + r * 0.04, cy + r * 0.3, cx + r * 0.12, cy + r * 0.4], fill=DARK)
+    elif kind == 'fish':
+        dr.polygon([(cx - r * 1.25, cy), (cx - r * 0.8, cy - r * 0.5), (cx - r * 0.8, cy + r * 0.5)], fill=colour, outline=DARK)
+        dr.arc([cx - r * 0.2, cy + r * 0.1, cx + r * 0.5, cy + r * 0.7], 200, 340, fill=DARK, width=2)
+    elif kind == 'crab':
+        for sx in (-1, 1):
+            dr.ellipse([cx + sx * r * 0.95 - r * 0.35, cy + r * 0.1, cx + sx * r * 0.95 + r * 0.35, cy + r * 0.8], fill=ORANGE, outline=DARK, width=2)
+        dr.arc([cx - r * 0.3, cy + r * 0.15, cx + r * 0.3, cy + r * 0.65], 10, 170, fill=DARK, width=2)
+    elif kind == 'bug':
+        dr.line([(cx - r * 0.3, cy - r * 0.9), (cx - r * 0.55, cy - r * 1.5)], fill=DARK, width=2)
+        dr.line([(cx + r * 0.3, cy - r * 0.9), (cx + r * 0.55, cy - r * 1.5)], fill=DARK, width=2)
+        dr.arc([cx - r * 0.3, cy + r * 0.15, cx + r * 0.3, cy + r * 0.65], 10, 170, fill=DARK, width=2)
+    elif kind == 'panda':
+        for sx in (-1, 1):
+            dr.ellipse([cx + sx * r * 0.38 - r * 0.28, cy - r * 0.22 - r * 0.22, cx + sx * r * 0.38 + r * 0.28, cy - r * 0.22 + r * 0.22], fill=DARK)
+        dr.ellipse([cx - r * 0.18, cy + r * 0.25, cx + r * 0.18, cy + r * 0.5], fill=DARK)
+    elif kind == 'owl':
+        for sx in (-1, 1):
+            dr.ellipse([cx + sx * r * 0.38 - r * 0.3, cy - r * 0.35, cx + sx * r * 0.38 + r * 0.3, cy - r * 0.05], fill=(250, 245, 230), outline=DARK, width=1)
+        dr.polygon([(cx - r * 0.15, cy + r * 0.1), (cx + r * 0.15, cy + r * 0.1), (cx, cy + r * 0.45)], fill=ORANGE, outline=DARK)
+    elif kind in ('seal', 'otter', 'sloth', 'monkey', 'horse', 'camel', 'giraffe', 'elephant', 'hippo', 'snail', 'turtle', 'lizard', 'skunk', 'hedgehog', 'squirrel', 'beaver', 'hippo', 'paw'):
+        dr.ellipse([cx - r * 0.22, cy + r * 0.18, cx + r * 0.22, cy + r * 0.52], fill=(250, 240, 225), outline=DARK, width=1)
+        dr.ellipse([cx - r * 0.08, cy + r * 0.25, cx + r * 0.08, cy + r * 0.38], fill=DARK)
+    else:
+        dr.arc([cx - r * 0.3, cy + r * 0.1, cx + r * 0.3, cy + r * 0.65], 10, 170, fill=DARK, width=2)
+
+
+def heart(dr, x, y, s, fill=RED):
+    dr.ellipse([x, y, x + s * 0.55, y + s * 0.55], fill=fill, outline=DARK)
+    dr.ellipse([x + s * 0.45, y, x + s, y + s * 0.55], fill=fill, outline=DARK)
+    dr.polygon([(x + s * 0.02, y + s * 0.38), (x + s * 0.98, y + s * 0.38), (x + s * 0.5, y + s)], fill=fill, outline=DARK)
+
+
+def coin(dr, cx, cy, r, fill=GOLD):
+    dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=fill, outline=(170, 120, 20), width=2)
+    dr.ellipse([cx - r * 0.55, cy - r * 0.55, cx + r * 0.55, cy + r * 0.55], outline=(190, 140, 30), width=2)
+
+
+def sword(dr, cx, cy, r):
+    dr.polygon([(cx, cy - r), (cx + r * 0.45, cy - r * 0.2), (cx + r * 0.2, cy - r * 0.1),
+                (cx + r * 0.2, cy + r * 0.7), (cx - r * 0.2, cy + r * 0.7), (cx - r * 0.2, cy - r * 0.1),
+                (cx - r * 0.45, cy - r * 0.2)], fill=(255, 235, 200), outline=DARK)
+
+
+def render(view):
+    W, H = 800, 450
+    img = Image.new('RGB', (W, H), BG)
+    dr = ImageDraw.Draw(img)
+    # top bar
+    dr.rectangle([0, 0, W, 62], fill=TEAL)
+    dr.rectangle([0, 58, W, 62], fill=(30, 80, 76))
+    txt(dr, (20, 10), 'SAPAI GYM', 24, (255, 255, 255))
+    txt(dr, (20, 38), str(view.get('env_id', '')), 13, (220, 240, 235))
+    # stats right side
+    stats_x = 400
+    coin(dr, stats_x, 31, 13)
+    txt(dr, (stats_x + 20, 18), str(view.get('gold', 0)), 22, (255, 255, 255))
+    heart(dr, stats_x + 76, 18, 26)
+    txt(dr, (stats_x + 110, 18), str(view.get('lives', 0)), 22, (255, 255, 255))
+    txt(dr, (stats_x + 166, 18), 'WINS', 12, (200, 235, 230))
+    txt(dr, (stats_x + 166, 30), f"{view.get('wins', 0)}/{view.get('target_wins', 10)}", 20, (255, 255, 255))
+    txt(dr, (W - 150, 12), f"TURN {view.get('turn', 0)}", 20, (255, 255, 255))
+    txt(dr, (W - 150, 36), f"step {view.get('steps', 0)}", 12, (215, 235, 230))
+    # team panel
+    dr.rounded_rectangle([20, 76, W - 20, 300], radius=16, fill=CREAM, outline=(220, 205, 175), width=2)
+    txt(dr, (34, 84), 'YOUR TEAM', 16, (110, 95, 70))
+    team = view.get('team') or []
+    for i in range(5):
+        cx0 = 34 + i * 148
+        dr.rounded_rectangle([cx0, 108, cx0 + 136, 286], radius=14, fill=CARD,
+                             outline=(215, 205, 185), width=2)
+        x = cx0 + 68
+        txt(dr, (cx0 + 8, 114), f"#{i + 1}", 11, (190, 180, 160))
+        pet = team[i] if i < len(team) else None
+        if pet:
+            name = pet.get('name') if isinstance(pet, dict) else str(pet)
+            draw_pet(dr, x, 160, 30, name)
+            txt(dr, (x, 204), pet_short(name)[:11], 15, DARK, anchor='mm')
+            atk = pet.get('attack') if isinstance(pet, dict) else None
+            hp = pet.get('health') if isinstance(pet, dict) else None
+            if atk is not None:
+                dr.rounded_rectangle([cx0 + 10, 224, cx0 + 60, 258], radius=10, fill=(255, 236, 210), outline=ORANGE, width=2)
+                sword(dr, cx0 + 26, 241, 11)
+                txt(dr, (cx0 + 40, 240), f"{int(atk)}", 17, (170, 80, 20), anchor='lm')
+            if hp is not None:
+                dr.rounded_rectangle([cx0 + 74, 224, cx0 + 126, 258], radius=10, fill=(255, 226, 228), outline=RED, width=2)
+                heart(dr, cx0 + 82, 232, 20)
+                txt(dr, (cx0 + 106, 240), f"{int(hp)}", 17, (160, 40, 50), anchor='lm')
+            status = pet.get('status') if isinstance(pet, dict) else None
+            if status in ('poison', 'weak', 'freeze', 'faint', 'stunned'):
+                txt(dr, (cx0 + 68, 270), str(status).upper(), 11, (150, 90, 160), anchor='mm')
+        else:
+            txt(dr, (x, 190), 'empty', 15, (200, 192, 175), anchor='mm')
+    # shop panel
+    shop = view.get('shop') or []
+    dr.rounded_rectangle([20, 310, W - 20, 424], radius=16, fill=(238, 230, 212), outline=(220, 205, 175), width=2)
+    txt(dr, (34, 316), 'SHOP', 16, (110, 95, 70))
+    if shop:
+        for i, slot in enumerate(shop[:7]):
+            sx = 34 + i * 106
+            dr.rounded_rectangle([sx, 340, sx + 96, 416], radius=12, fill=CARD, outline=(210, 200, 180), width=2)
+            st = str(slot.get('slot_type', ''))
+            name = slot.get('name') or ('empty' if st == 'empty' else '')
+            if name and st != 'empty':
+                if 'pet' in st.lower():
+                    draw_pet(dr, sx + 48, 364, 18, name)
+                else:
+                    dr.rounded_rectangle([sx + 30, 350, sx + 66, 382], radius=8, fill=GREEN if 'food' in st.lower() or 'item' in st.lower() else GREY, outline=DARK, width=2)
+                    txt(dr, (sx + 48, 366), str(name).replace('-', ' ')[:4].upper(), 11, (255, 255, 255), anchor='mm')
+                txt(dr, (sx + 48, 394), pet_short(name)[:10], 12, DARK, anchor='mm')
+                cost = slot.get('cost')
+                if cost is not None:
+                    coin(dr, sx + 30, 408, 7)
+                    txt(dr, (sx + 42, 400), str(int(cost)), 12, (140, 100, 20))
+            else:
+                txt(dr, (sx + 48, 378), 'sold', 12, (200, 192, 175), anchor='mm')
+    else:
+        txt(dr, (34, 356), 'shop state is recorded in live trials (not stored in this archived demo trace)', 13, (150, 140, 120))
+    # action / result line
+    last = view.get('last_action')
+    if last is not None:
+        txt(dr, (W - 180, 320), f"last action {last}", 13, (120, 105, 80))
+    if view.get('ended'):
+        win = bool(view.get('success'))
+        col = (60, 160, 90) if win else (200, 70, 80)
+        dr.rounded_rectangle([272, 10, 392, 52], radius=14, fill=col, outline=(255, 250, 240), width=3)
+        txt(dr, (332, 31), 'WIN!' if win else 'LOSS', 28, (255, 255, 255), anchor='mm')
+    # footer
+    dr.rectangle([0, H - 22, W, H], fill=(35, 45, 50))
+    txt(dr, (8, H - 19), view.get('caption', 'SAPAI Gym'), 11, (200, 215, 215))
+    return img
+
 class Adapter:
     def __init__(self, instance, assets=None):
         self.instance = instance
@@ -146,46 +386,15 @@ class Adapter:
 
 
     def frame(self):
-        """Live audit-video frame: authored state visualisation (observation is state-only)."""
-        W, H = 640, 360
-        img = Image.new('RGB', (W, H), (18, 22, 18))
-        dr = ImageDraw.Draw(img)
-        def f(sz):
-            try:
-                return ImageFont.load_default(size=sz)
-            except Exception:
-                return ImageFont.load_default()
-        f13, f11, f18 = f(13), f(11), f(18)
-        dr.text((12, 10), 'SAPAI Gym ' + str(self.instance.get('env_id', '')) + ' - live audit visualisation (state-only, not native game pixels)', font=f13, fill=(255, 235, 150))
-        dr.text((12, 32), 'sapai-gym + sapai@e4c2496d; p1 = agent; opponent = ' + str(self.opponent), font=f11, fill=(190, 210, 190))
-        snap = self._snapshot()
-        dr.rectangle([16, 56, 250, 214], fill=(30, 36, 30), outline=(110, 130, 110))
-        dr.text((26, 62), 'turn %s  step %d' % (snap.get('turn'), self.steps), font=f13, fill=(235, 235, 235))
-        dr.text((26, 88), 'gold %s' % snap.get('gold'), font=f13, fill=(235, 235, 235))
-        dr.text((26, 114), 'wins %s / target %s' % (snap.get('wins'), snap.get('target_wins')), font=f13, fill=(235, 235, 235))
-        dr.text((26, 140), 'lives %s' % snap.get('lives'), font=f13, fill=(235, 235, 235))
-        dr.text((26, 166), 'last action %s' % getattr(self, '_last_action', None), font=f11, fill=(200, 205, 200))
-        dr.text((270, 60), 'Team', font=f13, fill=(230, 230, 230))
-        team = snap.get('team') or []
-        for i in range(5):
-            x = 270 + i * 72
-            dr.rectangle([x, 84, x + 64, 190], fill=(36, 44, 36), outline=(120, 140, 120), width=2)
-            dr.text((x + 4, 90), 'slot %d' % (i + 1), font=f11, fill=(160, 180, 160))
-            pet = team[i] if i < len(team) else None
-            if pet:
-                name = str(pet.get('name', '')).replace('pet-', '').replace('-', ' ')
-                dr.text((x + 4, 118), name[:8], font=f11, fill=(245, 240, 200))
-                dr.text((x + 4, 142), 'atk %s' % pet.get('attack'), font=f11, fill=(210, 220, 210))
-                dr.text((x + 4, 162), 'hp %s' % pet.get('health'), font=f11, fill=(210, 220, 210))
-            else:
-                dr.text((x + 4, 124), 'empty', font=f11, fill=(120, 130, 120))
-        if self.ended:
-            win = self.success()
-            dr.rectangle([16, 230, 300, 290], fill=(18, 60, 30) if win else (90, 30, 30), outline=(255, 220, 120), width=3)
-            dr.text((26, 242), 'RESULT: ' + ('WIN' if win else 'LOSS'), font=f18, fill=(255, 240, 170))
-        dr.rectangle([0, H - 20, W, H], fill=(18, 18, 22))
-        dr.text((8, H - 18), 'live audit video - authored state visualisation; recording never decides the grade', font=f11, fill=(190, 190, 200))
-        return np.asarray(img, dtype=np.uint8)
+        """Live audit-video frame: Super-Auto-Pets-style board drawn from the live state."""
+        view = dict(self._snapshot())
+        view.update({
+            'env_id': self.instance.get('env_id', ''), 'steps': self.steps,
+            'ended': self.ended, 'success': self.success(),
+            'last_action': getattr(self, '_last_action', None),
+            'caption': 'LIVE AUDIT - SAPAI-GYM + SAPAI@E4C2496D - STEP %d' % self.steps,
+        })
+        return np.asarray(render(view), dtype=np.uint8)
 
     def success(self):
         return bool(self._wins >= self.target_wins)

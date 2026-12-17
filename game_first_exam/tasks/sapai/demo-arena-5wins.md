@@ -61,4 +61,4 @@ The full trajectory JSON and a per-exam HTML replay live in the local `output/sa
 
 ![recorded demo](demo-arena-5wins.png)
 
-The PNG above is a contact sheet rendered from the genuine recorded adapter trajectory (state-only observation visualisation, not native game pixels).
+The PNG above is a contact sheet of the genuine recorded run rendered by the adapter frame()/recorded trajectory as a game-style board (state-only observations; authored display, not native game pixels).
