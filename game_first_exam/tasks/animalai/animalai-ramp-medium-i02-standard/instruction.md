@@ -1,4 +1,4 @@
-# Animal-AI ? AnimalAI-RampMedium
+# Animal-AI · AnimalAI-RampMedium
 
 You control an embodied agent in the native Animal-AI Unity environment. The custom YAML arena has a ramp leading to an elevated goal area; the agent sees the camera, native rays, position, velocity and health.
 

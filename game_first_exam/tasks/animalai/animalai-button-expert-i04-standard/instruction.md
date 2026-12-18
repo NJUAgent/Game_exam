@@ -1,4 +1,4 @@
-# Animal-AI ? AnimalAI-ButtonExpert
+# Animal-AI · AnimalAI-ButtonExpert
 
 You control an embodied agent in the native Animal-AI Unity environment. The custom YAML arena contains a native SpawnerButton that spawns a GoodGoal at a frozen location and a red BadGoal decoy; camera, rays, position, velocity and health are exposed.
 

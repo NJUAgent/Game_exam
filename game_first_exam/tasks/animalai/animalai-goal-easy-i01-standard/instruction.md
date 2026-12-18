@@ -1,4 +1,4 @@
-# Animal-AI ? AnimalAI-GoalEasy
+# Animal-AI · AnimalAI-GoalEasy
 
 You control an embodied agent in the native Animal-AI Unity environment. The frozen custom YAML arena contains the agent and a GoodGoal; the camera image, native raycasts, position, velocity and health are exposed.
 

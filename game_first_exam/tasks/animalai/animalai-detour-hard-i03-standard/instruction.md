@@ -1,4 +1,4 @@
-# Animal-AI ? AnimalAI-DetourHard
+# Animal-AI · AnimalAI-DetourHard
 
 You control an embodied agent in the native Animal-AI Unity environment. The custom YAML arena contains solid and transparent walls forming a detour, a red BadGoal in the dead-end side, and a green GoodGoal beyond the barrier; camera, rays, position, velocity and health are exposed.
 
