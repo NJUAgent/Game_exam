@@ -1,0 +1,6 @@
+{
+  "upstream": "https://github.com/EvolutionGym/evogym",
+  "commit": "f63c649c688adda1accad5f86731aad96606388a",
+  "license": "MIT",
+  "notes": "Installed from the pinned PyPI release evogym==2.0.0 (commit-equivalent upstream checkout); the simulator is installed inside the sim image. Fixed robot bodies, thresholds, seeds and the extra task validators live in this adapter."
+}

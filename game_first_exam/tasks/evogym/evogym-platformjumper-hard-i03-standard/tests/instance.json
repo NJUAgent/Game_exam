@@ -1,0 +1,38 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "evogym",
+  "env_id": "EvoGym-PlatformJumperHard",
+  "family": "platformjumper-hard",
+  "seed": 2,
+  "max_steps": null,
+  "native_max_steps": 1000,
+  "native_env_id": "PlatformJumper-v0",
+  "body_profile": "body2x3",
+  "target_x": 0.6,
+  "target_height": null,
+  "min_height": null,
+  "hold_steps": null,
+  "engine_versions": {
+    "gymnasium": "1.4.0",
+    "numpy": "1.26.4",
+    "evogym": "2.0.0",
+    "Pillow": "11.1.0"
+  },
+  "engine_commit": "f63c649c688adda1accad5f86731aad96606388a",
+  "initial_state_sha256": "da416aac5688f03edb90009091b42a956df84d4880942637f66f031070b7af7d",
+  "observation_profile": "state-json-v1",
+  "metric_spec": {
+    "primary": "completion_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "exam_objective_met"
+  }
+}

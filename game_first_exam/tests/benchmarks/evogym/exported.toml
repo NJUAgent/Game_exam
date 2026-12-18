@@ -1,0 +1,22 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "evogym-walker-easy-i01-standard"
+source_task = "EvoGym-WalkerEasy"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "evogym-catcher-medium-i02-standard"
+source_task = "EvoGym-CatcherMedium"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "evogym-platformjumper-hard-i03-standard"
+source_task = "EvoGym-PlatformJumperHard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "evogym-climber-expert-i04-standard"
+source_task = "EvoGym-ClimberExpert"
+protocol = "game-standard/2.2"
