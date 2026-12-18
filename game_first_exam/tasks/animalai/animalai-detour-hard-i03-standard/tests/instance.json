@@ -1,0 +1,40 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "animalai",
+  "env_id": "AnimalAI-DetourHard",
+  "family": "detour-hard",
+  "seed": 2,
+  "max_steps": null,
+  "native_max_steps": 1000,
+  "native_env_id": "AnimalAI-v4.4.0",
+  "camera_resolution": 84,
+  "use_rays": true,
+  "goal_reward_threshold": 0.5,
+  "bad_reward_threshold": -0.5,
+  "min_elevation": null,
+  "require_button": false,
+  "require_checkpoint": true,
+  "engine_versions": {
+    "animalai": "6.2.0",
+    "mlagents-envs-aai": "1.0.0",
+    "numpy": "2.5.5",
+    "Pillow": "13.0.0"
+  },
+  "engine_commit": "a6404f8211379eaf9ad19b44b17944354986079c",
+  "initial_state_sha256": "637729a3850c97dbf539ac683b16f2e1b80eb5dff29994f59dd8b0a38c79307c",
+  "observation_profile": "image-v1",
+  "metric_spec": {
+    "primary": "completion_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "exam_objective_met"
+  }
+}

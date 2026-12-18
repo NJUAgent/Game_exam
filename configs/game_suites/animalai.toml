@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "0.1.0"
+tier = "smoke"
+name = "games-animalai-native-smoke-v0.1.0"
+files_images = ["connection-files", "game-files", "animalai-files"]
+
+[[tasks]]
+name = "animalai-goal-easy-i01-standard"
+benchmark = "animalai"
+family = "goal-easy"
+
+[[tasks]]
+name = "animalai-ramp-medium-i02-standard"
+benchmark = "animalai"
+family = "ramp-medium"
+
+[[tasks]]
+name = "animalai-detour-hard-i03-standard"
+benchmark = "animalai"
+family = "detour-hard"
+
+[[tasks]]
+name = "animalai-button-expert-i04-standard"
+benchmark = "animalai"
+family = "button-expert"

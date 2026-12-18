@@ -1,0 +1,11 @@
+{
+ "files": {
+  "SOURCE.json": "9b5bb3ba57f966c3c73a17c9757c1085615d836270c1d42b6576e6d04395fd65",
+  "adapter.py": "9bf098d287d4dc89b2ccd737a6330285a634ac8943868c7762e460d4f051df4c",
+  "instance_schema.py": "9e9d9c6bbe093043b3dae6eb0dfc5289b5a7c19d71dc5747ededbf3812992d13",
+  "metric_rules.py": "558869fa17b4143a2c2547030bf732518be2bc905b90fd0d4cf62c838d23e78c",
+  "requirements.txt": "2266b2e224d2368773f7969ace7e5b3bba84db086b2676e54709fee090fd4eb0"
+ },
+ "image": "ghcr.io/mll-lab-nu/efe:animalai-files-0.1.0@sha256:5d135f9ce2f91bee65ec27a7e206b96ee1efc8c29a7ff565d4e8f0f437a9b39b",
+ "source": "game_first_exam/benchmarks/animalai"
+}

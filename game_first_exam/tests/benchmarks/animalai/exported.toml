@@ -1,0 +1,22 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "animalai-goal-easy-i01-standard"
+source_task = "AnimalAI-GoalEasy"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "animalai-ramp-medium-i02-standard"
+source_task = "AnimalAI-RampMedium"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "animalai-detour-hard-i03-standard"
+source_task = "AnimalAI-DetourHard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "animalai-button-expert-i04-standard"
+source_task = "AnimalAI-ButtonExpert"
+protocol = "game-standard/2.2"
