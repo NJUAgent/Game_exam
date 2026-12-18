@@ -1,4 +1,4 @@
-# CREATE ? CREATE-CannonMedium
+# CREATE · CREATE-CannonMedium
 
 You play the CREATE physics puzzle on the native clvrai/create simulator. The native Cannon scene contains a fixed cannon, a marker ball, a target ball on a short floor, walls and the goal; the image shows the live layout.
 

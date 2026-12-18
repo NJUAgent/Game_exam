@@ -35,3 +35,14 @@ Source: `https://github.com/clvrai/create` at commit `8d180cbdca01f4561655b889e8
 - The exact Solver actions are not shipped as task solutions (`oracle = none`); demo recordings were produced with the calibration controllers. Any environment rebuild that changes the pinned commit, library stack, curated inventory or Chain JSON changes the calibrated hashes and fails closed.
 - `ceiling` / future work: the full upstream 939-tool split is not exposed; the curated inventory is a deliberate, documented benchmark configuration. No Harbor oracle or coding-agent trial has been run yet.
 - No game assets are redistributed; the sim image clones the pinned upstream checkout.
+
+## Demo
+
+Per-exam interface demos (committed; one per exam):
+
+- [CREATE-PushEasy](demo-push-easy.md) — Guide the target ball to the goal in the native CREATE Push level using the frozen tool inventory.
+- [CREATE-CannonMedium](demo-cannon-medium.md) — Use the available tools to make the target ball reach the goal in the native CREATE Cannon level.
+- [CREATE-SeesawHard](demo-seesaw-hard.md) — Redirect the falling target in the native CREATE Seesaw level to the goal using at least two tools.
+- [CREATE-ChainExpert](demo-chain-expert.md) — Solve the hidden multi-stage CREATE Chain level in the required event order.
+
+Each demo shows the upstream native example for that exam, the this-repo client call sequence, the expected observation shape and the frozen instance parameters. Committed per-exam demos: real recorded runs for FootsiesGym, SAPAI Gym, YGOEnv, CREATE, Evolution Gym and Animal-AI; demo-only synthetic game-style displays for PokeRL and MK64 (their native runtime still needs the legally obtained game ROM; see the Calibration TODO).

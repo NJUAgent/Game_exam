@@ -1,4 +1,4 @@
-# CREATE ? CREATE-SeesawHard
+# CREATE · CREATE-SeesawHard
 
 You play the CREATE physics puzzle on the native clvrai/create simulator. The deterministic Seesaw level has a falling target, a heavy ball, a seesaw, walls and a goal; the rendered image shows the state after every placement.
 

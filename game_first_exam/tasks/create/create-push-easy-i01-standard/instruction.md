@@ -1,4 +1,4 @@
-# CREATE ? CREATE-PushEasy
+# CREATE · CREATE-PushEasy
 
 You play the CREATE physics puzzle on the native clvrai/create simulator. The level starts in the frozen deterministic Push scene; the blue marker ball, target ball, floors and goal are visible in the rendered image.
 

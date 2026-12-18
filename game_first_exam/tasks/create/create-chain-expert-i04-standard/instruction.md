@@ -1,4 +1,4 @@
-# CREATE ? CREATE-ChainExpert
+# CREATE · CREATE-ChainExpert
 
 You play the CREATE physics puzzle on the native clvrai/create simulator. The frozen Chain JSON level extends the native CREATE marker mechanics with one intermediate marker goal and one intermediate target goal; exact coordinates are not disclosed, the live image shows the arena and the extra validator records the event order.
 
