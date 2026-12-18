@@ -9,7 +9,7 @@ Source: `https://github.com/clvrai/create` at commit `8d180cbdca01f4561655b889e8
 | Easy | Push: guide the target to the goal | PNG image + frozen tool inventory / text `"<tool_index> <x> <y>"` | goal + valid tool placement 100; else 0 | 15 placements, 600 s | once | native `CreateLevelPush_Det-v0` | target/goal, valid placement count, step budget |
 | Medium | Cannon: marker hits target then target reaches goal | same | goal + marker hit + >=2 valid tools 100; else 0 | 20 placements, 600 s | once | native `CreateLevelCannon_Det-v0` | native marker/goal, tool legality, minimum tools |
 | Hard | Seesaw: redirect falling target to goal | same | goal + target moved + >=2 valid tools 100; else 0 | 30 placements, 600 s | once | native `CreateLevelSeesaw_Det-v0`; calibrated budget | extra tool-legality/minimum-tools validator |
-| Expert | Chain: marker goal ??target goal ??final goal | same | all ordered events + final goal + >=2 valid tools 100; else 0 | 25 placements, 600 s | once | custom frozen `CreateLevelChainExam_Det-v0` JSON | event order verifier, target/goal, tool legality |
+| Expert | Chain: marker goal → target goal → final goal | same | all ordered events + final goal + >=2 valid tools 100; else 0 | 25 placements, 600 s | once | custom frozen `CreateLevelChainExam_Det-v0` JSON | event order verifier, target/goal, tool legality |
 
 ## Native settings
 - Engine: native CREATE Gym environments (old gym API, `gym==0.15.3`, `pymunk==5.5.0`, `pygame==2.5.2`; installed in the sim image from the pinned upstream commit). The deterministic `_Det` level classes are used.
