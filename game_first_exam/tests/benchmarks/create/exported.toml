@@ -1,0 +1,22 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "create-push-easy-i01-standard"
+source_task = "CREATE-PushEasy"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "create-cannon-medium-i02-standard"
+source_task = "CREATE-CannonMedium"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "create-seesaw-hard-i03-standard"
+source_task = "CREATE-SeesawHard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "create-chain-expert-i04-standard"
+source_task = "CREATE-ChainExpert"
+protocol = "game-standard/2.2"

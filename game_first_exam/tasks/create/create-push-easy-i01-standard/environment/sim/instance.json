@@ -1,0 +1,41 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "create",
+  "env_id": "CREATE-PushEasy",
+  "family": "push-easy",
+  "seed": 0,
+  "max_steps": null,
+  "native_max_steps": 15,
+  "native_env_id": "CreateLevelPush_Det-v0",
+  "tool_profile": "curated-v1",
+  "require_target_hit": true,
+  "min_tools": 1,
+  "required_marker_goals": 0,
+  "required_target_goals": 0,
+  "require_chain_order": false,
+  "engine_versions": {
+    "gym": "0.15.3",
+    "pymunk": "5.5.0",
+    "pygame": "2.5.2",
+    "numpy": "1.26.4",
+    "Pillow": "11.1.0",
+    "opencv-python-headless": "4.10.0.84"
+  },
+  "engine_commit": "8d180cbdca01f4561655b889e82325a387afbeb6",
+  "initial_state_sha256": "2ebed0b54f4c73251d43849ec88ced016e93f44dc1d89649cbafb7d693597930",
+  "observation_profile": "image-v1",
+  "metric_spec": {
+    "primary": "completion_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "exam_objective_met"
+  }
+}

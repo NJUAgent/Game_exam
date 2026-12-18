@@ -1,0 +1,6 @@
+{
+  "upstream": "https://github.com/clvrai/create",
+  "commit": "8d180cbdca01f4561655b889e82325a387afbeb6",
+  "license": "MIT",
+  "notes": "The adapter wraps the pinned CREATE Gym environments (gym==0.15.3 + pymunk==5.5.0 build in the sim image). The upstream assets and JSON level files are installed inside the sim image from the pinned commit; the curated tool inventory, the custom Chain JSON level and the exam validators live in this adapter."
+}
