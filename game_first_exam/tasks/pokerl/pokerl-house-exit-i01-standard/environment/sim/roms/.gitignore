@@ -1,0 +1,5 @@
+# Never commit the copyrighted ROM or save states; the evaluation host supplies them.
+*.gb
+*.gb.state
+sequence1_house_exit/
+sequence3_battle/

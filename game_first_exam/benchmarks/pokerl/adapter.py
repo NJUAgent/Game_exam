@@ -3,12 +3,16 @@
 Upstream: reddheeraj/PokemonRL at the pinned commit (unmodified pokemon_env.py).
 The adapter wraps PokemonRedEnv(training_mode=...) and PokemonRedWrapper: the
 agent sees the live game screen as a PNG and submits one of the 7 native button
-actions. The Pokemon Red ROM (user supplied, not redistributed) and the
-per-sequence save state are required; the frozen instance names the ROM path.
-The frozen initial_state_sha256 is a calibration placeholder: it is guaranteed to
-mismatch the live fingerprint until the instance is recalibrated against a real
-ROM and save state (fail closed, see the benchmark README).
+actions. A legally obtained Pokemon Red (USA, Europe) (SGB Enhanced) ROM
+(1,048,576 bytes, SHA-256 5ca7ba01...) and the frozen PyBoy 2.6.1 save state
+(`<rom>.gb.state`, generated with the pinned PyBoy version) are required; the
+adapter verifies the ROM hash/size and the save-state file before constructing
+the environment and fails closed when either is missing or wrong. The ROM and
+save states are not redistributed. The frozen initial_state_sha256 is a
+calibration placeholder until the instance is recalibrated against a real ROM
+and save state (fail closed, see the benchmark README).
 """
+import hashlib
 import importlib.metadata
 import os
 import sys
@@ -19,12 +23,30 @@ from contracts import Capabilities, Transition
 from encoding import png, state_hash
 
 ACTIONS = ['noop', 'up', 'down', 'left', 'right', 'a', 'b']
+ROM_SHA256 = '5ca7ba01642a3b27b0cc0b5349b52792795b62d3ed977e98a09390659af96b7b'
+ROM_SIZE = 1048576
 STARTERS = {0x99: 'Bulbasaur', 0xB0: 'Charmander', 0xB5: 'Squirtle'}
 STARTER_MASK = {'Bulbasaur': 1, 'Charmander': 2, 'Squirtle': 4}
 MAP_OUTSIDE = 0
 MAP_LAB = 40
 MAP_HOUSE = (37, 38)
 ENGINE_COMMIT = '7a6710d2cc1214e6cd606a9fc984ce789de32d2e'
+
+
+def verify_rom_assets(rom_path):
+    """Fail closed unless the legally supplied ROM and frozen save state match the pinned profile."""
+    path = Path(rom_path)
+    if not path.is_file():
+        raise ValueError('PokeRL ROM missing: supply a legally obtained Pokemon Red (USA, Europe) '
+                         '(SGB Enhanced) ROM at ' + str(path))
+    data = path.read_bytes()
+    if len(data) != ROM_SIZE:
+        raise ValueError('PokeRL ROM size mismatch (expected 1048576 bytes): ' + str(path))
+    if hashlib.sha256(data).hexdigest() != ROM_SHA256:
+        raise ValueError('PokeRL ROM SHA-256 mismatch (expected the pinned Pokemon Red USA/EU image): ' + str(path))
+    state = Path(str(path).replace('.gb', '.gb.state'))
+    if not state.is_file() or state.stat().st_size == 0:
+        raise ValueError('PokeRL frozen save state missing or empty (generate it with PyBoy 2.6.1): ' + str(state))
 
 
 class Adapter:
@@ -39,6 +61,7 @@ class Adapter:
         commit_file = Path(os.environ.get('POKERL_COMMIT_FILE', '/srv/pokerl_commit.txt'))
         if not commit_file.is_file() or commit_file.read_text().strip() != instance['engine_commit']:
             raise ValueError('pokerl source commit pin mismatch; start with the pinned simulator source')
+        verify_rom_assets(instance['rom_path'])
         from pokemon_env import PokemonRedEnv, PokemonRedWrapper
 
         self.family = instance['family']
