@@ -6,5 +6,5 @@
     "title": "PokeRL: Reinforcement Learning for Pokemon Red",
     "arxiv": "2604.10812"
   },
-  "notes": "The adapter imports the pinned PokeRL environment only. Pokemon Red ROMs and save states are not redistributed: deployment requires a legally obtained ROM and the sequence save states (see game_first_exam/tasks/pokerl/README.md)."
+  "notes": "The adapter imports the pinned PokeRL environment only. The legal Pokemon Red ROM is not redistributed: build hosts place a legally obtained ROM at the task instance path. The generated PyBoy 2.6.1 save states and vendored adapter/validator files are committed with each task."
 }

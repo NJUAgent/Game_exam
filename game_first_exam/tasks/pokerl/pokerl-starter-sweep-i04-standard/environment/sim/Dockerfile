@@ -2,7 +2,7 @@ FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49
 ENV PYTHONUNBUFFERED=1 MPLBACKEND=Agg
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates build-essential \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/mll-lab-nu/efe:pokerl-files-0.1.1@sha256:ca95e2e88ce9c9943c028e362e4879faf111e8c79c17cae11cfc9ef29ba11a55 /requirements.txt /srv/requirements.txt
+COPY requirements.txt /srv/requirements.txt
 RUN pip install --no-cache-dir -r /srv/requirements.txt
 RUN git clone https://github.com/reddheeraj/PokemonRL /srv/pokerl \
     && git -C /srv/pokerl checkout 7a6710d2cc1214e6cd606a9fc984ce789de32d2e \
@@ -13,8 +13,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:pokerl-files-0.1.1@sha256:ca95e2e88ce9c9943c028e362e4879faf111e8c79c17cae11cfc9ef29ba11a55 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:pokerl-files-0.1.1@sha256:ca95e2e88ce9c9943c028e362e4879faf111e8c79c17cae11cfc9ef29ba11a55 /instance_schema.py /srv/instance_schema.py
+COPY adapter.py /srv/adapter.py
+COPY instance_schema.py /srv/instance_schema.py
 COPY instance.json /srv/instance.json
 COPY roms /srv/pokerl/roms
 ENV POKERL_DIR=/srv/pokerl

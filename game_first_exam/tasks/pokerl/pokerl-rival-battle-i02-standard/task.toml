@@ -20,7 +20,7 @@ family = "rival-battle"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "none"
-oracle_evidence = "No solution file shipped (oracle = none). Frozen local calibration controller wins the first rival battle (Charmander vs Squirtle) in 151 steps on the pinned PyBoy 2.6.1 ROM/save-state; the legal ROM and save states are not redistributed."
+oracle_evidence = "No solution file shipped (oracle = none). Frozen local calibration controller wins the first rival battle (Charmander vs Squirtle) in 151 steps on the pinned PyBoy 2.6.1 ROM/save-state; the legal ROM is not redistributed; the generated PyBoy 2.6.1 save states are bundled in the task build context."
 instance_seed = 1
 expert_time_estimate_hours = 0.5
 

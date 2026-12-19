@@ -1,5 +1,4 @@
-# Never commit the copyrighted ROM or save states; the evaluation host supplies them.
+# The copyrighted ROM is supplied locally by each builder; the generated save states are bundled with this task.
 *.gb
-*.gb.state
-sequence1_house_exit/
-sequence3_battle/
+*.gb.ram
+*.ram
