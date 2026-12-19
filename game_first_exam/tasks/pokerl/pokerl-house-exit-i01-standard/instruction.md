@@ -2,7 +2,7 @@
 
 You control the protagonist in Pokemon Red (1996), running on the native PyBoy emulator through the pinned PokeRL environment. You start in the protagonist's bedroom at the frozen house-exit save state.
 
-**Task.** Leave the protagonist's house: navigate from the bedroom to the front door and step outside. The native house-exit episode ends when the map changes from the house interior to the outside.
+**Task.** Leave the protagonist's house: navigate from the bedroom to the front door and step outside. The episode ends when the protagonist reaches the outside map.
 
 ## Rules
 - **Drive the game with a program.** Use the Python client to read the image observation and submit actions. Your program may run many steps in one execution.
@@ -12,7 +12,7 @@ You control the protagonist in Pokemon Red (1996), running on the native PyBoy e
 - **Nothing is put into your context automatically.** Observations come back as a PNG in a Python dictionary. What you print, inspect and store is your code's decision.
 
 ## Scoring
-You earn **100 points** if the protagonist leaves the house (the native house-exit episode ends with the map outside). Any other outcome, including a step-budget timeout, earns **0 points**.
+You earn **100 points** if the protagonist leaves the house and reaches the outside map. Any other outcome, including a step-budget timeout, earns **0 points**.
 
 ## Client (`/app/game_client.py`)
 ```python

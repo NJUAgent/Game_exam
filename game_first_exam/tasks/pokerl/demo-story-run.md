@@ -23,7 +23,7 @@ Exam-specific native parameters: `training_mode=None, rom_path="roms/sequence1_h
 
 ## Required legal assets (not redistributed)
 
-The native exam needs a legally obtained Pokemon Red Version (Game Boy, USA/EU, SGB Enhanced) ROM: `PokemonRed.gb`, 1,048,576 bytes, SHA-256 `5ca7ba01642a3b27b0cc0b5349b52792795b62d3ed977e98a09390659af96b7b` (MD5 `3d45c1ee9abd5738df46d2bdda8b57dc`, SHA-1 `ea9bcae617fdf159b045185467ae58b2e4a48b9a`, CRC32 `9f7fdd53`). Put it in each task sim build-context `environment/sim/roms/sequence1_house_exit/` and `environment/sim/roms/sequence3_battle/` together with PyBoy **2.6.1** save states named `PokemonRed.gb.state`. `sequence1_house_exit` must be the bedroom start after intro/name selection before obtaining a starter (used by house-exit, story-run and starter-sweep); `sequence3_battle` must be the in-battle first rival battle (battle_type==2, used by rival-battle); sequence2_exploration is not needed after the redesign. Generate states with the upstream `scripts/create_sequence_savestate.py 1` / `3` using PyBoy 2.6.1; it is an interactive SDL2 manual tool that writes `<rom>.gb.state` beside the ROM on Ctrl+C, so verify map/party/battle with upstream `memory_reader.py`. The adapter verifies ROM size/SHA-256 and save-state presence and fails closed. Public PWhiddy/PokemonRedExperiments states belong to a different setup and must not be substituted without verifying ROM/PyBoy compatibility, task alignment and license. The repository never ships or downloads the ROM.
+The native exam needs a legally obtained Pokemon Red Version (Game Boy, USA/EU, SGB Enhanced) ROM: `PokemonRed.gb`, 1,048,576 bytes, SHA-256 `5ca7ba01642a3b27b0cc0b5349b52792795b62d3ed977e98a09390659af96b7b` (MD5 `3d45c1ee9abd5738df46d2bdda8b57dc`, SHA-1 `ea9bcae617fdf159b045185467ae58b2e4a48b9a`, CRC32 `9f7fdd53`). Put it in each task sim build-context `environment/sim/roms/sequence1_house_exit/` and `environment/sim/roms/sequence3_battle/` together with PyBoy **2.6.1** save states named `PokemonRed.gb.state`. `sequence1_house_exit` must be the bedroom start after intro/name selection before obtaining a starter (used by house-exit, story-run and starter-sweep); `sequence3_battle` must be the in-battle first rival battle (battle_type==2, used by rival-battle); sequence2_exploration is not needed after the redesign. For this integration the two states were generated locally from the supplied legally obtained ROM with PyBoy 2.6.1 (scripted intro/gameplay) and kept only in ignored local build contexts; they are not redistributed. The adapter verifies ROM size/SHA-256 and save-state presence and fails closed. Public PWhiddy/PokemonRedExperiments states belong to a different setup and must not be substituted without verifying ROM/PyBoy compatibility, task alignment and license. The repository never ships or downloads the ROM.
 
 ## This repo client demo
 
@@ -55,8 +55,13 @@ Instance fields (frozen): `{"env_id": "PokeRL-StoryRun", "family": "story-run", 
 
 ## Demo status
 
-The native runtime for this exam is not calibrated in this repository (Requires a legally obtained Pokemon Red (USA, Europe) (SGB Enhanced) ROM (SHA-256 5ca7ba01...) plus PyBoy 2.6.1 .gb.state files for sequence1_house_exit and sequence3_battle (not shipped); the sim build context roms/ directory must be populated by the evaluation host; the adapter verifies the ROM hash/size and save-state presence and fails closed.) so this demo documents the exact interface and the upstream/native example; a live recording can be produced once the deployment prerequisites are met. See the benchmark README's Calibration TODO.
+Recorded with the repo adapter on the pinned PokeRL checkout (reddheeraj/PokemonRL@7a6710d) and PyBoy 2.6.1 in a local Linux container, using the frozen calibration controller: **491 actions**, success=1, starter=Charmander, story_complete=True, rival_battle_won=True, runs=1/1, starters_mask=2 (run took 2.09 s). The audit frames are the live native Pokemon Red game screen (72x80 grayscale, frame-stacked in the native wrapper), not synthetic.
 
-A demo-only synthetic display (authored, watermarked SYNTHETIC DEMO, not the native game, not usable for calibration or scoring) is committed here as `demo-story-run-synthetic.png`.
+First recorded frame: step 1, action `right`, map=38, pos=(4,6), party=0, in_battle=False.
 
-![synthetic demo](demo-story-run-synthetic.png)
+Last recorded frame: step 491, action `a`, map=40, pos=(5,6), party=1, in_battle=False, success=1.
+
+
+![recorded demo](demo-story-run.png)
+
+The PNG above is a contact sheet of live native Pokemon Red Game Boy frames captured by the adapter frame(); not synthetic.

@@ -1,21 +1,28 @@
 """Thin PokeRL adapter: Pokemon Red on PyBoy with the PokeRL sequence environments.
 
-Upstream: reddheeraj/PokemonRL at the pinned commit (unmodified pokemon_env.py).
-The adapter wraps PokemonRedEnv(training_mode=...) and PokemonRedWrapper: the
-agent sees the live game screen as a PNG and submits one of the 7 native button
-actions. A legally obtained Pokemon Red (USA, Europe) (SGB Enhanced) ROM
-(1,048,576 bytes, SHA-256 5ca7ba01...) and the frozen PyBoy 2.6.1 save state
-(`<rom>.gb.state`, generated with the pinned PyBoy version) are required; the
-adapter verifies the ROM hash/size and the save-state file before constructing
-the environment and fails closed when either is missing or wrong. The ROM and
-save states are not redistributed. The frozen initial_state_sha256 is a
-calibration placeholder until the instance is recalibrated against a real ROM
-and save state (fail closed, see the benchmark README).
+Upstream: reddheeraj/PokemonRL at the pinned commit. The adapter wraps
+PokemonRedEnv(training_mode=...) and PokemonRedWrapper: the agent sees the live
+game screen as a PNG and submits one of the 7 native button actions. A legally
+obtained Pokemon Red (USA, Europe) (SGB Enhanced) ROM (1,048,576 bytes, SHA-256
+5ca7ba01...) and the frozen PyBoy 2.6.1 save state (`<rom>.gb.state`, generated
+with the pinned PyBoy version) are required; the adapter verifies the ROM
+hash/size and the save-state file before constructing the environment and fails
+closed when either is missing or wrong. The ROM and save states are not
+redistributed.
+
+Two compatibility details are handled here and documented in the benchmark
+README: (1) PyBoy 2.6.1 needs direction/button taps held for several frames,
+while the pinned upstream env uses one-frame taps, so the adapter binds a
+longer-tap `_take_action` to the native env; (2) the pinned upstream env updates
+`previous_map_id`/`battle_started` in reward computation before its termination
+check, so native `terminated` does not fire for house-exit or battle endings;
+the adapter records those objective events itself and seals the episode.
 """
 import hashlib
 import importlib.metadata
 import os
 import sys
+import types
 from pathlib import Path
 
 import numpy as np
@@ -25,12 +32,27 @@ from encoding import png, state_hash
 ACTIONS = ['noop', 'up', 'down', 'left', 'right', 'a', 'b']
 ROM_SHA256 = '5ca7ba01642a3b27b0cc0b5349b52792795b62d3ed977e98a09390659af96b7b'
 ROM_SIZE = 1048576
-STARTERS = {0x99: 'Bulbasaur', 0xB0: 'Charmander', 0xB5: 'Squirtle'}
+STARTERS = {0x99: 'Bulbasaur', 0xB0: 'Charmander', 0xB1: 'Squirtle'}
 STARTER_MASK = {'Bulbasaur': 1, 'Charmander': 2, 'Squirtle': 4}
 MAP_OUTSIDE = 0
 MAP_LAB = 40
 MAP_HOUSE = (37, 38)
 ENGINE_COMMIT = '7a6710d2cc1214e6cd606a9fc984ce789de32d2e'
+
+
+def _take_action_compat(env, action):
+    """PyBoy 2.6.1-compatible single native button press (longer than one tick)."""
+    if action == 0:
+        return
+    button = env.action_map[action]
+    if button is None:
+        return
+    env.pyboy.button_press(button)
+    for _ in range(6):
+        env.pyboy.tick()
+    env.pyboy.button_release(button)
+    for _ in range(21):
+        env.pyboy.tick()
 
 
 def verify_rom_assets(rom_path):
@@ -71,6 +93,9 @@ class Adapter:
         self.max_steps = int(instance['native_max_steps'])
         self._raw = PokemonRedEnv(rom_path=instance['rom_path'], render_mode='rgb_array',
                                   headless=True, training_mode=instance['training_mode'])
+        # PyBoy 2.6.1 requires a multi-frame button tap for the native button
+        # actions to register; replace the pinned one-frame tap semantics.
+        self._raw._take_action = types.MethodType(_take_action_compat, self._raw)
         self.env = PokemonRedWrapper(self._raw, stack_frames=instance['frame_stack'])
         obs, info = self.env.reset()
         self.obs = obs
@@ -152,7 +177,10 @@ class Adapter:
             in_battle = bool(self.info.get('in_battle', False))
             if party >= 1 and not self.starter:
                 species = int(memory.read_byte(0xD16B))
-                self.starter = STARTERS.get(species, 'species_%d' % species)
+                # Party count can be raised several frames before the first
+                # party-mon species byte is populated; re-read until valid.
+                if species in STARTERS:
+                    self.starter = STARTERS[species]
             if map_id == MAP_OUTSIDE:
                 self.visited_outside = True
             if map_id == MAP_LAB:
@@ -192,14 +220,15 @@ class Adapter:
         native_truncated = bool(truncated)
         self._update_story()
         if self.family in ('house-exit', 'rival-battle'):
-            run_done = bool(native_terminated or native_truncated or self.run_steps >= self.per_run_steps)
-            run_won = False
             if self.family == 'house-exit':
-                run_won = bool(native_terminated and self.info.get('map_id') != self.start_map_id)
+                run_won = bool(self.info.get('map_id') == MAP_OUTSIDE)
             else:
                 run_won = bool(self.battle_ended and (self.battle_hp_at_end or 0) > 0)
-            run_native_done = native_terminated
-            run_truncated = bool(not native_terminated and (native_truncated or self.run_steps >= self.per_run_steps))
+            run_done = bool(run_won or native_terminated or native_truncated
+                            or self.run_steps >= self.per_run_steps)
+            run_native_done = bool(run_won or native_terminated)
+            run_truncated = bool(not run_native_done and
+                                 (native_truncated or self.run_steps >= self.per_run_steps))
         else:
             run_won = bool(self.story_complete)
             run_done = bool(run_won or self.run_steps >= self.per_run_steps)
@@ -223,7 +252,7 @@ class Adapter:
 
     def _objective_met(self):
         if self.family == 'house-exit':
-            return bool(self.ended and self.info.get('map_id') != self.start_map_id)
+            return bool(self.ended and self.info.get('map_id') == MAP_OUTSIDE)
         if self.family == 'rival-battle':
             return bool(self.battle_ended and (self.battle_hp_at_end or 0) > 0)
         if self.family == 'story-run':

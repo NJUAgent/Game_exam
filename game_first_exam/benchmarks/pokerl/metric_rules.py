@@ -25,8 +25,8 @@ def validate_metrics(final, instance):
         raise ValueError('inconsistent PokeRL native-done flag')
     family = instance['family']
     if family == 'house-exit':
-        if success and (metrics.get('map_id') == metrics.get('start_map_id') or not final['terminated']):
-            raise ValueError('house exit scored without a map transition and native ending')
+        if success and (metrics.get('map_id') != 0 or not final['terminated']):
+            raise ValueError('house exit scored without reaching the outside map')
     elif family == 'rival-battle':
         if success and (not metrics.get('battle_seen') or (metrics.get('battle_hp_at_end') or 0) <= 0):
             raise ValueError('rival battle scored without a won battle')

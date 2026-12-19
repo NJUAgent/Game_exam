@@ -26,7 +26,7 @@
     "pyboy": "2.6.1"
   },
   "engine_commit": "7a6710d2cc1214e6cd606a9fc984ce789de32d2e",
-  "initial_state_sha256": "d5ce23f1f6aab077801a6def25334f0ff4151064ceb780f0ee424d0938f6abed",
+  "initial_state_sha256": "d548f52fc4ab03147a24ccbdcc84235a76e5c0c4f33e02577dc608e5f6527818",
   "observation_profile": "image-v1",
   "metric_spec": {
     "primary": "completion_score",

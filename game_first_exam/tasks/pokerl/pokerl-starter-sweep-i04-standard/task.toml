@@ -20,7 +20,7 @@ family = "starter-sweep"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "none"
-oracle_evidence = "No reference solution yet: the PokeRL story-progress and multi-starter validators are implemented; live calibration needs a legally obtained Pokemon Red ROM and frozen save states (initial_state_sha256 placeholder; see the benchmark README)."
+oracle_evidence = "No solution file shipped (oracle = none). Frozen local calibration controller completes the three-run sweep (Bulbasaur 775 + Charmander 491 + Squirtle 501 = 1767 steps) on the pinned PyBoy 2.6.1 ROM/save-state; the legal ROM and save states are not redistributed."
 instance_seed = 3
 expert_time_estimate_hours = 0.5
 

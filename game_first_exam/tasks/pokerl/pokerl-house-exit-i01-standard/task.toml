@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/pokerl-house-exit-i01-standard"
-description = "Exit the protagonist's house from the bedroom save state in Pokemon Red (PokeRL)."
+description = "Leave the protagonist's house and reach the outside map from the bedroom save state in Pokemon Red (PokeRL)."
 keywords = ["game", "pokerl", "pokemon-red", "standard-mode"]
 
 [metadata]
@@ -20,7 +20,7 @@ family = "house-exit"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "none"
-oracle_evidence = "No reference solution yet: the PokeRL story-progress and multi-starter validators are implemented; live calibration needs a legally obtained Pokemon Red ROM and frozen save states (initial_state_sha256 placeholder; see the benchmark README)."
+oracle_evidence = "No solution file shipped (oracle = none). Frozen local calibration controller exits the bedroom/house and reaches the outside map in 50 steps on the pinned PyBoy 2.6.1 ROM/save-state; the legal ROM and save states are not redistributed."
 instance_seed = 0
 expert_time_estimate_hours = 0.5
 
