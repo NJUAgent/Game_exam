@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:escapethepit-files-0.4.0@sha256:2aed93a459cdc6f8d57ce60c6368503aa0aa4edae8f8a57a87f503ef1c2225f2",
+  "image": "ghcr.io/mll-lab-nu/efe:escapethepit-files-0.4.1@sha256:5152f930b3b05f6e85bc5aed52f4c90ee89d23029e6abf38d54efd06bc8e773c",
   "source": "game_first_exam/benchmarks/escapethepit",
   "files": {
     "ASTAR-LICENSE": "45985e7f822224f049ca0ee01e6b27dc23145a90d0564b471e9d71aa8314d7ad",
@@ -11,7 +11,7 @@
     "escapist.js": "9b199f93f43fd8f71d92a94205ef23642037ea15ea52bab77d6226896ed3d36e",
     "game.js": "14c16130973604ede28d73ff2ed49e25eb42c79ee8bca4a4c48845c280423dba",
     "instance_schema.py": "fe3735a57416d287ef357947f56a6cce65fa739717925169322a1d492fdbd1a0",
-    "metric_rules.py": "daa008702a87dfd6dfe769609a7dedf8781b1041101e9150fcfbc3501c480ff3",
+    "metric_rules.py": "37b67af834997855a9a1313c80ee9d02c1a8055c8d0d5db96decf824c101ab1d",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "spectator.py": "0d1984288972bd6c1c2dc083ad9b5d847d706c31e92961e834ff4778e34308c0",
     "util.js": "f8223fb307d7460b35f77e7c5651fd4065d65595c05f91b1c463d17fe44083f7"

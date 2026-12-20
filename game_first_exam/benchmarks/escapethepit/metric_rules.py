@@ -1,4 +1,5 @@
-"""Check every change of depth in the sealed live evidence."""
+"""Check each depth change and calculate progress toward the surface."""
+
 import math
 
 TARGETS = {"escape": 0}
@@ -9,17 +10,25 @@ def progress(changes):
 
 
 def validate_metrics(final, instance):
-    m = final["metrics"]
+    metrics = final["metrics"]
     target = TARGETS[instance["family"]]
     steps = final["steps"]
-    if (m["family"] != instance["family"] or type(m["tick"]) is not int
-            or m["tick"] != steps or not isinstance(m["changes"], list)):
+    if (
+        metrics["family"] != instance["family"]
+        or type(metrics["tick"]) is not int
+        or metrics["tick"] != steps
+        or not isinstance(metrics["changes"], list)
+    ):
         raise ValueError("Wrong scenario or turn count")
 
     previous, depth = 0, 9
-    for step, event, after in m["changes"]:
-        if (type(step) is not int or not previous < step <= steps
-                or type(after) is not int or depth == target):
+    for step, event, after in metrics["changes"]:
+        if (
+            type(step) is not int
+            or not previous < step <= steps
+            or type(after) is not int
+            or depth == target
+        ):
             raise ValueError("Invalid order of depth changes")
         if event == "exit":
             # Every board starts eight columns away from its exit.
@@ -32,11 +41,21 @@ def validate_metrics(final, instance):
             raise ValueError("Unknown change of depth")
         previous, depth = step, after
 
-    score = progress(m["changes"])
+    score = progress(metrics["changes"])
     win = depth == target
-    if (type(m["depth"]) is not int or m["depth"] != depth or m["escaped"] is not (depth == 0)
-            or type(m["win"]) is not int or m["win"] != int(win) or final["success"] != win
-            or m["score"] != score or not math.isclose(final["return"], score, abs_tol=1e-10)
-            or final["terminated"] != win or final["truncated"]
-            or (win and previous != steps)):
+    if (
+        type(metrics["depth"]) is not int
+        or metrics["depth"] != depth
+        or metrics["escaped"] is not (depth == 0)
+        or type(metrics["win"]) is not int
+        or metrics["win"] != int(win)
+    ):
+        raise ValueError("Outcome disagrees with depth changes: depth or escape result")
+    if (
+        final["success"] != win
+        or metrics["score"] != score
+        or not math.isclose(final["return"], score, abs_tol=1e-10)
+    ):
+        raise ValueError("Outcome disagrees with depth changes: progress score")
+    if final["terminated"] != win or final["truncated"] or (win and previous != steps):
         raise ValueError("Outcome disagrees with depth changes")

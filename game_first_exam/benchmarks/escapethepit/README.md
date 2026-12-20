@@ -18,7 +18,7 @@ The local cross-check used the original keydown and transitionend handlers with 
 
 Breadth-first search over the native player and ordered snake positions found the shortest capture-free crossings from each floor's initial state. The first three rooms take eight turns each. Depths 6 and 5 both require at least nine. Depth 4 requires eighteen, followed by eight, nine and ten. The campaign allows exactly the sum of these lengths. Captures consume turns and restore a previously crossed floor. The simulator grants no free retries.
 
-The game has no numerical reward. The adapter grants one ninth on each first crossing. The isolated verifier checks the sealed sequence of exits and captures for ordering, possible direction and crossing distance, and checks the native win flag against depth zero. It rejects skipped floors and actions after completion. It relies on the trusted simulator for movement and pursuit.
+The game has no numerical reward. The adapter grants one ninth on each first crossing. The isolated verifier checks the recorded exits and captures for ordering, possible direction and crossing distance, and checks the native win flag against depth zero. It rejects skipped floors and actions after completion. It relies on the trusted simulator for movement and pursuit.
 
 ## Standard evaluation
 
