@@ -1,6 +1,6 @@
 # Vex 3
 
-Each coding agent writes a controller from RGB frames and key actions. Each act is an independent single-life challenge. The first four tasks cover sections of different acts. The finale requires a full Act 1 clear. Progress is an ordered sum of milestone points divided by 100. The benchmark averages the five act scores equally. Harbor success is binary and requires every milestone.
+Write a controller that reads RGB frames and sends key presses. Each act is an independent single-life challenge. The first four tasks cover sections of different acts. The finale requires a full Act 1 clear. Progress is an ordered sum of milestone points divided by 100. The benchmark averages the five act scores equally. Harbor success is binary and requires every milestone.
 
 | Stage | Task | Native level | Objective | Solution |
 |---:|---|---:|---|---|
