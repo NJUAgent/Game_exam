@@ -30,6 +30,18 @@ def validate_metrics(final, instance):
     elif family == 'rival-battle':
         if success and (not metrics.get('battle_seen') or (metrics.get('battle_hp_at_end') or 0) <= 0):
             raise ValueError('rival battle scored without a won battle')
+    elif family == 'reach-viridian':
+        for name in ('visited_route1', 'reached_viridian', 'party_alive'):
+            if type(metrics.get(name)) is not bool:
+                raise ValueError('invalid PokeRL reach-viridian flag: ' + name)
+        expected = int(metrics.get('start_map_id') == 0 and metrics.get('map_id') == 1
+                       and metrics['visited_route1'] and metrics['reached_viridian']
+                       and metrics['party_alive'] and final['terminated'] and not final['truncated'])
+        if success != expected:
+            raise ValueError('PokeRL reach-viridian validator disagrees with the success flag')
+        if success and (metrics.get('start_map_id') != 0 or metrics.get('map_id') != 1
+                        or not metrics['visited_route1'] or not metrics['party_alive']):
+            raise ValueError('reach-viridian scored without crossing Route 1 to Viridian City alive')
     elif family in ('story-run', 'starter-sweep'):
         for name in ('story_complete', 'visited_outside', 'visited_lab', 'rival_battle_seen', 'rival_battle_won'):
             if type(metrics.get(name)) is not bool:

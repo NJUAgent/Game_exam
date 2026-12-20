@@ -7,7 +7,8 @@ FIELDS = {'training_mode', 'rom_path', 'frame_stack', 'runs', 'per_run_steps',
           'native_max_steps', 'engine_versions', 'engine_commit'}
 METRICS = {'success', 'completion_score', 'native_steps', 'native_max_steps', 'native_return',
            'map_id', 'player_x', 'player_y', 'in_grass', 'in_battle', 'battle_seen',
-           'battle_hp_at_end', 'start_map_id', 'starter', 'story_complete',
+           'battle_hp_at_end', 'start_map_id', 'visited_route1', 'reached_viridian', 'party_alive',
+           'starter', 'story_complete',
            'visited_outside', 'visited_lab', 'rival_battle_seen', 'rival_battle_won',
            'runs_played', 'runs_total', 'runs_complete', 'starters_mask', 'per_run_steps',
            'native_done'}
@@ -19,6 +20,7 @@ TASKS = {
     'rival-battle': ('battle', 500, 1, 500, '/srv/pokerl/roms/sequence3_battle/PokemonRed.gb'),
     'story-run': (None, 3000, 1, 3000, '/srv/pokerl/roms/sequence1_house_exit/PokemonRed.gb'),
     'starter-sweep': (None, 9000, 3, 3000, '/srv/pokerl/roms/sequence1_house_exit/PokemonRed.gb'),
+    'reach-viridian': (None, 1500, 1, 1500, '/srv/pokerl/roms/sequence4_pallet_town/PokemonRed.gb'),
 }
 ENGINE_VERSIONS = {'gymnasium': '1.1.1', 'numpy': '1.26.4', 'Pillow': '11.1.0', 'pyboy': '2.6.1'}
 ENGINE_COMMIT = '7a6710d2cc1214e6cd606a9fc984ce789de32d2e'

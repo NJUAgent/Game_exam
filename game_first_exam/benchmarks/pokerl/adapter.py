@@ -35,6 +35,8 @@ ROM_SIZE = 1048576
 STARTERS = {0x99: 'Bulbasaur', 0xB0: 'Charmander', 0xB1: 'Squirtle'}
 STARTER_MASK = {'Bulbasaur': 1, 'Charmander': 2, 'Squirtle': 4}
 MAP_OUTSIDE = 0
+MAP_VIRIDIAN = 1
+MAP_ROUTE1 = 12
 MAP_LAB = 40
 MAP_HOUSE = (37, 38)
 ENGINE_COMMIT = '7a6710d2cc1214e6cd606a9fc984ce789de32d2e'
@@ -118,6 +120,9 @@ class Adapter:
         self.rival_battle_seen = False
         self.rival_battle_won = False
         self._in_rival_battle = False
+        self.visited_route1 = False
+        self.reached_viridian = False
+        self.party_alive = False
         self.battle_seen = False
         self.battle_ended = False
         self.battle_hp_at_end = None
@@ -161,11 +166,31 @@ class Adapter:
         self.rival_battle_seen = False
         self.rival_battle_won = False
         self._in_rival_battle = False
+        self.visited_route1 = False
+        self.reached_viridian = False
+        self.party_alive = False
         self.battle_seen = False
         self.battle_ended = False
         self.battle_hp_at_end = None
         self.start_map_id = self.info.get('map_id')
         self._update_story()
+
+    @staticmethod
+    def _party_alive(memory):
+        """True when at least one party Pokemon has current HP > 0."""
+        try:
+            count = int(memory.get_party_count())
+        except Exception:
+            return False
+        for index in range(count):
+            base = 0xD16C + 44 * index
+            try:
+                hp = (int(memory.read_byte(base)) << 8) | int(memory.read_byte(base + 1))
+            except Exception:
+                continue
+            if hp > 0:
+                return True
+        return False
 
     def _update_story(self):
         memory = getattr(self._raw, 'memory', None)
@@ -175,6 +200,11 @@ class Adapter:
             map_id = int(self.info.get('map_id') or 0)
             party = int(memory.get_party_count())
             in_battle = bool(self.info.get('in_battle', False))
+            self.party_alive = self._party_alive(memory)
+            if map_id == MAP_ROUTE1:
+                self.visited_route1 = True
+            if map_id == MAP_VIRIDIAN:
+                self.reached_viridian = True
             if party >= 1 and not self.starter:
                 species = int(memory.read_byte(0xD16B))
                 # Party count can be raised several frames before the first
@@ -229,6 +259,12 @@ class Adapter:
             run_native_done = bool(run_won or native_terminated)
             run_truncated = bool(not run_native_done and
                                  (native_truncated or self.run_steps >= self.per_run_steps))
+        elif self.family == 'reach-viridian':
+            run_won = bool(self.reached_viridian and self.party_alive
+                           and self.info.get('map_id') == MAP_VIRIDIAN)
+            run_done = bool(run_won or self.run_steps >= self.per_run_steps)
+            run_native_done = run_won
+            run_truncated = bool(not run_won and self.run_steps >= self.per_run_steps)
         else:
             run_won = bool(self.story_complete)
             run_done = bool(run_won or self.run_steps >= self.per_run_steps)
@@ -255,6 +291,10 @@ class Adapter:
             return bool(self.ended and self.info.get('map_id') == MAP_OUTSIDE)
         if self.family == 'rival-battle':
             return bool(self.battle_ended and (self.battle_hp_at_end or 0) > 0)
+        if self.family == 'reach-viridian':
+            return bool(self.ended and self.start_map_id == MAP_OUTSIDE
+                        and self.reached_viridian and self.visited_route1 and self.party_alive
+                        and self.info.get('map_id') == MAP_VIRIDIAN)
         if self.family == 'story-run':
             return bool(self.ended and self.story_complete and self.starter in STARTER_MASK)
         if self.family == 'starter-sweep':
@@ -278,6 +318,9 @@ class Adapter:
                 'in_battle': bool(info.get('in_battle', False)),
                 'battle_seen': self.battle_seen, 'battle_hp_at_end': self.battle_hp_at_end,
                 'start_map_id': self.start_map_id,
+                'visited_route1': bool(self.visited_route1),
+                'reached_viridian': bool(self.reached_viridian),
+                'party_alive': bool(self.party_alive),
                 'starter': self.starter,
                 'story_complete': bool(self.story_complete),
                 'visited_outside': bool(self.visited_outside),

@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "0.1.0"
+version = "0.2.0"
 tier = "smoke"
-name = "games-pokerl-native-smoke-v0.1.0"
+name = "games-pokerl-native-smoke-v0.2.0"
 files_images = ["connection-files", "game-files", "pokerl-files"]
 
 [[tasks]]
@@ -23,3 +23,8 @@ family = "story-run"
 name = "pokerl-starter-sweep-i04-standard"
 benchmark = "pokerl"
 family = "starter-sweep"
+
+[[tasks]]
+name = "pokerl-reach-viridian-i01-standard"
+benchmark = "pokerl"
+family = "reach-viridian"

@@ -23,7 +23,7 @@ Exam-specific native parameters: `training_mode=None, rom_path="roms/sequence1_h
 
 ## Required ROM and bundled save states
 
-The native exam needs a legally obtained Pokemon Red Version (Game Boy, USA/EU, SGB Enhanced) ROM: `PokemonRed.gb`, 1,048,576 bytes, SHA-256 `5ca7ba01642a3b27b0cc0b5349b52792795b62d3ed977e98a09390659af96b7b` (MD5 `3d45c1ee9abd5738df46d2bdda8b57dc`, SHA-1 `ea9bcae617fdf159b045185467ae58b2e4a48b9a`, CRC32 `9f7fdd53`). Place it at the path used by the task instance (`sequence1_house_exit/PokemonRed.gb` for house-exit, story-run and starter-sweep; `sequence3_battle/PokemonRed.gb` for rival-battle); copying it into both sequence directories also works. The PyBoy 2.6.1 `.gb.state` save states for both sequences are already bundled in every task's `environment/sim/roms/` (generated locally from the supplied legally obtained ROM and verified with upstream memory_reader.py). The adapter verifies ROM size/SHA-256 and save-state presence and fails closed. Public PWhiddy/PokemonRedExperiments states belong to a different setup and must not be substituted without verifying ROM/PyBoy compatibility, task alignment and license. The repository never ships or downloads the ROM.
+The native exam needs a legally obtained Pokemon Red Version (Game Boy, USA/EU, SGB Enhanced) ROM: `PokemonRed.gb`, 1,048,576 bytes, SHA-256 `5ca7ba01642a3b27b0cc0b5349b52792795b62d3ed977e98a09390659af96b7b` (MD5 `3d45c1ee9abd5738df46d2bdda8b57dc`, SHA-1 `ea9bcae617fdf159b045185467ae58b2e4a48b9a`, CRC32 `9f7fdd53`). Place it at the path used by the task instance (`sequence1_house_exit/PokemonRed.gb` for house-exit, story-run and starter-sweep; `sequence3_battle/PokemonRed.gb` for rival-battle; `sequence4_pallet_town/PokemonRed.gb` for reach-viridian); copying it into all sequence directories also works. The PyBoy 2.6.1 `.gb.state` save states for the sequences used by each task are already bundled in that task's `environment/sim/roms/` (generated locally from the supplied legally obtained ROM and verified with upstream memory_reader.py). The adapter verifies ROM size/SHA-256 and save-state presence and fails closed. Public PWhiddy/PokemonRedExperiments states belong to a different setup and must not be substituted without verifying ROM/PyBoy compatibility, task alignment and license. The repository never ships or downloads the ROM.
 
 ## This repo client demo
 
@@ -55,7 +55,7 @@ Instance fields (frozen): `{"env_id": "PokeRL-StarterSweep", "family": "starter-
 
 ## Demo status
 
-Recorded with the repo adapter on the pinned PokeRL checkout (reddheeraj/PokemonRL@7a6710d) and PyBoy 2.6.1 in a local Linux container, using the frozen calibration controller: **1767 actions**, success=1, starter=Squirtle, story_complete=True, rival_battle_won=True, runs=3/3, starters_mask=7 (run took 7.62 s). The audit frames are the live native Pokemon Red game screen (72x80 grayscale, frame-stacked in the native wrapper), not synthetic.
+Recorded with the repo adapter on the pinned PokeRL checkout (reddheeraj/PokemonRL@7a6710d) and PyBoy 2.6.1 in a local Linux container, using the frozen calibration controller: **1767 actions**, success=1, starter=Squirtle, story_complete=True, rival_battle_won=True, runs=3/3, starters_mask=7 (run took 11.19 s). The audit frames are the live native Pokemon Red game screen (72x80 grayscale, frame-stacked in the native wrapper), not synthetic.
 
 First recorded frame: step 1, action `right`, map=38, pos=(4,6), party=0, in_battle=False.
 

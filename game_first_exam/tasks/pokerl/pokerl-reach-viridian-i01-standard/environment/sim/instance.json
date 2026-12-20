@@ -1,0 +1,37 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "pokerl",
+  "env_id": "PokeRL-ReachViridian",
+  "family": "reach-viridian",
+  "seed": 0,
+  "max_steps": null,
+  "native_max_steps": 1500,
+  "training_mode": null,
+  "rom_path": "/srv/pokerl/roms/sequence4_pallet_town/PokemonRed.gb",
+  "frame_stack": 4,
+  "runs": 1,
+  "per_run_steps": 1500,
+  "engine_versions": {
+    "gymnasium": "1.1.1",
+    "numpy": "1.26.4",
+    "Pillow": "11.1.0",
+    "pyboy": "2.6.1"
+  },
+  "engine_commit": "7a6710d2cc1214e6cd606a9fc984ce789de32d2e",
+  "initial_state_sha256": "7f46bc2bf32008bbb56f702f2b8825b180feb989fb84832bc965d1248bdee3b0",
+  "observation_profile": "image-v1",
+  "metric_spec": {
+    "primary": "completion_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "exam_objective_met"
+  }
+}
