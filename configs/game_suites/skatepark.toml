@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-skatepark-v3.0.0"
+files_images = ["connection-files", "game-files", "skatepark-files"]
+
+[[tasks]]
+name = "skatepark-kickoff-i01-standard"
+benchmark = "skatepark"
+family = "kickoff"
+
+[[tasks]]
+name = "skatepark-medley-i01-standard"
+benchmark = "skatepark"
+family = "medley"
+
+[[tasks]]
+name = "skatepark-rotation-i01-standard"
+benchmark = "skatepark"
+family = "rotation"
+
+[[tasks]]
+name = "skatepark-transfer-i01-standard"
+benchmark = "skatepark"
+family = "transfer"
+
+[[tasks]]
+name = "skatepark-coastline-i01-standard"
+benchmark = "skatepark"
+family = "coastline"
