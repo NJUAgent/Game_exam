@@ -1,0 +1,62 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "orbitstack-planet-i01-standard"
+source_task = "Celestial Lighthouse-planet"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitstack-crescent-i01-standard"
+source_task = "Celestial Lighthouse-crescent"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitstack-cathedral-i01-standard"
+source_task = "Celestial Lighthouse-cathedral"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitstack-spire-i01-standard"
+source_task = "Celestial Lighthouse-spire"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitstack-palm-i01-standard"
+source_task = "Celestial Lighthouse-palm"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitstack-compass-i01-standard"
+source_task = "Celestial Lighthouse-compass"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitstack-wings-i01-standard"
+source_task = "Celestial Lighthouse-wings"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitstack-cluster-i01-standard"
+source_task = "Celestial Lighthouse-cluster"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitstack-turbine-i01-standard"
+source_task = "Celestial Lighthouse-turbine"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitstack-beacon-i01-standard"
+source_task = "Celestial Lighthouse-beacon"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitstack-rotor-i01-standard"
+source_task = "Celestial Lighthouse-rotor"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitstack-lighthouse-i01-standard"
+source_task = "Celestial Lighthouse-lighthouse"
+protocol = "game-standard/2.2"

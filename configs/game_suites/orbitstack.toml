@@ -1,0 +1,65 @@
+schema_version = "game-suite/2.1"
+version = "2.0.0"
+tier = "development"
+name = "games-orbitstack-v2.0.0"
+files_images = ["connection-files", "game-files", "orbitstack-files"]
+
+[[tasks]]
+name = "orbitstack-planet-i01-standard"
+benchmark = "orbitstack"
+family = "planet"
+
+[[tasks]]
+name = "orbitstack-crescent-i01-standard"
+benchmark = "orbitstack"
+family = "crescent"
+
+[[tasks]]
+name = "orbitstack-cathedral-i01-standard"
+benchmark = "orbitstack"
+family = "cathedral"
+
+[[tasks]]
+name = "orbitstack-spire-i01-standard"
+benchmark = "orbitstack"
+family = "spire"
+
+[[tasks]]
+name = "orbitstack-palm-i01-standard"
+benchmark = "orbitstack"
+family = "palm"
+
+[[tasks]]
+name = "orbitstack-compass-i01-standard"
+benchmark = "orbitstack"
+family = "compass"
+
+[[tasks]]
+name = "orbitstack-wings-i01-standard"
+benchmark = "orbitstack"
+family = "wings"
+
+[[tasks]]
+name = "orbitstack-cluster-i01-standard"
+benchmark = "orbitstack"
+family = "cluster"
+
+[[tasks]]
+name = "orbitstack-turbine-i01-standard"
+benchmark = "orbitstack"
+family = "turbine"
+
+[[tasks]]
+name = "orbitstack-beacon-i01-standard"
+benchmark = "orbitstack"
+family = "beacon"
+
+[[tasks]]
+name = "orbitstack-rotor-i01-standard"
+benchmark = "orbitstack"
+family = "rotor"
+
+[[tasks]]
+name = "orbitstack-lighthouse-i01-standard"
+benchmark = "orbitstack"
+family = "lighthouse"
