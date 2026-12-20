@@ -5,9 +5,11 @@ collection and native job records. They do not add direct-LLM or RL runners.
 
 | Mode | Initial task | Environment access | Submission and grading |
 | --- | --- | --- | --- |
-| standard | Existing five benchmarks | Isolated synchronous service | Live episode |
+| standard | All benchmarks | Isolated synchronous service | Live episode |
 | privileged | MiniHack Room i01 | Native environment inside agent container; inspect and reset | `actions.json`; independent verifier replay |
 | realtime | Crafter survival i01 | Isolated service advancing every 0.2 s after first accepted plan | Live episode, including automatic noop ticks |
+
+[Collab-Overcooked](../game_first_exam/benchmarks/collab_overcooked/README.md) uses the standard mode with two separate Codex sessions. The two roles share one kitchen clock and a single sequence of joint actions.
 
 ## Native settings and mode differences
 

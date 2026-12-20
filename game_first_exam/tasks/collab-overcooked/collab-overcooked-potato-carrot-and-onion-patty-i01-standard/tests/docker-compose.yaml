@@ -1,0 +1,5 @@
+services:
+  main:
+    network_mode: none
+    environment:
+      MODEL: gpt-4o

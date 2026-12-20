@@ -1,0 +1,37 @@
+{
+  "benchmark": "collab_overcooked",
+  "env_id": "mashed_potato_and_pea_patty",
+  "family": "level_5",
+  "seed": 0,
+  "max_steps": 120,
+  "protocol": "game-standard/2.2",
+  "schema_version": "game-instance/2.2",
+  "adapter_version": "1.0.0",
+  "native": {
+    "benchmark": "collab_overcooked",
+    "protocol": "collab-overcooked/native",
+    "family": "level_5",
+    "seed": 0,
+    "order": "mashed_potato_and_pea_patty",
+    "source_commit": "d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4",
+    "layout": "new_env",
+    "horizon": 120,
+    "repeats": 1,
+    "policy": "codex-pair",
+    "delivery_step": 83
+  },
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "metric_spec": {
+    "primary": "exam_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "order_delivered_on_time"
+  },
+  "observation_profile": "native-role-dialogue",
+  "initial_state_sha256": "48c4a4cd9c4a11c66da0b3c0ccc8380385f8332566391d7c736afacb5529fa97"
+}

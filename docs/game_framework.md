@@ -6,6 +6,8 @@
 
 `harbor run --game-suite <suite> --standard -c <agent-config>` 经过 `scripts/efe.py` 的任务筛选与 `prepare_games.py` 的预检/文件准备，随后交给原生 Harbor 0.23.0 执行。Agent、模型、工具权限和配置合并均沿用 Harbor。普通 `-p`、`-c` 源参数在不指定游戏筛选时原样传递。
 
+[Collab-Overcooked](../game_first_exam/benchmarks/collab_overcooked/README.md) 通过 `run_pair.py` 为主厨和助手分别启动一个原生 Codex 会话。两个角色共享厨房和计时器，整卷由 `score_exam.py` 汇总两轮成绩。
+
 Harbor 保存 config、lock、result、agent 和 verifier 记录。`game_harbor:GameRecords` 是可选的原生 job plugin，仅增加实际镜像来源和派生游戏报告。它不代理模型请求、不篡改原始结果，不把不同模式混成一个分数。历史报告按保存的代码指纹重算，不能使用新算法默默覆盖旧成绩。
 
 ## 数据流和信任边界
@@ -30,7 +32,7 @@ instruction.md → Harbor 原生 coding agent → agent 写的程序
 
 - `game_first_exam/runtime/`：游戏公共协议、预算、错误类型、评分、录像和 reducer。
 - `game_first_exam/runtime/modes/`：独立的 privileged 和 realtime 执行方式。
-- `game_first_exam/benchmarks/`：五个原生环境的薄适配器、专属 schema、指标和依赖。
+- `game_first_exam/benchmarks/`：各原生环境的薄适配器、专属 schema、指标和依赖。
 - `game_first_exam/tasks/`：自包含冻结任务；运行不依赖宿主源码路径。
 - `shared/connection/`：从上游原样保留的就绪等待、地址选择和连接处理。
 - `images/connection-files/`、`images/monitor/`：共用连接镜像与资源监控。
