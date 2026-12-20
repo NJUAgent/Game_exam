@@ -1,0 +1,35 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-shattered-v1.0.0"
+files_images = ["connection-files", "game-files", "shattered-files"]
+
+[[tasks]]
+name = "shattered-drain-i01-standard"
+benchmark = "shattered"
+family = "drain"
+
+[[tasks]]
+name = "shattered-reservoir-i01-standard"
+benchmark = "shattered"
+family = "reservoir"
+
+[[tasks]]
+name = "shattered-stockade-i01-standard"
+benchmark = "shattered"
+family = "stockade"
+
+[[tasks]]
+name = "shattered-cells-i01-standard"
+benchmark = "shattered"
+family = "cells"
+
+[[tasks]]
+name = "shattered-ruins-i01-standard"
+benchmark = "shattered"
+family = "ruins"
+
+[[tasks]]
+name = "shattered-caverns-i01-standard"
+benchmark = "shattered"
+family = "caverns"
