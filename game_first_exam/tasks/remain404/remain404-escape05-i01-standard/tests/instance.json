@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "remain404",
+  "env_id": "remain404-escape05",
+  "family": "escape05",
+  "seed": 42,
+  "max_steps": 10,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "e80f791ac2cafe97e6c6ad054fb632b8c81650b24e6d0eba402bcdcc0717362e"
+}

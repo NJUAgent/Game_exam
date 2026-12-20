@@ -1,0 +1,55 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-remain404-v1.0.0"
+files_images = ["connection-files", "game-files", "remain404-files"]
+
+[[tasks]]
+name = "remain404-escape01-i01-standard"
+benchmark = "remain404"
+family = "escape01"
+
+[[tasks]]
+name = "remain404-escape02-i01-standard"
+benchmark = "remain404"
+family = "escape02"
+
+[[tasks]]
+name = "remain404-escape03-i01-standard"
+benchmark = "remain404"
+family = "escape03"
+
+[[tasks]]
+name = "remain404-escape04-i01-standard"
+benchmark = "remain404"
+family = "escape04"
+
+[[tasks]]
+name = "remain404-escape05-i01-standard"
+benchmark = "remain404"
+family = "escape05"
+
+[[tasks]]
+name = "remain404-escape09-i01-standard"
+benchmark = "remain404"
+family = "escape09"
+
+[[tasks]]
+name = "remain404-escape08-i01-standard"
+benchmark = "remain404"
+family = "escape08"
+
+[[tasks]]
+name = "remain404-escape11-i01-standard"
+benchmark = "remain404"
+family = "escape11"
+
+[[tasks]]
+name = "remain404-escape10-i01-standard"
+benchmark = "remain404"
+family = "escape10"
+
+[[tasks]]
+name = "remain404-escape06-i01-standard"
+benchmark = "remain404"
+family = "escape06"
