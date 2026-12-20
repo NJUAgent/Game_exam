@@ -15,7 +15,7 @@
 Coordinate several builders across uneven platforms.
 
 ## Difficulty
-The decision budget is 62.
+The decision budget is 8.
 
 ## Reference solution
 The oracle replays a route through the public client.

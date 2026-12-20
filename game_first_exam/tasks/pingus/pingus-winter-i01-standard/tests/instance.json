@@ -12,7 +12,7 @@
   "env_id": "pingus-winter",
   "family": "winter",
   "seed": 42,
-  "max_steps": 110,
+  "max_steps": 53,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "fraction_rescued",

@@ -15,7 +15,7 @@
 Schedule repeated jumps and slides for a long procession.
 
 ## Difficulty
-The decision budget is 110.
+The decision budget is 53.
 
 ## Reference solution
 The oracle replays a route through the public client.

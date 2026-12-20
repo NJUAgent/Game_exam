@@ -12,7 +12,7 @@
   "env_id": "pingus-slope",
   "family": "slope",
   "seed": 42,
-  "max_steps": 48,
+  "max_steps": 12,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "fraction_rescued",

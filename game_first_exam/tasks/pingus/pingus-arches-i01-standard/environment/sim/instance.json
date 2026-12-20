@@ -12,7 +12,7 @@
   "env_id": "pingus-arches",
   "family": "arches",
   "seed": 42,
-  "max_steps": 56,
+  "max_steps": 7,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "fraction_rescued",

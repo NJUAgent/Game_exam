@@ -15,7 +15,7 @@
 Save every penguin with a limited supply of turning and jumping skills.
 
 ## Difficulty
-The decision budget is 74.
+The decision budget is 8.
 
 ## Reference solution
 The oracle replays a route through the public client.

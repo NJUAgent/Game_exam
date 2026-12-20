@@ -15,7 +15,7 @@
 Route the procession through sloping ground.
 
 ## Difficulty
-The decision budget is 48.
+The decision budget is 12.
 
 ## Reference solution
 The oracle replays a route through the public client.

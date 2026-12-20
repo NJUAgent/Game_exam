@@ -12,7 +12,7 @@
   "env_id": "pingus-viaduct",
   "family": "viaduct",
   "seed": 42,
-  "max_steps": 62,
+  "max_steps": 8,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "fraction_rescued",

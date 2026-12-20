@@ -15,7 +15,7 @@
 Open a passage through successive terrain layers.
 
 ## Difficulty
-The decision budget is 56.
+The decision budget is 7.
 
 ## Reference solution
 The oracle replays a route through the public client.

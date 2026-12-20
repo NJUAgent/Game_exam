@@ -15,7 +15,7 @@
 Open a vertical passage to rescue the colony.
 
 ## Difficulty
-The decision budget is 45.
+The decision budget is 20.
 
 ## Reference solution
 The oracle replays a route through the public client.

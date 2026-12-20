@@ -15,7 +15,7 @@
 Equip enough individual climbers to reach the upper exit.
 
 ## Difficulty
-The decision budget is 54.
+The decision budget is 17.
 
 ## Reference solution
 The oracle replays a route through the public client.

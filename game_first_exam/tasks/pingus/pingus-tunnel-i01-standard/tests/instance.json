@@ -12,7 +12,7 @@
   "env_id": "pingus-tunnel",
   "family": "tunnel",
   "seed": 42,
-  "max_steps": 45,
+  "max_steps": 20,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "fraction_rescued",
