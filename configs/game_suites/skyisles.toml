@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-skyisles-v3.0.0"
+files_images = ["connection-files", "game-files", "skyisles-files"]
+
+[[tasks]]
+name = "skyisles-meadow-i01-standard"
+benchmark = "skyisles"
+family = "meadow"
+
+[[tasks]]
+name = "skyisles-sun-i01-standard"
+benchmark = "skyisles"
+family = "sun"
+
+[[tasks]]
+name = "skyisles-leaf-i01-standard"
+benchmark = "skyisles"
+family = "leaf"
+
+[[tasks]]
+name = "skyisles-harmony-i01-standard"
+benchmark = "skyisles"
+family = "harmony"
+
+[[tasks]]
+name = "skyisles-stars-i01-standard"
+benchmark = "skyisles"
+family = "stars"

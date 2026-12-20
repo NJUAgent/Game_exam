@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "skyisles-meadow-i01-standard"
+source_task = "Sky Isles-meadow"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "skyisles-sun-i01-standard"
+source_task = "Sky Isles-sun"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "skyisles-leaf-i01-standard"
+source_task = "Sky Isles-leaf"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "skyisles-harmony-i01-standard"
+source_task = "Sky Isles-harmony"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "skyisles-stars-i01-standard"
+source_task = "Sky Isles-stars"
+protocol = "game-standard/2.2"
