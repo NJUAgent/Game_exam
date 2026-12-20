@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "lunarlander",
+  "env_id": "lunarlander-calm",
+  "family": "calm",
+  "seed": 4,
+  "max_steps": 1000,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "landing_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "8db420b28ac62ed1a5496b093e68a4fd7ea28ba92e3337f613c40aeb6ad94a0d"
+}

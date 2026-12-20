@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "lunarlander",
+  "env_id": "lunarlander-breeze",
+  "family": "breeze",
+  "seed": 17,
+  "max_steps": 435,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "landing_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "37d5839d8859f4283d3b7024b319873cfbf76e265d7db0ac2ea54d4ee73b2404"
+}

@@ -1,0 +1,105 @@
+schema_version = "game-suite/2.1"
+version = "4.0.0"
+tier = "development"
+name = "games-lunarlander-v4.0.0"
+files_images = ["connection-files", "game-files", "lunarlander-files"]
+
+[[tasks]]
+name = "lunarlander-calm-i01-standard"
+benchmark = "lunarlander"
+family = "calm"
+
+[[tasks]]
+name = "lunarlander-glide-i01-standard"
+benchmark = "lunarlander"
+family = "glide"
+
+[[tasks]]
+name = "lunarlander-descent-i01-standard"
+benchmark = "lunarlander"
+family = "descent"
+
+[[tasks]]
+name = "lunarlander-drift-i01-standard"
+benchmark = "lunarlander"
+family = "drift"
+
+[[tasks]]
+name = "lunarlander-starboard-i01-standard"
+benchmark = "lunarlander"
+family = "starboard"
+
+[[tasks]]
+name = "lunarlander-port-i01-standard"
+benchmark = "lunarlander"
+family = "port"
+
+[[tasks]]
+name = "lunarlander-pitch-i01-standard"
+benchmark = "lunarlander"
+family = "pitch"
+
+[[tasks]]
+name = "lunarlander-dive-i01-standard"
+benchmark = "lunarlander"
+family = "dive"
+
+[[tasks]]
+name = "lunarlander-breeze-i01-standard"
+benchmark = "lunarlander"
+family = "breeze"
+
+[[tasks]]
+name = "lunarlander-gusts-i01-standard"
+benchmark = "lunarlander"
+family = "gusts"
+
+[[tasks]]
+name = "lunarlander-heavy-i01-standard"
+benchmark = "lunarlander"
+family = "heavy"
+
+[[tasks]]
+name = "lunarlander-turbulence-i01-standard"
+benchmark = "lunarlander"
+family = "turbulence"
+
+[[tasks]]
+name = "lunarlander-reserve-i01-standard"
+benchmark = "lunarlander"
+family = "reserve"
+
+[[tasks]]
+name = "lunarlander-centerline-i01-standard"
+benchmark = "lunarlander"
+family = "centerline"
+
+[[tasks]]
+name = "lunarlander-soft-i01-standard"
+benchmark = "lunarlander"
+family = "soft"
+
+[[tasks]]
+name = "lunarlander-precision-i01-standard"
+benchmark = "lunarlander"
+family = "precision"
+
+[[tasks]]
+name = "lunarlander-approach-i01-standard"
+benchmark = "lunarlander"
+family = "approach"
+
+[[tasks]]
+name = "lunarlander-crosswind-i01-standard"
+benchmark = "lunarlander"
+family = "crosswind"
+
+[[tasks]]
+name = "lunarlander-squall-i01-standard"
+benchmark = "lunarlander"
+family = "squall"
+
+[[tasks]]
+name = "lunarlander-finale-i01-standard"
+benchmark = "lunarlander"
+family = "finale"

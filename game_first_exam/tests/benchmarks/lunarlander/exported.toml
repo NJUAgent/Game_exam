@@ -1,0 +1,102 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "lunarlander-calm-i01-standard"
+source_task = "LunarLander-calm"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-glide-i01-standard"
+source_task = "LunarLander-glide"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-descent-i01-standard"
+source_task = "LunarLander-descent"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-drift-i01-standard"
+source_task = "LunarLander-drift"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-starboard-i01-standard"
+source_task = "LunarLander-starboard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-port-i01-standard"
+source_task = "LunarLander-port"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-pitch-i01-standard"
+source_task = "LunarLander-pitch"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-dive-i01-standard"
+source_task = "LunarLander-dive"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-breeze-i01-standard"
+source_task = "LunarLander-breeze"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-gusts-i01-standard"
+source_task = "LunarLander-gusts"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-heavy-i01-standard"
+source_task = "LunarLander-heavy"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-turbulence-i01-standard"
+source_task = "LunarLander-turbulence"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-reserve-i01-standard"
+source_task = "LunarLander-reserve"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-centerline-i01-standard"
+source_task = "LunarLander-centerline"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-soft-i01-standard"
+source_task = "LunarLander-soft"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-precision-i01-standard"
+source_task = "LunarLander-precision"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-approach-i01-standard"
+source_task = "LunarLander-approach"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-crosswind-i01-standard"
+source_task = "LunarLander-crosswind"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-squall-i01-standard"
+source_task = "LunarLander-squall"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lunarlander-finale-i01-standard"
+source_task = "LunarLander-finale"
+protocol = "game-standard/2.2"
