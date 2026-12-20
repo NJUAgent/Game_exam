@@ -1,6 +1,6 @@
 # SAPAI Gym
 
-Source: `https://github.com/alexdriedger/sapai-gym` at commit `SAPAI_GYM_COMMIT` plus `https://github.com/manny405/sapai` at commit `SAPAI_COMMIT` (Super Auto Pets simulator; unmodified).
+Source: `https://github.com/alexdriedger/sapai-gym` at commit `8d7e317e3bdced94ac95f169895a9b0f9bb18494` plus `https://github.com/manny405/sapai` at commit `e4c2496ded1f4f79cba1de9d10f2e7aaea11829a` (Super Auto Pets simulator; unmodified).
 
 ## Exam table (MiniHack format; one trial per instance)
 
