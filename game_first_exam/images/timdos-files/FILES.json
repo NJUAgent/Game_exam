@@ -1,0 +1,10 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:timdos-files-1.0.1@sha256:9d6fc4d65e9ae1500e6b5d933e7bc12fe0f8f36c19e390d6b18cbf58ef190471",
+  "source": "game_first_exam/benchmarks/timdos",
+  "files": {
+    "adapter.py": "b402dfa57298c0f778d0d0c7f46aad845e6eee1fae778cc297ef63ad73df1f03",
+    "instance_schema.py": "cbb0c9f979c8683c2f2fae942f5bebe2b19d7ecbb44e26d135dddcdaf0f9fca0",
+    "metric_rules.py": "da1bafe8fcbc29c50a835e62d5006b8972f04c6b1811c755eb019560bdaca2cb",
+    "requirements.txt": "29a5e3b586aaff2490029e3603fb2a7367fc87516fbdbacff477af83b9becf56"
+  }
+}

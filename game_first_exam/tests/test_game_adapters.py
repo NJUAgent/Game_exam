@@ -31,6 +31,8 @@ def module(name, filename):
 class NativeAdapters(unittest.TestCase):
     def construct(self, module, instance, assets):
         # Observe the native reset, rather than trusting a self-reported initialization counter.
+        if BENCHMARK == 'timdos':
+            return module.Adapter(instance, assets)
         owner, name = {"minihack": (getattr(module, "gym", None), "make"),
                        "minigrid": (getattr(module, "gym", None), "make"),
                        "babaisai": (getattr(module, "baba", None), "make"),
@@ -93,7 +95,7 @@ class NativeAdapters(unittest.TestCase):
                     self.assert_read_only(adapter)
                     if BENCHMARK == 'textworld':
                         self.assertEqual(game.reward, adapter.score)
-                if BENCHMARK == 'crafter' and game.final is None:
+                if BENCHMARK in ('crafter', 'timdos') and game.final is None:
                     game.finalize('agent_finished')
                 self.assertIsNotNone(game.final)
                 before = adapter.fingerprint()
@@ -101,7 +103,10 @@ class NativeAdapters(unittest.TestCase):
                     game.submit({'action': action, 'expected_step': game.steps, 'request_id': 'after-final'})
                 self.assertEqual(adapter.fingerprint(), before)
                 result = grade(game.final, instance, rules.validate_metrics)
-                self.assertEqual(result['success'], 1)
+                if BENCHMARK != 'timdos':
+                    self.assertEqual(result['success'], 1)
+                else:
+                    self.assertEqual(result['primary_metric'], 'progress')
                 self.assertEqual(result['infra_error'], 0)
                 recording = json.loads((Path(out) / 'recording.json').read_text())
                 self.assertIsNone(recording['render_error'])

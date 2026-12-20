@@ -1,0 +1,17 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "timdos-incredible-machine-i01-standard"
+source_task = "incredible-machine"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "timdos-incredible-machine-i02-standard"
+source_task = "incredible-machine"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "timdos-incredible-machine-i03-standard"
+source_task = "incredible-machine"
+protocol = "game-standard/2.2"

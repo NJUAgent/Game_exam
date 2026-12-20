@@ -1,0 +1,31 @@
+{
+  "game_id": "incredible-machine",
+  "benchmark": "timdos",
+  "env_id": "incredible-machine",
+  "family": "puzzle",
+  "seed": 0,
+  "max_steps": 400,
+  "checkpoints": 1,
+  "engine_versions": {
+    "playwright": "1.55.0",
+    "Pillow": "13.0.0",
+    "numpy": "2.5.5"
+  },
+  "observation_profile": "rgb-canvas-v1",
+  "metric_spec": {
+    "primary": "progress",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "won"
+  },
+  "initial_state_sha256": "08950964980749df79ea9b0337ee2b72f7c60abf45b357c4743a745a4a1c82b3",
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  }
+}
