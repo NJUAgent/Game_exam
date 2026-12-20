@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:vvvvvv-files-0.6.0@sha256:9bb4ffca5f671680ea475a9db35e5ccb8bf5406c75ba407f1f88b27a52ee6e5e",
+  "image": "ghcr.io/mll-lab-nu/efe:vvvvvv-files-0.6.1@sha256:b6337fb7008143d78d0fe8fb80e9025df370f15056bd0607bafc37e3c00e9f40",
   "source": "game_first_exam/benchmarks/vvvvvv",
   "files": {
     "adapter.py": "88f9eccd331780e29210cc8ede8536abbd3121456f0b0b9f60f0955705ea3c14",
@@ -7,7 +7,7 @@
     "input.inc": "cc4704b57fde3e88408390cad5af1c1c2160800e58df0164d19d1cf3dac01673",
     "instance_schema.py": "576ce1a18f94a026ad468ac86b5f665604592529b9c842407b4bc1839ad27e14",
     "instrument.py": "0c172d8be2952ec1cc9cfe9afcda2e2b36cd48f2a65d668d27259abb732fbc2d",
-    "metric_rules.py": "4378c0f91635b0557b917cca835b498c33f9967374738f8b2bd7a1ae49fd94d8",
+    "metric_rules.py": "5bbfdfd7bfb9eecc2e85905cc41ea24d483af2a865754a99d785b59ed250e83f",
     "native_game.py": "be250ed56429bfd0ba5a9ccebb6e310379d62a501e73265666b4a39f75b4a2fe",
     "needle.vvvvvv": "35d8a488c0bcf525d93d1c2ed12a213458bcbaee6a468a48be23f85e0c16b435",
     "pendulum.vvvvvv": "072b713f4c754b376bbcac34eb01b4944b65a006e47edec4cd441f111e51a27c",
