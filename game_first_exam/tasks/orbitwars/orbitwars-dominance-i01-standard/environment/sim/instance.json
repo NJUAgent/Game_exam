@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "orbitwars",
+  "env_id": "orbitwars-dominance",
+  "family": "dominance",
+  "seed": 21,
+  "max_steps": 150,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "93078f3d4b1b065dbc909d5a680f2c24e9da1ada10e3dc3f6606875044afd85e"
+}

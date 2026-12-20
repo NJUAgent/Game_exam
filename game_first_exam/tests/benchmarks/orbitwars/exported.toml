@@ -1,0 +1,82 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "orbitwars-duel-i01-standard"
+source_task = "Orbit Wars-duel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-arena-i01-standard"
+source_task = "Orbit Wars-arena"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-rush-i01-standard"
+source_task = "Orbit Wars-rush"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-orbit-i01-standard"
+source_task = "Orbit Wars-orbit"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-dominance-i01-standard"
+source_task = "Orbit Wars-dominance"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-relay-i01-standard"
+source_task = "Orbit Wars-relay"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-sectors-i01-standard"
+source_task = "Orbit Wars-sectors"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-supply-i01-standard"
+source_task = "Orbit Wars-supply"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-hegemony-i01-standard"
+source_task = "Orbit Wars-hegemony"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-frontier-i01-standard"
+source_task = "Orbit Wars-frontier"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-economy-i01-standard"
+source_task = "Orbit Wars-economy"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-duress-i01-standard"
+source_task = "Orbit Wars-duress"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-scramble-i01-standard"
+source_task = "Orbit Wars-scramble"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-encircled-i01-standard"
+source_task = "Orbit Wars-encircled"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-outnumbered-i01-standard"
+source_task = "Orbit Wars-outnumbered"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "orbitwars-gauntlet-i01-standard"
+source_task = "Orbit Wars-gauntlet"
+protocol = "game-standard/2.2"

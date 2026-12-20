@@ -1,0 +1,85 @@
+schema_version = "game-suite/2.1"
+version = "5.0.0"
+tier = "development"
+name = "games-orbitwars-v5.0.0"
+files_images = ["connection-files", "game-files", "orbitwars-files"]
+
+[[tasks]]
+name = "orbitwars-duel-i01-standard"
+benchmark = "orbitwars"
+family = "duel"
+
+[[tasks]]
+name = "orbitwars-arena-i01-standard"
+benchmark = "orbitwars"
+family = "arena"
+
+[[tasks]]
+name = "orbitwars-rush-i01-standard"
+benchmark = "orbitwars"
+family = "rush"
+
+[[tasks]]
+name = "orbitwars-orbit-i01-standard"
+benchmark = "orbitwars"
+family = "orbit"
+
+[[tasks]]
+name = "orbitwars-dominance-i01-standard"
+benchmark = "orbitwars"
+family = "dominance"
+
+[[tasks]]
+name = "orbitwars-relay-i01-standard"
+benchmark = "orbitwars"
+family = "relay"
+
+[[tasks]]
+name = "orbitwars-sectors-i01-standard"
+benchmark = "orbitwars"
+family = "sectors"
+
+[[tasks]]
+name = "orbitwars-supply-i01-standard"
+benchmark = "orbitwars"
+family = "supply"
+
+[[tasks]]
+name = "orbitwars-hegemony-i01-standard"
+benchmark = "orbitwars"
+family = "hegemony"
+
+[[tasks]]
+name = "orbitwars-frontier-i01-standard"
+benchmark = "orbitwars"
+family = "frontier"
+
+[[tasks]]
+name = "orbitwars-economy-i01-standard"
+benchmark = "orbitwars"
+family = "economy"
+
+[[tasks]]
+name = "orbitwars-duress-i01-standard"
+benchmark = "orbitwars"
+family = "duress"
+
+[[tasks]]
+name = "orbitwars-scramble-i01-standard"
+benchmark = "orbitwars"
+family = "scramble"
+
+[[tasks]]
+name = "orbitwars-encircled-i01-standard"
+benchmark = "orbitwars"
+family = "encircled"
+
+[[tasks]]
+name = "orbitwars-outnumbered-i01-standard"
+benchmark = "orbitwars"
+family = "outnumbered"
+
+[[tasks]]
+name = "orbitwars-gauntlet-i01-standard"
+benchmark = "orbitwars"
+family = "gauntlet"

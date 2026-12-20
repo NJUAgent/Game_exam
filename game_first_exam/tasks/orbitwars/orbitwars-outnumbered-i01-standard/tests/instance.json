@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "orbitwars",
+  "env_id": "orbitwars-outnumbered",
+  "family": "outnumbered",
+  "seed": 1013,
+  "max_steps": 360,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "05e6c9704605574cc432332ccae2429957798e4a4ee24471642b5bb9d7203e01"
+}

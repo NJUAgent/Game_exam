@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "orbitwars",
+  "env_id": "orbitwars-encircled",
+  "family": "encircled",
+  "seed": 961,
+  "max_steps": 255,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "5d237d9c20a3f5af236517b5163de7ea9bcfd8911c5857f0d66a0916f95d276f"
+}
