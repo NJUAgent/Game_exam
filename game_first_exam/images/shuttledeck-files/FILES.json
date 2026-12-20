@@ -1,11 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:shuttledeck-files-0.1.1@sha256:72a2b798c1470a805fc7285e97e468cd8f5fabed9177db3cbaaf54e88464dedf",
+  "image": "ghcr.io/mll-lab-nu/efe:shuttledeck-files-0.1.2@sha256:b39a3816165303b1c52f2ab4d914d28d0ec65f7015a69d6c8ff7c52147941fdf",
   "source": "game_first_exam/benchmarks/shuttledeck",
   "files": {
     "adapter.py": "57d73980eefaaa72500c6f0b437068914ae26324e297e4216e027c73e3bf3f90",
     "flight.cjs": "baa6cb66067e89656791032e6bb1e83238772a7e1385c8923c64df3f04a9029e",
     "instance_schema.py": "84165cb83bfe4f8480c45866b918a71198d121a51145ab91ae94d26ce1f50744",
-    "metric_rules.py": "04a2132ec190b36e6024821ee386f81c8b31849636710e8d04871640f09f2ba4",
+    "metric_rules.py": "085b1201da51f00a77570baba3f3ba6b994befd786abd7f33c7845f6844bb99d",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "runtime_files.py": "f96faa6784c645468149a01ea207401125f97ce557f8fc4185232522248268c0",
     "spectator.py": "395161655b8fcce17b55b06bf31c90e00b3532d169b84ef19b197d4612374949"
