@@ -25,7 +25,7 @@ Earn 20% for the fraction of target waves cleared with at least one active Light
 
 This excludes passive timer bonuses because the clock can advance without meaningful play. For example, in the two-wave exam a first wave earning 165 active Light gives 0.10 for the clear and 0.24 for Light. The combined score remains 0.34 after shopping. Full credit requires the target earnings and productive clears of all target waves.
 
-The verifier checks a sealed ledger of play decisions and shop inputs. It reconciles the native clocks, flare duration, purchases, band order, award ranges, bonus amounts and final balances. The ledger contains [flare ticks, blooms, blights, gross Light gained] on play turns and a shop key or idle marker between waves. It does not reconstruct the beam geometry.
+The verifier checks the recorded moves and purchases. It reconciles the native clocks, flare duration, purchases, band order, award ranges, bonus amounts and final balances. The log records [flare ticks, blooms, blights, gross Light gained] on play turns and a shop key or idle marker between waves. It does not reconstruct the beam geometry.
 
 ## Observations and recording
 
