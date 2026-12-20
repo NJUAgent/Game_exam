@@ -1,0 +1,17 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "qwop-start-i01-standard"
+source_task = "QWOP-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "qwop-precision-stop-i01-standard"
+source_task = "QWOP-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "qwop-stop-and-go-i01-standard"
+source_task = "QWOP-v1"
+protocol = "game-standard/2.2"

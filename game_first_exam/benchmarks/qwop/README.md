@@ -1,0 +1,55 @@
+# QWOP Exam v3.0.0
+
+[标准试卷](../../../configs/game_suites/qwop-exam.toml)用 QWOP Gym 1.0.1 的 `QWOP-v1` 环境评测三项跑步控制能力。每题 3 次独立作答，共 9 局。难度由任务目标与动作预算决定。种子用于复现，不能代表不同难度。
+
+| 难度 | 任务族 | 种子 | 最多动作 | 满分要求 | 权重 |
+|---|---|---:|---:|---|---:|
+| Easy | start | 1 | 300 | 跑到 5 米 | 20% |
+| Medium | precision-stop | 2 | 1,200 | 在 8–10 米内连续稳定 40 步，距离极差不超过 0.5 米 | 40% |
+| Hard | stop-and-go | 3 | 3,600 | 同一次进区后保持至少 100 步并完成 40 步稳定控制，再跑到 30 米 | 40% |
+
+## 交互与计分
+
+每局作答时限为 900 秒，包含模型思考、启动和工具执行时间。只允许一个连续回合，不能重置。通过 `GameClient` 提交字符串 `"0"` 至 `"15"`，按键映射见 `spec()["keys"]`。每次动作持续 6 个模拟帧，约 0.02 游戏秒。观测含 60 个归一化身体状态数值、原生时间、距离、累计奖励和冲线标记。录像每两步取一帧，另保留初始帧与最后一帧，以 25 fps 写入 `artifacts/data/replay.mp4`。
+
+计分采用每次有效动作结束时的原生距离（米）。不计初始画面和摔倒的那一步。冲线步有效。阶段分按区间线性换算，低于下限为 0，高于上限按满分计。三档统一从 1 米起计，排除松键时的自然前移。保留已经取得的进度，提前结束或超时按实际完成的动作结算。达到任务满分后可主动结束，模拟器仍遵守原生终止信号和公共步数上限。
+
+- **Easy** 按全局最远距离从 1 到 5 米换算为 0–100 分。
+- **Medium** 最远距离从 1 到 8 米占 30 分。在闭区间 [8, 10] 米内，取最长的连续稳定段，每步 1.75 分，最多 40 步、70 分。稳定段内所有距离的最大值减最小值须不超过 0.5 米。
+- **Hard** 最远距离从 1 到 8 米占 20 分。每次连续停留期间，最长稳定段每步 0.5 分（最多 40 步），区内连续停留每步 0.2 分（最多 100 步）。两项可同时计分，取单次停留合计最高的分数，同分保留最早的记录。首次在同一次停留中同时完成两项后，从下一步开始，最远距离从 10 到 30 米占最后 40 分。
+
+每次动作结束时检查距离，离开区间后重新计数。稳定段可以出现在一次停留中的任意位置。松开全部按键也推进一步，等待和读取观测都不推进步数。
+
+单局主指标为 `exam_score`。模拟器在终局记录逐步距离和阶段分，隔离验证器复算成绩。保留原生 `distance`、`native_return`、`time` 和 `is_success`。原生 `success` 仍标记冲线，跑到考试目标即可取得任务满分。初始状态指纹排除浏览器启动造成的时钟偏移。浏览器时钟和累计奖励可能轻微波动，均不参与考试换算。
+
+## 本地准备
+
+按[仓库说明](../../../README.md)安装 Harbor 0.23.0。无需模型或 Docker 即可列出三题。
+
+```bash
+harbor run --game-suite qwop-exam --standard --list
+```
+
+在仓库外准备专用目录，放入 [QWOP Gym 1.0.1](https://pypi.org/project/qwop-gym/1.0.1/) 的 `qwop_gym-1.0.1-py3-none-any.whl` 和[原作者发布的 QWOP.min.js](https://www.foddy.net/QWOP.min.js)。游戏文件及生成资产由使用者在本地准备。将环境变量 `qwop_upstream` 指向该目录，在仓库根目录构建 Linux amd64 镜像。
+
+```bash
+docker build --platform linux/amd64 --build-context "qwop_upstream=$qwop_upstream" \
+  -t game-exam-qwop:1.0.1-runtime game_first_exam/benchmarks/qwop
+```
+
+[Dockerfile](Dockerfile)核对两个输入文件的 SHA-256，再用 Gym 的补丁工具准备引擎。模拟器在独立容器内以普通用户运行，通过本机回环连接无头 Chromium。浏览器内部沙箱关闭，隔离依赖外层容器。
+
+## 正式运行
+
+按[配置说明](../../../configs/harbor/README.md)设置模型凭据。下面的示例会产生模型调用费用。每轮使用独立作业名，三轮的模型和设置保持一致。
+
+```bash
+for n in 1 2 3
+do
+  harbor run --game-suite qwop-exam --standard -c configs/harbor/codex-deepseek.json \
+    --plugin game_harbor:GameRecords --job-name "qwop-v3-r$n" || exit 1
+done
+python game_first_exam/benchmarks/qwop/score_exam.py jobs/qwop-v3-r1 jobs/qwop-v3-r2 jobs/qwop-v3-r3
+```
+
+[评分脚本](score_exam.py)检查任务摘要、模型、作业锁、封存记录和验证器输出。各题先取三次作答的均值，整卷按表中权重加权，仅在输出时舍入。缺题或缺少有效成绩时不出正式总分。保留原始作业目录以便复核。

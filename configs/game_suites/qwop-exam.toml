@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "evaluation"
+name = "games-qwop-exam-v3.0.0"
+files_images = ["connection-files", "game-files", "live-replay-files", "qwop-files"]
+
+[[tasks]]
+name = "qwop-start-i01-standard"
+benchmark = "qwop"
+family = "start"
+
+[[tasks]]
+name = "qwop-precision-stop-i01-standard"
+benchmark = "qwop"
+family = "precision-stop"
+
+[[tasks]]
+name = "qwop-stop-and-go-i01-standard"
+benchmark = "qwop"
+family = "stop-and-go"
