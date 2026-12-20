@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "hillclimb",
+  "env_id": "hillclimb-endurance",
+  "family": "endurance",
+  "seed": 21,
+  "max_steps": 350,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "checkpoints",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "2bfc85d903abd887833137b9e93f4ebf2d7a694a61497ba943b73212565dbd4d"
+}
