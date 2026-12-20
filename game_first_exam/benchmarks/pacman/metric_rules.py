@@ -1,4 +1,4 @@
-"""Recompute the ten score bands independently of the live simulator."""
+"""Award one tenth of the score per 200 points, up to 2,000 points."""
 
 
 def validate_metrics(final, instance):
@@ -10,8 +10,8 @@ def validate_metrics(final, instance):
         raise ValueError("Invalid native death count")
     if type(success) is not int or success != int(score >= 2000):
         raise ValueError("Score and goal disagree")
-    fraction = min(10, score // 200) / 10
-    if type(metrics["score_fraction"]) is not float or metrics["score_fraction"] != fraction:
+    score_fraction = min(10, score // 200) / 10
+    if type(metrics["score_fraction"]) is not float or metrics["score_fraction"] != score_fraction:
         raise ValueError("Native score and score band disagree")
     if final["terminated"] != bool(success or deaths):
         raise ValueError("Terminal flag disagrees with native result")
