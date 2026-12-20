@@ -1,0 +1,75 @@
+schema_version = "game-suite/2.1"
+version = "2.0.0"
+tier = "development"
+name = "games-swingcat-v2.0.0"
+files_images = ["connection-files", "game-files", "swingcat-files"]
+
+[[tasks]]
+name = "swingcat-pocket-i01-standard"
+benchmark = "swingcat"
+family = "pocket"
+
+[[tasks]]
+name = "swingcat-stairs-i01-standard"
+benchmark = "swingcat"
+family = "stairs"
+
+[[tasks]]
+name = "swingcat-finish-i01-standard"
+benchmark = "swingcat"
+family = "finish"
+
+[[tasks]]
+name = "swingcat-crossing-i01-standard"
+benchmark = "swingcat"
+family = "crossing"
+
+[[tasks]]
+name = "swingcat-clover-i01-standard"
+benchmark = "swingcat"
+family = "clover"
+
+[[tasks]]
+name = "swingcat-descent-i01-standard"
+benchmark = "swingcat"
+family = "descent"
+
+[[tasks]]
+name = "swingcat-hanging-i01-standard"
+benchmark = "swingcat"
+family = "hanging"
+
+[[tasks]]
+name = "swingcat-terrace-i01-standard"
+benchmark = "swingcat"
+family = "terrace"
+
+[[tasks]]
+name = "swingcat-cavern-i01-standard"
+benchmark = "swingcat"
+family = "cavern"
+
+[[tasks]]
+name = "swingcat-orchard-i01-standard"
+benchmark = "swingcat"
+family = "orchard"
+
+[[tasks]]
+name = "swingcat-summit-i01-standard"
+benchmark = "swingcat"
+family = "summit"
+
+[[tasks]]
+name = "swingcat-expedition-i01-standard"
+benchmark = "swingcat"
+family = "expedition"
+
+[[tasks]]
+name = "swingcat-ravine-i01-standard"
+benchmark = "swingcat"
+family = "ravine"
+
+[[tasks]]
+name = "swingcat-ridge-i01-standard"
+benchmark = "swingcat"
+family = "ridge"

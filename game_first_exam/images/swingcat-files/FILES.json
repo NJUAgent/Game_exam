@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:swingcat-files-0.1.1@sha256:56ca6c1a25f630022e5613ee90f31833c1dce42fcc2cb77e0e61f7e5aaeda56a",
+  "source": "game_first_exam/benchmarks/swingcat",
+  "files": {
+    "adapter.py": "89a59f1e55dc9cc1e7fc814690843c66a64e595ac71193f8f5a3907417b3b13e",
+    "instance_schema.py": "52f7075ace870017b5e5e2983e0ba83e4aaecbe4d00563d2994be56a83a54323",
+    "metric_rules.py": "b52423e4c8056868bc78d1a8653d5f95321a02cc250c160288f48fab088e1295",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "18107fe6097a27b82b6f347427b3099660a55d0fcbb8a20cbf322f75c1e75768",
+    "spectator.py": "bd8d6a5ecd2ece6cf68e9cce23268ae146bce035cd98680296372c793fe96e6f",
+    "swing.cjs": "06f87a0c01d018f4b6adf4564186ebfb4473a367bc40ec4a16810047ee997aff"
+  }
+}

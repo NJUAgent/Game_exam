@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "swingcat",
+  "env_id": "swingcat-cavern",
+  "family": "cavern",
+  "seed": 42,
+  "max_steps": 21,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "9fe607cfc9cdb941c6d63b6faa7d2e43842d22c1f4e91f19b75e5e45f2e4ef5c"
+}
