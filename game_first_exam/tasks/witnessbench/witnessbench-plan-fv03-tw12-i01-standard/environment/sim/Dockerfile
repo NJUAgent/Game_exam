@@ -6,7 +6,7 @@ RUN if [ -n "$APT_MIRROR" ]; then sed -i "s|deb.debian.org|$APT_MIRROR|g" /etc/a
     && apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=ghcr.io/mll-lab-nu/efe:witnessbench-files-0.4.0@sha256:1f98bd813e6e5476b37ca1aff4440447fb925d33c19162dd06702c1ce4737380 /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:witnessbench-files-0.4.1@sha256:43b1ac00b944892d207159686b8e90a81d0afbbc4b2b037f0b9c8bd6908a9c36 /requirements.txt /srv/requirements.txt
 ARG PIP_INDEX_URL="https://pypi.tuna.tsinghua.edu.cn/simple"
 RUN pip install --no-cache-dir --no-deps -r /srv/requirements.txt ${PIP_INDEX_URL:+-i ${PIP_INDEX_URL}}
 
@@ -21,9 +21,9 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:witnessbench-files-0.4.0@sha256:1f98bd813e6e5476b37ca1aff4440447fb925d33c19162dd06702c1ce4737380 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:witnessbench-files-0.4.0@sha256:1f98bd813e6e5476b37ca1aff4440447fb925d33c19162dd06702c1ce4737380 /instance_schema.py /srv/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:witnessbench-files-0.4.0@sha256:1f98bd813e6e5476b37ca1aff4440447fb925d33c19162dd06702c1ce4737380 /boards.json /srv/boards.json
+COPY --from=ghcr.io/mll-lab-nu/efe:witnessbench-files-0.4.1@sha256:43b1ac00b944892d207159686b8e90a81d0afbbc4b2b037f0b9c8bd6908a9c36 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:witnessbench-files-0.4.1@sha256:43b1ac00b944892d207159686b8e90a81d0afbbc4b2b037f0b9c8bd6908a9c36 /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:witnessbench-files-0.4.1@sha256:43b1ac00b944892d207159686b8e90a81d0afbbc4b2b037f0b9c8bd6908a9c36 /boards.json /srv/boards.json
 COPY instance.json /srv/instance.json
 WORKDIR /srv
 CMD ["python3", "/srv/server.py"]

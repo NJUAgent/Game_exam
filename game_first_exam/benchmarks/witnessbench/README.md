@@ -21,7 +21,7 @@ The historical 14-task selection is available separately with `--game-suite witn
 
 ## Original validation tasks
 
-The eight original rule-discovery tasks use line puzzles from [fleet-ai/witnessbench](https://github.com/fleet-ai/witnessbench) (arXiv 2609.32208) behind the Game Exam adapter contract.
+The eight original rule-discovery tasks use line puzzles from [fleet-ai/witnessbench](https://github.com/fleet-ai/witnessbench) (arXiv 2609.32208) through the Game Exam client.
 
 - **Engine**: `arcengine` 0.9.3 with the WitnessBench game modules; every episode is one game of five levels, played in order.
 - **Action**: six enum actions — `ACTION1`-`ACTION4` move the path tip, `ACTION5` checks the level rule, `RESET` restarts the current level (completed levels are kept; the engine's own protocol admits RESET).
