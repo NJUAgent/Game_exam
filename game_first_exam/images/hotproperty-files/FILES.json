@@ -1,10 +1,10 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:hotproperty-files-0.2.0@sha256:cd84c043feb204d34c2fe72149d37cb71b9fee61f507385dd9ac7c8b6fd4a92d",
+  "image": "ghcr.io/mll-lab-nu/efe:hotproperty-files-0.2.1@sha256:6b8e433d252026d50b34f3ef03693e67a8464f5266adac7031518b8a6d5fa2d8",
   "source": "game_first_exam/benchmarks/hotproperty",
   "files": {
     "adapter.py": "f847498276351f1df9e55e6bff0d67cd910e88779aa2b2dae6194b56bdcb98d3",
     "instance_schema.py": "dfc266097e6146abd41074ff9fdb4f80afd9dbc11324c94e147edc7a1a3bca68",
-    "metric_rules.py": "aac9bd1b631a76764f882ad1355ea4323a72c151ae9e4775e9ccb6b628cf659f",
+    "metric_rules.py": "e42cc2790084cff490b619cef4e1f844bebb599bbc12f1e6135ad03b2e00033a",
     "pilot.mjs": "b0e175802f74f9b7e3f9ceb4ef9010e5ae63f7b2075471f6d234c04420c69872",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "runtime_files.py": "b61f9e7b1818c0ede23285cbed89de35cd561a9dbb979d2ae06851e117352f16",

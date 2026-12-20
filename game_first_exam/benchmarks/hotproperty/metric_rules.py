@@ -1,4 +1,4 @@
-"""Reconcile native window awards, river intake, supply swaps and mission goals."""
+"""Check water pickups, equipment changes and fire damage against the rescue goal."""
 
 from math import isclose, isfinite
 
@@ -38,47 +38,82 @@ def check_awards(m, steps):
 
 
 def validate_metrics(final, instance):
-    m = final["metrics"]
+    metrics = final["metrics"]
     family = instance["family"]
-    for key in ("ticks", "level", "capacity", "upgraded_at", "extinguished", "saved",
-                "burnt", "lost", "total", "active", "at_risk", "win"):
-        if type(m[key]) is not int or m[key] < 0:
+    for key in (
+        "ticks",
+        "level",
+        "capacity",
+        "upgraded_at",
+        "extinguished",
+        "saved",
+        "burnt",
+        "lost",
+        "total",
+        "active",
+        "at_risk",
+        "win",
+    ):
+        if type(metrics[key]) is not int or metrics[key] < 0:
             raise ValueError("Invalid native counter")
     for key in ("river_litres", "water", "supply_gain", "poured", "height_y", "hp"):
-        if type(m[key]) not in (int, float) or not isfinite(m[key]) or m[key] < 0:
+        if type(metrics[key]) not in (int, float) or not isfinite(metrics[key]) or metrics[key] < 0:
             raise ValueError("Invalid native gauge")
     steps = final["steps"]
-    ticks = m["ticks"]
-    end = m["end"]
-    if (m["family"] != family or end not in (None, "lost", "heli")
-            or not 0 <= steps * 30 - ticks <= (29 if end else 0)
-            or m["level"] != 1 + ticks // 1800):
+    ticks = metrics["ticks"]
+    end = metrics["end"]
+    if (
+        metrics["family"] != family
+        or end not in (None, "lost", "heli")
+        or not 0 <= steps * 30 - ticks <= (29 if end else 0)
+        or metrics["level"] != 1 + ticks // 1800
+    ):
         raise ValueError("Unexpected mission, level or clock")
-    if (m["total"] != TOTAL or m["burnt"] + m["active"] > WINDOWS or m["lost"] > TOTAL
-            or (m["lost"] * 2 >= TOTAL) != (end == "lost") or m["hp"] > 100
-            or (end == "heli" and m["hp"] != 0) or not 60 <= m["height_y"] <= 462):
+    if (
+        metrics["total"] != TOTAL
+        or metrics["burnt"] + metrics["active"] > WINDOWS
+        or metrics["lost"] > TOTAL
+        or (metrics["lost"] * 2 >= TOTAL) != (end == "lost")
+        or metrics["hp"] > 100
+        or (end == "heli" and metrics["hp"] != 0)
+        or not 60 <= metrics["height_y"] <= 462
+    ):
         raise ValueError("Invalid damage evidence")
-    if (m["at_risk"] % 10 or not 2400 * m["active"] <= m["at_risk"] <= 5000 * m["active"]
-            or m["at_risk"] + m["lost"] > TOTAL):
+    if (
+        metrics["at_risk"] % 10
+        or not 2400 * metrics["active"] <= metrics["at_risk"] <= 5000 * metrics["active"]
+        or metrics["at_risk"] + metrics["lost"] > TOTAL
+    ):
         raise ValueError("Inconsistent value of active fires")
-    check_awards(m, steps)
+    check_awards(metrics, steps)
 
     # The second delivery is beyond every mission's action budget.
-    when = m["upgraded_at"]
+    when = metrics["upgraded_at"]
     if when:
-        if (not 2198 <= when <= min(ticks, 3309) or m["capacity"] != 240
-                or not 40 <= m["supply_gain"] <= 240):
+        if (
+            not 2198 <= when <= min(ticks, 3309)
+            or metrics["capacity"] != 240
+            or not 40 <= metrics["supply_gain"] <= 240
+        ):
             raise ValueError("Invalid delivery")
-    elif m["capacity"] != 200 or m["supply_gain"]:
+    elif metrics["capacity"] != 200 or metrics["supply_gain"]:
         raise ValueError("Unexpected supply water")
-    balance = 200 + m["river_litres"] + m["supply_gain"] - m["poured"]
-    if (m["water"] > m["capacity"] or abs(balance - m["water"]) > .002
-            or m["poured"] / 1.3 + m["river_litres"] / 3 > ticks + .002):
+    balance = 200 + metrics["river_litres"] + metrics["supply_gain"] - metrics["poured"]
+    if (
+        metrics["water"] > metrics["capacity"]
+        or abs(balance - metrics["water"]) > 0.002
+        or metrics["poured"] / 1.3 + metrics["river_litres"] / 3 > ticks + 0.002
+    ):
         raise ValueError("Inconsistent bucket accounting")
-    value = rescue_score(m)
+    value = rescue_score(metrics)
     won = value == 1
-    if (type(m["rescue_score"]) not in (int, float) or m["rescue_score"] != value
-            or m["win"] != int(won) or final["success"] != won
-            or not isclose(final["return"], value, rel_tol=0, abs_tol=1e-10)
-            or final["terminated"] != (won or end is not None) or final["truncated"]):
+    if (
+        type(metrics["rescue_score"]) not in (int, float)
+        or metrics["rescue_score"] != value
+        or metrics["win"] != int(won)
+        or final["success"] != won
+        or not isclose(final["return"], value, rel_tol=0, abs_tol=1e-10)
+        or final["terminated"] != (won or end is not None)
+        or final["truncated"]
+    ):
         raise ValueError("Inconsistent Hot Property result")
