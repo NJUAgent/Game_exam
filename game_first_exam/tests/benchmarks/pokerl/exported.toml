@@ -20,3 +20,8 @@ protocol = "game-standard/2.2"
 name = "pokerl-starter-sweep-i04-standard"
 source_task = "PokeRL-StarterSweep"
 protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "pokerl-reach-viridian-i01-standard"
+source_task = "PokeRL-ReachViridian"
+protocol = "game-standard/2.2"
