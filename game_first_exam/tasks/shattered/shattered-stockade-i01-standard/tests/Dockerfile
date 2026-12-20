@@ -4,10 +4,10 @@ COPY test.sh instance.json /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /grade.py /tests/grade.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /reducers.py /tests/reducers.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /config_schema.py /tests/config_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:shattered-files-0.2.0@sha256:bd14864a882e80747c22cb71e7fcf4bb78e5c8947435fd9316e567d0c10cb034 /instance_schema.py /tests/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:shattered-files-0.2.0@sha256:bd14864a882e80747c22cb71e7fcf4bb78e5c8947435fd9316e567d0c10cb034 /metric_rules.py /tests/metric_rules.py
+COPY --from=ghcr.io/mll-lab-nu/efe:shattered-files-0.2.1@sha256:9e5a455b2ee07d04f09dd76ddb533b472bc0b57766283219f3d23452d931d47d /instance_schema.py /tests/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:shattered-files-0.2.1@sha256:9e5a455b2ee07d04f09dd76ddb533b472bc0b57766283219f3d23452d931d47d /metric_rules.py /tests/metric_rules.py
 RUN chmod +x /tests/test.sh
-COPY --from=ghcr.io/mll-lab-nu/efe:shattered-files-0.2.0@sha256:bd14864a882e80747c22cb71e7fcf4bb78e5c8947435fd9316e567d0c10cb034 /maps.py /tests/maps.py
+COPY --from=ghcr.io/mll-lab-nu/efe:shattered-files-0.2.1@sha256:9e5a455b2ee07d04f09dd76ddb533b472bc0b57766283219f3d23452d931d47d /maps.py /tests/maps.py
 # resources (PROTOCOL §6) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py
 COPY rcb_limits.json /tests/rcb_limits.json
