@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "connectfour-match-i01-standard"
+source_task = "PettingZoo-classic-connect_four_v3"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "connectfour-search-four-i01-standard"
+source_task = "GameExam-connectfour-search-four"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "connectfour-search-seven-i01-standard"
+source_task = "GameExam-connectfour-search-seven"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "connectfour-search-nine-i01-standard"
+source_task = "GameExam-connectfour-search-nine"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "connectfour-search-ten-i01-standard"
+source_task = "GameExam-connectfour-search-ten"
+protocol = "game-standard/2.2"
