@@ -6,7 +6,7 @@ RUN if [ -n "$APT_MIRROR" ]; then sed -i "s|deb.debian.org|$APT_MIRROR|g" /etc/a
     && apt-get update && apt-get install -y --no-install-recommends curl git ca-certificates libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=ghcr.io/mll-lab-nu/efe:timdos-files-1.0.0@sha256:7e346825e7d696387e28b20dba87ce297b25b732a24e78cf5b7cbd53fbabc5a8 /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:timdos-files-1.0.1@sha256:9d6fc4d65e9ae1500e6b5d933e7bc12fe0f8f36c19e390d6b18cbf58ef190471 /requirements.txt /srv/requirements.txt
 ARG PIP_INDEX_URL="https://pypi.tuna.tsinghua.edu.cn/simple"
 RUN pip install --no-cache-dir --no-deps -r /srv/requirements.txt ${PIP_INDEX_URL:+-i ${PIP_INDEX_URL}}
 ARG PLAYWRIGHT_DOWNLOAD_HOST="https://npmmirror.com/mirrors/playwright"
@@ -24,8 +24,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a6
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:timdos-files-1.0.0@sha256:7e346825e7d696387e28b20dba87ce297b25b732a24e78cf5b7cbd53fbabc5a8 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:timdos-files-1.0.0@sha256:7e346825e7d696387e28b20dba87ce297b25b732a24e78cf5b7cbd53fbabc5a8 /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:timdos-files-1.0.1@sha256:9d6fc4d65e9ae1500e6b5d933e7bc12fe0f8f36c19e390d6b18cbf58ef190471 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:timdos-files-1.0.1@sha256:9d6fc4d65e9ae1500e6b5d933e7bc12fe0f8f36c19e390d6b18cbf58ef190471 /instance_schema.py /srv/instance_schema.py
 # Keep the evidence recorder within the existing 128-process simulator limit.
 ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 RUN ff="$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" \
