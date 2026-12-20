@@ -1,0 +1,7 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "mota-finale-i01-standard"
+source_task = "Magic Tower 50-finale"
+protocol = "game-standard/2.2"
