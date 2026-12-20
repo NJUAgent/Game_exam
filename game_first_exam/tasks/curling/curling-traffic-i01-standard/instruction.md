@@ -1,6 +1,6 @@
 # Curling Simulator · traffic
 
-Earn gold on draw-04 and gold on draw-05. Each drill allows up to 14 attempts. You have 28 actions. The two shots are graded independently by the best medal earned across retries. No medal, bronze, silver and gold are worth 0, 1, 2 and 4 points. Each drill earns half the ratio of its points to its goal, capped at half the task score. Progress is retained at the limit.
+Earn gold on draw-04 and gold on draw-05. Each drill allows up to 2 attempts. You have 4 actions. The two shots are graded independently by the best medal earned across retries. No medal, bronze, silver and gold are worth 0, 1, 2 and 4 points. Each drill earns half the ratio of its points to its goal, capped at half the task score. Progress is retained at the limit.
 
 ## Rules and controls
 

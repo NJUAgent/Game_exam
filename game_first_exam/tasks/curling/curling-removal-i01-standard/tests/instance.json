@@ -12,7 +12,7 @@
   "env_id": "curling-removal",
   "family": "removal",
   "seed": 0,
-  "max_steps": 26,
+  "max_steps": 2,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "medal_score",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "54a210c374ff2cac1bb560dd7019f1c812281f806806020cbcdfbad28aaefe0e"
+  "initial_state_sha256": "1ab2a1f56556c1041e8da52f26d8f9f05152e9fc5cc67652f496c048ba7d5cc2"
 }

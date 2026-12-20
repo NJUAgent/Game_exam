@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/curling-traffic-i01-standard"
-description = "Earn gold on draw-04 and gold on draw-05. Each drill allows up to 14 attempts."
+description = "Earn gold on draw-04 and gold on draw-05. Each drill allows up to 2 attempts."
 keywords = ["game", "curling", "sports", "standard-mode"]
 
 [metadata]

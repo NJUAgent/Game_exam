@@ -12,7 +12,7 @@
   "env_id": "curling-final",
   "family": "final",
   "seed": 0,
-  "max_steps": 16,
+  "max_steps": 2,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "medal_score",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "484a6d3b6385fae7d922a42caeddca394953e5b81074fcd7f5aac588b6a660b8"
+  "initial_state_sha256": "d2a85c8ae0c3cff4b9149ed975dcf7e86adfdd92550004a3927bcd37878afd14"
 }

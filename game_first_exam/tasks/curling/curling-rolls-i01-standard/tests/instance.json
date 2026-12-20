@@ -12,7 +12,7 @@
   "env_id": "curling-rolls",
   "family": "rolls",
   "seed": 0,
-  "max_steps": 18,
+  "max_steps": 2,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "medal_score",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "865698d7c9ba3be4f1a8602ecec090347aa286385985c760452e6f851babf0bc"
+  "initial_state_sha256": "8baecb47fde6701b4333f8d33a82ebddf2f22d286391e7d01932818baeb647df"
 }

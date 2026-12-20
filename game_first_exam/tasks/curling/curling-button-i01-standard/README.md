@@ -12,10 +12,10 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Earn gold on draw-01 and gold on draw-02. Each drill allows up to 18 attempts.
+Earn gold on draw-01 and gold on draw-02. Each drill allows up to 6 attempts.
 
 ## Difficulty
-You have 36 decisions.
+You have 12 decisions.
 
 ## Reference solution
 The reference replays 2 public commands.

@@ -1,11 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:curling-files-0.1.0@sha256:a0ad6b0b1be450e8e163273f5c0bc918d14d2896f9e2bc3f332dc79460de72dc",
+  "image": "ghcr.io/mll-lab-nu/efe:curling-files-0.2.0@sha256:675914c1e7a58583ee31c5a747a2822255b605774be13016a2f5e20682a5f827",
   "source": "game_first_exam/benchmarks/curling",
   "files": {
     "adapter.py": "31a2a6efc244bb1cf09980034726035aab339e253693f09cc35a9e3527cb7969",
     "engine.mjs": "be9a274a5d43f376191239f1de2c49349138c0f937b6b69ee0be488fb7b2a63e",
     "events.py": "4c597cbbc463ab23de12c26e497dadf081ab88e64d22f0c19636e7e37a18fe6f",
-    "instance_schema.py": "426b539b877354e7ccab2fe0e23d5a9b2beffd67575fe07368e03df31b181080",
+    "instance_schema.py": "c45fbefb2c4ef9b2be4ecc8bf1460374df283b04baf872bc73d8bc0f6306ff45",
     "metric_rules.py": "cc0f624c029f3fa034e688efc0a751da377843234ca5c6c215c45542a3bb8417",
     "native.mjs": "c4ae60ae0bcfd3cb63d9d9fcfcb353d04402eee10ec1c643598fd121114ccd03",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",

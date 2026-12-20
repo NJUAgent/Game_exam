@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/curling-rolls-i01-standard"
-description = "Earn bronze on hit-roll-01 and gold on hit-roll-02. Each drill allows up to 9 attempts."
+description = "Earn bronze on hit-roll-01 and gold on hit-roll-02. Each drill allows one attempt."
 keywords = ["game", "curling", "sports", "standard-mode"]
 
 [metadata]

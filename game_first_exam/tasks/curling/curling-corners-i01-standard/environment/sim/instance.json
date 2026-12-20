@@ -12,7 +12,7 @@
   "env_id": "curling-corners",
   "family": "corners",
   "seed": 0,
-  "max_steps": 30,
+  "max_steps": 6,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "medal_score",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "8130daa3de842e3240077e6b1e6ae34b2aa7a58b74ce1be280cd5f06f2bff2a3"
+  "initial_state_sha256": "b75f63b7710e4463a0c31fc1fed5382e5c8d74309465328857599915f3beb691"
 }

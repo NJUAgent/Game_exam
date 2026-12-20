@@ -5,16 +5,16 @@ PROFILES = {"native-state-v1"}
 METRICS = {"medal_score"}
 REDUCERS = {("family_macro", "1.0.0")}
 SCENARIOS = {
-    "button": (0, 36),
-    "guard": (0, 32),
-    "corners": (0, 30),
-    "traffic": (0, 28),
-    "removal": (0, 26),
-    "angles": (0, 24),
-    "freezes": (0, 22),
-    "peels": (0, 20),
-    "rolls": (0, 18),
-    "final": (0, 16),
+    "button": (0, 12),
+    "guard": (0, 8),
+    "corners": (0, 6),
+    "traffic": (0, 4),
+    "removal": (0, 2),
+    "angles": (0, 2),
+    "freezes": (0, 2),
+    "peels": (0, 2),
+    "rolls": (0, 2),
+    "final": (0, 2),
 }
 
 

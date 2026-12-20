@@ -12,7 +12,7 @@
   "env_id": "curling-angles",
   "family": "angles",
   "seed": 0,
-  "max_steps": 24,
+  "max_steps": 2,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "medal_score",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "b8fd5698d3857d554c9672250da0df14947bfc25566dc5687ae39c1646f8517d"
+  "initial_state_sha256": "376eba0d07b739fb6096e456245ac4369d717a73f52d533b5e3c6a82fdf8bcfa"
 }

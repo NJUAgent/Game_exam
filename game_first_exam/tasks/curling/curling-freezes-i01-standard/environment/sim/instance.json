@@ -12,7 +12,7 @@
   "env_id": "curling-freezes",
   "family": "freezes",
   "seed": 0,
-  "max_steps": 22,
+  "max_steps": 2,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "medal_score",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "7025480b83e14e4496eda33b713268ae6e7e80ee50962aa03c7c1852335877ec"
+  "initial_state_sha256": "3460c1795fbfefc9428797759dc2d99af88f46ceab51c324a5f04d8e94c29d35"
 }

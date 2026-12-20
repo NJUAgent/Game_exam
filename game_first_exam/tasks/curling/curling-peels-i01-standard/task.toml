@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/curling-peels-i01-standard"
-description = "Earn silver on peel-01 and gold on peel-02. Each drill allows up to 10 attempts."
+description = "Earn silver on peel-01 and gold on peel-02. Each drill allows one attempt."
 keywords = ["game", "curling", "sports", "standard-mode"]
 
 [metadata]

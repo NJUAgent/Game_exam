@@ -12,10 +12,10 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Earn silver on peel-01 and gold on peel-02. Each drill allows up to 10 attempts.
+Earn silver on peel-01 and gold on peel-02. Each drill allows one attempt.
 
 ## Difficulty
-You have 20 decisions.
+You have 2 decisions.
 
 ## Reference solution
 The reference replays 2 public commands.

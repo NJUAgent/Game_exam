@@ -12,7 +12,7 @@
   "env_id": "curling-peels",
   "family": "peels",
   "seed": 0,
-  "max_steps": 20,
+  "max_steps": 2,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "medal_score",
@@ -20,5 +20,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "0a8ce7e414e57a7dd049652ce6aaf0ba664acef701ae32d0b47ad68774e8e376"
+  "initial_state_sha256": "10a4991e58c59ae70b91da16f0aef8d45eb26936a7a82764c8a0bfd323a6e8e3"
 }

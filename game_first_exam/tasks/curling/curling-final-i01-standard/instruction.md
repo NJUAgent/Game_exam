@@ -1,6 +1,6 @@
 # Curling Simulator · final
 
-Earn gold on freeze-02 and gold on takeout-02. Each drill allows up to 8 attempts. You have 16 actions. The two shots are graded independently by the best medal earned across retries. No medal, bronze, silver and gold are worth 0, 1, 2 and 4 points. Each drill earns half the ratio of its points to its goal, capped at half the task score. Progress is retained at the limit.
+Earn gold on freeze-02 and gold on takeout-02. Each drill allows one attempt. You have 2 actions. The two shots are graded independently by the best medal earned across retries. No medal, bronze, silver and gold are worth 0, 1, 2 and 4 points. Each drill earns half the ratio of its points to its goal, capped at half the task score. Progress is retained at the limit.
 
 ## Rules and controls
 
