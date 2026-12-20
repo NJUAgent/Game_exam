@@ -1,4 +1,4 @@
-"""Track public objectives after each native turn and check their minima."""
+"""Check each turn's objectives and the final standings for the selected competition."""
 
 # Each row sets minimum values for all post-turn states in [start, end].
 CAMPAIGNS = {
@@ -26,7 +26,9 @@ CAMPAIGNS = {
         dict(start=20, end=25, hold=[24, 32], reserve=8),
         dict(start=35, end=44, hold=[16, 24, 32], reserve=20, ships=110),
         dict(start=45, end=59, hold=[16, 24, 27, 32], territory=7, reserve=35, ships=175),
-        dict(start=60, end=74, hold=[12, 16, 24, 26, 27, 32], quadrant=1, production=20, reserve=100),
+        dict(
+            start=60, end=74, hold=[12, 16, 24, 26, 27, 32], quadrant=1, production=20, reserve=100
+        ),
         dict(start=75, end=89, territory=20, quadrant=3, production=26, reserve=220, ships=650),
         dict(start=90, end=99, territory=31, quadrant=6, production=38, reserve=500, ships=1100),
         dict(start=100, end=100, territory=33, quadrant=8, production=40, reserve=850, ships=1700),
@@ -87,12 +89,48 @@ def mission_complete(family, metrics):
 # Per-match ship allocations are in seat order, including seat zero.
 SERIES = {
     "frontier": {"seeds": [120, 121], "stock": [7, 22], "opponents": ["starter"], "turns": 75},
-    "economy": {"seeds": [810, 812, 813], "stock": [8, 17], "opponents": ["navigator"], "turns": 85, "fingerprint_digits": 10},
-    "duress": {"seeds": [867, 868, 891], "stock": [6, 22], "opponents": ["vanguard"], "turns": 87, "fingerprint_digits": 10},
-    "scramble": {"seeds": [910, 918, 919], "stock": [7, 14, 15, 20], "opponents": ["navigator", "vanguard", "starter"], "turns": 80, "fingerprint_digits": 10},
-    "encircled": {"seeds": [961, 964, 968], "stock": [6, 16, 16, 20], "opponents": ["vanguard", "navigator", "sentinel"], "turns": 85, "fingerprint_digits": 10},
-    "outnumbered": {"seeds": [1013, 1014, 1015, 1021], "stock": [5, 19, 19, 22], "opponents": ["navigator", "vanguard", "sentinel"], "turns": 90, "fingerprint_digits": 10},
-    "gauntlet": {"seeds": [1075, 1076, 1084, 1085], "stock": [4, 21, 21, 21], "opponents": ["vanguard", "navigator", "navigator"], "turns": 95, "fingerprint_digits": 10},
+    "economy": {
+        "seeds": [810, 812, 813],
+        "stock": [8, 17],
+        "opponents": ["navigator"],
+        "turns": 85,
+        "fingerprint_digits": 10,
+    },
+    "duress": {
+        "seeds": [867, 868, 891],
+        "stock": [6, 22],
+        "opponents": ["vanguard"],
+        "turns": 87,
+        "fingerprint_digits": 10,
+    },
+    "scramble": {
+        "seeds": [910, 918, 919],
+        "stock": [7, 14, 15, 20],
+        "opponents": ["navigator", "vanguard", "starter"],
+        "turns": 80,
+        "fingerprint_digits": 10,
+    },
+    "encircled": {
+        "seeds": [961, 964, 968],
+        "stock": [6, 16, 16, 20],
+        "opponents": ["vanguard", "navigator", "sentinel"],
+        "turns": 85,
+        "fingerprint_digits": 10,
+    },
+    "outnumbered": {
+        "seeds": [1013, 1014, 1015, 1021],
+        "stock": [5, 19, 19, 22],
+        "opponents": ["navigator", "vanguard", "sentinel"],
+        "turns": 90,
+        "fingerprint_digits": 10,
+    },
+    "gauntlet": {
+        "seeds": [1075, 1076, 1084, 1085],
+        "stock": [4, 21, 21, 21],
+        "opponents": ["vanguard", "navigator", "navigator"],
+        "turns": 95,
+        "fingerprint_digits": 10,
+    },
 }
 
 
@@ -102,8 +140,8 @@ def won(scores):
 
 
 def validate_series(final, series):
-    m = final["metrics"]
-    games = m["completed_matches"]
+    metrics = final["metrics"]
+    games = metrics["completed_matches"]
     count = len(series["seeds"])
     seats = len(series["stock"])
     complete = len(games) == count
@@ -124,35 +162,42 @@ def validate_series(final, series):
         turns += game["turns"]
         wins += int(won(scores))
     if complete:
-        if m["status"] != ["DONE"] * seats or m["scores"] != games[-1]["scores"]:
+        if metrics["status"] != ["DONE"] * seats or metrics["scores"] != games[-1]["scores"]:
             raise ValueError("Final match not resolved")
-        if m["match_turn"] != games[-1]["turns"]:
+        if metrics["match_turn"] != games[-1]["turns"]:
             raise ValueError("Incorrect final turn")
     else:
-        if m["status"] != ["ACTIVE"] * seats or len(m["scores"]) != seats:
+        if metrics["status"] != ["ACTIVE"] * seats or len(metrics["scores"]) != seats:
             raise ValueError("Unexpected active players")
-        if type(m["match_turn"]) is not int or not 0 <= m["match_turn"] < series["turns"]:
+        if (
+            type(metrics["match_turn"]) is not int
+            or not 0 <= metrics["match_turn"] < series["turns"]
+        ):
             raise ValueError("Invalid current turn")
-        turns += m["match_turn"]
-    if m["tick"] != turns or final["steps"] != turns:
+        turns += metrics["match_turn"]
+    if metrics["tick"] != turns or final["steps"] != turns:
         raise ValueError("Inconsistent series clock")
-    if final["return"] != wins or m["win"] != wins / count or final["success"] != (wins == count):
+    if (
+        final["return"] != wins
+        or metrics["win"] != wins / count
+        or final["success"] != (wins == count)
+    ):
         raise ValueError("Result disagrees with match records")
 
 
 def validate_metrics(final, instance):
     if instance["family"] in SERIES:
         return validate_series(final, SERIES[instance["family"]])
-    m = final["metrics"]
-    scores = m["scores"]
+    metrics = final["metrics"]
+    scores = metrics["scores"]
     seats = 2 if instance["family"] == "duel" else 4
-    if len(scores) != seats or len(m["status"]) != seats or m["tick"] != final["steps"]:
+    if len(scores) != seats or len(metrics["status"]) != seats or metrics["tick"] != final["steps"]:
         raise ValueError("Inconsistent player count or tick")
-    if any(status not in ("ACTIVE", "DONE") for status in m["status"]):
+    if any(status not in ("ACTIVE", "DONE") for status in metrics["status"]):
         raise ValueError("Kaggle reported an invalid player")
-    if (m["status"][0] == "DONE") != final["terminated"] or final["truncated"]:
+    if (metrics["status"][0] == "DONE") != final["terminated"] or final["truncated"]:
         raise ValueError("Unexpected terminal status")
-    win = all(s == "DONE" for s in m["status"]) and scores[0] > max(scores[1:])
-    win = win and mission_complete(instance["family"], m)
-    if final["success"] != win or m["win"] != int(win) or final["return"] != int(win):
+    win = all(s == "DONE" for s in metrics["status"]) and scores[0] > max(scores[1:])
+    win = win and mission_complete(instance["family"], metrics)
+    if final["success"] != win or metrics["win"] != int(win) or final["return"] != int(win):
         raise ValueError("Result disagrees with native scores")

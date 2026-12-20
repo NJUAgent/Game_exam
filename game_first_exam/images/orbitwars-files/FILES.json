@@ -1,11 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:orbitwars-files-0.5.0@sha256:dd7677531b33e48acf2c05cc910ffc74683cd0dabd22d7db1f195fb2a47b13e9",
+  "image": "ghcr.io/mll-lab-nu/efe:orbitwars-files-0.5.1@sha256:525db694ebf0f2e8189da2dbaf32be307648f4368603bd6f02593d452b935bd4",
   "source": "game_first_exam/benchmarks/orbitwars",
   "files": {
     "adapter.py": "7b5aa4024d57effe8efb35bec8bb5ea55e522442ec931a96c34a58d799df366f",
     "install_engine.py": "69dba3ef1ac38e995d375f962d3e019a427d22d2cb4daea9b7573ce34b686932",
     "instance_schema.py": "dae85b4eceaae285e7370199c873fa86c63a7a59a9a2fbabdcfdacb054a3b29f",
-    "metric_rules.py": "665dd0e315a172fc5d13df7acb161ad48a8657b6aff736e29f65c29739260360",
+    "metric_rules.py": "401788c86e0d8fbeda8083bbb78dd76293f6040e0d1af42813c8b2c491253b25",
     "opponents.py": "adead20e7dd5404832de974a3e5b5170674a8f71b52cf659241734964f3e7ddf",
     "requirements.txt": "2b04d5179d8665de69d25f5578d9e726ad25b592b04c309485e731fba46344fb",
     "spectator.py": "eeed6bf0be9deda06edfd6296b6b01ec76274ee89550ed16d0118fcd916f143c"
