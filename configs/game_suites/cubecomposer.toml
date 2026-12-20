@@ -1,0 +1,45 @@
+schema_version = "game-suite/2.1"
+version = "4.1.0"
+tier = "development"
+name = "games-cubecomposer-v4.1.0"
+files_images = ["connection-files", "game-files", "cubecomposer-files"]
+
+[[tasks]]
+name = "cubecomposer-primer-i01-standard"
+benchmark = "cubecomposer"
+family = "primer"
+
+[[tasks]]
+name = "cubecomposer-stacks-i01-standard"
+benchmark = "cubecomposer"
+family = "stacks"
+
+[[tasks]]
+name = "cubecomposer-paired-i01-standard"
+benchmark = "cubecomposer"
+family = "paired"
+
+[[tasks]]
+name = "cubecomposer-partition-i01-standard"
+benchmark = "cubecomposer"
+family = "partition"
+
+[[tasks]]
+name = "cubecomposer-sprint-i01-standard"
+benchmark = "cubecomposer"
+family = "sprint"
+
+[[tasks]]
+name = "cubecomposer-triple-i01-standard"
+benchmark = "cubecomposer"
+family = "triple"
+
+[[tasks]]
+name = "cubecomposer-precision-i01-standard"
+benchmark = "cubecomposer"
+family = "precision"
+
+[[tasks]]
+name = "cubecomposer-minimal-i01-standard"
+benchmark = "cubecomposer"
+family = "minimal"

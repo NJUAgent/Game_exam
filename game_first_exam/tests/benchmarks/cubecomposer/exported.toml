@@ -1,0 +1,42 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "cubecomposer-primer-i01-standard"
+source_task = "Cube Composer-primer"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cubecomposer-stacks-i01-standard"
+source_task = "Cube Composer-stacks"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cubecomposer-paired-i01-standard"
+source_task = "Cube Composer-paired"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cubecomposer-partition-i01-standard"
+source_task = "Cube Composer-partition"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cubecomposer-sprint-i01-standard"
+source_task = "Cube Composer-sprint"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cubecomposer-triple-i01-standard"
+source_task = "Cube Composer-triple"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cubecomposer-precision-i01-standard"
+source_task = "Cube Composer-precision"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cubecomposer-minimal-i01-standard"
+source_task = "Cube Composer-minimal"
+protocol = "game-standard/2.2"

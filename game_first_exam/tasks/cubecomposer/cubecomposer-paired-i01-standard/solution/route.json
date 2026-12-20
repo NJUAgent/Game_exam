@@ -1,0 +1,22 @@
+[
+  "partitionContainsR",
+  "replaceYbyR",
+  "stackEqualColumns",
+  "replaceRbyC",
+  "stackY",
+  "mapCXtoX",
+  "mapXtoOX",
+  "replaceCbyY",
+  "mapOOtoC",
+  "mapCXtoX",
+  "mapCXtoX",
+  "mapOOtoC",
+  "mapXtoOX",
+  "mapReverse",
+  "partitionContainsC",
+  "mapCXtoX",
+  "mapOOtoC",
+  "partitionContainsC",
+  "mapCXtoX",
+  "mapCtoO"
+]
