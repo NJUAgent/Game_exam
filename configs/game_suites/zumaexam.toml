@@ -1,0 +1,80 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-zumaexam-v1.0.0"
+files_images = ["connection-files", "game-files", "zumaexam-files"]
+
+[[tasks]]
+name = "zumaexam-pair-i01-standard"
+benchmark = "zumaexam"
+family = "pair"
+
+[[tasks]]
+name = "zumaexam-links-i01-standard"
+benchmark = "zumaexam"
+family = "links"
+
+[[tasks]]
+name = "zumaexam-focus-i01-standard"
+benchmark = "zumaexam"
+family = "focus"
+
+[[tasks]]
+name = "zumaexam-arc-i01-standard"
+benchmark = "zumaexam"
+family = "arc"
+
+[[tasks]]
+name = "zumaexam-bridge-i01-standard"
+benchmark = "zumaexam"
+family = "bridge"
+
+[[tasks]]
+name = "zumaexam-bend-i01-standard"
+benchmark = "zumaexam"
+family = "bend"
+
+[[tasks]]
+name = "zumaexam-spiral-i01-standard"
+benchmark = "zumaexam"
+family = "spiral"
+
+[[tasks]]
+name = "zumaexam-orbit-i01-standard"
+benchmark = "zumaexam"
+family = "orbit"
+
+[[tasks]]
+name = "zumaexam-lattice-i01-standard"
+benchmark = "zumaexam"
+family = "lattice"
+
+[[tasks]]
+name = "zumaexam-jewel-i01-standard"
+benchmark = "zumaexam"
+family = "jewel"
+
+[[tasks]]
+name = "zumaexam-cascade-i01-standard"
+benchmark = "zumaexam"
+family = "cascade"
+
+[[tasks]]
+name = "zumaexam-canyon-i01-standard"
+benchmark = "zumaexam"
+family = "canyon"
+
+[[tasks]]
+name = "zumaexam-vortex-i01-standard"
+benchmark = "zumaexam"
+family = "vortex"
+
+[[tasks]]
+name = "zumaexam-eclipse-i01-standard"
+benchmark = "zumaexam"
+family = "eclipse"
+
+[[tasks]]
+name = "zumaexam-finale-i01-standard"
+benchmark = "zumaexam"
+family = "finale"
