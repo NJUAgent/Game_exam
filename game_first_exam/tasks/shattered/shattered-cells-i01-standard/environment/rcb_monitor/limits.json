@@ -1,5 +1,5 @@
 {
- "agent_timeout_sec": 175,
+ "agent_timeout_sec": 70,
  "caps": {
   "main": {
    "cpus": 1.0,
