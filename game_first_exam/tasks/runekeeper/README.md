@@ -1,6 +1,6 @@
 # Runekeeper
 
-Each exam has one fixed instance. The full objective earns 1, any other valid outcome earns 0. All 10 scores have equal weight.
+Check both the required score and the player's remaining health. Each of the 10 tasks earns 1 for completion and 0 otherwise. The suite reports their mean.
 
 | Exam | Goal | Decisions | Seconds | Reference |
 |---|---|---:|---:|---|
