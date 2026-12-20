@@ -1,6 +1,6 @@
 # Cardice
 
-Each exam has one fixed instance. The full objective earns 1, any other valid outcome earns 0. All 14 scores have equal weight.
+Check the required floor, remaining health, gold and deck size. Each of the 14 tasks earns 1 for completion and 0 otherwise. The suite reports their mean.
 
 | Exam | Goal | Decisions | Seconds | Reference |
 |---|---|---:|---:|---|

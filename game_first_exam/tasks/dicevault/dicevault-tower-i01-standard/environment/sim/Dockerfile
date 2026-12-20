@@ -1,15 +1,15 @@
 # check=skip=InvalidBaseImagePlatform
 FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
-COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.0@sha256:91734f4223ba2297efd44e1ce9be6921e9c739a2f061eda58cf7ad86625eb5cc /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.1@sha256:0ce49734701ab3692d6361209b28da9817430b58980f4ff321bae8933b6f670a /requirements.txt /srv/requirements.txt
 RUN pip install --timeout 90 --no-cache-dir -r /srv/requirements.txt
 RUN apt-get update && apt-get install -y --no-install-recommends nodejs && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.0@sha256:91734f4223ba2297efd44e1ce9be6921e9c739a2f061eda58cf7ad86625eb5cc /runtime_files.py /srv/runtime_files.py
+COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.1@sha256:0ce49734701ab3692d6361209b28da9817430b58980f4ff321bae8933b6f670a /runtime_files.py /srv/runtime_files.py
 RUN python /srv/runtime_files.py /opt/dicevault
-COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.0@sha256:91734f4223ba2297efd44e1ce9be6921e9c739a2f061eda58cf7ad86625eb5cc /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.0@sha256:91734f4223ba2297efd44e1ce9be6921e9c739a2f061eda58cf7ad86625eb5cc /dungeon.cjs /srv/dungeon.cjs
-COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.0@sha256:91734f4223ba2297efd44e1ce9be6921e9c739a2f061eda58cf7ad86625eb5cc /instance_schema.py /srv/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.0@sha256:91734f4223ba2297efd44e1ce9be6921e9c739a2f061eda58cf7ad86625eb5cc /metric_rules.py /srv/metric_rules.py
-COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.0@sha256:91734f4223ba2297efd44e1ce9be6921e9c739a2f061eda58cf7ad86625eb5cc /spectator.py /srv/spectator.py
+COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.1@sha256:0ce49734701ab3692d6361209b28da9817430b58980f4ff321bae8933b6f670a /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.1@sha256:0ce49734701ab3692d6361209b28da9817430b58980f4ff321bae8933b6f670a /dungeon.cjs /srv/dungeon.cjs
+COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.1@sha256:0ce49734701ab3692d6361209b28da9817430b58980f4ff321bae8933b6f670a /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.1@sha256:0ce49734701ab3692d6361209b28da9817430b58980f4ff321bae8933b6f670a /metric_rules.py /srv/metric_rules.py
+COPY --from=ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.1@sha256:0ce49734701ab3692d6361209b28da9817430b58980f4ff321bae8933b6f670a /spectator.py /srv/spectator.py
 ENV PYTHONHASHSEED=0 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /server.py /srv/server.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /reducers.py /srv/reducers.py
