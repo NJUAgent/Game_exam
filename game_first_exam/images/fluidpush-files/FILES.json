@@ -1,12 +1,12 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:fluidpush-files-0.3.0@sha256:8f37614ed7c4ba7ee02b1ce6fdebef90dbd904e38e06e7e453c6461edddcc852",
+  "image": "ghcr.io/mll-lab-nu/efe:fluidpush-files-0.3.1@sha256:766b924a74d3c0b463fb8216da6b9623c2191fa614a4fa415037b2d433f9c3ab",
   "source": "game_first_exam/benchmarks/fluidpush",
   "files": {
     "adapter.py": "810d71a052b892efc46b800a09b162fbb62623694ae580892e954aece76233af",
     "flow.py": "bd4198a8883516bffbca52f362fd53901958a24cf9ac73dbebad28013d599379",
     "host.js": "d057f6321a631998a8771940b98ca70afa258607de5e82ca444776b26965d9d3",
     "instance_schema.py": "a0ab4adf696d8abda6beb1e109f7536658cf47e66efa10402670371a1c522ec7",
-    "metric_rules.py": "39eead2858a06fcbd1496b2a659702505449eb6b1e2acd058d1d8ce9de708a7c",
+    "metric_rules.py": "e7a28798c177329055915d6c358c3e2560475768ec0412c387790f38057acf56",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "runtime_files.py": "4d4a60c5f6c8b662f8cbf50c2f7f553dd9223667e8396718cdef7d8a382c0810",
     "spectator.py": "c043500dc8aebc12ae2b2784e623987c20be6145a3e7d3b53b08f7a81e5391c8"
