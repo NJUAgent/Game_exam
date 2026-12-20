@@ -1,0 +1,62 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "fluidpush-bay-i01-standard"
+source_task = "Push Back-bay"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fluidpush-arc-i01-standard"
+source_task = "Push Back-arc"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fluidpush-strait-i01-standard"
+source_task = "Push Back-strait"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fluidpush-shoal-i01-standard"
+source_task = "Push Back-shoal"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fluidpush-cove-i01-standard"
+source_task = "Push Back-cove"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fluidpush-reef-i01-standard"
+source_task = "Push Back-reef"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fluidpush-glade-i01-standard"
+source_task = "Push Back-glade"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fluidpush-delta-i01-standard"
+source_task = "Push Back-delta"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fluidpush-sound-i01-standard"
+source_task = "Push Back-sound"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fluidpush-harbor-i01-standard"
+source_task = "Push Back-harbor"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fluidpush-inlet-i01-standard"
+source_task = "Push Back-inlet"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fluidpush-rapids-i01-standard"
+source_task = "Push Back-rapids"
+protocol = "game-standard/2.2"

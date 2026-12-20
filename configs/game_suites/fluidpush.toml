@@ -1,0 +1,65 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-fluidpush-v3.0.0"
+files_images = ["connection-files", "game-files", "fluidpush-files"]
+
+[[tasks]]
+name = "fluidpush-bay-i01-standard"
+benchmark = "fluidpush"
+family = "bay"
+
+[[tasks]]
+name = "fluidpush-inlet-i01-standard"
+benchmark = "fluidpush"
+family = "inlet"
+
+[[tasks]]
+name = "fluidpush-arc-i01-standard"
+benchmark = "fluidpush"
+family = "arc"
+
+[[tasks]]
+name = "fluidpush-strait-i01-standard"
+benchmark = "fluidpush"
+family = "strait"
+
+[[tasks]]
+name = "fluidpush-rapids-i01-standard"
+benchmark = "fluidpush"
+family = "rapids"
+
+[[tasks]]
+name = "fluidpush-glade-i01-standard"
+benchmark = "fluidpush"
+family = "glade"
+
+[[tasks]]
+name = "fluidpush-cove-i01-standard"
+benchmark = "fluidpush"
+family = "cove"
+
+[[tasks]]
+name = "fluidpush-delta-i01-standard"
+benchmark = "fluidpush"
+family = "delta"
+
+[[tasks]]
+name = "fluidpush-sound-i01-standard"
+benchmark = "fluidpush"
+family = "sound"
+
+[[tasks]]
+name = "fluidpush-harbor-i01-standard"
+benchmark = "fluidpush"
+family = "harbor"
+
+[[tasks]]
+name = "fluidpush-shoal-i01-standard"
+benchmark = "fluidpush"
+family = "shoal"
+
+[[tasks]]
+name = "fluidpush-reef-i01-standard"
+benchmark = "fluidpush"
+family = "reef"
