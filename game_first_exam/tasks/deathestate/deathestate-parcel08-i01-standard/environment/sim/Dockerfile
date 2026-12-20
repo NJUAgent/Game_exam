@@ -1,15 +1,15 @@
 # check=skip=InvalidBaseImagePlatform
 FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
-COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.0@sha256:2ab21292facccfbe0cfacb5f7ea562d5f93dd00a66724f1520cff8a9764927a2 /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.1@sha256:0c60b78ecd1a338c5237b7cbba41f7a28f89ec9c20bc8ac60ab7bc0fd692efa3 /requirements.txt /srv/requirements.txt
 RUN pip install --timeout 90 --no-cache-dir -r /srv/requirements.txt
 RUN apt-get update && apt-get install -y --no-install-recommends nodejs && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.0@sha256:2ab21292facccfbe0cfacb5f7ea562d5f93dd00a66724f1520cff8a9764927a2 /runtime_files.py /srv/runtime_files.py
+COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.1@sha256:0c60b78ecd1a338c5237b7cbba41f7a28f89ec9c20bc8ac60ab7bc0fd692efa3 /runtime_files.py /srv/runtime_files.py
 RUN python /srv/runtime_files.py /opt/deathestate
-COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.0@sha256:2ab21292facccfbe0cfacb5f7ea562d5f93dd00a66724f1520cff8a9764927a2 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.0@sha256:2ab21292facccfbe0cfacb5f7ea562d5f93dd00a66724f1520cff8a9764927a2 /game.cjs /srv/game.cjs
-COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.0@sha256:2ab21292facccfbe0cfacb5f7ea562d5f93dd00a66724f1520cff8a9764927a2 /instance_schema.py /srv/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.0@sha256:2ab21292facccfbe0cfacb5f7ea562d5f93dd00a66724f1520cff8a9764927a2 /metric_rules.py /srv/metric_rules.py
-COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.0@sha256:2ab21292facccfbe0cfacb5f7ea562d5f93dd00a66724f1520cff8a9764927a2 /spectator.py /srv/spectator.py
+COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.1@sha256:0c60b78ecd1a338c5237b7cbba41f7a28f89ec9c20bc8ac60ab7bc0fd692efa3 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.1@sha256:0c60b78ecd1a338c5237b7cbba41f7a28f89ec9c20bc8ac60ab7bc0fd692efa3 /game.cjs /srv/game.cjs
+COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.1@sha256:0c60b78ecd1a338c5237b7cbba41f7a28f89ec9c20bc8ac60ab7bc0fd692efa3 /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.1@sha256:0c60b78ecd1a338c5237b7cbba41f7a28f89ec9c20bc8ac60ab7bc0fd692efa3 /metric_rules.py /srv/metric_rules.py
+COPY --from=ghcr.io/mll-lab-nu/efe:deathestate-files-0.1.1@sha256:0c60b78ecd1a338c5237b7cbba41f7a28f89ec9c20bc8ac60ab7bc0fd692efa3 /spectator.py /srv/spectator.py
 ENV PYTHONHASHSEED=0 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /server.py /srv/server.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /reducers.py /srv/reducers.py
