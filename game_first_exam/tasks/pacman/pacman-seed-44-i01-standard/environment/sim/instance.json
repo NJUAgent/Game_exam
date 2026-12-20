@@ -1,0 +1,25 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "pacman",
+  "env_id": "pacman",
+  "family": "seed-44",
+  "seed": 44,
+  "max_steps": 240,
+  "engine_commit": "e5ddb16df85b91a1d17bb0577621cc7c5e65d738",
+  "observation_profile": "native-rgb-v1",
+  "metric_spec": {
+    "primary": "score_fraction",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_2000_points"
+  },
+  "initial_state_sha256": "ed78ac073258465b9e2719296c39da8db0cec38f1aa7d79ef58819b641aa0a6d"
+}
