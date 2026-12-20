@@ -8,7 +8,7 @@
 | Simulator / robot | `fillets` / `game-agent` |
 | Family / instance | `shelves` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 165 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 75 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
