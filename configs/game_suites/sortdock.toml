@@ -1,0 +1,65 @@
+schema_version = "game-suite/2.1"
+version = "6.0.0"
+tier = "development"
+name = "games-sortdock-v6.0.0"
+files_images = ["connection-files", "game-files", "sortdock-files"]
+
+[[tasks]]
+name = "sortdock-inbound-i01-standard"
+benchmark = "sortdock"
+family = "inbound"
+
+[[tasks]]
+name = "sortdock-parcel-i01-standard"
+benchmark = "sortdock"
+family = "parcel"
+
+[[tasks]]
+name = "sortdock-queue-i01-standard"
+benchmark = "sortdock"
+family = "queue"
+
+[[tasks]]
+name = "sortdock-customs-i01-standard"
+benchmark = "sortdock"
+family = "customs"
+
+[[tasks]]
+name = "sortdock-freight-i01-standard"
+benchmark = "sortdock"
+family = "freight"
+
+[[tasks]]
+name = "sortdock-transfer-i01-standard"
+benchmark = "sortdock"
+family = "transfer"
+
+[[tasks]]
+name = "sortdock-rush-i01-standard"
+benchmark = "sortdock"
+family = "rush"
+
+[[tasks]]
+name = "sortdock-terminal-i01-standard"
+benchmark = "sortdock"
+family = "terminal"
+
+[[tasks]]
+name = "sortdock-warehouse-i01-standard"
+benchmark = "sortdock"
+family = "warehouse"
+
+[[tasks]]
+name = "sortdock-nightshift-i01-standard"
+benchmark = "sortdock"
+family = "nightshift"
+
+[[tasks]]
+name = "sortdock-airbridge-i01-standard"
+benchmark = "sortdock"
+family = "airbridge"
+
+[[tasks]]
+name = "sortdock-lastcall-i01-standard"
+benchmark = "sortdock"
+family = "lastcall"
