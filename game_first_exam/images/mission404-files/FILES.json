@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:mission404-files-0.1.1@sha256:50cd37c7386a874483fb5f22f09477dec7600af42a0055b2d457bd625ca968f6",
+  "image": "ghcr.io/mll-lab-nu/efe:mission404-files-0.1.2@sha256:3452cab7e4e25e1269d0184dd4ca173370795e7bc31a66c6753df6e9de5f1498",
   "source": "game_first_exam/benchmarks/mission404",
   "files": {
     "adapter.py": "77d55140b525b5a01e5fac95b848a574cb95e62d0345f63ebf692760f7c6474d",
@@ -7,7 +7,7 @@
     "build.py": "dc286f3b1a65ebae0efbe15d3efd3893b71c0d16b1e29d9a57cf6fcbca1fddf7",
     "engine.cjs": "26222243a18195d9f585b293a59f3dabd93181cee6b963a9c71077569eb26e85",
     "instance_schema.py": "846d42573810b673503410a8d10907541a253e9eb892c9043180513bb71b8d6d",
-    "metric_rules.py": "27a07628eb4a7d7fe4ac45346e007d568df45ecc34baa2218b8edcc7b55261cf",
+    "metric_rules.py": "d37e52e814452985b52fa07e688a00d1a059d74b5f04377b429c811080a843f2",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "spectator.py": "20c6bc4abba2fbdf47a9fa828fffd0cc7707f58970d954f1d5acb038a2c5eda2"
   }
