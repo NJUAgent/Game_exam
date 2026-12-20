@@ -1,6 +1,6 @@
 # Sails
 
-Each exam has one fixed instance. The full objective earns 1, any other valid outcome earns 0. All 12 scores have equal weight.
+Replay the trades to verify the final inventory, cash and sales targets. Each of the 12 tasks earns 1 for completion and 0 otherwise. The suite reports their mean.
 
 | Exam | Goal | Decisions | Seconds | Reference |
 |---|---|---:|---:|---|
