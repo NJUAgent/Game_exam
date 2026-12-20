@@ -1,11 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:balatro-files-0.7.0@sha256:c64f78ac4c257a3609ad76881119c05d2f7d7ad16e9f54d0d249083a1aef33e5",
+  "image": "ghcr.io/mll-lab-nu/efe:balatro-files-0.7.1@sha256:fd7099279d1fbc3f341f9cd7add255b72d49a7bda775c7251a8d6f0d38f892a6",
   "source": "game_first_exam/benchmarks/balatro",
   "files": {
     "adapter.py": "3b73726ebee3bacd278c0251fa115d8df4da81b0411cd8c5454562c5d1a8a078",
     "campaign.py": "9cf4071a494d92c9bb4393ff78ac08b2da83403dff7bf85da543087fdcadb3ac",
     "instance_schema.py": "dc971473b220cb9d8f3f1db74de960550a1fdb7bff9b95680500f464c9ef2559",
-    "metric_rules.py": "9028cafe0069f1fd5fecb5f3ca8abb780baee2c8e866dcdaedf81085065d0b65",
+    "metric_rules.py": "cf3a1c0cde3538a265ea3eaaa3136db02c16915b96da6122310da69277dde9d3",
     "requirements.txt": "5236a6da71a200198ab78dbfe96c5c527442186776c8e469258c3bd3082b2cd1",
     "spectator.py": "5b5d2e2aa2b8770b6dfe102d0395e2eca3ce6d859270e63b83467591df90a841"
   }
