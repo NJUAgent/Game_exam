@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "puzzlatoryexam",
+  "env_id": "puzzlatoryexam-relay",
+  "family": "relay",
+  "seed": 42,
+  "max_steps": 38,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "24bb1576d54cc982d13e3efcc1c8eb9fa1c6a2fbc616eabadf18dd6175952c93"
+}
