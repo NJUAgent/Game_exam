@@ -1,0 +1,35 @@
+schema_version = "game-suite/2.1"
+version = "6.0.0"
+tier = "development"
+name = "games-vvvvvv-v6.0.0"
+files_images = ["connection-files", "game-files", "vvvvvv-files"]
+
+[[tasks]]
+name = "vvvvvv-switchback-i02-standard"
+benchmark = "vvvvvv"
+family = "switchback"
+
+[[tasks]]
+name = "vvvvvv-pendulum-i02-standard"
+benchmark = "vvvvvv"
+family = "pendulum"
+
+[[tasks]]
+name = "vvvvvv-gauntlet-i01-standard"
+benchmark = "vvvvvv"
+family = "gauntlet"
+
+[[tasks]]
+name = "vvvvvv-relay-i01-standard"
+benchmark = "vvvvvv"
+family = "relay"
+
+[[tasks]]
+name = "vvvvvv-undertow-i01-standard"
+benchmark = "vvvvvv"
+family = "undertow"
+
+[[tasks]]
+name = "vvvvvv-needle-i01-standard"
+benchmark = "vvvvvv"
+family = "needle"

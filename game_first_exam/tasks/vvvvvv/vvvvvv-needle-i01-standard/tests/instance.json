@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "vvvvvv",
+  "env_id": "vvvvvv-needle",
+  "family": "needle",
+  "seed": 42,
+  "max_steps": 150,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "progress",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "5b53d2148b67d688fc02dec57ee29219d379f09688bfc89b752d50da08dc0a50"
+}
