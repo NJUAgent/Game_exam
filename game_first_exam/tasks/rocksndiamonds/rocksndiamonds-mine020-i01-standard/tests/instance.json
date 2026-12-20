@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "rocksndiamonds",
+  "env_id": "rocksndiamonds-mine020",
+  "family": "mine020",
+  "seed": 42,
+  "max_steps": 265,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "78c901d9196f8d3a0dc52d5f69a1334d0e5fcd83e5bc38336e31f5ddd6029b6d"
+}

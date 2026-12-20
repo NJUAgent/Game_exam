@@ -1,0 +1,100 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-rocksndiamonds-v3.0.0"
+files_images = ["connection-files", "game-files", "rocksndiamonds-files"]
+
+[[tasks]]
+name = "rocksndiamonds-quarry-i01-standard"
+benchmark = "rocksndiamonds"
+family = "quarry"
+
+[[tasks]]
+name = "rocksndiamonds-mine020-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine020"
+
+[[tasks]]
+name = "rocksndiamonds-cavern-i01-standard"
+benchmark = "rocksndiamonds"
+family = "cavern"
+
+[[tasks]]
+name = "rocksndiamonds-mine060-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine060"
+
+[[tasks]]
+name = "rocksndiamonds-mine080-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine080"
+
+[[tasks]]
+name = "rocksndiamonds-mine005-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine005"
+
+[[tasks]]
+name = "rocksndiamonds-mine025-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine025"
+
+[[tasks]]
+name = "rocksndiamonds-mine045-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine045"
+
+[[tasks]]
+name = "rocksndiamonds-mine065-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine065"
+
+[[tasks]]
+name = "rocksndiamonds-mine085-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine085"
+
+[[tasks]]
+name = "rocksndiamonds-mine004-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine004"
+
+[[tasks]]
+name = "rocksndiamonds-mine014-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine014"
+
+[[tasks]]
+name = "rocksndiamonds-mine009-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine009"
+
+[[tasks]]
+name = "rocksndiamonds-mine021-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine021"
+
+[[tasks]]
+name = "rocksndiamonds-mine002-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine002"
+
+[[tasks]]
+name = "rocksndiamonds-mine022-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine022"
+
+[[tasks]]
+name = "rocksndiamonds-mine062-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine062"
+
+[[tasks]]
+name = "rocksndiamonds-mine006-i01-standard"
+benchmark = "rocksndiamonds"
+family = "mine006"
+
+[[tasks]]
+name = "rocksndiamonds-labyrinth-i01-standard"
+benchmark = "rocksndiamonds"
+family = "labyrinth"

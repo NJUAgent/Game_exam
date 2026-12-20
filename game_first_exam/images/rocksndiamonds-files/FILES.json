@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:rocksndiamonds-files-0.3.1@sha256:0405195661eea2371a647b17edf0a1fd8bfff5ba5669e91815750a130c706ce4",
+  "source": "game_first_exam/benchmarks/rocksndiamonds",
+  "files": {
+    "adapter.py": "391578ee1cb5ad3164fd5006a05c2cc7a6a3bf33ea79f7145b6c2e612ad97c92",
+    "build.sh": "edfeee0e87bce9d367c0561c9da683198f8b96452d99980fabb3d50589d38fe3",
+    "controller.cpp": "c56c98cf326c41e21bbce65c1b3fb24eb78a26c9ee6e7b163571117f29620ee0",
+    "instance_schema.py": "5fdacaec2de4ea33e658b570d37db8134bfec56994f717748ba955b6e6717698",
+    "metric_rules.py": "aac1caee57327b9cb4daf620cfc92ae15655f522a9d8a644bcce8e478d407635",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "spectator.py": "75d2b1c7a18a879749e29b346552f74fa49d015d68b1f78abdec2aed27834794"
+  }
+}

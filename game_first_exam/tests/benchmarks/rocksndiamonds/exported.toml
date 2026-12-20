@@ -1,0 +1,97 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "rocksndiamonds-quarry-i01-standard"
+source_task = "Rocks and Diamonds-quarry"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine020-i01-standard"
+source_task = "Rocks and Diamonds-mine020"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-cavern-i01-standard"
+source_task = "Rocks and Diamonds-cavern"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine060-i01-standard"
+source_task = "Rocks and Diamonds-mine060"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine080-i01-standard"
+source_task = "Rocks and Diamonds-mine080"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine005-i01-standard"
+source_task = "Rocks and Diamonds-mine005"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine025-i01-standard"
+source_task = "Rocks and Diamonds-mine025"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine045-i01-standard"
+source_task = "Rocks and Diamonds-mine045"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine065-i01-standard"
+source_task = "Rocks and Diamonds-mine065"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine085-i01-standard"
+source_task = "Rocks and Diamonds-mine085"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine004-i01-standard"
+source_task = "Rocks and Diamonds-mine004"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine014-i01-standard"
+source_task = "Rocks and Diamonds-mine014"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine009-i01-standard"
+source_task = "Rocks and Diamonds-mine009"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine021-i01-standard"
+source_task = "Rocks and Diamonds-mine021"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine002-i01-standard"
+source_task = "Rocks and Diamonds-mine002"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine022-i01-standard"
+source_task = "Rocks and Diamonds-mine022"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine062-i01-standard"
+source_task = "Rocks and Diamonds-mine062"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-mine006-i01-standard"
+source_task = "Rocks and Diamonds-mine006"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocksndiamonds-labyrinth-i01-standard"
+source_task = "Rocks and Diamonds-labyrinth"
+protocol = "game-standard/2.2"
