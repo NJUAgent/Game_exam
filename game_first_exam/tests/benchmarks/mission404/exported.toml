@@ -1,0 +1,52 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "mission404-dive-i01-standard"
+source_task = "404 Mission-dive"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mission404-inlet-i01-standard"
+source_task = "404 Mission-inlet"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mission404-shoals-i01-standard"
+source_task = "404 Mission-shoals"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mission404-reef-i01-standard"
+source_task = "404 Mission-reef"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mission404-cavern-i01-standard"
+source_task = "404 Mission-cavern"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mission404-trench-i01-standard"
+source_task = "404 Mission-trench"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mission404-vent-i01-standard"
+source_task = "404 Mission-vent"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mission404-wreck-i01-standard"
+source_task = "404 Mission-wreck"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mission404-abyss-i01-standard"
+source_task = "404 Mission-abyss"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mission404-vault-i01-standard"
+source_task = "404 Mission-vault"
+protocol = "game-standard/2.2"

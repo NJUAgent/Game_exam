@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "mission404",
+  "env_id": "mission404-wreck",
+  "family": "wreck",
+  "seed": 9,
+  "max_steps": 145,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "recovery",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "457ed8f90e229d43c6b50f0ca2fd1122805fcfca72bba9a3f5db490330d1d834"
+}

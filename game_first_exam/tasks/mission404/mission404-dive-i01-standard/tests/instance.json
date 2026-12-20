@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "mission404",
+  "env_id": "mission404-dive",
+  "family": "dive",
+  "seed": 44,
+  "max_steps": 65,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "recovery",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "fef49a4594c3295083493f4b6237ab777aece8f975a6b4a9eda42a007fdcaa93"
+}

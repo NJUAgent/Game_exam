@@ -1,0 +1,55 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-mission404-v1.0.0"
+files_images = ["connection-files", "game-files", "mission404-files"]
+
+[[tasks]]
+name = "mission404-dive-i01-standard"
+benchmark = "mission404"
+family = "dive"
+
+[[tasks]]
+name = "mission404-inlet-i01-standard"
+benchmark = "mission404"
+family = "inlet"
+
+[[tasks]]
+name = "mission404-shoals-i01-standard"
+benchmark = "mission404"
+family = "shoals"
+
+[[tasks]]
+name = "mission404-reef-i01-standard"
+benchmark = "mission404"
+family = "reef"
+
+[[tasks]]
+name = "mission404-cavern-i01-standard"
+benchmark = "mission404"
+family = "cavern"
+
+[[tasks]]
+name = "mission404-trench-i01-standard"
+benchmark = "mission404"
+family = "trench"
+
+[[tasks]]
+name = "mission404-vent-i01-standard"
+benchmark = "mission404"
+family = "vent"
+
+[[tasks]]
+name = "mission404-wreck-i01-standard"
+benchmark = "mission404"
+family = "wreck"
+
+[[tasks]]
+name = "mission404-abyss-i01-standard"
+benchmark = "mission404"
+family = "abyss"
+
+[[tasks]]
+name = "mission404-vault-i01-standard"
+benchmark = "mission404"
+family = "vault"
