@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-prismhorn-v3.0.0"
+files_images = ["connection-files", "game-files", "prismhorn-files"]
+
+[[tasks]]
+name = "prismhorn-sprout-i01-standard"
+benchmark = "prismhorn"
+family = "sprout"
+
+[[tasks]]
+name = "prismhorn-orchard-i01-standard"
+benchmark = "prismhorn"
+family = "orchard"
+
+[[tasks]]
+name = "prismhorn-sentinel-i01-standard"
+benchmark = "prismhorn"
+family = "sentinel"
+
+[[tasks]]
+name = "prismhorn-shepherd-i01-standard"
+benchmark = "prismhorn"
+family = "shepherd"
+
+[[tasks]]
+name = "prismhorn-spectrum-i01-standard"
+benchmark = "prismhorn"
+family = "spectrum"

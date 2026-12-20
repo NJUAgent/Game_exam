@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "prismhorn",
+  "env_id": "prismhorn-orchard",
+  "family": "orchard",
+  "seed": 42,
+  "max_steps": 315,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "8bcfbfdf73e48951de6bfbe61551f5bb04751cf7515ee0527c3e7e3edf0fa760"
+}
