@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:ronikira-files-0.2.1@sha256:edd2a85739bb55f406428bcef938e8a5e0eafc0e306dc0de611c612635bc52ed",
+  "source": "game_first_exam/benchmarks/ronikira",
+  "files": {
+    "adapter.py": "7fa5d4cbd1b7f4531532defb8221c85c68b7970c51258ddd8ea1608f17e1ddeb",
+    "grid.cjs": "d48a53828980e15bf1d6c41af083ca0ff5b0e99714a691a7cfff2aaaf505af6b",
+    "instance_schema.py": "0f690e22765cb4d78521fd02bddf5e2a13e159e3e2c3cd46f992e8d701aef3aa",
+    "metric_rules.py": "cd8f7d696d211210842d329c975d88f0fa2c9a58a8575a032967da72c734b30b",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "4ca02c2015e948212259fa90cef7425473c22cbea9b6479cab9977f62c178d8c",
+    "spectator.py": "28861498f7b36da2cfe1792d25e0d4dc64b0570553ed68a66b4a72897437fc85"
+  }
+}

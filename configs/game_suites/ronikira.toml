@@ -1,0 +1,60 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-ronikira-v3.0.0"
+files_images = ["connection-files", "game-files", "ronikira-files"]
+
+[[tasks]]
+name = "ronikira-duet-i01-standard"
+benchmark = "ronikira"
+family = "duet"
+
+[[tasks]]
+name = "ronikira-relay-i01-standard"
+benchmark = "ronikira"
+family = "relay"
+
+[[tasks]]
+name = "ronikira-switchback-i01-standard"
+benchmark = "ronikira"
+family = "switchback"
+
+[[tasks]]
+name = "ronikira-crossroads-i01-standard"
+benchmark = "ronikira"
+family = "crossroads"
+
+[[tasks]]
+name = "ronikira-marathon-i01-standard"
+benchmark = "ronikira"
+family = "marathon"
+
+[[tasks]]
+name = "ronikira-pivot-i01-standard"
+benchmark = "ronikira"
+family = "pivot"
+
+[[tasks]]
+name = "ronikira-cascade-i01-standard"
+benchmark = "ronikira"
+family = "cascade"
+
+[[tasks]]
+name = "ronikira-vault-i01-standard"
+benchmark = "ronikira"
+family = "vault"
+
+[[tasks]]
+name = "ronikira-labyrinth-i01-standard"
+benchmark = "ronikira"
+family = "labyrinth"
+
+[[tasks]]
+name = "ronikira-gauntlet-i01-standard"
+benchmark = "ronikira"
+family = "gauntlet"
+
+[[tasks]]
+name = "ronikira-endurance-i01-standard"
+benchmark = "ronikira"
+family = "endurance"
