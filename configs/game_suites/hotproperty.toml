@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-hotproperty-v3.0.0"
+files_images = ["connection-files", "game-files", "hotproperty-files"]
+
+[[tasks]]
+name = "hotproperty-alarm-i01-standard"
+benchmark = "hotproperty"
+family = "alarm"
+
+[[tasks]]
+name = "hotproperty-river-i01-standard"
+benchmark = "hotproperty"
+family = "river"
+
+[[tasks]]
+name = "hotproperty-containment-i01-standard"
+benchmark = "hotproperty"
+family = "containment"
+
+[[tasks]]
+name = "hotproperty-resupply-i01-standard"
+benchmark = "hotproperty"
+family = "resupply"
+
+[[tasks]]
+name = "hotproperty-nightwatch-i01-standard"
+benchmark = "hotproperty"
+family = "nightwatch"
