@@ -1,0 +1,47 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "balatro-scarlet-i01-standard"
+source_task = "Balatro-scarlet"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "balatro-reserve-i01-standard"
+source_task = "Balatro-reserve"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "balatro-balance-i01-standard"
+source_task = "Balatro-balance"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "balatro-garnet-i01-standard"
+source_task = "Balatro-garnet"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "balatro-endurance-i01-standard"
+source_task = "Balatro-endurance"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "balatro-voltage-i01-standard"
+source_task = "Balatro-voltage"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "balatro-onyx-i01-standard"
+source_task = "Balatro-onyx"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "balatro-pressure-i01-standard"
+source_task = "Balatro-pressure"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "balatro-ion-i01-standard"
+source_task = "Balatro-ion"
+protocol = "game-standard/2.2"

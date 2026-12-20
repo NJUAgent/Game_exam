@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "balatro",
+  "env_id": "balatro-balance",
+  "family": "balance",
+  "seed": 2032,
+  "max_steps": 480,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "progress",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "8288176dd1a895964f52a2a4ca57d99cf243a9d963c65fe3514ae5cb78a7b369"
+}

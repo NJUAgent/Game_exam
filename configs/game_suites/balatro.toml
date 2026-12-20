@@ -1,0 +1,50 @@
+schema_version = "game-suite/2.1"
+version = "7.0.0"
+tier = "development"
+name = "games-balatro-v7.0.0"
+files_images = ["connection-files", "game-files", "balatro-files"]
+
+[[tasks]]
+name = "balatro-scarlet-i01-standard"
+benchmark = "balatro"
+family = "scarlet"
+
+[[tasks]]
+name = "balatro-reserve-i01-standard"
+benchmark = "balatro"
+family = "reserve"
+
+[[tasks]]
+name = "balatro-balance-i01-standard"
+benchmark = "balatro"
+family = "balance"
+
+[[tasks]]
+name = "balatro-garnet-i01-standard"
+benchmark = "balatro"
+family = "garnet"
+
+[[tasks]]
+name = "balatro-endurance-i01-standard"
+benchmark = "balatro"
+family = "endurance"
+
+[[tasks]]
+name = "balatro-voltage-i01-standard"
+benchmark = "balatro"
+family = "voltage"
+
+[[tasks]]
+name = "balatro-onyx-i01-standard"
+benchmark = "balatro"
+family = "onyx"
+
+[[tasks]]
+name = "balatro-pressure-i01-standard"
+benchmark = "balatro"
+family = "pressure"
+
+[[tasks]]
+name = "balatro-ion-i01-standard"
+benchmark = "balatro"
+family = "ion"
