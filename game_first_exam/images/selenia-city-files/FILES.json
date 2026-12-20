@@ -1,0 +1,28 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:selenia-city-files-0.5.0@sha256:67d418f166b2dea13ddae5f9b6cc2a87af03b4652c6f77dcaacfc8dcc51438a6",
+  "source": "game_first_exam/benchmarks/selenia_city",
+  "files": {
+    "adapter.py": "13c5dc8d06071ba3a3accb4df30ec7ef475a9d4154ac3db58626352bcd95fa7a",
+    "bridge/GameExamMain.java": "6dbf7e0a888fbbe5e01bb9d58ed51fc4dd681b6c31f2bed09d6352a67783e45b",
+    "bridge/GameExamPlayer.java": "11de11081079b02882cbd713a65e98a793e1e14a8368c85b8eb47f5133471e6f",
+    "bridge/GameExamTrace.java": "804fa180985cb89bbe78f17399c31e3c98e8473534f77b373b9eba87d593b116",
+    "bridge/PatchReferee.java": "cb5090f508ca1a0ca8b25594f063103f46f1598257f9679e5b10a0acc0eb98e6",
+    "instance_schema.py": "4717eeb50b9732d6c2517b8b933c618f61fe3ce16ca92c39f6798dc334d10c61",
+    "maps/C1-B.json": "a0ef5c0c8b5f41a923ffb76358c38b4800a8c5d2e3fbf3e427e583a67cf4e245",
+    "maps/C1-C.json": "c5efcc5552ad619fa125cd25872f3bd684c7650c47df9478699434f893e9c62c",
+    "maps/C2-A.json": "afca43e3a141308d1804576a52a7a6ce9dfd434835a3df7987c5ca0cc5cb974c",
+    "maps/C2-B.json": "c3e2bf17d46fdec4d02ef1702fd27d658952b4399a3107dc4df4dc2d5a6c5da7",
+    "maps/C2-C.json": "a87983d1f16cc35771a1bd32ee75fb182b19938f78d4de8602c097d5c8bbcb0a",
+    "maps/C2-D.json": "24134a3e8a23a2e2e95ed9ab54240f19123a8733bef51e3e47b42acabadc7b02",
+    "maps/C2-E.json": "762b108ccf453496bced08f99b47a4e67f3ac66909bc889696926ee7e6f47cd3",
+    "maps/C3-A.json": "fa1a753ee5e0d19dc3bdb00b5b15b1e7be2da43284386b8af06c6d6199ae77d6",
+    "maps/C3-B.json": "f0dee10faa51d5bc2cfc16ca38cb1e8c516b775ca4fef7e0d6fccbe5b072dfd4",
+    "maps/C3-C.json": "bfa320cd89a37555361c0a0b6f15a10ab662bde9d1a5b5697394baee07070374",
+    "maps/C3-D.json": "e3e2d7086580634e43aa0f8af3daf7ac9acc781dfcd80da87e5884e8d52c1c3c",
+    "maps/C3-E.json": "a265de6b12e45b170bf1f22f7422e9a6a1e5c1dae4d5a85b35f02cf8aa20c058",
+    "metric_rules.py": "5904036d3ea3ee0df26e188aa6935f9fa9e0cf582a24abd3713aba5c0cd17823",
+    "prepare_viewer.py": "c39536f68e3f2a79b6de78f2882b39ec3658df90178d4d0ff92ccd69fa8eaeff",
+    "replay.py": "e8a640a81b083af308a1424bb0d253dacec4b6d61f00d08f3172bac2aaf9994f",
+    "viewer.js": "c189caa0052b267a641b10c2835f5f0f4de68528932e0a677dc02ecc93f8b14a"
+  }
+}

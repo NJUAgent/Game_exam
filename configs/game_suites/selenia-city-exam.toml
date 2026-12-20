@@ -1,0 +1,70 @@
+schema_version = "game-suite/2.1"
+version = "5.0.0"
+tier = "evaluation"
+name = "games-selenia-city-exam-v5.0.0"
+files_images = ["connection-files", "game-files", "live-replay-files", "scoreboard-files", "selenia-city-files", "viewer-files"]
+
+[[tasks]]
+name = "selenia-city-balance-i01-standard"
+benchmark = "selenia_city"
+family = "balance"
+
+[[tasks]]
+name = "selenia-city-balance-i02-standard"
+benchmark = "selenia_city"
+family = "balance"
+
+[[tasks]]
+name = "selenia-city-balance-i03-standard"
+benchmark = "selenia_city"
+family = "balance"
+
+[[tasks]]
+name = "selenia-city-expansion-i01-standard"
+benchmark = "selenia_city"
+family = "expansion"
+
+[[tasks]]
+name = "selenia-city-expansion-i02-standard"
+benchmark = "selenia_city"
+family = "expansion"
+
+[[tasks]]
+name = "selenia-city-expansion-i03-standard"
+benchmark = "selenia_city"
+family = "expansion"
+
+[[tasks]]
+name = "selenia-city-expansion-i04-standard"
+benchmark = "selenia_city"
+family = "expansion"
+
+[[tasks]]
+name = "selenia-city-expansion-i05-standard"
+benchmark = "selenia_city"
+family = "expansion"
+
+[[tasks]]
+name = "selenia-city-transfer-i01-standard"
+benchmark = "selenia_city"
+family = "transfer"
+
+[[tasks]]
+name = "selenia-city-transfer-i02-standard"
+benchmark = "selenia_city"
+family = "transfer"
+
+[[tasks]]
+name = "selenia-city-transfer-i03-standard"
+benchmark = "selenia_city"
+family = "transfer"
+
+[[tasks]]
+name = "selenia-city-transfer-i04-standard"
+benchmark = "selenia_city"
+family = "transfer"
+
+[[tasks]]
+name = "selenia-city-transfer-i05-standard"
+benchmark = "selenia_city"
+family = "transfer"
