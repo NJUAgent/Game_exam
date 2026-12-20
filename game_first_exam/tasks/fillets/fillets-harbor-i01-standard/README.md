@@ -15,7 +15,7 @@
 Guide both fish through a shared opening.
 
 ## Difficulty
-The decision budget is 41.
+The decision budget is 36.
 
 ## Reference solution
 The oracle replays a route through the public client.

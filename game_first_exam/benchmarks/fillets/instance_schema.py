@@ -4,7 +4,7 @@ FIELDS = set()
 PROFILES = {"native-state-v1"}
 METRICS = {"fraction_escaped"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'harbor': (42, 41), 'channel': (42, 63), 'ballast': (42, 65), 'shelves': (42, 83), 'switchback': (42, 108), 'narrows': (42, 133)}
+SCENARIOS = {'harbor': (42, 36), 'channel': (42, 51), 'ballast': (42, 49), 'shelves': (42, 69), 'switchback': (42, 97), 'narrows': (42, 124)}
 
 
 def validate(value):

@@ -15,7 +15,7 @@
 Escort both fish through a succession of tight shafts and falling obstacles.
 
 ## Difficulty
-The decision budget is 133.
+The decision budget is 124.
 
 ## Reference solution
 The oracle replays a route through the public client.

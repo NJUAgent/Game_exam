@@ -12,7 +12,7 @@
   "env_id": "fillets-switchback",
   "family": "switchback",
   "seed": 42,
-  "max_steps": 108,
+  "max_steps": 97,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "fraction_escaped",

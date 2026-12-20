@@ -15,7 +15,7 @@
 Route both fish through two offset openings.
 
 ## Difficulty
-The decision budget is 63.
+The decision budget is 51.
 
 ## Reference solution
 The oracle replays a route through the public client.

@@ -12,7 +12,7 @@
   "env_id": "fillets-harbor",
   "family": "harbor",
   "seed": 42,
-  "max_steps": 41,
+  "max_steps": 36,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "fraction_escaped",

@@ -12,7 +12,7 @@
   "env_id": "fillets-narrows",
   "family": "narrows",
   "seed": 42,
-  "max_steps": 133,
+  "max_steps": 124,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "fraction_escaped",

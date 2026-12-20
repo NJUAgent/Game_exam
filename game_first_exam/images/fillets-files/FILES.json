@@ -1,11 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:fillets-files-0.1.0@sha256:5ad9f48c59876ef0c5f04c6e700306f4cc222d864ca91a0390ed28561db15da3",
+  "image": "ghcr.io/mll-lab-nu/efe:fillets-files-0.2.0@sha256:1b9497159593fb09020bd2032256c5dd9824df42eed0ea3a0261b60a3ab66fa9",
   "source": "game_first_exam/benchmarks/fillets",
   "files": {
     "adapter.py": "c358d348d02ce900db2dc677606f733c4a936e60b3ff113af5ed973f61f814c2",
     "bridge.hpp": "8161e4cf50f746a8f37b72214faa0e5862620f5dec15bf73ea30738ef5e6fbda",
     "build.sh": "251aec4cb80d279e6fd334b9127cd2cf583699b798f00f12ea3e50e8f82debb1",
-    "instance_schema.py": "34b4f66aafc992378d1fa1148c2c97bd207bbb01bc427d428aca6c9865852fbf",
+    "instance_schema.py": "c3be47a1dae83e4c8240640fb81f263c9e285bb60111d93303ec5c52c877e455",
     "metric_rules.py": "91fb720c66a4509d55b9209dde0fb9fc68f7986b2051046c66853a0265c2cb10",
     "native.py": "0670d8a60dbf94a4131dfb61c8f5ce86e9312a3bacba062f9d4de313f7c11b6a",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",

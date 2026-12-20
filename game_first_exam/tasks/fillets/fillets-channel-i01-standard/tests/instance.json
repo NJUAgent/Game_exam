@@ -12,7 +12,7 @@
   "env_id": "fillets-channel",
   "family": "channel",
   "seed": 42,
-  "max_steps": 63,
+  "max_steps": 51,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "fraction_escaped",

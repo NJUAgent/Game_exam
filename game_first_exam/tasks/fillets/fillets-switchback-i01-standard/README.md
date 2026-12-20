@@ -15,7 +15,7 @@
 Coordinate the pair through a reversed passage with three obstructions.
 
 ## Difficulty
-The decision budget is 108.
+The decision budget is 97.
 
 ## Reference solution
 The oracle replays a route through the public client.

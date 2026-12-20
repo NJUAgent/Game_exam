@@ -12,7 +12,7 @@
   "env_id": "fillets-shelves",
   "family": "shelves",
   "seed": 42,
-  "max_steps": 83,
+  "max_steps": 69,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "fraction_escaped",

@@ -12,7 +12,7 @@
   "env_id": "fillets-ballast",
   "family": "ballast",
   "seed": 42,
-  "max_steps": 65,
+  "max_steps": 49,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "fraction_escaped",

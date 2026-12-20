@@ -15,7 +15,7 @@
 Clear a heavy obstruction and lead both fish to open water.
 
 ## Difficulty
-The decision budget is 65.
+The decision budget is 49.
 
 ## Reference solution
 The oracle replays a route through the public client.

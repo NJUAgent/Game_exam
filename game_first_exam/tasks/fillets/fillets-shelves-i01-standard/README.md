@@ -15,7 +15,7 @@
 Navigate alternating shelves and movable obstacles.
 
 ## Difficulty
-The decision budget is 83.
+The decision budget is 69.
 
 ## Reference solution
 The oracle replays a route through the public client.
