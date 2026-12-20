@@ -3,8 +3,8 @@
   "files": {
     "adapter.py": "6e1c652da2be9f6cfff5b03485858e2e6d49f53c69d7e04fa58beb5da40ae3b7",
     "instance_schema.py": "94858ceb0d89b16759744fd45a52e92323c502f28ed06eecc70899b944cc06cb",
-    "metric_rules.py": "592f9787dcc8aaf8463e820911c695803e804b4c345504b54b35f8bb6eef4b61",
+    "metric_rules.py": "044a22200049a354b71c45708795ca47612e1e9f8b521bc041e8da8b8c88c2a5",
     "requirements.txt": "f7b63cd5e9d2d806613a620bb7340f27ce6735ba76c9d5a08f77d48e527d4733"
   },
-  "image": "ghcr.io/mll-lab-nu/efe:rocketleague-files-0.4.0@sha256:db50dafc2e039f3a12e429393af2e9686c3d671cebff5163cdef63c6e7665626"
+  "image": "ghcr.io/mll-lab-nu/efe:rocketleague-files-0.4.1@sha256:8dc47c77d43455c3111bc0b97df10484bf14faf5ad3131873270348a724354bf"
 }
