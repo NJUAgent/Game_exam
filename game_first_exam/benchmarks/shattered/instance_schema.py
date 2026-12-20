@@ -4,7 +4,7 @@ FIELDS = set()
 PROFILES = {"native-state-v1"}
 METRICS = {"expedition_score"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'drain': (42, 48), 'reservoir': (42, 80), 'stockade': (42, 78), 'cells': (42, 91), 'ruins': (42, 95), 'caverns': (42, 115)}
+SCENARIOS = {'drain': (42, 31), 'reservoir': (42, 39), 'stockade': (42, 35), 'cells': (42, 49), 'ruins': (42, 54), 'caverns': (42, 73)}
 
 
 def validate(value):

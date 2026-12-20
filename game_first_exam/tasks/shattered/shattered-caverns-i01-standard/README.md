@@ -15,7 +15,7 @@
 Collect loot at 5 distinct floor locations and reach the down stairs on floor 12.
 
 ## Difficulty
-The decision budget is 115.
+The decision budget is 73.
 
 ## Reference solution
 The oracle replays a route through the public client.

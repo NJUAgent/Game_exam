@@ -16,7 +16,7 @@ Each decision costs one step, even when a wall blocks movement or no sample is p
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 95 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 54 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient

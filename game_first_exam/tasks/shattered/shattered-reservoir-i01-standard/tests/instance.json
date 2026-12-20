@@ -12,7 +12,7 @@
   "env_id": "shattered-reservoir",
   "family": "reservoir",
   "seed": 42,
-  "max_steps": 80,
+  "max_steps": 39,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "expedition_score",

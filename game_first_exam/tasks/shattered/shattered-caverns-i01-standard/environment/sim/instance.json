@@ -12,7 +12,7 @@
   "env_id": "shattered-caverns",
   "family": "caverns",
   "seed": 42,
-  "max_steps": 115,
+  "max_steps": 73,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "expedition_score",

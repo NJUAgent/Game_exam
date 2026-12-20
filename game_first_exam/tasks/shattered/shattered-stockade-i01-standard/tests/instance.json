@@ -12,7 +12,7 @@
   "env_id": "shattered-stockade",
   "family": "stockade",
   "seed": 42,
-  "max_steps": 78,
+  "max_steps": 35,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "expedition_score",

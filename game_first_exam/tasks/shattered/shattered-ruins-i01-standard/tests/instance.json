@@ -12,7 +12,7 @@
   "env_id": "shattered-ruins",
   "family": "ruins",
   "seed": 42,
-  "max_steps": 95,
+  "max_steps": 54,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "expedition_score",

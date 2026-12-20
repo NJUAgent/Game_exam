@@ -15,7 +15,7 @@
 Explore floor 3 and reach the down stairs.
 
 ## Difficulty
-The decision budget is 48.
+The decision budget is 31.
 
 ## Reference solution
 The oracle replays a route through the public client.

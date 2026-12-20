@@ -1,11 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:shattered-files-0.1.0@sha256:f900ec5dd7f37074f9ab92acc005a0666d67bd828e6bb6be89ebedaa3666f29a",
+  "image": "ghcr.io/mll-lab-nu/efe:shattered-files-0.2.0@sha256:bd14864a882e80747c22cb71e7fcf4bb78e5c8947435fd9316e567d0c10cb034",
   "source": "game_first_exam/benchmarks/shattered",
   "files": {
     "Expedition.java": "2e8a427e1b1d296c796400705b6c80c7f3d39a053c3165ba0d9020e6a647579a",
     "adapter.py": "ada292a185e9a0841efe4bb93430ba252b969d52b6cc6b354eee9a1001341628",
     "build.sh": "536eadc8c15218af51b47596ed5a3389dadaf89ec9d5a35d77c1c9176b0e2830",
-    "instance_schema.py": "b670b50e14baca78c4837bff9278fdb4b0c1327971945b6a3dce92ad7bcd48f5",
+    "instance_schema.py": "086b4142aceb3dd618103c2b0fa293b5b7a43bb3a260017655fa412779a3ff0d",
     "maps.py": "224ac67f153aa7e14cea042764bbe2b901f34969b979a6adac6158a5ecb2a5af",
     "metric_rules.py": "6080cd234fb021bf0acf9b15acc979f8bcc2f28f1c60d93bf3f69a0ca163d6aa",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",

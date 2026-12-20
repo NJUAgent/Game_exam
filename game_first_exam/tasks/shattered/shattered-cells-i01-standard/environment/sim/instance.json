@@ -12,7 +12,7 @@
   "env_id": "shattered-cells",
   "family": "cells",
   "seed": 42,
-  "max_steps": 91,
+  "max_steps": 49,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "expedition_score",
