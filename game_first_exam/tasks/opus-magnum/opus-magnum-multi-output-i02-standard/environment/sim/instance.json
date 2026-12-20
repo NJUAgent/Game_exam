@@ -1,0 +1,30 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "opus_magnum",
+  "family": "multi-output",
+  "env_id": "Conversion",
+  "seed": 0,
+  "max_steps": 12,
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "native-puzzle-file",
+  "metric_spec": {
+    "primary": "completion_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "valid_solution"
+  },
+  "native": {
+    "benchmark": "opus_magnum",
+    "protocol": "omsim/solution-file",
+    "source_commit": "7f2f44786915b75381c6ddb5e2b75c8775cb678e",
+    "puzzle_sha256": "5fbc68a339d40e06ada8d51e868a5f3b1cdd8e0283fccae72da8a60b08b114ba"
+  },
+  "initial_state_sha256": "9dcf0cbb78812716f13395b0331b5dcf2b34319f098cdb56c397ecb225781058"
+}

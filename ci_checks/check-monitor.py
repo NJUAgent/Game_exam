@@ -2,9 +2,9 @@
 """Two tiers. INVARIANT (docs/protocol/README.md Appendix H.1; `--tier invariants`, part of the required CI job):
 the monitor sidecar that check-verifier-isolation.sh exempts is held to its own isolation (no network, its code from
 the pinned image and its limits read-only, the beacons read-only in every other service, its seal the first sidecar collect hook), and tests/test.sh
-sanitizes /app/output before anything reads the agent's files, and the monitor image every task pins carries this
-repository's monitor code (images/monitor/rcb_monitor/inject.py CONTENTS = the sha256 of images/monitor/rcb_monitor/{monitor,rcb_limits,
-selftest}.py). ADVISORY (`--tier advisory`): the task's two copies of its caps (limits.json, tests/rcb_limits.json, format
+sanitizes /app/output before anything reads the agent's files. Each task pins the service and verifier image for
+its declared monitor version. The current release matches the source hashes in inject.CONTENTS, and the existing
+frozen release retains its own exact digest and file hashes. ADVISORY (`--tier advisory`): the task's two copies of its caps (limits.json, tests/rcb_limits.json, format
 rcb-limits/2), no copy of the code in the task, the verifier step's trap and COPY lines, and the monitor's own tests.
 Default: both.
 
@@ -12,8 +12,9 @@ PROTOCOL §6: every task runs the resource monitor sidecar and the verifier step
 images/monitor/rcb_monitor/inject.py writes them (task_conventions.py --check catches any drift from the generator; this
 check catches a task the generator never ran on, and hand edits that break the safety properties).
 
-    python3 ci_checks/check-monitor.py [--tier invariants|advisory|all] [task dirs]   # default: every task, both tiers
-                                                        # (advisory: also runs images/monitor/rcb_monitor/selftest.py and test_monitor.py)
+    python3 ci_checks/check-monitor.py [--tier invariants|advisory|all] [--docker] [task dirs]   # default: every task, both tiers
+    Advisory checks read the selected releases from the registry by default.
+    With --docker they verify the same digest-pinned images using the local Docker engine.
 """
 import re
 import subprocess
@@ -29,15 +30,17 @@ import task_conventions as tc  # noqa: E402  (iter_tasks: the task tree)
 SRC = ROOT / "images" / "monitor" / "rcb_monitor"
 
 
-def check(task: Path) -> tuple[list[str], list[str]]:
+def check(task: Path, image: str | None = None) -> tuple[list[str], list[str]]:
     """(invariant errors, advisory errors)."""
     err, inv = [], []
+    if image is None:
+        image = inject.image_for(task)
     comp = task / "environment" / "docker-compose.yaml"
     text = comp.read_text() if comp.is_file() else ""
     mon = task / "environment" / "rcb_monitor"
     extra = sorted(p.name for p in mon.iterdir() if p.name != "limits.json") if mon.is_dir() else []
-    if extra:   # the code is the pinned image's (inject.IMAGE); a copy here would be shadowed by nothing and drift
-        err.append(f"environment/rcb_monitor/ holds {', '.join(extra)}: only limits.json (the code is in {inject.IMAGE})")
+    if extra:   # the code is the task's pinned image's; a copy here would be shadowed by nothing and drift
+        err.append(f"environment/rcb_monitor/ holds {', '.join(extra)}: only limits.json (the code is in {image})")
     if (task / "tests" / "rcb_limits.py").exists():
         err.append("tests/rcb_limits.py: the verifier's copy comes from the monitor image (tests/Dockerfile COPY --from)")
     a, b = task / "environment" / "rcb_monitor" / "limits.json", task / "tests" / "rcb_limits.json"
@@ -51,12 +54,12 @@ def check(task: Path) -> tuple[list[str], list[str]]:
         inv.append("environment/docker-compose.yaml has no rcb_monitor service")
     else:
         blk = m.group(0)
-        for need in ("    pid: host", "    network_mode: none", "    cap_add: [SYS_PTRACE]", f"    image: {inject.IMAGE}",
+        for need in ("    pid: host", "    network_mode: none", "    cap_add: [SYS_PTRACE]", f"    image: {image}",
                      f"      - {inject.LIMITS_MOUNT}", "      RCB_LIMITS_ENFORCE: ${RCB_LIMITS_ENFORCE:-0}"):
             if need not in blk:
                 (err if "RCB_LIMITS_ENFORCE" in need else inv).append(f"rcb_monitor service: missing `{need.strip()}`")
         # the whole service is the generator's (its code from the pinned image, nothing else mounted, no other command)
-        gen = [inject.monitor_block(gpu, observe) for gpu in (False, True) for observe in (False, True)]
+        gen = [inject.monitor_block(gpu, observe, image) for gpu in (False, True) for observe in (False, True)]
         if not any(blk + "\n" == "".join(g) for g in gen):
             inv.append("rcb_monitor service: not the block images/monitor/rcb_monitor/inject.py writes (another image, mount, "
                        "command or entrypoint)")
@@ -96,13 +99,17 @@ def check(task: Path) -> tuple[list[str], list[str]]:
         inv.append("tests/test.sh: something reads the agent's files before the sanitize line")
     elif inject.TRAP in sh and not sh.index(inject.TRAP) < sh.index(inject.GUARD):
         err.append("tests/test.sh: the sanitize line comes before the verifier-step trap")
-    if inject.DOCKER_COPY not in ((task / "tests" / "Dockerfile").read_text()
+    if inject.docker_copy(image) not in ((task / "tests" / "Dockerfile").read_text()
                                   if (task / "tests" / "Dockerfile").is_file() else ""):
-        inv.append(f"tests/Dockerfile: does not COPY rcb_limits.py from {inject.IMAGE} and rcb_limits.json (inject.DOCKER_COPY)")
+        inv.append(f"tests/Dockerfile: does not COPY rcb_limits.py from {image} and rcb_limits.json (inject.DOCKER_COPY)")
     return inv, err
 
 
 def main(argv):
+    verify = inject.registry_contents_problems
+    if "--docker" in argv:
+        verify = inject.verify_image
+        argv = [arg for arg in argv if arg != "--docker"]
     tier = "all"
     if argv[:1] == ["--tier"]:
         tier, argv = argv[1], argv[2:]
@@ -110,31 +117,41 @@ def main(argv):
             raise SystemExit("--tier invariants|advisory|all")
     dirs = [Path(a) for a in argv if (Path(a) / "task.toml").is_file()] or tc.iter_tasks()
     bad = 0
-    if tier != "advisory":   # the image every task pins carries this repository's monitor code (inject.CONTENTS)
+    if tier != "advisory":   # the current release matches the shared monitor sources
         drift = {f: h for f, h in inject.contents().items() if inject.CONTENTS.get(f) != h}
         if drift or set(inject.CONTENTS) != set(inject.CODE):
             print(f"FAIL images/monitor/rcb_monitor: {', '.join(sorted(drift)) or 'CONTENTS'} differ from inject.CONTENTS, i.e. from "
                   f"what {inject.IMAGE} carries: build and push a new images/monitor/ version, then update IMAGE and CONTENTS "
-                  "(images/monitor/rcb_monitor/inject.py contents; verify-image) and re-run scripts/task_conventions.py on every task")
+                  "(images/monitor/rcb_monitor/inject.py contents; verify-image) and normalize tasks that opt in")
             bad = 1
-    if tier != "invariants":   # what the pinned image really carries (anonymous registry read; a network failure warns)
+    images = set()
+    for d in dirs:
         try:
-            bad_img = inject.registry_contents_problems()
-        except Exception as e:   # noqa: BLE001  (no network on this runner, registry down)
-            bad_img = [f"could not read {inject.IMAGE} from the registry: {e}"]
-        for e in bad_img:
-            print(f"FAIL {inject.IMAGE}: {e}")
+            image = inject.image_for(d)
+        except ValueError as exc:
+            print(f"FAIL {exc}")
             bad = 1
+            continue
+        images.add(image)
+        inv, adv = check(d, image)
+        for e in (inv if tier != "advisory" else []) + (adv if tier != "invariants" else []):
+            print(f"FAIL {d.name}: {e}")
+            bad = 1
+    if tier != "invariants":
+        # A single-suite advisory check must not depend on unrelated releases.
+        for image in sorted(images):
+            try:
+                bad_img = verify(image)
+            except Exception as e:   # noqa: BLE001  (unavailable registry or Docker engine)
+                bad_img = [f"could not verify {image}: {e}"]
+            for e in bad_img:
+                print(f"FAIL {image}: {e}")
+                bad = 1
         for test in ("selftest.py", "test_monitor.py"):      # the violation rule and the verifier step; the monitor's own logic
             r = subprocess.run([sys.executable, str(SRC / test)], capture_output=True, text=True)
             if r.returncode != 0:
                 print(f"FAIL images/monitor/rcb_monitor/{test}:\n" + r.stdout + r.stderr)
                 bad = 1
-    for d in dirs:
-        inv, adv = check(d)
-        for e in (inv if tier != "advisory" else []) + (adv if tier != "invariants" else []):
-            print(f"FAIL {d.name}: {e}")
-            bad = 1
     if not bad:
         print(f"check-monitor ({tier}): {len(dirs)} tasks ok")
     return bad

@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "4.2.0"
+tier = "evaluation"
+name = "games-opus-magnum-exam-v4.2.0"
+files_images = ["connection-files", "game-files", "opus-magnum-files", "scoreboard-files"]
+
+[[tasks]]
+name = "opus-magnum-construction-i02-standard"
+benchmark = "opus_magnum"
+family = "construction"
+
+[[tasks]]
+name = "opus-magnum-multi-output-i02-standard"
+benchmark = "opus_magnum"
+family = "multi-output"
+
+[[tasks]]
+name = "opus-magnum-multi-output-i03-standard"
+benchmark = "opus_magnum"
+family = "multi-output"
+
+[[tasks]]
+name = "opus-magnum-multi-output-i04-standard"
+benchmark = "opus_magnum"
+family = "multi-output"

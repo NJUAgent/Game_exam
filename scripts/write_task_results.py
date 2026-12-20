@@ -41,9 +41,35 @@ def last_msgs(trial, k=3):
 NOT_A_RESULT = "**not a result** — infrastructure error ({}): run it again; it is not the agent's 0"
 
 
+def output_limit_reached(trial, r):
+    """A frozen task may grade the last sealed state after a single-response cutoff."""
+    ex = r.get("exception_info") or {}
+    if (ex.get("exception_type") != "NonZeroAgentExitCodeError"
+            or ((r.get("config") or {}).get("agent") or {}).get("name") != "codex"):
+        return False
+    expected = ("turn.failed", "Incomplete response returned, reason: max_output_tokens")
+    if account_failure_check.last_codex_error((ex.get("exception_message") or "").splitlines()) != expected:
+        return False
+    # Read policy from this checkout, never from an agent-controlled artifact.
+    entry = load_json(trial / "lock.json").get("task") or {}
+    name = entry.get("name")
+    if not name or name != (r.get("task_name") or "").rsplit("/", 1)[-1]:
+        return False
+    task = tc.task_dir(name)
+    if tc.task_toml(task).get("metadata", {}).get("output_limit_policy") != "grade_final":
+        return False
+    try:
+        if (task / "DIGEST").read_text().strip() != entry.get("digest"):
+            return False
+        with (trial / "agent/codex.txt").open(encoding="utf-8", errors="replace") as stream:
+            return account_failure_check.last_codex_error(stream) == expected
+    except OSError:
+        return False
+
+
 def not_a_result(trial, r, rw):
     """Why a trial that is not a success is no result either (PROTOCOL §4, H.5: an infrastructure failure is neither a
-    success nor the agent's 0; only the agent's own end, its deliverable or the cutoff, AgentTimeoutError, is a result),
+    success nor the agent's 0. A sealed result can count at a time or task-declared generation cutoff),
     or None. A trial whose verifier never ran (no reward.json: `docker compose up` failed, e.g. a CPU
     cap above the host's; the verifier timed out) was published as the agent's 0."""
     if rw.get("infra_error") or rw.get("grader_error"):
@@ -51,7 +77,7 @@ def not_a_result(trial, r, rw):
     ex = (r.get("exception_info") or {}).get("exception_type") or ""
     if not rw:
         return "the verifier wrote no reward.json" + (f"; Harbor: `{ex}`" if ex else "")
-    if ex and ex != "AgentTimeoutError":
+    if ex and ex != "AgentTimeoutError" and not (rw.get("result_valid") and output_limit_reached(trial, r)):
         return f"Harbor ended the trial with `{ex}`"
     try:
         chk = account_failure_check.check(str(trial))
@@ -69,7 +95,8 @@ def not_a_result(trial, r, rw):
 
 def load_json(p):
     try:
-        d = json.load(open(p))
+        with open(p, encoding="utf-8") as stream:
+            d = json.load(stream)
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}

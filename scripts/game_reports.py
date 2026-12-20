@@ -19,7 +19,7 @@ from game_runtime import (
     validate_report_code,
 )
 from reducers import resolve
-from write_task_results import classify, load_json
+from write_task_results import classify, load_json, output_limit_reached
 
 
 def summarize_trial(path):
@@ -29,6 +29,8 @@ def summarize_trial(path):
     final = load_json(path.parent / "artifacts/data/final.json") or load_json(path.parent / "verifier/final.json")
     metrics = load_json(path.parent / "verifier/metrics.json")
     error_category = metrics.get("error_category") or final.get("error_category")
+    if status == "fail" and output_limit_reached(path.parent, result):
+        error_category = "output_limit"
     if status == "not_a_result" and not error_category:
         error_category = "infrastructure"
     return {

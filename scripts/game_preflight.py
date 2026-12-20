@@ -29,6 +29,8 @@ def validate_task(row, task_path=None):
     expected_protocol = {'standard': PROTOCOL, 'realtime': 'game-realtime/1.0', 'privileged': None}[mode]
     if config['metadata'].get('protocol') != expected_protocol or config['metadata']['instance_seed'] != instance['seed']:
         raise ValueError(f'{task.name}: task metadata differs from instance')
+    if config['metadata'].get('output_limit_policy', 'void') not in ('void', 'grade_final'):
+        raise ValueError(f'{task.name}: unknown output limit policy')
     positive(config['agent']['timeout_sec'], 'agent timeout')
     for field in ('cpus', 'memory_mb', 'storage_mb'):
         positive(config['environment'][field], field)

@@ -1,0 +1,7 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:scoreboard-files-0.1.0@sha256:74b89dafda370bc7d9878f090a2733e19e2a22930481e09145674f70bb581214",
+  "source": "game_first_exam/images/scoreboard-files/src",
+  "files": {
+    "scoreboard.py": "e1d2df738e5816b1248eb700449adf072206e43c223c0b872b63903a0515dc64"
+  }
+}

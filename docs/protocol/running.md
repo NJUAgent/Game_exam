@@ -20,6 +20,12 @@ Harbor 的 agent 超时包括模型调用和工具执行；服务预算不延长
 
 monitor 的采样结果和 resource_enforced 字段决定哪些额外限制实际生效。该记录不替代 Docker 自身的 CPU/内存限制。正式比较需固定 budget、agent、模型、观测 profile 和重试政策。
 
+## Official runs
+
+任务 README 中的 `tokens: protocol default` 表示任务本身未另设 token 上限。记录所用 agent、模型及运行配置中的额外预算。作答时限由 `task.toml` 的 `[agent].timeout_sec` 指定，等待工具和模型响应也计时。
+
+冻结任务可在 `[metadata]` 中用 `output_limit_policy = "grade_final"` 明确单次模型输出截断时按封存终局评分。未声明该项的任务沿用原判定。在本地使用资源监控 0.5.3 的任务可先运行 `python images/monitor/rcb_monitor/inject.py build-local`，该命令只构建和验证本地镜像。
+
 ## 收集与结果
 
 Harbor 按 verifier.collect 的顺序结束或封存运行、收集可信记录，然后在独立 verifier 中评分。GameRecords 派生汇总检查实例与代码指纹、完整性、重复局和故障分类。不要删掉失败局再计算成功率。
