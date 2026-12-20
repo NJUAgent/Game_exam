@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "hungrygeese",
+  "env_id": "hungrygeese-league",
+  "family": "league",
+  "seed": 201,
+  "max_steps": 3980,
+  "observation_profile": "native-league-v3",
+  "metric_spec": {
+    "primary": "win_rate",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "def62182813e8adc3272162c38f5e555106531d96f49d17536e2f75658a02550"
+}

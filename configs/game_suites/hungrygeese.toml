@@ -1,0 +1,10 @@
+schema_version = "game-suite/2.1"
+version = "5.0.0"
+tier = "development"
+name = "games-hungrygeese-v5.0.0"
+files_images = ["connection-files", "game-files", "hungrygeese-files"]
+
+[[tasks]]
+name = "hungrygeese-league-i01-standard"
+benchmark = "hungrygeese"
+family = "league"
