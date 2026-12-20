@@ -70,6 +70,37 @@ class NativeSettings(unittest.TestCase):
                                         'ENABLE  PRINT   STATE OPTION', 'disable print state option',
                                         'restrict commands', 'look then north']:
                             self.assertIsNone(re.fullmatch(a.spec()['action_schema']['pattern'], command))
+                    elif BENCHMARK == 'witnessbench':
+                        ids = {n: i for i, n in enumerate(("RESET", "ACTION1", "ACTION2", "ACTION3", "ACTION4", "ACTION5"))}
+                        boards = json.loads((ROOT/'game_first_exam/benchmarks/witnessbench/boards.json').read_text())
+                        plans = boards.get(cfg['game_id'])
+                        actions = iter(json.loads((task/'solution/actions.json').read_text()))
+                        sets = cfg['game_id'].split('-')
+                        for i, game_id in enumerate(sets):
+                            native = m.make_game(game_id)
+                            if plans is not None:
+                                class NativeWithBoards(type(native)):
+                                    def _level_configs(self):
+                                        return plans[i]
+                                native = NativeWithBoards()
+                            raw = m.LocalGameClient(native)
+                            frame = raw.reset()
+                            self.assertEqual(a.key, m.state_key(m.board_view(frame.truth)))
+                            while not frame.won:
+                                action = next(actions)
+                                previous = frame.levels_completed
+                                frame = raw.step(ids[action])
+                                transition = a.step(action)
+                                self.assertEqual(transition.reward, float(frame.levels_completed - previous))
+                                self.assertEqual(a.completed, 5 * i + frame.levels_completed)
+                                self.assertFalse(transition.truncated)
+                                self.assertEqual(transition.terminated, frame.won and i + 1 == len(sets))
+                                if not frame.won:
+                                    self.assertEqual(a.key, m.state_key(m.board_view(frame.truth)))
+                        self.assertIsNone(next(actions, None))
+                        self.assertTrue(frame.won)
+                        self.assertEqual(set(a.observe()), {'board', 'progress', 'won'})
+                        self.assertEqual(a.metrics()['won'], 1)
                     else:
                         raw = m.baba.make(cfg['env_id']); raw.reset(seed=cfg['seed'])
                         self.assertEqual((raw.max_steps, a.env.max_steps), (100, 100))

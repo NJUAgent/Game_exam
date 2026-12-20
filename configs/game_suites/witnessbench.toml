@@ -1,0 +1,55 @@
+schema_version = "game-suite/2.1"
+version = "0.4.0"
+tier = "development"
+name = "games-witnessbench-v0.4.0"
+files_images = ["connection-files", "game-files", "witnessbench-files"]
+
+[[tasks]]
+name = "witnessbench-maps-tw08-tw11-i01-standard"
+benchmark = "witnessbench"
+family = "tw"
+
+[[tasks]]
+name = "witnessbench-maps-fv01-fv02-i01-standard"
+benchmark = "witnessbench"
+family = "fv"
+
+[[tasks]]
+name = "witnessbench-plan-fv03-tw12-i01-standard"
+benchmark = "witnessbench"
+family = "fv"
+
+[[tasks]]
+name = "witnessbench-plan-fv03-tw13-i01-standard"
+benchmark = "witnessbench"
+family = "fv"
+
+[[tasks]]
+name = "witnessbench-plan-fv04-tw12-i01-standard"
+benchmark = "witnessbench"
+family = "fv"
+
+[[tasks]]
+name = "witnessbench-plan-fv04-tw13-i01-standard"
+benchmark = "witnessbench"
+family = "fv"
+
+[[tasks]]
+name = "witnessbench-plan-tw12-fv03-i01-standard"
+benchmark = "witnessbench"
+family = "tw"
+
+[[tasks]]
+name = "witnessbench-plan-tw12-fv04-i01-standard"
+benchmark = "witnessbench"
+family = "tw"
+
+[[tasks]]
+name = "witnessbench-plan-tw13-fv03-i01-standard"
+benchmark = "witnessbench"
+family = "tw"
+
+[[tasks]]
+name = "witnessbench-plan-tw13-fv04-i01-standard"
+benchmark = "witnessbench"
+family = "tw"

@@ -1,0 +1,31 @@
+{
+  "game_id": "fv04-fv02",
+  "benchmark": "witnessbench",
+  "env_id": "fv04-fv02",
+  "family": "fv",
+  "seed": 0,
+  "max_steps": 204,
+  "engine_versions": {
+    "arcengine": "0.9.3",
+    "numpy": "2.5.5",
+    "pyyaml": "6.0.4",
+    "Pillow": "13.0.0"
+  },
+  "observation_profile": "board-text-v1",
+  "metric_spec": {
+    "primary": "map_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "won"
+  },
+  "initial_state_sha256": "3ef84431601f1abca5bcb4a2b86c147a0cec5f140b0001ac5873d9222163c668",
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  }
+}
