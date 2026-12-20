@@ -8,6 +8,6 @@ Every original map appears once. Boards 1 through 8 require clearing all rivals.
 
 Version 2.0.0 sets the agent deadlines to 185 / 176 / 167 / 158 / 65 / 62 / 131 / 122 / 113 / 104 / 95 / 86 / 77 seconds in exam order. The simulator retains the same challenges, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
 
-Each of the [13 exams](../../tasks/tactics13/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes 1/13 of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Each of the [13 exams](../../tasks/tactics13/README.md) starts independently with seed 42. Finish within both the action and time limits to earn 1 point. Otherwise the score is 0. Each exam contributes 1/13 of the suite score. The time limit starts when the agent session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
 
 Run `bash game_first_exam/tests/benchmarks/tactics13/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all 13 wins, a losing control and recordings without a model call.
