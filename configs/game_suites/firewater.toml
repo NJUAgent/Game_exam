@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-firewater-v3.0.0"
+files_images = ["connection-files", "game-files", "firewater-files"]
+
+[[tasks]]
+name = "firewater-mirror-descent-i01-standard"
+benchmark = "firewater"
+family = "mirror-descent"
+
+[[tasks]]
+name = "firewater-spring-crossing-i01-standard"
+benchmark = "firewater"
+family = "spring-crossing"
+
+[[tasks]]
+name = "firewater-wind-tunnels-i01-standard"
+benchmark = "firewater"
+family = "wind-tunnels"
+
+[[tasks]]
+name = "firewater-balance-bridge-i01-standard"
+benchmark = "firewater"
+family = "balance-bridge"
+
+[[tasks]]
+name = "firewater-forest-exit-i01-standard"
+benchmark = "firewater"
+family = "forest-exit"
