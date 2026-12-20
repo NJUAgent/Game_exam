@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:flockherd-files-0.1.1@sha256:930f7028eb12b71eacabd956ca37e439eca428d763fbc8090dac5de6f2ef1d1e",
+  "source": "game_first_exam/benchmarks/flockherd",
+  "files": {
+    "adapter.py": "7d7957e2e16801a4cde48020ec6e07d9a32241a41603b0f79e6a66373542b6de",
+    "herd.cjs": "69e4e769577ce06158bf0623857e6820a7ca1a25913c049c545f3edfc797ed03",
+    "instance_schema.py": "c8276d46146208c09bae0106ba5ccbd198590a5a2060da20db3ca11786401a5a",
+    "metric_rules.py": "980f7aba8a7d1d8b26d0215d69eee93639c4c706a029eec6f4f3d4f83578a328",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "1bad9528b7eed5d5fb2c9d7cb153111498064fbfed97d5f691e27a9e19d88370",
+    "spectator.py": "17c47a6e07969055a8928d827f8f7c94b58e64e37f2dea905f01ddd63e52f953"
+  }
+}

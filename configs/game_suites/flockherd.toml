@@ -1,0 +1,65 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-flockherd-v1.0.0"
+files_images = ["connection-files", "game-files", "flockherd-files"]
+
+[[tasks]]
+name = "flockherd-pasture-i01-standard"
+benchmark = "flockherd"
+family = "pasture"
+
+[[tasks]]
+name = "flockherd-crossing-i01-standard"
+benchmark = "flockherd"
+family = "crossing"
+
+[[tasks]]
+name = "flockherd-grove-i01-standard"
+benchmark = "flockherd"
+family = "grove"
+
+[[tasks]]
+name = "flockherd-valley-i01-standard"
+benchmark = "flockherd"
+family = "valley"
+
+[[tasks]]
+name = "flockherd-ridge-i01-standard"
+benchmark = "flockherd"
+family = "ridge"
+
+[[tasks]]
+name = "flockherd-lowland-i01-standard"
+benchmark = "flockherd"
+family = "lowland"
+
+[[tasks]]
+name = "flockherd-orchard-i01-standard"
+benchmark = "flockherd"
+family = "orchard"
+
+[[tasks]]
+name = "flockherd-highland-i01-standard"
+benchmark = "flockherd"
+family = "highland"
+
+[[tasks]]
+name = "flockherd-summit-i01-standard"
+benchmark = "flockherd"
+family = "summit"
+
+[[tasks]]
+name = "flockherd-gateway-i01-standard"
+benchmark = "flockherd"
+family = "gateway"
+
+[[tasks]]
+name = "flockherd-homeward-i01-standard"
+benchmark = "flockherd"
+family = "homeward"
+
+[[tasks]]
+name = "flockherd-shepherd-i01-standard"
+benchmark = "flockherd"
+family = "shepherd"

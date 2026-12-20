@@ -1,0 +1,62 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "flockherd-pasture-i01-standard"
+source_task = "Get the Flock Outta Here-pasture"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flockherd-crossing-i01-standard"
+source_task = "Get the Flock Outta Here-crossing"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flockherd-grove-i01-standard"
+source_task = "Get the Flock Outta Here-grove"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flockherd-valley-i01-standard"
+source_task = "Get the Flock Outta Here-valley"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flockherd-ridge-i01-standard"
+source_task = "Get the Flock Outta Here-ridge"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flockherd-lowland-i01-standard"
+source_task = "Get the Flock Outta Here-lowland"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flockherd-orchard-i01-standard"
+source_task = "Get the Flock Outta Here-orchard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flockherd-highland-i01-standard"
+source_task = "Get the Flock Outta Here-highland"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flockherd-summit-i01-standard"
+source_task = "Get the Flock Outta Here-summit"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flockherd-gateway-i01-standard"
+source_task = "Get the Flock Outta Here-gateway"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flockherd-homeward-i01-standard"
+source_task = "Get the Flock Outta Here-homeward"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flockherd-shepherd-i01-standard"
+source_task = "Get the Flock Outta Here-shepherd"
+protocol = "game-standard/2.2"
