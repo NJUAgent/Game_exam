@@ -1,0 +1,65 @@
+schema_version = "game-suite/2.1"
+version = "9.0.0"
+tier = "development"
+name = "games-sails-v9.0.0"
+files_images = ["connection-files", "game-files", "sails-files"]
+
+[[tasks]]
+name = "sails-dock-i01-standard"
+benchmark = "sails"
+family = "dock"
+
+[[tasks]]
+name = "sails-wharf-i01-standard"
+benchmark = "sails"
+family = "wharf"
+
+[[tasks]]
+name = "sails-bay-i01-standard"
+benchmark = "sails"
+family = "bay"
+
+[[tasks]]
+name = "sails-cape-i01-standard"
+benchmark = "sails"
+family = "cape"
+
+[[tasks]]
+name = "sails-coast-i01-standard"
+benchmark = "sails"
+family = "coast"
+
+[[tasks]]
+name = "sails-harbors-i01-standard"
+benchmark = "sails"
+family = "harbors"
+
+[[tasks]]
+name = "sails-circuit-i01-standard"
+benchmark = "sails"
+family = "circuit"
+
+[[tasks]]
+name = "sails-passage-i01-standard"
+benchmark = "sails"
+family = "passage"
+
+[[tasks]]
+name = "sails-fleet-i01-standard"
+benchmark = "sails"
+family = "fleet"
+
+[[tasks]]
+name = "sails-convoy-i01-standard"
+benchmark = "sails"
+family = "convoy"
+
+[[tasks]]
+name = "sails-charter-i01-standard"
+benchmark = "sails"
+family = "charter"
+
+[[tasks]]
+name = "sails-admiral-i01-standard"
+benchmark = "sails"
+family = "admiral"

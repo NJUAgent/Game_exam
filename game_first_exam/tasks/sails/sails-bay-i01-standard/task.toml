@@ -1,0 +1,58 @@
+schema_version = "1.3"
+artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source = "/data/final.json", service = "sim" },
+  { source = "/data/episode.jsonl", service = "sim" },
+  { source = "/data/recording.json", service = "sim" },
+  { source = "/data/replay.mp4", service = "sim" },
+  { source = "/data/replay.last.png", service = "sim" },
+  "/app/output/",
+]
+
+[task]
+name = "embodied-first-exam/sails-bay-i01-standard"
+description = "Complete these sales in order. Each step window and cash range is inclusive. Count decisions from 1, including travel. The entire hold must match immediately before the sale. Sell the named good using its -99 order. The cash check comes immediately after that sale. Other trades are allowed. A sale only counts toward the next open contract. Missing its deadline ends the voyage. The observation shows delivery_steps for completed sales and due for the next deadline. 1. Steps 2-9, port 1. Sell 3 Spices from a hold of 3 Spices, 47 Wheat. Cash after sale 5783-6483. Visit at least 5 distinct ports overall. After the contracts, finish at port 3 with 5473-5823 cash and exactly 10 Cotton."
+keywords = ["game", "sails", "simulation", "standard-mode"]
+
+[metadata]
+task_type = "trajectory"
+simulator = "sails"
+robot = "game-agent"
+family = "bay"
+dynamics = "dynamic"
+protocol = "game-standard/2.2"
+oracle = "full"
+instance_seed = 42
+expert_time_estimate_hours = 0.5
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+# Resources (PROTOCOL §6): seal the monitor's record first.
+[[verifier.collect]]
+service = "rcb_monitor"
+command = "python3 /opt/rcb_monitor/monitor.py seal --wait 90"
+timeout_sec = 120
+
+[[verifier.collect]]
+service = "main"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 30
+
+[[verifier.collect]]
+service = "sim"
+command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json"
+timeout_sec = 40
+
+[agent]
+timeout_sec = 105.0
+network_mode = "public"
+
+[environment]
+build_timeout_sec = 1200.0
+cpus = 1
+memory_mb = 1024
+storage_mb = 2048
+
+[verifier.env]
+RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"

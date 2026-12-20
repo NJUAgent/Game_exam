@@ -1,0 +1,62 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "sails-dock-i01-standard"
+source_task = "Sails-dock"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-wharf-i01-standard"
+source_task = "Sails-wharf"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-bay-i01-standard"
+source_task = "Sails-bay"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-cape-i01-standard"
+source_task = "Sails-cape"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-coast-i01-standard"
+source_task = "Sails-coast"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-harbors-i01-standard"
+source_task = "Sails-harbors"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-circuit-i01-standard"
+source_task = "Sails-circuit"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-passage-i01-standard"
+source_task = "Sails-passage"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-fleet-i01-standard"
+source_task = "Sails-fleet"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-convoy-i01-standard"
+source_task = "Sails-convoy"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-charter-i01-standard"
+source_task = "Sails-charter"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sails-admiral-i01-standard"
+source_task = "Sails-admiral"
+protocol = "game-standard/2.2"
