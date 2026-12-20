@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.2@sha256:c6955114a3974034ab3117b986282997bbfb07feceade6d267d8ba205214e297",
+  "source": "game_first_exam/benchmarks/crabisland",
+  "files": {
+    "adapter.py": "2c8b711ab5a2a3f65915dfabbbcab2aafd6d6441396a018b89d152f3565886e4",
+    "beach.cjs": "053bb676189cefe8f06836f0131978c49fbbb3ed8950c45167b17bd5fe913ce3",
+    "instance_schema.py": "07e763f8b92df28c4fb0a92aa7da7e513cfe3cf1942b20e2ed51a9d5c29f7462",
+    "metric_rules.py": "6cbb9923daa7e3d5760aab3dc321e9454ede9aa464bad62891115d37f60c83d7",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "0bdf73d79749a888b204493c441979f964f80a8f17581b312287a28f05b52ef3",
+    "spectator.py": "741c90e9f100f89192c7cd383332f9ae339dc23542690d5224a07d4ee523ed87"
+  }
+}

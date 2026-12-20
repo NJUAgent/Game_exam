@@ -1,0 +1,50 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-crabisland-v1.0.0"
+files_images = ["connection-files", "game-files", "crabisland-files"]
+
+[[tasks]]
+name = "crabisland-grove-i01-standard"
+benchmark = "crabisland"
+family = "grove"
+
+[[tasks]]
+name = "crabisland-inlet-i01-standard"
+benchmark = "crabisland"
+family = "inlet"
+
+[[tasks]]
+name = "crabisland-dune-i01-standard"
+benchmark = "crabisland"
+family = "dune"
+
+[[tasks]]
+name = "crabisland-tidal-i01-standard"
+benchmark = "crabisland"
+family = "tidal"
+
+[[tasks]]
+name = "crabisland-palms-i01-standard"
+benchmark = "crabisland"
+family = "palms"
+
+[[tasks]]
+name = "crabisland-shore-i01-standard"
+benchmark = "crabisland"
+family = "shore"
+
+[[tasks]]
+name = "crabisland-timber-i01-standard"
+benchmark = "crabisland"
+family = "timber"
+
+[[tasks]]
+name = "crabisland-reef-i01-standard"
+benchmark = "crabisland"
+family = "reef"
+
+[[tasks]]
+name = "crabisland-camp-i01-standard"
+benchmark = "crabisland"
+family = "camp"
