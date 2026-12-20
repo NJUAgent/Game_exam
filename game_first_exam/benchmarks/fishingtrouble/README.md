@@ -33,10 +33,10 @@ These are independent shortened versions of the 30-day debt challenge. The final
 | deepwater | 4 | 310 | 3 | 283 | 303 |
 | eel | 5 | 455 | 3 | 420 | 416 |
 
-Boost collisions pay partial gold immediately. Only successful arrow sequences add to landed fish. The isolated verifier reconciles the sealed daily sales and any unsold catch with the species totals. It applies each day's hook multiplier and per-fish rounding, adds immediate gold and checks the balance against cumulative equipment costs. It also checks the longest streak, elapsed ticks, date, phase, termination, reward and exam thresholds. The daily sales ledger stays outside the agent observation.
+Boost collisions pay partial gold immediately. Only successful arrow sequences add to landed fish. The verifier compares each species total with the number of fish sold or still on board. It applies each day's hook multiplier and per-fish rounding, adds immediate gold and checks the balance against cumulative equipment costs. It also checks the longest streak, elapsed ticks, date, phase, termination, reward and exam thresholds. The agent cannot see the daily sales log.
 
 ## Standard evaluation
 
-Each of the [five exams](../../tasks/fishingtrouble/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Each of the [five exams](../../tasks/fishingtrouble/README.md) starts independently with seed 42. Finish within both the action and time limits to earn 1 point. Otherwise the score is 0. Each exam contributes one fifth of the suite score. The time limit starts when the agent session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
 
 Run `bash game_first_exam/tests/benchmarks/fishingtrouble/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.
