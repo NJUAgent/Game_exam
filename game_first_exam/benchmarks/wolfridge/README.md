@@ -12,7 +12,7 @@ Node supplies a minimal document, an inert WebGL renderer, a fixed date and a de
 
 ## Scoring
 
-Ride until native game over or the 650-decision safety limit. Recoverable crashes cost health and play continues. Reaching either target never ends a run. Score = 0.45 × min(distance / distance target, 1) + 0.55 × min(points / points target, 1). The native points include distance, ten points per coin and banked tricks. The game keeps earned score after the last crash. Public cutoffs use the same formula on the last sealed state.
+Ride until native game over or the 650-decision safety limit. Recoverable crashes cost health and play continues. Reaching either target never ends a run. Score = 0.45 × min(distance / distance target, 1) + 0.55 × min(points / points target, 1). The native points include distance, ten points per coin and banked tricks. The game keeps earned score after the last crash. Public cutoffs use the same formula on the last state recorded by the simulator.
 
 Each step rewards the change in performance. Both targets must be reached for full credit. The verifier checks the clock, damage history, terminal status, point decomposition and final score.
 
