@@ -27,6 +27,6 @@ Docker runs the installer at build time and loads the module from `/srv`. Gamepl
 
 ## Standard evaluation
 
-Each of the [five exams](../../tasks/skyisles/README.md) starts independently with seed 42. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Each of the [five exams](../../tasks/skyisles/README.md) starts independently with seed 42. The time limit starts when the agent session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
 
 Run `bash game_first_exam/tests/benchmarks/skyisles/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.
