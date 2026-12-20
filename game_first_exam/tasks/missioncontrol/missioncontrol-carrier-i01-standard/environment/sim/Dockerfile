@@ -1,17 +1,17 @@
 # check=skip=InvalidBaseImagePlatform
 FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
-COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.0@sha256:21c9d6da0c9dd72665eb86edcf2bffd3c1240dc4cbc9bc19f3b43995ea248215 /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.1@sha256:432e1a5ddd9fe018cbe4f150b2d97c23f13c6e80ee76395d77655573fd1087ae /requirements.txt /srv/requirements.txt
 RUN pip install --timeout 90 --no-cache-dir -r /srv/requirements.txt
 RUN apt-get update && apt-get install -y --no-install-recommends nodejs && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.0@sha256:21c9d6da0c9dd72665eb86edcf2bffd3c1240dc4cbc9bc19f3b43995ea248215 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.0@sha256:21c9d6da0c9dd72665eb86edcf2bffd3c1240dc4cbc9bc19f3b43995ea248215 /dependencies.py /srv/dependencies.py
-COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.0@sha256:21c9d6da0c9dd72665eb86edcf2bffd3c1240dc4cbc9bc19f3b43995ea248215 /engine.cjs /srv/engine.cjs
-COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.0@sha256:21c9d6da0c9dd72665eb86edcf2bffd3c1240dc4cbc9bc19f3b43995ea248215 /events.py /srv/events.py
-COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.0@sha256:21c9d6da0c9dd72665eb86edcf2bffd3c1240dc4cbc9bc19f3b43995ea248215 /instance_schema.py /srv/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.0@sha256:21c9d6da0c9dd72665eb86edcf2bffd3c1240dc4cbc9bc19f3b43995ea248215 /loader.cjs /srv/loader.cjs
-COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.0@sha256:21c9d6da0c9dd72665eb86edcf2bffd3c1240dc4cbc9bc19f3b43995ea248215 /metric_rules.py /srv/metric_rules.py
-COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.0@sha256:21c9d6da0c9dd72665eb86edcf2bffd3c1240dc4cbc9bc19f3b43995ea248215 /spectator.py /srv/spectator.py
-COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.0@sha256:21c9d6da0c9dd72665eb86edcf2bffd3c1240dc4cbc9bc19f3b43995ea248215 /upstream.json /srv/upstream.json
+COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.1@sha256:432e1a5ddd9fe018cbe4f150b2d97c23f13c6e80ee76395d77655573fd1087ae /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.1@sha256:432e1a5ddd9fe018cbe4f150b2d97c23f13c6e80ee76395d77655573fd1087ae /dependencies.py /srv/dependencies.py
+COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.1@sha256:432e1a5ddd9fe018cbe4f150b2d97c23f13c6e80ee76395d77655573fd1087ae /engine.cjs /srv/engine.cjs
+COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.1@sha256:432e1a5ddd9fe018cbe4f150b2d97c23f13c6e80ee76395d77655573fd1087ae /events.py /srv/events.py
+COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.1@sha256:432e1a5ddd9fe018cbe4f150b2d97c23f13c6e80ee76395d77655573fd1087ae /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.1@sha256:432e1a5ddd9fe018cbe4f150b2d97c23f13c6e80ee76395d77655573fd1087ae /loader.cjs /srv/loader.cjs
+COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.1@sha256:432e1a5ddd9fe018cbe4f150b2d97c23f13c6e80ee76395d77655573fd1087ae /metric_rules.py /srv/metric_rules.py
+COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.1@sha256:432e1a5ddd9fe018cbe4f150b2d97c23f13c6e80ee76395d77655573fd1087ae /spectator.py /srv/spectator.py
+COPY --from=ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.1@sha256:432e1a5ddd9fe018cbe4f150b2d97c23f13c6e80ee76395d77655573fd1087ae /upstream.json /srv/upstream.json
 RUN cd /srv && python dependencies.py
 ENV NODE_PATH=/srv/node_modules
 ENV PYTHONHASHSEED=0 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1
