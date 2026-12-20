@@ -1,0 +1,75 @@
+schema_version = "game-suite/2.1"
+version = "4.0.0"
+tier = "development"
+name = "games-shuttledeck-v4.0.0"
+files_images = ["connection-files", "game-files", "shuttledeck-files"]
+
+[[tasks]]
+name = "shuttledeck-tenadu-i01-standard"
+benchmark = "shuttledeck"
+family = "tenadu"
+
+[[tasks]]
+name = "shuttledeck-nurosto-i01-standard"
+benchmark = "shuttledeck"
+family = "nurosto"
+
+[[tasks]]
+name = "shuttledeck-worlax-i01-standard"
+benchmark = "shuttledeck"
+family = "worlax"
+
+[[tasks]]
+name = "shuttledeck-mektrov-i01-standard"
+benchmark = "shuttledeck"
+family = "mektrov"
+
+[[tasks]]
+name = "shuttledeck-cytoxia-i01-standard"
+benchmark = "shuttledeck"
+family = "cytoxia"
+
+[[tasks]]
+name = "shuttledeck-broggendor-i01-standard"
+benchmark = "shuttledeck"
+family = "broggendor"
+
+[[tasks]]
+name = "shuttledeck-voitec-i01-standard"
+benchmark = "shuttledeck"
+family = "voitec"
+
+[[tasks]]
+name = "shuttledeck-helion-i01-standard"
+benchmark = "shuttledeck"
+family = "helion"
+
+[[tasks]]
+name = "shuttledeck-earth-i01-standard"
+benchmark = "shuttledeck"
+family = "earth"
+
+[[tasks]]
+name = "shuttledeck-yonzi-i01-standard"
+benchmark = "shuttledeck"
+family = "yonzi"
+
+[[tasks]]
+name = "shuttledeck-streva-i01-standard"
+benchmark = "shuttledeck"
+family = "streva"
+
+[[tasks]]
+name = "shuttledeck-lumatorr-i01-standard"
+benchmark = "shuttledeck"
+family = "lumatorr"
+
+[[tasks]]
+name = "shuttledeck-desela-i01-standard"
+benchmark = "shuttledeck"
+family = "desela"
+
+[[tasks]]
+name = "shuttledeck-korva-i01-standard"
+benchmark = "shuttledeck"
+family = "korva"

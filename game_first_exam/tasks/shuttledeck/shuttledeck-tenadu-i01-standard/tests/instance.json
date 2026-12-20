@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "shuttledeck",
+  "env_id": "shuttledeck-tenadu",
+  "family": "tenadu",
+  "seed": 42,
+  "max_steps": 23,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "5c8af58aaac3f9e9dabc9129463caf7d6834ef2e1247327bbacdba41dfc7b7e0"
+}
