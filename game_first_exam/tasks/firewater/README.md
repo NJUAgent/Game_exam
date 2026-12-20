@@ -1,6 +1,6 @@
 # Fireboy and Watergirl in the Forest Temple
 
-One coding-agent episode per original GameWorld level. The agent sees RGB frames and submits paired moves through GameClient. Each level gives one point for a native clear. The benchmark score is 100 times the number of completed levels divided by the number of levels.
+Each task runs one original GameWorld level. The agent sees RGB frames and submits paired moves through GameClient. Each level gives one point for a native clear. The benchmark score is 100 times the number of completed levels divided by the number of levels.
 
 | Stage | Task | Native level | Objective | Solution |
 |---:|---|---:|---|---|
