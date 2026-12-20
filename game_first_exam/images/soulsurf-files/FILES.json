@@ -1,11 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:soulsurf-files-0.1.0@sha256:a8fa82e12d09d1720aa576e335e6cb4a29df96b322aefcb92764b151756cae97",
+  "image": "ghcr.io/mll-lab-nu/efe:soulsurf-files-0.1.1@sha256:b5ee90cc9242a69add7ec3eee4c87aee6193e7e3ff661ed40381b88ca7cd46ac",
   "source": "game_first_exam/benchmarks/soulsurf",
   "files": {
     "adapter.py": "5af3ab081b350360730f7bdd828bb5857841998f9c1db15d2459f56a4ec1d207",
     "game.cjs": "9509e4e1b956887d96d081f11a14ebf1e1d193aa8f76e786744928100ebc3a02",
     "instance_schema.py": "bac4c98c66c6a492f2857e0723b53e5fb0653f456c3a9574d30120549b63d1d8",
-    "metric_rules.py": "9832ade3a9102621ccf1f1509a3cc3b97bfff262dc08c4dcc035803ea0179648",
+    "metric_rules.py": "f50bcd54e36cba33f77ad55770f031cc6e37429000e4f3b976e76b072d6b9cf9",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "runtime_files.py": "620e8c23acd5aad7e0402b686ff30eec6368237a1685c868b984d7ff3e144bc3",
     "spectator.py": "08f826fbc01446cb78767407a51e7bce46e25d6a9a0dad261812cae5c788e33c"
