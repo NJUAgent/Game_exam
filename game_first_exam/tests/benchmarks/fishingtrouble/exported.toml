@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "fishingtrouble-landing-i01-standard"
+source_task = "Fishing Trouble-landing"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fishingtrouble-tackle-i01-standard"
+source_task = "Fishing Trouble-tackle"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fishingtrouble-shoal-i01-standard"
+source_task = "Fishing Trouble-shoal"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fishingtrouble-deepwater-i01-standard"
+source_task = "Fishing Trouble-deepwater"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fishingtrouble-eel-i01-standard"
+source_task = "Fishing Trouble-eel"
+protocol = "game-standard/2.2"

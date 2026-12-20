@@ -1,0 +1,21 @@
+[
+  "down", "wait", "wait", "wait", "wait", "left", "left", "right", "wait", "wait",
+  "wait", "wait", "wait", "wait", "up", "left", "down", "right", "up", "left",
+  "down", "right", "up", "left", "down", "right", "up", "left", "down", "right",
+  "up", "left", "down", "right", "use", "right", "down", "use", "up", "left",
+  "left", "up", "down", "down_right", "down_right", "up_right", "up_right", "up", "up", "up",
+  "down", "right", "wait", "down_left", "up", "down", "up", "down_left", "wait", "up",
+  "left", "down", "right", "up", "left", "down", "right", "up", "left", "down",
+  "right", "left", "right", "left", "right", "left", "right", "left", "right", "left",
+  "right", "left", "right", "left", "right", "left", "right", "down", "use", "down",
+  "use", "right", "use", "wait", "wait", "down", "wait", "wait", "wait", "down",
+  "down", "right", "down", "down_right", "up", "down", "left", "wait", "right", "down_right",
+  "down_right", "up", "up", "down_left", "left", "up_right", "down", "up", "down", "down",
+  "down", "up", "left", "down", "right", "up", "left", "down", "right", "left",
+  "right", "left", "right", "left", "right", "left", "right", "left", "right", "left",
+  "right", "left", "right", "left", "right", "up", "left", "down", "right", "left",
+  "right", "left", "right", "left", "right", "left", "right", "up", "left", "down",
+  "right", "left", "right", "left", "right", "left", "right", "left", "right", "left",
+  "right", "left", "right", "left", "right", "left", "right", "left", "right", "left",
+  "right", "left", "right", "left", "right", "use"
+]

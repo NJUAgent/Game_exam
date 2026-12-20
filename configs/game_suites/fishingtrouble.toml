@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "2.1.0"
+tier = "development"
+name = "games-fishingtrouble-v2.1.0"
+files_images = ["connection-files", "game-files", "fishingtrouble-files"]
+
+[[tasks]]
+name = "fishingtrouble-landing-i01-standard"
+benchmark = "fishingtrouble"
+family = "landing"
+
+[[tasks]]
+name = "fishingtrouble-tackle-i01-standard"
+benchmark = "fishingtrouble"
+family = "tackle"
+
+[[tasks]]
+name = "fishingtrouble-shoal-i01-standard"
+benchmark = "fishingtrouble"
+family = "shoal"
+
+[[tasks]]
+name = "fishingtrouble-deepwater-i01-standard"
+benchmark = "fishingtrouble"
+family = "deepwater"
+
+[[tasks]]
+name = "fishingtrouble-eel-i01-standard"
+benchmark = "fishingtrouble"
+family = "eel"

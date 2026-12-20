@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "fishingtrouble",
+  "env_id": "fishingtrouble-shoal",
+  "family": "shoal",
+  "seed": 42,
+  "max_steps": 235,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "76d7da73497c0cb7aac2761a19e2bcb87b6c6d76335b49bafe0d4b7cb9dd0604"
+}
