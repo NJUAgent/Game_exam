@@ -1,0 +1,42 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "quantum-primer-i01-standard"
+source_task = "Quantum Game with Photons-primer"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "quantum-branch-i01-standard"
+source_task = "Quantum Game with Photons-branch"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "quantum-phases-i01-standard"
+source_task = "Quantum Game with Photons-phases"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "quantum-cascade-i01-standard"
+source_task = "Quantum Game with Photons-cascade"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "quantum-routing-i01-standard"
+source_task = "Quantum Game with Photons-routing"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "quantum-precision-i01-standard"
+source_task = "Quantum Game with Photons-precision"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "quantum-resonance-i01-standard"
+source_task = "Quantum Game with Photons-resonance"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "quantum-coupled-i01-standard"
+source_task = "Quantum Game with Photons-coupled"
+protocol = "game-standard/2.2"

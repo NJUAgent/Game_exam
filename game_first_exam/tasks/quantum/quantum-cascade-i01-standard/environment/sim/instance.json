@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "quantum",
+  "env_id": "quantum-cascade",
+  "family": "cascade",
+  "seed": 42,
+  "max_steps": 88,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "fraction_cleared",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "da43e246bf88f976f910b1c6cbf37e24b78fcab2d572348586d2e67c1113d712"
+}
