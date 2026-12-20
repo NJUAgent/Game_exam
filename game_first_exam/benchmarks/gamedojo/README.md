@@ -1,6 +1,6 @@
 # GameDojo
 
-Web-game boss fights from [THUSI-Lab/GameDojo](https://github.com/THUSI-Lab/GameDojo) (arXiv 2611.30771) behind the Game Exam adapter contract.
+Web-game boss fights from [THUSI-Lab/GameDojo](https://github.com/THUSI-Lab/GameDojo) (arXiv 2611.30771) run through the Game Exam client.
 
 - **Engine**: `bossbench` (gymnasium + Playwright web games), RGB 854x480, engine clock 60 Hz.
 - **Action for compact tasks**: discrete actions, text form `head=label; head=label`; missing heads default to option 0 (the no-op). The full head/option table is exposed in `spec()["compact_actions"]`.
@@ -10,7 +10,7 @@ Web-game boss fights from [THUSI-Lab/GameDojo](https://github.com/THUSI-Lab/Game
 ## Notes and deviations
 
 - The engine bundle (`environments/games/web/**`) is downloaded from the Hugging Face dataset `THUSI-Lab/GameDojo` at a pinned revision; it is not committed here. Playwright Chromium and Node.js are runtime requirements.
-- 3D cases (Minecraft) need an OpenGL context and are not part of the first freeze.
+- 3D cases (Minecraft) need an OpenGL context and are excluded from this suite.
 - `success` is the native `win` outcome only; a time-out that still damaged the boss counts as a loss, not a success.
 
 ## Difficulty ladder
