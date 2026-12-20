@@ -1,10 +1,10 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:cloudworm-files-0.1.0@sha256:798b243c12152ea2d4215a9f19bbc923ac93b0a2ea9096e1fdf91f1e791ff74e",
+  "image": "ghcr.io/mll-lab-nu/efe:cloudworm-files-0.1.1@sha256:2a679424a7d2cb067dec1d389a9efcdc3c52f24b80ca73b864946fde17ab76e7",
   "source": "game_first_exam/benchmarks/cloudworm",
   "files": {
     "adapter.py": "f4c17647da4e0a2186f06ba752191b11432ecc96bef5fbc728aad697c0878b01",
     "instance_schema.py": "32b4453b5a8eaee78da174f641c23fdf3c843f3d50af1ee57317a6fd99850f93",
-    "metric_rules.py": "bde044a41d80386c3c5c8d48c37f4649c0dcd565772c82ad4fcda8e81a338624",
+    "metric_rules.py": "18e7d87c7696eb79df0f8b28ba3cb150c2778c803705755dd4749bcbdb328402",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "runtime_files.py": "5e0234006a4f466841ebceb8501c77b095eed8eca33e80e7d20e504adcd54c42",
     "sky.cjs": "19f7a4aa76ba7786a9020903aace7aff5d07dfa967dc9c3b65cefd13c6c61b68",
