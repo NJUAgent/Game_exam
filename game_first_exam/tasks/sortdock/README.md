@@ -1,6 +1,6 @@
 # Backorder Storehouse
 
-Each exam has one fixed instance. The full objective earns 1, any other valid outcome earns 0. All 12 scores have equal weight.
+Check parcel deliveries, dock access and shift deadlines against the dispatch schedule. Each of the 12 tasks earns 1 for completion and 0 otherwise. The suite reports their mean.
 
 | Exam | Goal | Decisions | Seconds | Reference |
 |---|---|---:|---:|---|
