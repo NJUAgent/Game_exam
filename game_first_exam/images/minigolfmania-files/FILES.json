@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:minigolfmania-files-0.2.1@sha256:e1c2d6a599786279f55d3a8750c54947b55b1b41e01084de37781784b1b09b31",
+  "source": "game_first_exam/benchmarks/minigolfmania",
+  "files": {
+    "adapter.py": "fa4f7dcab48697ac58b1c430f2285f3d2dcdd66ae2b5ee01d4a166e662b4b11f",
+    "course.mjs": "c8a59c59d0abb7ee7468a7bf2b2a53f8b051787e0a9593892fdd159c9c6faef0",
+    "instance_schema.py": "0570ab539ef31cc83d24048e6a24d06bc1f5ef4544ac8c2fd3d7914b2acc3423",
+    "metric_rules.py": "883cdaba522247344027fc24807386f3a53d92af0a459c32b0b59e38d4a2d26c",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "6d89d7eb8ced5d1765cc5e8171d482e70a36eb665038de2bf8b46a6efbec15dd",
+    "spectator.py": "c67a8df43d89390f60cc81c501beef928d085d4c1d0041f9216eda3bf4d8cca7"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "minigolfmania",
+  "env_id": "minigolfmania-windmill",
+  "family": "windmill",
+  "seed": 42,
+  "max_steps": 280,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "c833493a52f50f314b7f06cf463a8f2fd1f1220aed384793ff4069ad03aafbac"
+}
