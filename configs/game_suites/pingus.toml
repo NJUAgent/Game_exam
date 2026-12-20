@@ -1,0 +1,40 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-pingus-v1.0.0"
+files_images = ["connection-files", "game-files", "pingus-files"]
+
+[[tasks]]
+name = "pingus-tunnel-i01-standard"
+benchmark = "pingus"
+family = "tunnel"
+
+[[tasks]]
+name = "pingus-slope-i01-standard"
+benchmark = "pingus"
+family = "slope"
+
+[[tasks]]
+name = "pingus-cliff-i01-standard"
+benchmark = "pingus"
+family = "cliff"
+
+[[tasks]]
+name = "pingus-arches-i01-standard"
+benchmark = "pingus"
+family = "arches"
+
+[[tasks]]
+name = "pingus-viaduct-i01-standard"
+benchmark = "pingus"
+family = "viaduct"
+
+[[tasks]]
+name = "pingus-panic-i01-standard"
+benchmark = "pingus"
+family = "panic"
+
+[[tasks]]
+name = "pingus-winter-i01-standard"
+benchmark = "pingus"
+family = "winter"
