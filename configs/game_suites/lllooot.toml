@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "2.0.0"
+tier = "development"
+name = "games-lllooot-v2.0.0"
+files_images = ["connection-files", "game-files", "lllooot-files"]
+
+[[tasks]]
+name = "lllooot-purse-i01-standard"
+benchmark = "lllooot"
+family = "purse"
+
+[[tasks]]
+name = "lllooot-survey-i01-standard"
+benchmark = "lllooot"
+family = "survey"
+
+[[tasks]]
+name = "lllooot-escape-i01-standard"
+benchmark = "lllooot"
+family = "escape"
+
+[[tasks]]
+name = "lllooot-shadow-i01-standard"
+benchmark = "lllooot"
+family = "shadow"
+
+[[tasks]]
+name = "lllooot-vault-i01-standard"
+benchmark = "lllooot"
+family = "vault"
