@@ -1,11 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:zumaexam-files-0.1.0@sha256:b504d9ad4c1b469936552cfb714903d174dadd6f6b879703ff24c39104b76960",
+  "image": "ghcr.io/mll-lab-nu/efe:zumaexam-files-0.1.1@sha256:fe8005944cb49aafaac276590971054bb53871897ca811b3660a700c5b6372ab",
   "source": "game_first_exam/benchmarks/zumaexam",
   "files": {
     "adapter.py": "8cf4f912db342ff8a0713119c929fa6a65a0a154daef0f517827ceab47c6ad65",
     "chain.cjs": "0ef34ac2d630b253926971dad44104e02e8787d94e29aab405bdfc094de413ca",
     "instance_schema.py": "66ebc6f4c56128c1b04dc4febe90e10a3187b369050a425e07b9f0b9230257c4",
-    "metric_rules.py": "28a875e061e4578e0567fa4160bff4e73d0e0e9a77388111a2b0684f3be5588c",
+    "metric_rules.py": "cf768028d9899c0d7c6dc9fe194c3011980dcb458e3e07064378d522e5d04119",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "runtime_files.py": "d0582932441be7d1564787466d24c75fe32b50c20c2e2a62d3048c488d379c02",
     "spectator.py": "60a6ab270efa9058d7d38a08d85dbfa3f4f268d1b364168e7ce3b03cd493db86"
