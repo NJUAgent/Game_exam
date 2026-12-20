@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "uniwaxgame",
+  "env_id": "uniwaxgame-strait",
+  "family": "strait",
+  "seed": 42,
+  "max_steps": 20,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "1f1102458d0bdebc45bf9d527603cb971978bcd1d7236db07aaafd3dbeafba49"
+}

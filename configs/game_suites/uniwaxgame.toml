@@ -1,0 +1,45 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-uniwaxgame-v1.0.0"
+files_images = ["connection-files", "game-files", "uniwaxgame-files"]
+
+[[tasks]]
+name = "uniwaxgame-islet-i01-standard"
+benchmark = "uniwaxgame"
+family = "islet"
+
+[[tasks]]
+name = "uniwaxgame-delta-i01-standard"
+benchmark = "uniwaxgame"
+family = "delta"
+
+[[tasks]]
+name = "uniwaxgame-seal-i01-standard"
+benchmark = "uniwaxgame"
+family = "seal"
+
+[[tasks]]
+name = "uniwaxgame-arch-i01-standard"
+benchmark = "uniwaxgame"
+family = "arch"
+
+[[tasks]]
+name = "uniwaxgame-reef-i01-standard"
+benchmark = "uniwaxgame"
+family = "reef"
+
+[[tasks]]
+name = "uniwaxgame-mist-i01-standard"
+benchmark = "uniwaxgame"
+family = "mist"
+
+[[tasks]]
+name = "uniwaxgame-channel-i01-standard"
+benchmark = "uniwaxgame"
+family = "channel"
+
+[[tasks]]
+name = "uniwaxgame-strait-i01-standard"
+benchmark = "uniwaxgame"
+family = "strait"

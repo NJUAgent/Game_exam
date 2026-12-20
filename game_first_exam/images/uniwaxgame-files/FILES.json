@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.1@sha256:e15f2b9981e589eb3a89aa3e0ac747b67f63efa2d0a5d458ef7e878599dbd547",
+  "source": "game_first_exam/benchmarks/uniwaxgame",
+  "files": {
+    "adapter.py": "13bcdaa324546e9494d4e3c764804006b9f2123b60cf461af1e7b32bfbfe2221",
+    "instance_schema.py": "03ac80bb0678713907b492a26aa5802de7d57b9c2014a507d1bf9e4bc7ee7e31",
+    "island.cjs": "91acf4d51e6fbe5bce3d985b5e223b7f1690e503e39b116688bd4f490d888b23",
+    "metric_rules.py": "ec973251448275307887f8f8c95b6d0a9c00afe0bfa20ccf96ecd45111ffb4f3",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "2d05b9c33ec6a21d494d15062b225fb9a42222889a203f79193a6058ba4f7264",
+    "spectator.py": "7dc179387a48c80b14441aa716623e427cb24fa6ed3e7fdb0d27d8386a266ff4"
+  }
+}
