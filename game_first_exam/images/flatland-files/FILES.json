@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:flatland-files-0.5.1@sha256:42ffd7bd494c286fb550bd584dad0abd512669ee4b1b78bfc8f788ac81cf57ee",
+  "source": "game_first_exam/benchmarks/flatland",
+  "files": {
+    "adapter.py": "fca7d90682f8f6e1a91529c2a095c7989b90dfdf5c51d44c192d9ec4a7dd4589",
+    "instance_schema.py": "2308e2d1de23445273108a68f1c11a1cf01ff394e86a7d07826a356a27c3f64f",
+    "metric_rules.py": "ddacda970b52142d60f2696644182ba6dbbb63ff17d26b2b7b146a0a14318e6d",
+    "requirements.txt": "b9e91f4b16280958632e7167400f0a8abadf4fb8132738165919688d55f3735a",
+    "service_rules.py": "b81f9d171d5c2dba473d7e0811812b45f503bf294912f4811ecf5b63340c6500",
+    "services.json": "b6d370e912df184659a9729f2ffed52a64a938ca2f16ea42855ec6a456e8ac49",
+    "spectator.py": "535955a3338ae30fc393003fc99ebb3d3a3fafef5008cbf64801e1a6cec75c01"
+  }
+}

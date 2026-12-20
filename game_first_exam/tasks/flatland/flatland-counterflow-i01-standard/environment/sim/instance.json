@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "flatland",
+  "env_id": "flatland-counterflow",
+  "family": "counterflow",
+  "seed": 202,
+  "max_steps": 175,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "287fd2edc8cf0dc2b4c91f4d806c2c8cf316cfe70719ca06bc60baf7c8bce4e5"
+}

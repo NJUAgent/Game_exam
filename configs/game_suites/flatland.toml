@@ -1,0 +1,105 @@
+schema_version = "game-suite/2.1"
+version = "5.0.0"
+tier = "development"
+name = "games-flatland-v5.0.0"
+files_images = ["connection-files", "game-files", "flatland-files"]
+
+[[tasks]]
+name = "flatland-commuter-i01-standard"
+benchmark = "flatland"
+family = "commuter"
+
+[[tasks]]
+name = "flatland-express-i01-standard"
+benchmark = "flatland"
+family = "express"
+
+[[tasks]]
+name = "flatland-junction-i01-standard"
+benchmark = "flatland"
+family = "junction"
+
+[[tasks]]
+name = "flatland-rushhour-i01-standard"
+benchmark = "flatland"
+family = "rushhour"
+
+[[tasks]]
+name = "flatland-terminal-i01-standard"
+benchmark = "flatland"
+family = "terminal"
+
+[[tasks]]
+name = "flatland-platforms-i01-standard"
+benchmark = "flatland"
+family = "platforms"
+
+[[tasks]]
+name = "flatland-maintenance-i01-standard"
+benchmark = "flatland"
+family = "maintenance"
+
+[[tasks]]
+name = "flatland-connections-i01-standard"
+benchmark = "flatland"
+family = "connections"
+
+[[tasks]]
+name = "flatland-freight-i01-standard"
+benchmark = "flatland"
+family = "freight"
+
+[[tasks]]
+name = "flatland-nightshift-i01-standard"
+benchmark = "flatland"
+family = "nightshift"
+
+[[tasks]]
+name = "flatland-interchange-i01-standard"
+benchmark = "flatland"
+family = "interchange"
+
+[[tasks]]
+name = "flatland-platform-order-i01-standard"
+benchmark = "flatland"
+family = "platform-order"
+
+[[tasks]]
+name = "flatland-counterflow-i01-standard"
+benchmark = "flatland"
+family = "counterflow"
+
+[[tasks]]
+name = "flatland-arrival-pulse-i01-standard"
+benchmark = "flatland"
+family = "arrival-pulse"
+
+[[tasks]]
+name = "flatland-recovery-i01-standard"
+benchmark = "flatland"
+family = "recovery"
+
+[[tasks]]
+name = "flatland-possession-i01-standard"
+benchmark = "flatland"
+family = "possession"
+
+[[tasks]]
+name = "flatland-headway-i01-standard"
+benchmark = "flatland"
+family = "headway"
+
+[[tasks]]
+name = "flatland-cascade-i01-standard"
+benchmark = "flatland"
+family = "cascade"
+
+[[tasks]]
+name = "flatland-peak-i01-standard"
+benchmark = "flatland"
+family = "peak"
+
+[[tasks]]
+name = "flatland-resilience-i01-standard"
+benchmark = "flatland"
+family = "resilience"

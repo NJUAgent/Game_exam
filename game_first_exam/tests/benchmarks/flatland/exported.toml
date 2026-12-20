@@ -1,0 +1,102 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "flatland-commuter-i01-standard"
+source_task = "Flatland-commuter"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-express-i01-standard"
+source_task = "Flatland-express"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-junction-i01-standard"
+source_task = "Flatland-junction"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-rushhour-i01-standard"
+source_task = "Flatland-rushhour"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-terminal-i01-standard"
+source_task = "Flatland-terminal"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-platforms-i01-standard"
+source_task = "Flatland-platforms"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-maintenance-i01-standard"
+source_task = "Flatland-maintenance"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-connections-i01-standard"
+source_task = "Flatland-connections"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-freight-i01-standard"
+source_task = "Flatland-freight"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-nightshift-i01-standard"
+source_task = "Flatland-nightshift"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-interchange-i01-standard"
+source_task = "Flatland-interchange"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-platform-order-i01-standard"
+source_task = "Flatland-platform-order"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-counterflow-i01-standard"
+source_task = "Flatland-counterflow"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-arrival-pulse-i01-standard"
+source_task = "Flatland-arrival-pulse"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-recovery-i01-standard"
+source_task = "Flatland-recovery"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-possession-i01-standard"
+source_task = "Flatland-possession"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-headway-i01-standard"
+source_task = "Flatland-headway"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-cascade-i01-standard"
+source_task = "Flatland-cascade"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-peak-i01-standard"
+source_task = "Flatland-peak"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "flatland-resilience-i01-standard"
+source_task = "Flatland-resilience"
+protocol = "game-standard/2.2"
