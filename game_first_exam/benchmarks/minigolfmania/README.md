@@ -29,6 +29,6 @@ python runtime_files.py "$MINIGOLFMANIA_PATH"
 
 ## Standard evaluation
 
-Each of the [nine exams](../../tasks/minigolfmania/README.md) starts independently with seed 42. Each exam contributes one ninth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Each of the [nine exams](../../tasks/minigolfmania/README.md) starts independently with seed 42. Each exam contributes one ninth of the suite score. The time limit starts when the agent session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
 
 Run `bash game_first_exam/tests/benchmarks/minigolfmania/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all nine wins, a losing control and recordings without a model call.
