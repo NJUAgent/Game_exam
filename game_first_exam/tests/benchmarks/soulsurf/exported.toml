@@ -1,0 +1,37 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "soulsurf-course01-i01-standard"
+source_task = "Soul Surf-course01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "soulsurf-course02-i01-standard"
+source_task = "Soul Surf-course02"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "soulsurf-course08-i01-standard"
+source_task = "Soul Surf-course08"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "soulsurf-course11-i01-standard"
+source_task = "Soul Surf-course11"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "soulsurf-course09-i01-standard"
+source_task = "Soul Surf-course09"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "soulsurf-course07-i01-standard"
+source_task = "Soul Surf-course07"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "soulsurf-course03-i01-standard"
+source_task = "Soul Surf-course03"
+protocol = "game-standard/2.2"

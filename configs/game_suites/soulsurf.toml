@@ -1,0 +1,40 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-soulsurf-v1.0.0"
+files_images = ["connection-files", "game-files", "soulsurf-files"]
+
+[[tasks]]
+name = "soulsurf-course01-i01-standard"
+benchmark = "soulsurf"
+family = "course01"
+
+[[tasks]]
+name = "soulsurf-course02-i01-standard"
+benchmark = "soulsurf"
+family = "course02"
+
+[[tasks]]
+name = "soulsurf-course08-i01-standard"
+benchmark = "soulsurf"
+family = "course08"
+
+[[tasks]]
+name = "soulsurf-course11-i01-standard"
+benchmark = "soulsurf"
+family = "course11"
+
+[[tasks]]
+name = "soulsurf-course09-i01-standard"
+benchmark = "soulsurf"
+family = "course09"
+
+[[tasks]]
+name = "soulsurf-course07-i01-standard"
+benchmark = "soulsurf"
+family = "course07"
+
+[[tasks]]
+name = "soulsurf-course03-i01-standard"
+benchmark = "soulsurf"
+family = "course03"
