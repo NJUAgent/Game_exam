@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:robotcoder-files-0.5.1@sha256:928a5413cecdb0de77a8d43985b91d81b740eda8bbd2be2c24451ea428576907",
+  "source": "game_first_exam/benchmarks/robotcoder",
+  "files": {
+    "adapter.py": "e4f67b171841338427acbe2a6b9cc8b91bcdbd02072ba71fb8487195d75a628c",
+    "instance_schema.py": "14bcb0a7d9db7d5a99587856e682de8514e5da719607f46e7df55b4936f94f77",
+    "metric_rules.py": "a07d92fdd2df3da31967f86bf62512d3f7cca8e4b86a961595dae341de610ad7",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "robot.cjs": "b5766e48939cb69da67aa47eda525a8f9a7ee61068005338218f77fa130c376b",
+    "runtime_files.py": "312f3b0f86847c22ef074d59da6ca3f0674721e3feb76db33a7e40e359be75b2",
+    "spectator.py": "411ecfe80338aa0862815c227bb90d3065bed8a32f1b70b4b1cb39a2cda69c9e"
+  }
+}

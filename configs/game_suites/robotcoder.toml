@@ -1,0 +1,90 @@
+schema_version = "game-suite/2.1"
+version = "8.0.0"
+tier = "development"
+name = "games-robotcoder-v8.0.0"
+files_images = ["connection-files", "game-files", "robotcoder-files"]
+
+[[tasks]]
+name = "robotcoder-parcel-i01-standard"
+benchmark = "robotcoder"
+family = "parcel"
+
+[[tasks]]
+name = "robotcoder-pair-i01-standard"
+benchmark = "robotcoder"
+family = "pair"
+
+[[tasks]]
+name = "robotcoder-stairs-i01-standard"
+benchmark = "robotcoder"
+family = "stairs"
+
+[[tasks]]
+name = "robotcoder-rows-i01-standard"
+benchmark = "robotcoder"
+family = "rows"
+
+[[tasks]]
+name = "robotcoder-shelves-i01-standard"
+benchmark = "robotcoder"
+family = "shelves"
+
+[[tasks]]
+name = "robotcoder-cluster-i01-standard"
+benchmark = "robotcoder"
+family = "cluster"
+
+[[tasks]]
+name = "robotcoder-square-i01-standard"
+benchmark = "robotcoder"
+family = "square"
+
+[[tasks]]
+name = "robotcoder-circuit-i01-standard"
+benchmark = "robotcoder"
+family = "circuit"
+
+[[tasks]]
+name = "robotcoder-tower-i01-standard"
+benchmark = "robotcoder"
+family = "tower"
+
+[[tasks]]
+name = "robotcoder-fullsquare-i01-standard"
+benchmark = "robotcoder"
+family = "fullsquare"
+
+[[tasks]]
+name = "robotcoder-corridor-i01-standard"
+benchmark = "robotcoder"
+family = "corridor"
+
+[[tasks]]
+name = "robotcoder-race-i01-standard"
+benchmark = "robotcoder"
+family = "race"
+
+[[tasks]]
+name = "robotcoder-detour-i01-standard"
+benchmark = "robotcoder"
+family = "detour"
+
+[[tasks]]
+name = "robotcoder-spiral-i01-standard"
+benchmark = "robotcoder"
+family = "spiral"
+
+[[tasks]]
+name = "robotcoder-loop-i01-standard"
+benchmark = "robotcoder"
+family = "loop"
+
+[[tasks]]
+name = "robotcoder-clock-i01-standard"
+benchmark = "robotcoder"
+family = "clock"
+
+[[tasks]]
+name = "robotcoder-crazy-i01-standard"
+benchmark = "robotcoder"
+family = "crazy"
