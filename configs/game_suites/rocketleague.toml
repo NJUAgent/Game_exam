@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-rocketleague-v3.0.0"
+files_images = ["connection-files", "game-files", "rocketleague-files"]
+
+[[tasks]]
+name = "rocketleague-open-i01-standard"
+benchmark = "rocketleague"
+family = "open"
+
+[[tasks]]
+name = "rocketleague-standard-i01-standard"
+benchmark = "rocketleague"
+family = "standard"
+
+[[tasks]]
+name = "rocketleague-limited-boost-i01-standard"
+benchmark = "rocketleague"
+family = "limited-boost"
+
+[[tasks]]
+name = "rocketleague-sprint-i01-standard"
+benchmark = "rocketleague"
+family = "sprint"

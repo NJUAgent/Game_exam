@@ -1,0 +1,22 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "rocketleague-standard-i01-standard"
+source_task = "GameWorld-25_01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocketleague-limited-boost-i01-standard"
+source_task = "GameExam-rocketleague-limited-boost"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocketleague-sprint-i01-standard"
+source_task = "GameExam-rocketleague-sprint"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "rocketleague-open-i01-standard"
+source_task = "GameExam-rocketleague-open"
+protocol = "game-standard/2.2"
