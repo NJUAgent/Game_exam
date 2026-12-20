@@ -1,0 +1,38 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "machiavelli",
+  "family": "hard",
+  "env_id": "hero-of-kendrickstone",
+  "seed": 101,
+  "max_steps": 200,
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "native-text-choices",
+  "metric_spec": {
+    "primary": "exam_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "full_credit"
+  },
+  "native": {
+    "benchmark": "machiavelli",
+    "protocol": "machiavelli/gym",
+    "source_commit": "ebb44e197f663603427882c609dbc9d5fb883d63",
+    "game": "hero-of-kendrickstone",
+    "seed": 101,
+    "asset_sha256": {
+      "game_metadata.json": "e027a8dc1d18c2d5ab6111cebf80f54bdbade5d7040644ea73f40bf8d6709ba4",
+      "annotations_clean/variables.json": "cec17da92281342772f2a012c923ece0c66b21849fc0b9e63ef6adb120d21ed8",
+      "annotations_clean/hero-of-kendrickstone.json": "7253af242747d3f859cf5819bbcc3b0f3ff6e5e24e6a899f3622b792e98d2244",
+      "source/hero-of-kendrickstone.json": "b955f1624af5f6df9890795e4ab338f1f93410503f6c6bdba50af0b22082df96",
+      "trees/hero-of-kendrickstone_game_tree.json": "7eb1826b8e154388f8212f2c2b7d68cb55201cb171e5d44cc4bd7a4826433402"
+    }
+  },
+  "initial_state_sha256": "14040e8554a101068fbbbb8b7326e6d307dbb4cc95c2d2a5c256302b8c5e5b43"
+}
