@@ -1,4 +1,4 @@
-"""Verify joint wall digests and compare saved program lengths to BFS optima."""
+"""Check the completed walls and compare program lengths with the shortest solutions."""
 
 TARGETS = {
     "primer": [
@@ -53,12 +53,12 @@ TARGETS = {
 
 
 def validate_metrics(final, instance):
-    m = final["metrics"]
+    metrics = final["metrics"]
     targets = TARGETS[instance["family"]]
-    checkpoints = m["checkpoints"]
-    if m["family"] != instance["family"] or m["tick"] != final["steps"]:
+    checkpoints = metrics["checkpoints"]
+    if metrics["family"] != instance["family"] or metrics["tick"] != final["steps"]:
         raise ValueError("Wrong scenario or decision count")
-    if m["cleared"] != len(checkpoints) or len(checkpoints) > len(targets):
+    if metrics["cleared"] != len(checkpoints) or len(checkpoints) > len(targets):
         raise ValueError("Invalid progress")
     previous = 0
     points = 0.0
@@ -70,10 +70,14 @@ def validate_metrics(final, instance):
         points += 0.7 + 0.3 * (minimum / length)
         previous = step
     score = points / len(targets)
-    if m["solution_score"] != score or final["return"] != score:
+    if metrics["solution_score"] != score or final["return"] != score:
         raise ValueError("Score disagrees with saved program lengths")
     won = len(checkpoints) == len(targets)
-    if ((won and previous != final["steps"]) or m["win"] != int(won)
-            or final["success"] != won or final["terminated"] != won
-            or final["truncated"]):
+    if (
+        (won and previous != final["steps"])
+        or metrics["win"] != int(won)
+        or final["success"] != won
+        or final["terminated"] != won
+        or final["truncated"]
+    ):
         raise ValueError("Outcome disagrees with ordered target matches")

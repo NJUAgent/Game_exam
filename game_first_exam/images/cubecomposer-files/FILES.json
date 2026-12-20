@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:cubecomposer-files-0.2.0@sha256:f8a74c4547205967cd342855cee7ffd4d7f6af9f153bc2249bed722dc7368e07",
+  "image": "ghcr.io/mll-lab-nu/efe:cubecomposer-files-0.2.1@sha256:f25da53614038bac46ec7cb0e4c39501ac698df26002ec338ca0bf9e85a232e7",
   "source": "game_first_exam/benchmarks/cubecomposer",
   "files": {
     "UPSTREAM-LICENSE": "aed23ac6662eda8e23477832f6016a48ae23b9fd2e45f2c81772eb0bcfc61456",
@@ -9,7 +9,7 @@
     "instance_schema.py": "53de705740f0cfee618468159bbbfcb303ee73380002d9821ceef168574e9888",
     "levels.json": "696320d95691f634dc76482f2661125c4df3aa1a259ab463a472140f1cdfb27a",
     "list.cjs": "318fcd4b94258165ed69a2d96dd5d509230187c78d83ffa3e9f9620b9a200d53",
-    "metric_rules.py": "ab3d7aaa41b27646e6eebc6f04d5b9e8c4830cb82f3633b3959024b60458788d",
+    "metric_rules.py": "cf2b74e4c8d7d9013b4d3f25017fb5ab494263930fee6d0ddeffa9de880eb8d1",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "spectator.py": "9f1b440db46d6d156a0110ab040add93b3b36ae70f3cb745c129c91f437da96c",
     "upstream.cjs": "40c1c89c850fd07d96166af53bd4cae6d8659aa9eb211d6e6d40a9fa716bac31"
