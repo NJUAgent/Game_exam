@@ -1,3 +1,5 @@
+"""Check program size, execution limits and completed levels for the selected course."""
+
 # Native map indices 0 through 2 are tutorials. The first map requires deliveries only.
 LEVELS = {
     "parcel": (3,),
@@ -50,9 +52,27 @@ RETURN = {
 }
 
 TARGETS = {
-    3: 1, 4: 1, 5: 2, 6: 3, 7: 4, 8: 5, 9: 4, 10: 4, 11: 12, 12: 4,
-    13: 4, 14: 1, 15: 1, 16: 2, 17: 2, 18: 3, 19: 1, 20: 5, 21: 12,
-    22: 4, 23: 20,
+    3: 1,
+    4: 1,
+    5: 2,
+    6: 3,
+    7: 4,
+    8: 5,
+    9: 4,
+    10: 4,
+    11: 12,
+    12: 4,
+    13: 4,
+    14: 1,
+    15: 1,
+    16: 2,
+    17: 2,
+    18: 3,
+    19: 1,
+    20: 5,
+    21: 12,
+    22: 4,
+    23: 20,
 }
 SYMBOLS = "<>_,.23456789)"
 
@@ -84,8 +104,7 @@ def fits(level, stage, run):
     executed = run["executed"]
     if stage and run["robot"] != run["start"]:
         return False
-    return (len(program) <= size and executed <= cost
-            and sum(c.isdigit() for c in program) <= loops)
+    return len(program) <= size and executed <= cost and sum(c.isdigit() for c in program) <= loops
 
 
 def valid_code(text):
@@ -93,13 +112,18 @@ def valid_code(text):
 
 
 def validate_metrics(final, instance):
-    m = final["metrics"]
+    metrics = final["metrics"]
     family = instance["family"]
     levels = LEVELS[family]
-    runs = m["runs"]
-    queue = m["queue"]
-    if (m["family"] != family or type(m["win"]) is not int or not valid_code(queue)
-            or type(runs) is not list or len(runs) > len(levels)):
+    runs = metrics["runs"]
+    queue = metrics["queue"]
+    if (
+        metrics["family"] != family
+        or type(metrics["win"]) is not int
+        or not valid_code(queue)
+        or type(runs) is not list
+        or len(runs) > len(levels)
+    ):
         raise ValueError("Invalid execution summary")
     steps = len(queue)
     passed = 0
@@ -108,28 +132,50 @@ def validate_metrics(final, instance):
         grid = record["grid"]
         count = record["executed"]
         crashed = record["crashed"]
-        if (type(record["level"]) is not int or record["level"] != level
-                or type(count) is not int or not 0 <= count <= 1024
-                or type(crashed) is not bool or not valid_code(program)
-                or type(grid) is not list or not grid
-                or not all(type(row) is str and row and len(row) == len(grid[0])
-                           and all(c in "_FGabcdeABCDE" for c in row) for row in grid)):
+        if (
+            type(record["level"]) is not int
+            or record["level"] != level
+            or type(count) is not int
+            or not 0 <= count <= 1024
+            or type(crashed) is not bool
+            or not valid_code(program)
+        ):
+            raise ValueError("Invalid map evidence: level or program execution")
+        if (
+            type(grid) is not list
+            or not grid
+            or not all(
+                type(row) is str
+                and row
+                and len(row) == len(grid[0])
+                and all(c in "_FGabcdeABCDE" for c in row)
+                for row in grid
+            )
+        ):
             raise ValueError("Invalid map evidence")
         for key in ("start", "robot"):
             pose = record[key]
-            if (type(pose) is not list or len(pose) != 3 or not all(type(v) is int for v in pose)
-                    or not 0 <= pose[0] < len(grid[0]) or not 0 <= pose[1] < len(grid)
-                    or not 0 <= pose[2] <= 3):
+            if (
+                type(pose) is not list
+                or len(pose) != 3
+                or not all(type(v) is int for v in pose)
+                or not 0 <= pose[0] < len(grid[0])
+                or not 0 <= pose[1] < len(grid)
+                or not 0 <= pose[2] <= 3
+            ):
                 raise ValueError("Invalid robot pose")
         steps += len(program) + 1
         board = "".join(grid)
         pending = sum(c in "ABCDE" for c in board)
         delivered = board.count("G")
         expected = ticks(program)
-        if (pending + delivered != TARGETS[level] or 2 * delivered > count
-                or (not crashed and count != expected)
-                or (crashed and expected is None and count != 0)
-                or (crashed and expected is not None and not 1 <= count <= expected)):
+        if (
+            pending + delivered != TARGETS[level]
+            or 2 * delivered > count
+            or (not crashed and count != expected)
+            or (crashed and expected is None and count != 0)
+            or (crashed and expected is not None and not 1 <= count <= expected)
+        ):
             raise ValueError("Inconsistent execution cost or delivery count")
         if not crashed and not pending and fits(level, stage, record):
             passed += 1
@@ -137,8 +183,20 @@ def validate_metrics(final, instance):
             raise ValueError("Execution continued after a failed map")
     won = passed == len(levels)
     ended = won or passed < len(runs)
-    if (steps != final["steps"] or (ended and queue) or passed != m["cleared"]
-            or type(m["cleared"]) is not int or m["win"] != int(won)
-            or final["success"] != won or final["return"] != int(won)
-            or final["terminated"] != ended or final["truncated"]):
+    if (
+        steps != final["steps"]
+        or (ended and queue)
+        or passed != metrics["cleared"]
+        or type(metrics["cleared"]) is not int
+    ):
+        raise ValueError(
+            "Inconsistent program or episode summary: program length or completed maps"
+        )
+    if (
+        metrics["win"] != int(won)
+        or final["success"] != won
+        or final["return"] != int(won)
+        or final["terminated"] != ended
+        or final["truncated"]
+    ):
         raise ValueError("Inconsistent program or episode summary")
