@@ -11,6 +11,7 @@ from pathlib import Path
 from statistics import mean
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "game_first_exam/runtime"))
 from config_schema import validate_metric_spec
@@ -31,6 +32,12 @@ def summarize_trial(path):
     error_category = metrics.get("error_category") or final.get("error_category")
     if status == "not_a_result" and not error_category:
         error_category = "infrastructure"
+    timing = {}
+    elapsed = final.get("elapsed_seconds")
+    if final.get("benchmark") == "openttd_bench":
+        from game_first_exam.benchmarks.openttd_bench.score_exam import timings
+        timing = timings(result, final)
+        elapsed = timing["control_seconds"]
     return {
         "error_category": error_category,
         "outcome_class": error_category or ("success" if status == "success" else "game_failure"),
@@ -49,7 +56,8 @@ def summarize_trial(path):
         "native_metrics": metrics.get("native_metrics", final.get("metrics")) or {},
         "invalid_actions": final.get("invalid_actions"),
         "terminal_reason": final.get("reason"),
-        "elapsed_seconds": final.get("elapsed_seconds"),
+        "elapsed_seconds": elapsed,
+        **timing,
         "resource_monitor_missing": rewards.get("resource_monitor_missing"),
         "resource_enforced": rewards.get("resource_enforced"),
         "exception": (result.get("exception_info") or {}).get("exception_type"),
@@ -153,6 +161,15 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
         "trials": trials,
         **aggregate(trials, snapshot["tasks"]),
     }
+    railway = summary["benchmarks"].get("openttd_bench")
+    if railway is not None:
+        # A filtered job can be complete for this invocation but incomplete for the exam.
+        railway["exam_score_100"] = None
+        if len(summary["benchmarks"]) == 1 and snapshot.get("model"):
+            from game_first_exam.benchmarks.openttd_bench.score_exam import score
+            exam = score([job])
+            railway["exam"] = exam
+            railway["exam_score_100"] = exam["score_100"]
     (output_dir / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     fields = [
         "task",
@@ -177,6 +194,8 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
         "digest",
         "trial",
     ]
+    if railway is not None:
+        fields.extend(["agent_setup_seconds", "control_seconds", "settlement_seconds", "verifier_seconds"])
     with (output_dir / "episodes.csv").open("w", newline="") as output:
         writer = csv.DictWriter(output, fields, extrasaction="ignore")
         writer.writeheader()
@@ -205,6 +224,15 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
                 f"Crafter achievement score: {fmt(group['crafter_score'])} (0–100); individual achievement rates in summary.json.",
                 "",
             ]
+    if railway is not None:
+        value = railway["exam_score_100"]
+        notes.extend([
+            "",
+            "OpenTTD exam score (0–100) " + (f"**{value:.1f}**" if value is not None else "**unavailable**"),
+            "The observed mean and family macro above are diagnostics. Only a complete weighted exam has a total.",
+            "Use `game_first_exam/benchmarks/openttd_bench/score_exam.py` for multiple jobs in run order.",
+            "OpenTTD elapsed_seconds measures company control. Setup and settlement appear separately in the CSV.",
+        ])
     lines += notes
     lines += [
         "",

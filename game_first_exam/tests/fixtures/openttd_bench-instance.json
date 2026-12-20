@@ -1,0 +1,7 @@
+{
+  "benchmark": "openttd_bench",
+  "protocol": "openttd-bench/company-api",
+  "source_commit": "866ac7696a138ee242891e9659b4bb49318902a2",
+  "scenario": "sandbox_smoke",
+  "seed": 101
+}
