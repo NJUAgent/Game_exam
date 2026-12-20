@@ -1,0 +1,10 @@
+[
+  "road 0,2,14,2", "road 0,7,14,7", "road 0,12,14,12", "done", "rotate", "rotate", "rotate", "put 0,0", "rotate", "rotate",
+  "put 0,4", "rotate", "rotate", "put 0,13", "rotate", "put 2,13", "put 0,3", "put 5,13", "rotate", "put 1,5",
+  "put 6,13", "rotate", "put 0,9", "put 0,8", "rotate", "rotate", "rotate", "put 2,0", "rotate", "put 4,0",
+  "put 7,13", "rotate", "put 2,8", "put 5,0", "put 1,11", "rotate", "put 3,4", "rotate", "put 8,0", "put 3,8",
+  "rotate", "rotate", "rotate", "put 2,10", "put 2,3", "rotate", "put 8,13", "put 5,8", "put 12,0", "rotate",
+  "put 10,13", "put 5,5", "put 8,13", "put 5,11", "put 13,13", "rotate", "rotate", "rotate", "put 7,8", "rotate",
+  "rotate", "put 7,4", "rotate", "rotate", "put 10,4", "rotate", "put 3,8", "put 13,5", "rotate", "put 12,3",
+  "put 5,3", "rotate", "rotate", "rotate", "put 13,9", "put 10,8"
+]

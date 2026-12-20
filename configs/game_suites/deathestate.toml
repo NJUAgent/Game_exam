@@ -1,0 +1,50 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-deathestate-v1.0.0"
+files_images = ["connection-files", "game-files", "deathestate-files"]
+
+[[tasks]]
+name = "deathestate-parcel01-i01-standard"
+benchmark = "deathestate"
+family = "parcel01"
+
+[[tasks]]
+name = "deathestate-parcel02-i01-standard"
+benchmark = "deathestate"
+family = "parcel02"
+
+[[tasks]]
+name = "deathestate-parcel03-i01-standard"
+benchmark = "deathestate"
+family = "parcel03"
+
+[[tasks]]
+name = "deathestate-parcel04-i01-standard"
+benchmark = "deathestate"
+family = "parcel04"
+
+[[tasks]]
+name = "deathestate-parcel05-i01-standard"
+benchmark = "deathestate"
+family = "parcel05"
+
+[[tasks]]
+name = "deathestate-parcel06-i01-standard"
+benchmark = "deathestate"
+family = "parcel06"
+
+[[tasks]]
+name = "deathestate-parcel07-i01-standard"
+benchmark = "deathestate"
+family = "parcel07"
+
+[[tasks]]
+name = "deathestate-parcel08-i01-standard"
+benchmark = "deathestate"
+family = "parcel08"
+
+[[tasks]]
+name = "deathestate-parcel09-i01-standard"
+benchmark = "deathestate"
+family = "parcel09"

@@ -1,0 +1,5 @@
+[
+  "road 0,2,14,2", "road 0,7,14,7", "road 0,12,14,12", "done", "put 0,1", "rotate", "put 0,0", "put 0,13", "put 0,3", "rotate",
+  "rotate", "put 0,9", "rotate", "rotate", "rotate", "put 2,0", "put 1,13", "rotate", "rotate", "rotate",
+  "put 2,13", "rotate", "rotate", "put 1,9"
+]
