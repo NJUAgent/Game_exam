@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-wolfridge-v3.0.0"
+files_images = ["connection-files", "game-files", "wolfridge-files"]
+
+[[tasks]]
+name = "wolfridge-landing-i01-standard"
+benchmark = "wolfridge"
+family = "landing"
+
+[[tasks]]
+name = "wolfridge-ridge-i01-standard"
+benchmark = "wolfridge"
+family = "ridge"
+
+[[tasks]]
+name = "wolfridge-forest-i01-standard"
+benchmark = "wolfridge"
+family = "forest"
+
+[[tasks]]
+name = "wolfridge-summit-i01-standard"
+benchmark = "wolfridge"
+family = "summit"
+
+[[tasks]]
+name = "wolfridge-traverse-i01-standard"
+benchmark = "wolfridge"
+family = "traverse"

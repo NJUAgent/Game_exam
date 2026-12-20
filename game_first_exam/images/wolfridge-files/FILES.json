@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:wolfridge-files-0.2.1@sha256:c38269389a11a6b24025bb653a0dd3fa803a119d1b356d86b435bd97d124f882",
+  "source": "game_first_exam/benchmarks/wolfridge",
+  "files": {
+    "adapter.py": "f0c2e351a2fcfa78ac6f08892ba1e2f24ad2d49ce6a970c7ea00efde2ce8b174",
+    "instance_schema.py": "e9e4a08699e8693ecfbbe49f5012fd9bb19475576422ba33b25ac56564eef0d3",
+    "metric_rules.py": "db0933fe33e71c978b2a70e9d9b7f4ae11f2b0638fbdbd69f91de760a8cade1c",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "ride.mjs": "97731156b37b10b9b9c55eaafd685011dd021f4cff9b019983e47be6add8fca8",
+    "runtime_files.py": "244503a93dc9ca5f9672d9c4a60f3b0432ba66ff94ac4e9ee2d528bde45d57b7",
+    "spectator.py": "8add58866a9fe735e18d845f3c32900fb7bdd0c6004e3a5178186fd08d190eaa"
+  }
+}

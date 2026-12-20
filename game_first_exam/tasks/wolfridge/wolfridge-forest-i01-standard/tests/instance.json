@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "wolfridge",
+  "env_id": "wolfridge-forest",
+  "family": "forest",
+  "seed": 54,
+  "max_steps": 650,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "performance",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "9d656c436238a7463dfb498b206541a09aee4f9e98b0b3f6c490b4769c384ecb"
+}
