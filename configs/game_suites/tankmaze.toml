@@ -1,0 +1,65 @@
+schema_version = "game-suite/2.1"
+version = "2.0.0"
+tier = "development"
+name = "games-tankmaze-v2.0.0"
+files_images = ["connection-files", "game-files", "tankmaze-files"]
+
+[[tasks]]
+name = "tankmaze-debut-i01-standard"
+benchmark = "tankmaze"
+family = "debut"
+
+[[tasks]]
+name = "tankmaze-circuit-i01-standard"
+benchmark = "tankmaze"
+family = "circuit"
+
+[[tasks]]
+name = "tankmaze-corners-i01-standard"
+benchmark = "tankmaze"
+family = "corners"
+
+[[tasks]]
+name = "tankmaze-gates-i01-standard"
+benchmark = "tankmaze"
+family = "gates"
+
+[[tasks]]
+name = "tankmaze-sprint-i01-standard"
+benchmark = "tankmaze"
+family = "sprint"
+
+[[tasks]]
+name = "tankmaze-escort-i01-standard"
+benchmark = "tankmaze"
+family = "escort"
+
+[[tasks]]
+name = "tankmaze-patrol-i01-standard"
+benchmark = "tankmaze"
+family = "patrol"
+
+[[tasks]]
+name = "tankmaze-rally-i01-standard"
+benchmark = "tankmaze"
+family = "rally"
+
+[[tasks]]
+name = "tankmaze-chase-i01-standard"
+benchmark = "tankmaze"
+family = "chase"
+
+[[tasks]]
+name = "tankmaze-series-i01-standard"
+benchmark = "tankmaze"
+family = "series"
+
+[[tasks]]
+name = "tankmaze-streak-i01-standard"
+benchmark = "tankmaze"
+family = "streak"
+
+[[tasks]]
+name = "tankmaze-champion-i01-standard"
+benchmark = "tankmaze"
+family = "champion"

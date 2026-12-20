@@ -1,0 +1,62 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "tankmaze-debut-i01-standard"
+source_task = "Tank Maze Duel-debut"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-circuit-i01-standard"
+source_task = "Tank Maze Duel-circuit"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-corners-i01-standard"
+source_task = "Tank Maze Duel-corners"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-gates-i01-standard"
+source_task = "Tank Maze Duel-gates"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-sprint-i01-standard"
+source_task = "Tank Maze Duel-sprint"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-escort-i01-standard"
+source_task = "Tank Maze Duel-escort"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-patrol-i01-standard"
+source_task = "Tank Maze Duel-patrol"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-rally-i01-standard"
+source_task = "Tank Maze Duel-rally"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-chase-i01-standard"
+source_task = "Tank Maze Duel-chase"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-series-i01-standard"
+source_task = "Tank Maze Duel-series"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-streak-i01-standard"
+source_task = "Tank Maze Duel-streak"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-champion-i01-standard"
+source_task = "Tank Maze Duel-champion"
+protocol = "game-standard/2.2"
