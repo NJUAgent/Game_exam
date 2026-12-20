@@ -1,4 +1,4 @@
-"""Recompute the live score from the sealed native pinball counters."""
+"""Combine defeated bosses and table points to score a pinball run."""
 
 import math
 
@@ -15,22 +15,48 @@ def score(state):
 
 
 def validate_metrics(final, instance):
-    m = final["metrics"]
-    phase, rank, hp, points = (m[k] for k in ("phase", "rank", "hp", "points"))
-    if (m["family"] != instance["family"] or m["family"] not in STARTING_TABLE
-            or phase not in ("launch", "battle", "aim", "transition", "pick", "win", "lose")
-            or type(rank) is not int or not 0 <= rank < len(BOSS_HP)
-            or type(hp) not in (int, float) or not 0 <= hp <= BOSS_HP[rank]
-            or (hp == 0) != (phase in ("transition", "win"))
-            or (phase == "win" and rank != 4) or (phase == "transition" and rank == 4)
-            or type(m["coreBalls"]) is not int or m["coreBalls"] < 0
-            or (phase == "lose" and m["coreBalls"] != 0)
-            or type(points) not in (int, float) or not math.isfinite(points) or points < 0):
+    metrics = final["metrics"]
+    phase, rank, hp, points = (metrics[k] for k in ("phase", "rank", "hp", "points"))
+    if (
+        metrics["family"] != instance["family"]
+        or metrics["family"] not in STARTING_TABLE
+        or phase not in ("launch", "battle", "aim", "transition", "pick", "win", "lose")
+    ):
+        raise ValueError("Invalid native pinball counters: table or phase")
+    if (
+        type(rank) is not int
+        or not 0 <= rank < len(BOSS_HP)
+        or type(hp) not in (int, float)
+        or not 0 <= hp <= BOSS_HP[rank]
+    ):
+        raise ValueError("Invalid native pinball counters: boss rank or health")
+    if (
+        (hp == 0) != (phase in ("transition", "win"))
+        or (phase == "win" and rank != 4)
+        or (phase == "transition" and rank == 4)
+    ):
+        raise ValueError("Invalid native pinball counters: boss transition")
+    if (
+        type(metrics["coreBalls"]) is not int
+        or metrics["coreBalls"] < 0
+        or (phase == "lose" and metrics["coreBalls"] != 0)
+    ):
+        raise ValueError("Invalid native pinball counters: remaining balls")
+    if type(points) not in (int, float) or not math.isfinite(points) or points < 0:
         raise ValueError("Invalid native pinball counters")
-    value = score(m)
-    if (type(m["bosses_defeated"]) is not int or m["bosses_defeated"] != defeated(m)
-            or type(m["win"]) is not int or m["win"] != int(value == 1)
-            or m["pinball_score"] != value or final["success"] != (value == 1)
-            or not math.isclose(final["return"], value, abs_tol=1e-10)
-            or final["truncated"] or final["terminated"] != (phase in ("win", "lose"))):
+    value = score(metrics)
+    if (
+        type(metrics["bosses_defeated"]) is not int
+        or metrics["bosses_defeated"] != defeated(metrics)
+        or type(metrics["win"]) is not int
+        or metrics["win"] != int(value == 1)
+        or metrics["pinball_score"] != value
+    ):
+        raise ValueError("Inconsistent pinball score: boss count or table score")
+    if (
+        final["success"] != (value == 1)
+        or not math.isclose(final["return"], value, abs_tol=1e-10)
+        or final["truncated"]
+        or final["terminated"] != (phase in ("win", "lose"))
+    ):
         raise ValueError("Inconsistent pinball score")
