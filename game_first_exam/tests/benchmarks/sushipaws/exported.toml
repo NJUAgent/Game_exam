@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "sushipaws-snack-i01-standard"
+source_task = "Sushi Paws-snack"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sushipaws-chain-i01-standard"
+source_task = "Sushi Paws-chain"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sushipaws-podium-i01-standard"
+source_task = "Sushi Paws-podium"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sushipaws-champion-i01-standard"
+source_task = "Sushi Paws-champion"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sushipaws-perfect-i01-standard"
+source_task = "Sushi Paws-perfect"
+protocol = "game-standard/2.2"

@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "4.0.0"
+tier = "development"
+name = "games-sushipaws-v4.0.0"
+files_images = ["connection-files", "game-files", "sushipaws-files"]
+
+[[tasks]]
+name = "sushipaws-snack-i01-standard"
+benchmark = "sushipaws"
+family = "snack"
+
+[[tasks]]
+name = "sushipaws-chain-i01-standard"
+benchmark = "sushipaws"
+family = "chain"
+
+[[tasks]]
+name = "sushipaws-podium-i01-standard"
+benchmark = "sushipaws"
+family = "podium"
+
+[[tasks]]
+name = "sushipaws-champion-i01-standard"
+benchmark = "sushipaws"
+family = "champion"
+
+[[tasks]]
+name = "sushipaws-perfect-i01-standard"
+benchmark = "sushipaws"
+family = "perfect"
