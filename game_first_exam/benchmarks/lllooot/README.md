@@ -23,7 +23,7 @@ The build exports initialization and controller update functions, redirects seed
 
 The public map uses top-left coordinates. The adapter retains discovered tiles, hides unidentified dark creaky boards and reports the loot denominator from the start to make partial credit interpretable. Guard observations follow the upstream rendering check for visible tiles, speakers and silhouettes within six tiles. They contain facing, overhead state and equipment. Patrol routes, future moves, hidden item positions and RNG state stay private. `spectator.py` draws a new schematic replay from the same observation, one frame per decision plus the initial view.
 
-Blocked inputs cost a decision even if the game clock stays still. Leaving the map also consumes a decision without adding a native turn. The verifier checks the sealed counters against fixed map dimensions, loot supply, explored tile counts, native turn count, guard events, health, exit position and the objective. It does not reconstruct a trajectory from the counters.
+Blocked inputs cost a decision even if the game clock stays still. Leaving the map also consumes a decision without adding a native turn. The verifier checks the recorded counts against fixed map dimensions, loot supply, explored tile counts, native turn count, guard events, health, exit position and the objective. It does not reconstruct a trajectory from the counters.
 
 ## Local build
 
@@ -38,6 +38,6 @@ For an offline build, pass a second directory containing `game.tgz`, `seedrandom
 
 ## Standard evaluation
 
-Each of the [five exams](../../tasks/lllooot/README.md) starts independently with seed 42. Each exam contributes one fifth of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+Each of the [five exams](../../tasks/lllooot/README.md) starts independently with seed 42. Each exam contributes one fifth of the suite score. The time limit starts when the agent session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
 
 Run `bash game_first_exam/tests/benchmarks/lllooot/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all five wins, a losing control and recordings without a model call.
