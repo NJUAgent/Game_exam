@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-textcraft-v1.0.0"
+files_images = ["connection-files", "game-files", "textcraft-files"]
+
+[[tasks]]
+name = "textcraft-rush-i01-standard"
+benchmark = "textcraft"
+family = "rush"
+
+[[tasks]]
+name = "textcraft-rush-i02-standard"
+benchmark = "textcraft"
+family = "rush"
+
+[[tasks]]
+name = "textcraft-defensive-i01-standard"
+benchmark = "textcraft"
+family = "defensive"
+
+[[tasks]]
+name = "textcraft-defensive-i02-standard"
+benchmark = "textcraft"
+family = "defensive"
