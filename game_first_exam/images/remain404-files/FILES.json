@@ -1,11 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:remain404-files-0.1.0@sha256:4305900fddb2fae665ba077e6bc6be6eeecfd7ecde58a4a7d0ad66cb38ad192b",
+  "image": "ghcr.io/mll-lab-nu/efe:remain404-files-0.1.1@sha256:cad96be5d503908f1b236f3d060f0769b36298b5a70451bca335bca11535baf4",
   "source": "game_first_exam/benchmarks/remain404",
   "files": {
     "adapter.py": "ad5c08242e9bce200b4a20649af97d0534a84002820ba0d210917702a651a9f7",
     "game.cjs": "cbc40e8937555a2b9f34b03c9b2a6d609a9da8367da8fa5c922b566f37734b81",
     "instance_schema.py": "f3ef7a9305976401b3d75a760fa35665f97cd42b3ee615055d661df4b8c879b5",
-    "metric_rules.py": "32342b815ebf403196a8e607e878a8136d46e09ad2d60b0b161e9696a57dca0e",
+    "metric_rules.py": "d481a7d503b5482737eada9be0c94a001200ea29c50331e95f3df727524e6587",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "runtime_files.py": "2c7504075dffce16c09957d6a248064dfdbfe443582a49edfd63915a0da6bc98",
     "spectator.py": "0054d2771396a9b584d406454b0b082992aae6db8518b089691b86d8e4a672d2"
