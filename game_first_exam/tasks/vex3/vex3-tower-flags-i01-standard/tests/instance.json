@@ -1,0 +1,26 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "vex3",
+  "env_id": "vex-3",
+  "family": "tower-flags",
+  "seed": 42,
+  "max_steps": 1500,
+  "engine_commit": "e5ddb16df85b91a1d17bb0577621cc7c5e65d738",
+  "initial_state_sha256": "b1f82ab0b1c06a40bb1644718d7255089930b3e0ed2b49bee8bfe182578a7959",
+  "observation_profile": "native-rgb-v1",
+  "metric_spec": {
+    "primary": "progress",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_target_reached"
+  },
+  "level": 6
+}
