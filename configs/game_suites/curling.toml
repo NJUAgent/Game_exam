@@ -1,0 +1,55 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-curling-v1.0.0"
+files_images = ["connection-files", "game-files", "curling-files"]
+
+[[tasks]]
+name = "curling-button-i01-standard"
+benchmark = "curling"
+family = "button"
+
+[[tasks]]
+name = "curling-guard-i01-standard"
+benchmark = "curling"
+family = "guard"
+
+[[tasks]]
+name = "curling-corners-i01-standard"
+benchmark = "curling"
+family = "corners"
+
+[[tasks]]
+name = "curling-traffic-i01-standard"
+benchmark = "curling"
+family = "traffic"
+
+[[tasks]]
+name = "curling-removal-i01-standard"
+benchmark = "curling"
+family = "removal"
+
+[[tasks]]
+name = "curling-angles-i01-standard"
+benchmark = "curling"
+family = "angles"
+
+[[tasks]]
+name = "curling-freezes-i01-standard"
+benchmark = "curling"
+family = "freezes"
+
+[[tasks]]
+name = "curling-peels-i01-standard"
+benchmark = "curling"
+family = "peels"
+
+[[tasks]]
+name = "curling-rolls-i01-standard"
+benchmark = "curling"
+family = "rolls"
+
+[[tasks]]
+name = "curling-final-i01-standard"
+benchmark = "curling"
+family = "final"

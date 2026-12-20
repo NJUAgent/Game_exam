@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "curling",
+  "env_id": "curling-angles",
+  "family": "angles",
+  "seed": 0,
+  "max_steps": 2,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "medal_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "376eba0d07b739fb6096e456245ac4369d717a73f52d533b5e3c6a82fdf8bcfa"
+}

@@ -1,0 +1,13 @@
+{
+  "package.json": "bf1a0a7dd7f36d77fb616fe140b64ad98d41d7a0d121a58f6099bae64aaa520c",
+  "src/game/state.js": "faaca1a75d05a3324d3cfbfd05c946a489b60c6e8bb24967b5a652e54203d720",
+  "src/game/delivery.js": "bd0d78536dcd13ad9e959174599d8c7f340b514761602740651ae238d1591c6c",
+  "src/game/challenges.js": "6966e975ec8bf1cc0dd6dfb0f0c21ccfa9cf18b70673fab6400db586252bc71c",
+  "src/game/shotPresets.js": "c30c21eee0eb5dbdb48d41d58250a46d49968cf0855023ee1b5ab49521ac52ca",
+  "src/physics/stone.js": "fdc2725839087e14fbcc68fa0b545ae6aa4d7b045e651363005803bb269ec234",
+  "src/physics/constants.js": "26702c4e26b54883dc65365d85cd08ed50c49e92771843ba20973adf959650ab",
+  "src/physics/trajectory.js": "f83760f376670db15b8f1256aaac96ccf4775857006e933e03f4c15c0ad47348",
+  "src/physics/bounds.js": "2bdc445ce7340f969617a72ccc00983d152b0f34abf82be0bd0524744b6a0d8c",
+  "src/physics/collision.js": "7c9a6be5859f2dfef8293099943036b59ac05721321a3880a17f227ce80f805f",
+  "src/physics/scoring.js": "b4a09bbf9aaf0f2fcf4248ed4551e70d6016b6becdd41c7e5f105a1359c2a38a"
+}
