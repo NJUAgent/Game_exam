@@ -1,0 +1,7 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "escapethepit-escape-i01-standard"
+source_task = "Escape the Pit-escape"
+protocol = "game-standard/2.2"
