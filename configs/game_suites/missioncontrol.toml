@@ -1,0 +1,55 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-missioncontrol-v1.0.0"
+files_images = ["connection-files", "game-files", "missioncontrol-files"]
+
+[[tasks]]
+name = "missioncontrol-firstlight-i01-standard"
+benchmark = "missioncontrol"
+family = "firstlight"
+
+[[tasks]]
+name = "missioncontrol-horizon-i01-standard"
+benchmark = "missioncontrol"
+family = "horizon"
+
+[[tasks]]
+name = "missioncontrol-carrier-i01-standard"
+benchmark = "missioncontrol"
+family = "carrier"
+
+[[tasks]]
+name = "missioncontrol-apex-i01-standard"
+benchmark = "missioncontrol"
+family = "apex"
+
+[[tasks]]
+name = "missioncontrol-bridge-i01-standard"
+benchmark = "missioncontrol"
+family = "bridge"
+
+[[tasks]]
+name = "missioncontrol-sentinel-i01-standard"
+benchmark = "missioncontrol"
+family = "sentinel"
+
+[[tasks]]
+name = "missioncontrol-artemis-i01-standard"
+benchmark = "missioncontrol"
+family = "artemis"
+
+[[tasks]]
+name = "missioncontrol-eagle-i01-standard"
+benchmark = "missioncontrol"
+family = "eagle"
+
+[[tasks]]
+name = "missioncontrol-ares-i01-standard"
+benchmark = "missioncontrol"
+family = "ares"
+
+[[tasks]]
+name = "missioncontrol-pathfinder-i01-standard"
+benchmark = "missioncontrol"
+family = "pathfinder"

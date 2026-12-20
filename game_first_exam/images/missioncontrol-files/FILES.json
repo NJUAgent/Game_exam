@@ -1,0 +1,16 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:missioncontrol-files-0.1.1@sha256:432e1a5ddd9fe018cbe4f150b2d97c23f13c6e80ee76395d77655573fd1087ae",
+  "source": "game_first_exam/benchmarks/missioncontrol",
+  "files": {
+    "adapter.py": "7a0e3e47c8047ff1ff2784e1135691f2991e289416e0dfde275bf91d13061ef1",
+    "dependencies.py": "2bc0714933eab947384ae87741dc996a0712dcae5d61f7f20dbe47aa90ec0790",
+    "engine.cjs": "70079a99fe87c2582f5e4a7849d475220e5df10affe41d995b22b264959de6bc",
+    "events.py": "733f091056e452d04a24d6741a7035303d3b417f4944a88af85e81549fd70cc9",
+    "instance_schema.py": "a548e64fe425e20455f310aeecf6c9a10459470dd3ecf85c5318c0514fd03dbd",
+    "loader.cjs": "5fdcc38dbc2c26d9cad67f8b02893bc8795da553ffd48fbf3dd4e513d9b1b3e3",
+    "metric_rules.py": "2e64ed4d2a0234d8338d220a9f91e8166d16a9871145fed67d91c28f6efe9f7d",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "spectator.py": "8d7e9ca6942f72a259e59300c703162800d1e79f537093fc922c000a6df17597",
+    "upstream.json": "153515ae88b6a38a763c90d9cd41df43d8520e00af373c571700f64c7aaa6255"
+  }
+}

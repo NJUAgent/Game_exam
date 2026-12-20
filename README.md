@@ -24,10 +24,11 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 ## 已接入的游戏
 
-当前共有 **5 个 benchmark、42 个 standard 任务配置，另外有 1 个 privileged 和 1 个 realtime 配置，共 44 个任务目录**。同一原生任务的不同模式单独计数。
+当前共有 **6 个 benchmark、52 个 standard 任务配置，另外有 1 个 privileged 和 1 个 realtime 配置，共 54 个任务目录**。同一原生任务的不同模式单独计数。
 
 | Benchmark | standard | 其他模式 | 主要内容 | 说明 |
 |---|---:|---|---|---|
+| [Mission Control](game_first_exam/tasks/missioncontrol/README.md) | 10 | — | 多级航天器飞行、入轨窗口与燃料管理 | firstlight、horizon、carrier、apex、bridge、sentinel、artemis、eagle、ares、pathfinder |
 | MiniGrid | 18 | — | 导航、钥匙与门、障碍、记忆、跨越、多个房间 | 6 个任务族，每族 3 个固定 seed |
 | Crafter | 3 | 1 realtime | 生存、采集、制造、成就 | 原生 RGB 与成就记录；realtime 是额外的定时交互条件 |
 | TextWorld | 9 | — | 文字探索、寻宝、烹饪 | 冻结 `.z8` 游戏，通过原生引擎执行 |
@@ -46,7 +47,8 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | `babaisai` | 2 | Baba Is AI smoke |
 | `minihack` | 3 | Room/River standard + Room privileged |
 | `minihack-balrog` | 8 | 参考 BALROG 选取的原生 MiniHack 任务 |
-| `all` | 44 | 所有套件去重后的任务；汇总时应选择一种模式 |
+| `missioncontrol` | 10 | firstlight、horizon、carrier、apex、bridge、sentinel、artemis、eagle、ares、pathfinder |
+| `all` | 54 | 所有套件去重后的任务；汇总时应选择一种模式 |
 
 `minihack-balrog` 包含 MazeWalk 9×9、MazeWalk 15×15、Corridor R3、CorridorBattle Dark、Quest Easy、Quest Medium、Boxoban Medium、Boxoban Hard。**使用相同原生环境名称不意味着与 BALROG 的 LLM 输入、prompt、agent、seed 和预算完全相同**，成绩不能直接当作 BALROG 排行榜成绩。
 
@@ -153,7 +155,7 @@ harbor run --game-suite minihack --standard --family room \
 
 | 模式 | 执行方式 | 当前覆盖 |
 |---|---|---|
-| `standard` | agent 通过客户端操作可信模拟器，按动作推进；对 live episode 评分 | 5 个游戏、42 个配置 |
+| `standard` | agent 通过客户端操作可信模拟器，按动作推进；对 live episode 评分 | 6 个游戏、52 个配置 |
 | `privileged` | agent 可本地探索和规划；最终动作序列由独立 verifier 重新执行 | MiniHack Room |
 | `realtime` | 首次有效动作计划启动固定 tick；程序与模型思考期间游戏继续推进 | Crafter survival i01 |
 

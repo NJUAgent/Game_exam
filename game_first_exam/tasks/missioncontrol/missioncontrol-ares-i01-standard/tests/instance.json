@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "missioncontrol",
+  "env_id": "missioncontrol-ares",
+  "family": "ares",
+  "seed": 0,
+  "max_steps": 65,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "flight_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "49c42ba16dad0569d9abba60dcef1d99d5f53e873f161282e97473d9bb53914a"
+}
