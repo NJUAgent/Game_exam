@@ -1,4 +1,5 @@
-"""Recompute the aggregate from native match rankings and deposited resources."""
+"""Score each match by outright victory and net deposits above the opening balance."""
+
 import math
 
 from instance_schema import OPENING, MAPS, PRIMARY, SCHEDULE, TARGETS, TIERS, TURNS
@@ -14,15 +15,21 @@ def standings(matches):
     """Fixed denominators give zero credit to every unfinished fixture."""
     result = []
     for tier in TIERS:
-        rows = [m for m in matches if m["tier"] == tier]
-        result.append({"tier": tier, "played": len(rows), "wins": sum(m["won"] for m in rows),
-                       "score": sum(m["score"] for m in rows) / len(MAPS)})
+        rows = [metrics for metrics in matches if metrics["tier"] == tier]
+        result.append(
+            {
+                "tier": tier,
+                "played": len(rows),
+                "wins": sum(metrics["won"] for metrics in rows),
+                "score": sum(metrics["score"] for metrics in rows) / len(MAPS),
+            }
+        )
     return result
 
 
 def validate_metrics(final, instance):
-    m = final["metrics"]
-    games = m["matches"]
+    metrics = final["metrics"]
+    games = metrics["matches"]
     complete = len(games) == len(TARGETS)
     if len(games) > len(TARGETS) or final["terminated"] != complete or final["truncated"]:
         raise ValueError("Unexpected league boundary")
@@ -41,8 +48,9 @@ def validate_metrics(final, instance):
         if any(type(b) not in (int, float) or not math.isfinite(b) or b < 0 for b in game["banks"]):
             raise ValueError("Invalid bank")
         rewards = game["rewards"]
-        if (len(rewards) != players
-                or any(type(x) not in (int, float) or not math.isfinite(x) for x in rewards)):
+        if len(rewards) != players or any(
+            type(x) not in (int, float) or not math.isfinite(x) for x in rewards
+        ):
             raise ValueError("Invalid native rewards")
         if game["won"] is not (rewards[0] > max(rewards[1:])):
             raise ValueError("Incorrect match winner")
@@ -51,15 +59,15 @@ def validate_metrics(final, instance):
             raise ValueError("Invalid deposit score")
         total += game["score"]
         ticks += game["tick"]
-    if m["tiers"] != standings(games):
+    if metrics["tiers"] != standings(games):
         raise ValueError("Inconsistent tier totals")
-    partial = m["current_tick"]
+    partial = metrics["current_tick"]
     if type(partial) is not int or not 0 <= partial < TURNS or (complete and partial):
         raise ValueError("Invalid unfinished game")
     if ticks + partial != final["steps"]:
         raise ValueError("Invalid step accounting")
     score = total / len(TARGETS)
-    if m[PRIMARY] != score or not math.isclose(final["return"], score, abs_tol=1e-12):
+    if metrics[PRIMARY] != score or not math.isclose(final["return"], score, abs_tol=1e-12):
         raise ValueError("Inconsistent match aggregate")
-    if final["success"] != (score == 1) or m["win"] != int(final["success"]):
+    if final["success"] != (score == 1) or metrics["win"] != int(final["success"]):
         raise ValueError("Inconsistent full-credit flag")

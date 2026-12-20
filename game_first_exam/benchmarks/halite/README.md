@@ -18,11 +18,13 @@ Every bot reads the same pre-turn public state as the controller and uses its ow
 | 4 | 9 / 6 | 450 | 12 | Avoid reachable enemy cells and allow for a return queue |
 | 5 | 12 / 8 | 510 | 20 | Search the whole board with greater weight on the return route |
 
-The outer step increases monotonically. The observation includes the current `match`, `tier`, local `step`, `target`, `last_result` and `completed` count. The ledger reports each match and a normalized score, played count and win count for each tier.
+The decision count continues across matches. The observation includes the current `match`, `tier`, local `step`, `target`, `last_result` and `completed` count. The match history lists each result. The tier summary gives the score, matches played and wins.
 
 ## Scoring and calibration
 
 A strict win by native reward earns 20 points. Regardless of rank, add 80 times the fraction of the net deposit target reached, clipped to [0, 1]. Subtract the opening 5,000 from both your closing bank and the target bank (18,000 in duels, 11,000 with four players). Cargo at sea earns nothing. Ties earn no win bonus. Average four scores per tier, counting unfinished and unplayed matches as zero. The final score is the mean of the three tier scores divided by 100.
+
+For example, a duel ending with 11,500 in the bank earns 40 deposit points. Winning adds 20, for a total of 60.
 
 The metric is `league_score`. Native reward accounts for elimination. Full credit requires an outright win and the bank target in every match.
 
