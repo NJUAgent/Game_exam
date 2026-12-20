@@ -1,0 +1,37 @@
+{
+  "engine_patch": null,
+  "benchmark": "gamedojo",
+  "env_id": "2d/pale_vessel",
+  "case_id": "2d/pale_vessel",
+  "family": "hollowknight",
+  "seed": 0,
+  "difficulty": 0.5,
+  "time_mode": "paused",
+  "obs_mode": "rgb",
+  "max_steps": 3600,
+  "engine_versions": {
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.4",
+    "Pillow": "13.0.0",
+    "playwright": "1.65.0"
+  },
+  "observation_profile": "rgb-854x480-v1",
+  "metric_spec": {
+    "primary": "boss_damage",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "win"
+  },
+  "initial_state_sha256": "69c735effd4630d5b2f46d7a227708a09a761079fbc3272d0fbb79410c8d0c40",
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "native_max_steps": 18000,
+  "action_mode": "compact"
+}

@@ -1,0 +1,77 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "gamedojo-needle-warden-i01-standard"
+source_task = "2d/needle_warden"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-iron-bulwark-i01-standard"
+source_task = "2d/iron_bulwark"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-hollow-vessel-i01-standard"
+source_task = "2d/hollow_vessel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-sickle-sisters-i01-standard"
+source_task = "2d/sickle_sisters"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-pale-vessel-i01-standard"
+source_task = "2d/pale_vessel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-lumen-moth-i01-standard"
+source_task = "2d/lumen_moth"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-whispy-woods-i01-standard"
+source_task = "kirby/whispy_woods"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-kracko-i01-standard"
+source_task = "kirby/kracko"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-king-dedede-i01-standard"
+source_task = "kirby/king_dedede"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-king-slime-i01-standard"
+source_task = "terraria/king_slime"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-eye-of-cthulhu-i01-standard"
+source_task = "terraria/eye_of_cthulhu"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-skeletron-i01-standard"
+source_task = "terraria/skeletron"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-eater-of-worlds-i01-standard"
+source_task = "terraria/eater_of_worlds"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-needle-warden-i02-standard"
+source_task = "2d/needle_warden"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gamedojo-needle-warden-i03-standard"
+source_task = "2d/needle_warden"
+protocol = "game-standard/2.2"

@@ -1,0 +1,80 @@
+schema_version = "game-suite/2.1"
+version = "0.3.0"
+tier = "development"
+name = "games-gamedojo-v0.3.0"
+files_images = ["connection-files", "game-files", "gamedojo-files"]
+
+[[tasks]]
+name = "gamedojo-needle-warden-i01-standard"
+benchmark = "gamedojo"
+family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-iron-bulwark-i01-standard"
+benchmark = "gamedojo"
+family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-hollow-vessel-i01-standard"
+benchmark = "gamedojo"
+family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-sickle-sisters-i01-standard"
+benchmark = "gamedojo"
+family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-pale-vessel-i01-standard"
+benchmark = "gamedojo"
+family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-lumen-moth-i01-standard"
+benchmark = "gamedojo"
+family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-whispy-woods-i01-standard"
+benchmark = "gamedojo"
+family = "kirby"
+
+[[tasks]]
+name = "gamedojo-kracko-i01-standard"
+benchmark = "gamedojo"
+family = "kirby"
+
+[[tasks]]
+name = "gamedojo-king-dedede-i01-standard"
+benchmark = "gamedojo"
+family = "kirby"
+
+[[tasks]]
+name = "gamedojo-king-slime-i01-standard"
+benchmark = "gamedojo"
+family = "terraria"
+
+[[tasks]]
+name = "gamedojo-eye-of-cthulhu-i01-standard"
+benchmark = "gamedojo"
+family = "terraria"
+
+[[tasks]]
+name = "gamedojo-skeletron-i01-standard"
+benchmark = "gamedojo"
+family = "terraria"
+
+[[tasks]]
+name = "gamedojo-eater-of-worlds-i01-standard"
+benchmark = "gamedojo"
+family = "terraria"
+
+[[tasks]]
+name = "gamedojo-needle-warden-i02-standard"
+benchmark = "gamedojo"
+family = "hollowknight"
+
+[[tasks]]
+name = "gamedojo-needle-warden-i03-standard"
+benchmark = "gamedojo"
+family = "hollowknight"

@@ -1,0 +1,10 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:gamedojo-files-0.2.1@sha256:5823d0c6f282fc9b07fb193368ea3a0615d852a36908e2b8ccf65a006bad123f",
+  "source": "game_first_exam/benchmarks/gamedojo",
+  "files": {
+    "adapter.py": "78692cca9d331cbb495968ac71e1703885ca930d5bd2cf63114772ec220484be",
+    "instance_schema.py": "6476fb9c8325e20e0629109cd332ac86658879dad33a467a466298b1875faaa4",
+    "metric_rules.py": "b31c5013822ee51a65a473af53cb3fed6a714c0c5b34ce25793bdac3b5690b91",
+    "requirements.txt": "7a9e5d03a354eef07a6ab467a09f6ad831da223c29ac56d1303334d66a604bdb"
+  }
+}

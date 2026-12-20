@@ -1,0 +1,37 @@
+{
+  "engine_patch": null,
+  "benchmark": "gamedojo",
+  "env_id": "terraria/skeletron",
+  "case_id": "terraria/skeletron",
+  "family": "terraria",
+  "seed": 0,
+  "difficulty": 0.5,
+  "time_mode": "paused",
+  "obs_mode": "rgb",
+  "max_steps": 3600,
+  "engine_versions": {
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.4",
+    "Pillow": "13.0.0",
+    "playwright": "1.65.0"
+  },
+  "observation_profile": "rgb-854x480-v1",
+  "metric_spec": {
+    "primary": "boss_damage",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "win"
+  },
+  "initial_state_sha256": "392407c38f84d0e2a20335deedb8c9aa10cf2c2ea3f1839ea94d2772d35e081c",
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "native_max_steps": 18000,
+  "action_mode": "keymouse"
+}
