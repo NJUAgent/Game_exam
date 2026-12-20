@@ -1,0 +1,127 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "mirrorisles-isle01-i01-standard"
+source_task = "Mirror Isles-isle01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle02-i01-standard"
+source_task = "Mirror Isles-isle02"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle03-i01-standard"
+source_task = "Mirror Isles-isle03"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle04-i01-standard"
+source_task = "Mirror Isles-isle04"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle05-i01-standard"
+source_task = "Mirror Isles-isle05"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle06-i01-standard"
+source_task = "Mirror Isles-isle06"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle07-i01-standard"
+source_task = "Mirror Isles-isle07"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle08-i01-standard"
+source_task = "Mirror Isles-isle08"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle09-i01-standard"
+source_task = "Mirror Isles-isle09"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle10-i01-standard"
+source_task = "Mirror Isles-isle10"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle11-i01-standard"
+source_task = "Mirror Isles-isle11"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle12-i01-standard"
+source_task = "Mirror Isles-isle12"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle13-i01-standard"
+source_task = "Mirror Isles-isle13"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle14-i01-standard"
+source_task = "Mirror Isles-isle14"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle15-i01-standard"
+source_task = "Mirror Isles-isle15"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle16-i01-standard"
+source_task = "Mirror Isles-isle16"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle17-i01-standard"
+source_task = "Mirror Isles-isle17"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle18-i01-standard"
+source_task = "Mirror Isles-isle18"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle19-i01-standard"
+source_task = "Mirror Isles-isle19"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle20-i01-standard"
+source_task = "Mirror Isles-isle20"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle21-i01-standard"
+source_task = "Mirror Isles-isle21"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-isle22-i01-standard"
+source_task = "Mirror Isles-isle22"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-lagoon-i01-standard"
+source_task = "Mirror Isles-lagoon"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-causeway-i02-standard"
+source_task = "Mirror Isles-causeway"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mirrorisles-foundry-i02-standard"
+source_task = "Mirror Isles-foundry"
+protocol = "game-standard/2.2"

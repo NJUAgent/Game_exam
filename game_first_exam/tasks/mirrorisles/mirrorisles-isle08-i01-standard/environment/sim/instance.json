@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "mirrorisles",
+  "env_id": "mirrorisles-isle08",
+  "family": "isle08",
+  "seed": 42,
+  "max_steps": 105,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "796f8b665a54aee4795107a2a437b11ccb8b9ffe68bbb2d3628f0383da666fee"
+}

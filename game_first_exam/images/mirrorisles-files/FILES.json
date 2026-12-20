@@ -1,0 +1,16 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:mirrorisles-files-0.4.1@sha256:c20895e4f92429f99ef20313b36b4a415bfb646ebd796d3bb1e3dc4c101de527",
+  "source": "game_first_exam/benchmarks/mirrorisles",
+  "files": {
+    "adapter.py": "fe3d4c66579fb1b7214a7dc8bd12286de69ca9e936915f5f05622be4a8151b02",
+    "causeway.txt": "a49f4cf8e4dc60d23e7dd1653d88c1cc89e6bd37eebb0a8567a74c8a6f464f48",
+    "engine.cjs": "5744e2da52ee5c346449efc294df0af13a7f7a912764cfa09cd4e223126c9561",
+    "foundry.txt": "d9c257b4b802084534a6615379411987ee6e4c4177db9a9336951996ec2ed8ee",
+    "instance_schema.py": "7a7e39848bfa4ecb967e4aa85d6291b421f17c5a955cf95785dd4da9f3a16653",
+    "lagoon.txt": "cf004e57ca0946d4f4c8a29e9b9a1e67589b3780e754fadd5aeda289cbc28139",
+    "metric_rules.py": "18a75f70b7e3b5cee8d757002d2bf1a17963ef78b33dd23cc0c050cfdec3bb62",
+    "native_game.py": "a7dfd7acfb9e971ab21f4d0d0ed93ae1617669cdc0ea5f23720d39f59c79cd36",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "spectator.py": "941b451c6d355285bcaab393f1f1b3d582556ccede5701d3eded86ff4beffe19"
+  }
+}

@@ -1,0 +1,130 @@
+schema_version = "game-suite/2.1"
+version = "4.0.0"
+tier = "development"
+name = "games-mirrorisles-v4.0.0"
+files_images = ["connection-files", "game-files", "mirrorisles-files"]
+
+[[tasks]]
+name = "mirrorisles-isle01-i01-standard"
+benchmark = "mirrorisles"
+family = "isle01"
+
+[[tasks]]
+name = "mirrorisles-isle02-i01-standard"
+benchmark = "mirrorisles"
+family = "isle02"
+
+[[tasks]]
+name = "mirrorisles-isle03-i01-standard"
+benchmark = "mirrorisles"
+family = "isle03"
+
+[[tasks]]
+name = "mirrorisles-isle04-i01-standard"
+benchmark = "mirrorisles"
+family = "isle04"
+
+[[tasks]]
+name = "mirrorisles-isle05-i01-standard"
+benchmark = "mirrorisles"
+family = "isle05"
+
+[[tasks]]
+name = "mirrorisles-isle06-i01-standard"
+benchmark = "mirrorisles"
+family = "isle06"
+
+[[tasks]]
+name = "mirrorisles-isle07-i01-standard"
+benchmark = "mirrorisles"
+family = "isle07"
+
+[[tasks]]
+name = "mirrorisles-isle08-i01-standard"
+benchmark = "mirrorisles"
+family = "isle08"
+
+[[tasks]]
+name = "mirrorisles-isle09-i01-standard"
+benchmark = "mirrorisles"
+family = "isle09"
+
+[[tasks]]
+name = "mirrorisles-isle10-i01-standard"
+benchmark = "mirrorisles"
+family = "isle10"
+
+[[tasks]]
+name = "mirrorisles-isle11-i01-standard"
+benchmark = "mirrorisles"
+family = "isle11"
+
+[[tasks]]
+name = "mirrorisles-isle12-i01-standard"
+benchmark = "mirrorisles"
+family = "isle12"
+
+[[tasks]]
+name = "mirrorisles-isle13-i01-standard"
+benchmark = "mirrorisles"
+family = "isle13"
+
+[[tasks]]
+name = "mirrorisles-isle14-i01-standard"
+benchmark = "mirrorisles"
+family = "isle14"
+
+[[tasks]]
+name = "mirrorisles-isle15-i01-standard"
+benchmark = "mirrorisles"
+family = "isle15"
+
+[[tasks]]
+name = "mirrorisles-isle16-i01-standard"
+benchmark = "mirrorisles"
+family = "isle16"
+
+[[tasks]]
+name = "mirrorisles-isle17-i01-standard"
+benchmark = "mirrorisles"
+family = "isle17"
+
+[[tasks]]
+name = "mirrorisles-isle18-i01-standard"
+benchmark = "mirrorisles"
+family = "isle18"
+
+[[tasks]]
+name = "mirrorisles-isle19-i01-standard"
+benchmark = "mirrorisles"
+family = "isle19"
+
+[[tasks]]
+name = "mirrorisles-isle20-i01-standard"
+benchmark = "mirrorisles"
+family = "isle20"
+
+[[tasks]]
+name = "mirrorisles-isle21-i01-standard"
+benchmark = "mirrorisles"
+family = "isle21"
+
+[[tasks]]
+name = "mirrorisles-isle22-i01-standard"
+benchmark = "mirrorisles"
+family = "isle22"
+
+[[tasks]]
+name = "mirrorisles-lagoon-i01-standard"
+benchmark = "mirrorisles"
+family = "lagoon"
+
+[[tasks]]
+name = "mirrorisles-causeway-i02-standard"
+benchmark = "mirrorisles"
+family = "causeway"
+
+[[tasks]]
+name = "mirrorisles-foundry-i02-standard"
+benchmark = "mirrorisles"
+family = "foundry"
