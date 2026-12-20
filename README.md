@@ -24,10 +24,11 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 ## 已接入的游戏
 
-当前共有 **5 个 benchmark、42 个 standard 任务配置，另外有 1 个 privileged 和 1 个 realtime 配置，共 44 个任务目录**。同一原生任务的不同模式单独计数。
+当前共有 **6 个 benchmark、50 个 standard 任务配置，另外有 1 个 privileged 和 1 个 realtime 配置，共 52 个任务目录**。同一原生任务的不同模式单独计数。
 
 | Benchmark | standard | 其他模式 | 主要内容 | 说明 |
 |---|---:|---|---|---|
+| [xx142-b2.exe](game_first_exam/tasks/xx142/README.md) | 8 | — | 时间循环与分身协作 | echo、fork、parity、passage、toggles、relay、rings、core |
 | MiniGrid | 18 | — | 导航、钥匙与门、障碍、记忆、跨越、多个房间 | 6 个任务族，每族 3 个固定 seed |
 | Crafter | 3 | 1 realtime | 生存、采集、制造、成就 | 原生 RGB 与成就记录；realtime 是额外的定时交互条件 |
 | TextWorld | 9 | — | 文字探索、寻宝、烹饪 | 冻结 `.z8` 游戏，通过原生引擎执行 |
@@ -46,7 +47,8 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | `babaisai` | 2 | Baba Is AI smoke |
 | `minihack` | 3 | Room/River standard + Room privileged |
 | `minihack-balrog` | 8 | 参考 BALROG 选取的原生 MiniHack 任务 |
-| `all` | 44 | 所有套件去重后的任务；汇总时应选择一种模式 |
+| `xx142` | 8 | echo、fork、parity、passage、toggles、relay、rings、core |
+| `all` | 52 | 所有套件去重后的任务；汇总时应选择一种模式 |
 
 `minihack-balrog` 包含 MazeWalk 9×9、MazeWalk 15×15、Corridor R3、CorridorBattle Dark、Quest Easy、Quest Medium、Boxoban Medium、Boxoban Hard。**使用相同原生环境名称不意味着与 BALROG 的 LLM 输入、prompt、agent、seed 和预算完全相同**，成绩不能直接当作 BALROG 排行榜成绩。
 
@@ -153,7 +155,7 @@ harbor run --game-suite minihack --standard --family room \
 
 | 模式 | 执行方式 | 当前覆盖 |
 |---|---|---|
-| `standard` | agent 通过客户端操作可信模拟器，按动作推进；对 live episode 评分 | 5 个游戏、42 个配置 |
+| `standard` | agent 通过客户端操作可信模拟器，按动作推进；对 live episode 评分 | 6 个游戏、50 个配置 |
 | `privileged` | agent 可本地探索和规划；最终动作序列由独立 verifier 重新执行 | MiniHack Room |
 | `realtime` | 首次有效动作计划启动固定 tick；程序与模型思考期间游戏继续推进 | Crafter survival i01 |
 
@@ -243,6 +245,7 @@ harbor view jobs
 
 | 游戏 | 主指标 | 同时保留的信息 |
 |---|---|---|
+| xx142-b2.exe | 八关按顺序分别计 2、4、6、8、12、16、22、30 分，另列通关率 | 各关卡的分身轨迹长度、通关时刻和终点接触坐标 |
 | MiniGrid / Baba Is AI | 原生目标是否成功 | reward、步数、原生终局 |
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |
@@ -326,12 +329,12 @@ docker build -f game_first_exam/tests/envs/common.Dockerfile -t game-tests:commo
 docker run --rm -v "$PWD:/repo:ro" game-tests:common \
   bash game_first_exam/tests/run.sh common
 
-# 将 common 换成 minigrid / crafter / textworld / babaisai / minihack
+# 将 common 换成 minigrid / crafter / textworld / babaisai / minihack / xx142
 # Harbor 选择、配置合并、锁定和报告测试：
 python game_first_exam/tests/test_game_harbor.py
 ```
 
-GitHub Actions 执行静态检查、公共测试、5 个原生 adapter 环境及 Harbor 集成测试；不调用真实模型，不部署网站，不发布 PyPI 包或镜像。
+GitHub Actions 执行静态检查、公共测试、6 个原生 adapter 环境及 Harbor 集成测试；不调用真实模型，不部署网站，不发布 PyPI 包或镜像。
 
 - **`harbor` 不识别 `--game-suite`：**确认当前环境执行过 `pip install -e .`，并检查 `which harbor`。也可用 `game-exam run ...`；单独安装 Harbor 不包含本仓库选择逻辑。
 - **选不到任务：**先 `--list`；只有 Room 有 MiniHack privileged，只有 Crafter i01 有 realtime。模式不匹配会拒绝启动。

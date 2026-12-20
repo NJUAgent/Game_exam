@@ -1,0 +1,14 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:xx142-files-0.4.1@sha256:5f3896f77edf68853a985ca79cd8af36c8a367836084f5c8bcb555e96402dd34",
+  "source": "game_first_exam/benchmarks/xx142",
+  "files": {
+    "UPSTREAM-LICENSE": "b2f8ef47d7b003a89d55b2dce93a93b7a2f91d21355b1306f694eb89a8435637",
+    "adapter.py": "eeae1699ef5534010cb711ef00d85cdf86b544f2f65781927fe599b0217c05d6",
+    "engine.mjs": "8ec3b14369110b01a14dfc70da71a201319563e397df2ce1f45547721424a921",
+    "instance_schema.py": "63dd14278c1e726c57571735b136468cf1702171ef47e2c244325a9afca1e59a",
+    "metric_rules.py": "c0bb0ca7b325bcd6f6821086a7fc0070da6fd6809e0d138302fe47f86c400d68",
+    "native.mjs": "57e913b737f0288af53009fbe193efe93478447669b90bfc87e15b2b855a04cf",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "spectator.py": "5da485db6962049db3f95451173b0c3b37b34740831377044fbd7b1e008b8aa5"
+  }
+}

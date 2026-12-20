@@ -1,0 +1,45 @@
+schema_version = "game-suite/2.1"
+version = "4.0.0"
+tier = "development"
+name = "games-xx142-v4.0.0"
+files_images = ["connection-files", "game-files", "xx142-files"]
+
+[[tasks]]
+name = "xx142-echo-i01-standard"
+benchmark = "xx142"
+family = "echo"
+
+[[tasks]]
+name = "xx142-fork-i01-standard"
+benchmark = "xx142"
+family = "fork"
+
+[[tasks]]
+name = "xx142-parity-i01-standard"
+benchmark = "xx142"
+family = "parity"
+
+[[tasks]]
+name = "xx142-passage-i01-standard"
+benchmark = "xx142"
+family = "passage"
+
+[[tasks]]
+name = "xx142-toggles-i01-standard"
+benchmark = "xx142"
+family = "toggles"
+
+[[tasks]]
+name = "xx142-relay-i01-standard"
+benchmark = "xx142"
+family = "relay"
+
+[[tasks]]
+name = "xx142-rings-i01-standard"
+benchmark = "xx142"
+family = "rings"
+
+[[tasks]]
+name = "xx142-core-i01-standard"
+benchmark = "xx142"
+family = "core"

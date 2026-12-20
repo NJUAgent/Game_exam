@@ -1,0 +1,42 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "xx142-echo-i01-standard"
+source_task = "xx142-b2.exe-echo"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "xx142-fork-i01-standard"
+source_task = "xx142-b2.exe-fork"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "xx142-parity-i01-standard"
+source_task = "xx142-b2.exe-parity"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "xx142-passage-i01-standard"
+source_task = "xx142-b2.exe-passage"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "xx142-toggles-i01-standard"
+source_task = "xx142-b2.exe-toggles"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "xx142-relay-i01-standard"
+source_task = "xx142-b2.exe-relay"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "xx142-rings-i01-standard"
+source_task = "xx142-b2.exe-rings"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "xx142-core-i01-standard"
+source_task = "xx142-b2.exe-core"
+protocol = "game-standard/2.2"
