@@ -1,0 +1,75 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-dicevault-v1.0.0"
+files_images = ["connection-files", "game-files", "dicevault-files"]
+
+[[tasks]]
+name = "dicevault-spark-i01-standard"
+benchmark = "dicevault"
+family = "spark"
+
+[[tasks]]
+name = "dicevault-twin-i01-standard"
+benchmark = "dicevault"
+family = "twin"
+
+[[tasks]]
+name = "dicevault-steps-i01-standard"
+benchmark = "dicevault"
+family = "steps"
+
+[[tasks]]
+name = "dicevault-gallery-i01-standard"
+benchmark = "dicevault"
+family = "gallery"
+
+[[tasks]]
+name = "dicevault-inn-i01-standard"
+benchmark = "dicevault"
+family = "inn"
+
+[[tasks]]
+name = "dicevault-bridge-i01-standard"
+benchmark = "dicevault"
+family = "bridge"
+
+[[tasks]]
+name = "dicevault-crossing-i01-standard"
+benchmark = "dicevault"
+family = "crossing"
+
+[[tasks]]
+name = "dicevault-ruins-i01-standard"
+benchmark = "dicevault"
+family = "ruins"
+
+[[tasks]]
+name = "dicevault-spring-i01-standard"
+benchmark = "dicevault"
+family = "spring"
+
+[[tasks]]
+name = "dicevault-vault-i01-standard"
+benchmark = "dicevault"
+family = "vault"
+
+[[tasks]]
+name = "dicevault-tower-i01-standard"
+benchmark = "dicevault"
+family = "tower"
+
+[[tasks]]
+name = "dicevault-summit-i01-standard"
+benchmark = "dicevault"
+family = "summit"
+
+[[tasks]]
+name = "dicevault-sanctuary-i01-standard"
+benchmark = "dicevault"
+family = "sanctuary"
+
+[[tasks]]
+name = "dicevault-crown-i01-standard"
+benchmark = "dicevault"
+family = "crown"

@@ -1,0 +1,72 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "dicevault-spark-i01-standard"
+source_task = "Cardice-spark"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dicevault-twin-i01-standard"
+source_task = "Cardice-twin"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dicevault-steps-i01-standard"
+source_task = "Cardice-steps"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dicevault-gallery-i01-standard"
+source_task = "Cardice-gallery"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dicevault-inn-i01-standard"
+source_task = "Cardice-inn"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dicevault-bridge-i01-standard"
+source_task = "Cardice-bridge"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dicevault-crossing-i01-standard"
+source_task = "Cardice-crossing"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dicevault-ruins-i01-standard"
+source_task = "Cardice-ruins"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dicevault-spring-i01-standard"
+source_task = "Cardice-spring"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dicevault-vault-i01-standard"
+source_task = "Cardice-vault"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dicevault-tower-i01-standard"
+source_task = "Cardice-tower"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dicevault-summit-i01-standard"
+source_task = "Cardice-summit"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dicevault-sanctuary-i01-standard"
+source_task = "Cardice-sanctuary"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "dicevault-crown-i01-standard"
+source_task = "Cardice-crown"
+protocol = "game-standard/2.2"
