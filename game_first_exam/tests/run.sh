@@ -5,6 +5,7 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 case "${1:-common}" in
   common)
+    python3 game_first_exam/tests/test_little_alchemy2_exam.py
     python3 -m unittest discover -s game_first_exam/tests -p 'test_layout.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_service.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_configuration.py'

@@ -1,0 +1,37 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "little_alchemy2",
+  "family": "exploration",
+  "env_id": "LLMs-Exploration-base",
+  "seed": 0,
+  "max_steps": 100,
+  "initial_state_sha256": "0bdfcbf1ff4e9060ab67cbadf20cc35428439e0572d10d9e873d06b76741d3e1",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "experiment-inventory-v1",
+  "metric_spec": {
+    "primary": "points",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "full_credit"
+  },
+  "source_commit": "d6a685c8219ef5cbe01fe83939fcfba05f064397",
+  "engine_versions": {
+    "experiment-adapter": "2.0.0"
+  },
+  "release": {
+    "asset_sha256": {
+      "gpt_gameprocess.py": "4b7abc2977e39e0ec454bea2dead248377d5981cd448629e312381f9d6c77f0c",
+      "alchemy2Gametree.json": "897e36c0354a1ddad607bcb556da9fd5f3bb6464ae395642281471a74366a16a",
+      "alchemy2CombinationTable.csv": "392f4668c2859361d7a6311414fe36ebb8cfc5c7128b679e390370143ed3ff25"
+    }
+  },
+  "challenge": "exploration",
+  "targets": {}
+}

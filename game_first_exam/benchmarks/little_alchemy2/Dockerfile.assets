@@ -1,0 +1,4 @@
+# Build only on the authorized host, with the private assets directory as context.
+FROM game-tests:little-alchemy2
+COPY gpt_gameprocess.py alchemy2Gametree.json alchemy2CombinationTable.csv /srv/
+RUN chmod 444 /srv/gpt_gameprocess.py /srv/alchemy2Gametree.json /srv/alchemy2CombinationTable.csv
