@@ -1,4 +1,5 @@
-"""Frozen balanced map draw and fractional scoring for the native match."""
+"""Recreate the map and opponent draw, then score the player's share of the match."""
+
 import math
 import random
 
@@ -34,21 +35,38 @@ def score_share(state):
 
 
 def validate_metrics(final, instance):
-    m = final["metrics"]
+    metrics = final["metrics"]
     family = instance["family"]
     mode, layout, _ = TARGETS[family]
-    if (m["family"] != family or m["mode"] != MODES[mode] or m["maze"] != MAPS[layout]
-            or any(type(m[k]) is not int or not 0 <= m[k] <= 10 for k in ("points", "against"))
-            or m["points"] + m["against"] > min(19, final["steps"])
-            or type(m["clock"]) not in (int, float) or not 0 <= m["clock"] <= 120
-            or m["clock"] + final["steps"] < 120 - 1e-8
-            or type(m["ended"]) is not bool
-            or m["ended"] != (m["clock"] == 0 or max(m["points"], m["against"]) == 10)
-            or final["truncated"] or final["terminated"] != m["ended"]):
+    if (
+        metrics["family"] != family
+        or metrics["mode"] != MODES[mode]
+        or metrics["maze"] != MAPS[layout]
+    ):
+        raise ValueError("Invalid duel outcome: opponent or map")
+    if (
+        any(type(metrics[k]) is not int or not 0 <= metrics[k] <= 10 for k in ("points", "against"))
+        or metrics["points"] + metrics["against"] > min(19, final["steps"])
+        or type(metrics["clock"]) not in (int, float)
+        or not 0 <= metrics["clock"] <= 120
+        or metrics["clock"] + final["steps"] < 120 - 1e-8
+    ):
+        raise ValueError("Invalid duel outcome: score or match clock")
+    if (
+        type(metrics["ended"]) is not bool
+        or metrics["ended"]
+        != (metrics["clock"] == 0 or max(metrics["points"], metrics["against"]) == 10)
+        or final["truncated"]
+        or final["terminated"] != metrics["ended"]
+    ):
         raise ValueError("Invalid duel outcome")
-    share = score_share(m)
-    if (type(m["score_share"]) not in (int, float) or m["score_share"] != share
-            or type(m["win"]) is not int or m["win"] != int(share == 1)
-            or final["success"] != (share == 1)
-            or not math.isclose(final["return"], share, rel_tol=0, abs_tol=1e-12)):
+    share = score_share(metrics)
+    if (
+        type(metrics["score_share"]) not in (int, float)
+        or metrics["score_share"] != share
+        or type(metrics["win"]) is not int
+        or metrics["win"] != int(share == 1)
+        or final["success"] != (share == 1)
+        or not math.isclose(final["return"], share, rel_tol=0, abs_tol=1e-12)
+    ):
         raise ValueError("Invalid score share")
