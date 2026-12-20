@@ -1,15 +1,15 @@
 # check=skip=InvalidBaseImagePlatform
 FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
-COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.1@sha256:17a32e5cc6f82164e51f7b3c119abe468d81b282897906836bfa58590d708c67 /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.2@sha256:c6955114a3974034ab3117b986282997bbfb07feceade6d267d8ba205214e297 /requirements.txt /srv/requirements.txt
 RUN pip install --timeout 90 --no-cache-dir -r /srv/requirements.txt
 RUN apt-get update && apt-get install -y --no-install-recommends nodejs && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.1@sha256:17a32e5cc6f82164e51f7b3c119abe468d81b282897906836bfa58590d708c67 /runtime_files.py /srv/runtime_files.py
+COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.2@sha256:c6955114a3974034ab3117b986282997bbfb07feceade6d267d8ba205214e297 /runtime_files.py /srv/runtime_files.py
 RUN python /srv/runtime_files.py /opt/crabisland
-COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.1@sha256:17a32e5cc6f82164e51f7b3c119abe468d81b282897906836bfa58590d708c67 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.1@sha256:17a32e5cc6f82164e51f7b3c119abe468d81b282897906836bfa58590d708c67 /beach.cjs /srv/beach.cjs
-COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.1@sha256:17a32e5cc6f82164e51f7b3c119abe468d81b282897906836bfa58590d708c67 /instance_schema.py /srv/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.1@sha256:17a32e5cc6f82164e51f7b3c119abe468d81b282897906836bfa58590d708c67 /metric_rules.py /srv/metric_rules.py
-COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.1@sha256:17a32e5cc6f82164e51f7b3c119abe468d81b282897906836bfa58590d708c67 /spectator.py /srv/spectator.py
+COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.2@sha256:c6955114a3974034ab3117b986282997bbfb07feceade6d267d8ba205214e297 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.2@sha256:c6955114a3974034ab3117b986282997bbfb07feceade6d267d8ba205214e297 /beach.cjs /srv/beach.cjs
+COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.2@sha256:c6955114a3974034ab3117b986282997bbfb07feceade6d267d8ba205214e297 /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.2@sha256:c6955114a3974034ab3117b986282997bbfb07feceade6d267d8ba205214e297 /metric_rules.py /srv/metric_rules.py
+COPY --from=ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.2@sha256:c6955114a3974034ab3117b986282997bbfb07feceade6d267d8ba205214e297 /spectator.py /srv/spectator.py
 ENV PYTHONHASHSEED=0 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /server.py /srv/server.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /reducers.py /srv/reducers.py

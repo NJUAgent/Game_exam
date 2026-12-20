@@ -1,6 +1,6 @@
 # Crab Island
 
-Each exam has one fixed instance. The full objective earns 1, any other valid outcome earns 0. All 9 scores have equal weight.
+Check the island's supplies, placed blocks and remaining health. Each of the 9 tasks earns 1 for completion and 0 otherwise. The suite reports their mean.
 
 | Exam | Goal | Decisions | Seconds | Reference |
 |---|---|---:|---:|---|
