@@ -77,6 +77,7 @@ BENCHMARK_TABLE = [
     ("crafter-", "Crafter", "crafter"),
     ("textworld-", "TextWorld", "textworld"),
     ("minigrid-", "MiniGrid", "minigrid"),
+    ("messenger-", "MESSENGER", "messenger"),
 ]
 BENCHMARKS = [(p, label) for p, label, _ in BENCHMARK_TABLE]   # (directory prefix, label): the first matching prefix wins
 # Modes (PROTOCOL §3): a benchmark ships any subset of the modes. A standard or realtime
@@ -205,6 +206,9 @@ CUTOFF_NOTE["realtime"] = CUTOFF_NOTE["standard"]
 assert set(CUTOFF_NOTE) == set(MODE_REGISTRY), "every mode of MODE_REGISTRY needs its CUTOFF_NOTE (PROTOCOL §5)"
 # A benchmark whose service counts the limit its own way has a note of its own (PROTOCOL §5).
 CUTOFF_NOTE_OWN = {}   # (benchmark label, mode) -> its note
+CUTOFF_NOTE_OWN["MESSENGER", "standard"] = (
+    "Save your submission before the deadline. Hidden matches run offline after your session ends."
+)
 CUTOFF_NOTE_TASK = {}
 CUTOFF_NOTE_TASK["crafter-survival-i01-realtime"] = (
     "The wall-clock budget starts with your session and includes startup, planning and tool execution. "

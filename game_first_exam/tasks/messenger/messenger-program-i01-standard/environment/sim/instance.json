@@ -1,0 +1,114 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "messenger",
+  "family": "program",
+  "env_id": "messenger/python-controller",
+  "seed": 75001,
+  "max_steps": 60,
+  "initial_state_sha256": "a0be958d47402c91b4551dad99a4f70c070b60cfcd8ae6a95c63f62b51966061",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "controller-grid-manual-v1",
+  "metric_spec": {
+    "primary": "exam_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "all_messages_delivered"
+  },
+  "source_commits": {
+    "messenger": "8b1b767e01cc23cb7b2cb6c184cde2d8c6b7b49a",
+    "py-vgdl": "fd1198c93efd27cb465c7f0b05e07a6e9cda8cea"
+  },
+  "engine_versions": {
+    "gym": "0.23.1",
+    "numpy": "1.23.5",
+    "pygame": "2.6.1"
+  },
+  "schedule": {
+    "groups": [
+      "M1",
+      "M2",
+      "M3"
+    ],
+    "episodes": 20,
+    "steps": [
+      28,
+      28,
+      28
+    ],
+    "offsets": {
+      "M1": [
+        0,
+        5,
+        23,
+        38,
+        43,
+        47,
+        49,
+        50,
+        55,
+        62,
+        72,
+        74,
+        83,
+        85,
+        86,
+        90,
+        102,
+        120,
+        139,
+        165
+      ],
+      "M2": [
+        15,
+        17,
+        21,
+        28,
+        29,
+        35,
+        42,
+        60,
+        69,
+        71,
+        88,
+        94,
+        110,
+        113,
+        122,
+        126,
+        174,
+        192,
+        210,
+        218
+      ],
+      "M3": [
+        1,
+        4,
+        20,
+        27,
+        45,
+        51,
+        53,
+        75,
+        103,
+        105,
+        127,
+        142,
+        164,
+        171,
+        241,
+        265,
+        280,
+        310,
+        317,
+        323
+      ]
+    }
+  }
+}
