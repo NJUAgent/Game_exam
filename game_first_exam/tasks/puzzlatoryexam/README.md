@@ -1,6 +1,6 @@
 # PUZZLATORY
 
-Each exam has one fixed instance. The full objective earns 1, any other valid outcome earns 0. All 8 scores have equal weight.
+Check the room sequence and require every objective in the relay. Each of the 8 tasks earns 1 for completion and 0 otherwise. The suite reports their mean.
 
 | Exam | Goal | Decisions | Seconds | Reference |
 |---|---|---:|---:|---|

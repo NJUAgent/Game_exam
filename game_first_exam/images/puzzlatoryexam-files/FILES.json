@@ -1,11 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:puzzlatoryexam-files-0.1.0@sha256:7d430b18abb3ed61650807da502a48240b4fef4b7f239d273c99c13b42b93042",
+  "image": "ghcr.io/mll-lab-nu/efe:puzzlatoryexam-files-0.1.1@sha256:29419fb28c16b056723d0754316d1821f7dc2c11c56edf1cd07e00bce2c8083e",
   "source": "game_first_exam/benchmarks/puzzlatoryexam",
   "files": {
     "adapter.py": "40b6ea69820b08e9727c19fbb77d4ac88ee18069900c5d173d10d2bef65d127a",
     "game.cjs": "d16c8dda4a0691475fef8b55d2dc2f7106a23d0c3053fa4b1dc9910501224885",
     "instance_schema.py": "3ef8aeb9434de28c626fcf2037c0062ba08267fe181f08c351308c03f8616884",
-    "metric_rules.py": "59b06986f7866a19de9978fbbcc95e3a55c2019872505ac4a53bb6f3bbcd3f68",
+    "metric_rules.py": "70043361d6e07718911b91d39ac8c789979a4755acf283a4fd05fe83fa5646be",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
     "runtime_files.py": "86cd18f977164028a8e5b3ee34e3d7c62a664c7df530a25cd2c0e47aacd896e6",
     "spectator.py": "60a1a9b97fb7c61f2003fd01fd81f184d310bb287652efa087cc83ca061cdc7d"
