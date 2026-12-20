@@ -1,0 +1,55 @@
+schema_version = "game-suite/2.1"
+version = "4.0.0"
+tier = "development"
+name = "games-neverball-v4.0.0"
+files_images = ["connection-files", "game-files", "neverball-files"]
+
+[[tasks]]
+name = "neverball-goals-i01-standard"
+benchmark = "neverball"
+family = "goals"
+
+[[tasks]]
+name = "neverball-easy-i01-standard"
+benchmark = "neverball"
+family = "easy"
+
+[[tasks]]
+name = "neverball-peasy-i01-standard"
+benchmark = "neverball"
+family = "peasy"
+
+[[tasks]]
+name = "neverball-hole-i01-standard"
+benchmark = "neverball"
+family = "hole"
+
+[[tasks]]
+name = "neverball-corners-i01-standard"
+benchmark = "neverball"
+family = "corners"
+
+[[tasks]]
+name = "neverball-four-i01-standard"
+benchmark = "neverball"
+family = "four"
+
+[[tasks]]
+name = "neverball-greed-i01-standard"
+benchmark = "neverball"
+family = "greed"
+
+[[tasks]]
+name = "neverball-slalom-i01-standard"
+benchmark = "neverball"
+family = "slalom"
+
+[[tasks]]
+name = "neverball-zigzag-i01-standard"
+benchmark = "neverball"
+family = "zigzag"
+
+[[tasks]]
+name = "neverball-ring-i01-standard"
+benchmark = "neverball"
+family = "ring"

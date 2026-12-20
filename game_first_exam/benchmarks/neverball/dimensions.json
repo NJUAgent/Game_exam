@@ -1,0 +1,106 @@
+{
+  "textures/mtrl/arrow-green-light.png": [
+    256,
+    256
+  ],
+  "textures/mtrl/caution.png": [
+    32,
+    32
+  ],
+  "textures/mtrl/chrome.jpg": [
+    128,
+    128
+  ],
+  "textures/mtrl/coin-blue.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/coin-green-small.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/coin-pad-green-dark.png": [
+    128,
+    128
+  ],
+  "textures/mtrl/coin-red.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/coin-shiny.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/edge-blue.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/edge-green-offset.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/edge-green.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/glass-dark.png": [
+    128,
+    128
+  ],
+  "textures/mtrl/goal.png": [
+    256,
+    256
+  ],
+  "textures/mtrl/invisible.png": [
+    128,
+    128
+  ],
+  "textures/mtrl/mirror-check.png": [
+    128,
+    128
+  ],
+  "textures/mtrl/mirror.png": [
+    32,
+    32
+  ],
+  "textures/mtrl/rail.png": [
+    32,
+    32
+  ],
+  "textures/mtrl/turf-blue.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/turf-green-dark.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/turf-green-offset.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/turf-green-small.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/turf-green.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/turf-grey.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/turf-red.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/turf-shiny-light.jpg": [
+    256,
+    256
+  ],
+  "textures/mtrl/turf-shiny.jpg": [
+    256,
+    256
+  ]
+}
