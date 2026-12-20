@@ -1,0 +1,15 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-inklinetown-v3.0.0"
+files_images = ["connection-files", "game-files", "inklinetown-files"]
+
+[[tasks]]
+name = "inklinetown-settlers-i01-standard"
+benchmark = "inklinetown"
+family = "settlers"
+
+[[tasks]]
+name = "inklinetown-village-i01-standard"
+benchmark = "inklinetown"
+family = "village"
