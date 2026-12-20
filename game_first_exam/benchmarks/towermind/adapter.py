@@ -11,14 +11,11 @@ import numpy as np
 from config_schema import validate_instance
 from contracts import Transition
 from encoding import png, state_hash
-from instance_schema import CAPABILITIES
+from instance_schema import ACTION_LENGTH, ACTION_PATTERN, CAPABILITIES, INITIAL_HEALTH, exam_points
 from native_assets import prepare_game
 
 
 NATIVE_ASSETS = Path("/opt/towermind")
-COORDINATE = r"-?(?:[0-2](?:\.[0-9]{1,9})?|3(?:\.0{1,9})?)"
-ACTION_PATTERN = rf"{COORDINATE} {COORDINATE} (?:[0-9]|1[01])"
-ACTION_LENGTH = 28
 
 
 def parse_action(action):
@@ -45,6 +42,7 @@ class Adapter:
         self._env = None
         self._decisions = 0
         self._return = 0.0
+        self._decisions_log = []
         self._counted_actions = self._invalid_actions = 0
         self._terminated = self._truncated = False
         source = NATIVE_ASSETS if assets is None or not (assets / "linux.zip").is_file() else assets
@@ -58,7 +56,7 @@ class Adapter:
 
     def _cache(self, observation):
         health = observation["text"]["Level_Current_Health"]
-        if type(health) is not int or health < 0:
+        if type(health) is not int or not 0 <= health <= INITIAL_HEALTH:
             raise ValueError("invalid native TowerMind base health")
         image = observation["image"]
         if image.shape == (3, 512, 512):
@@ -104,6 +102,11 @@ class Adapter:
         self._truncated = interrupted
         self._decisions += 1
         self._return += reward
+        if self.instance["family"] != "development":
+            # Sealed only. Bind the action and native feedback to the recorded state.
+            self._decisions_log.append([action, action_type, error_code,
+                                        self._native_text["Level_Current_Health"],
+                                        self._native_text["Level_Current_Wave"], reward, self.fingerprint()])
         return Transition(reward, self._terminated, self._truncated)
 
     def success(self):
@@ -111,13 +114,20 @@ class Adapter:
         return self._terminated and self._native_text["Level_Current_Health"] > 0
 
     def metrics(self):
-        return {
+        metrics = {
             "native_return": self._return,
             "base_health": self._native_text["Level_Current_Health"],
             "native_decisions": self._decisions,
             "native_counted_actions": self._counted_actions,
             "native_invalid_actions": self._invalid_actions,
         }
+
+        if self.instance["family"] != "development":
+            metrics.update(decisions=self._decisions_log, wave_reached=self._native_text["Level_Current_Wave"],
+                           total_waves=self._native_text["Level_Total_Waves_Number"],
+                           game_seconds=self._native_text["Level_Current_Time"],
+                           exam_score=exam_points(metrics["base_health"]) if self._terminated else None)
+        return metrics
 
     def fingerprint(self):
         # Unity does not export a complete engine checkpoint or the internal RNG state.
@@ -128,6 +138,8 @@ class Adapter:
             "text": self._native_text,
             "terminated": self._terminated, "truncated": self._truncated,
         })
+
+    video_fps = 12
 
     def frame(self):
         return self._image

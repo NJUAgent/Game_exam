@@ -216,6 +216,40 @@ class TowerMindContract(unittest.TestCase):
                 self.assertEqual((result["reason"], result["primary_score"]), (reason, score))
                 self.assertEqual(game.final["success"], success)
 
+    def test_stop_settles_in_same_instance(self):
+        from settlement import SettlingGame
+        for stop in ("time_limit", "agent_finished"):
+            with patch(__name__ + ".Game", SettlingGame), session("destroyed") as (game, config, native):
+                game.finalize(stop)
+                game.finalize(stop)
+                self.assertEqual(native.actions, [(0.0, 0.0, 6)])
+                self.assertEqual(game.final["reason"], "native_terminated")
+                self.assertEqual(game.final["metrics"]["base_health"], 0)
+                metrics = game.final["metrics"]
+                self.assertEqual((metrics["agent_steps"], metrics["settlement_steps"]), (0, 1))
+                self.assertEqual((metrics["control_end"], metrics["health_at_handoff"]), (stop, 20))
+                self.assertEqual(grade(game.final, config, validate_metrics)["infra_error"], 0)
+                metrics["settlement_steps"] = 2
+                with self.assertRaisesRegex(ValueError, "settlement"):
+                    grade(game.final, config, validate_metrics)
+
+    def test_failed_settlement_is_an_environment_fault(self):
+        from settlement import SettlingGame
+        with patch(__name__ + ".Game", SettlingGame), session("nonfinite_reward") as (game, config, native):
+            game.finalize("time_limit")
+            self.assertEqual(game.final["reason"], "environment_error")
+            self.assertEqual(grade(game.final, config, validate_metrics)["infra_error"], 1)
+
+    def test_completed_level_has_no_forced_waits(self):
+        from settlement import SettlingGame
+        with patch(__name__ + ".Game", SettlingGame), session("destroyed") as (game, config, native):
+            game.submit({"action": "0 0 6", "expected_step": 0, "request_id": "player"})
+            game.finalize("time_limit")
+            metrics = grade(game.final, config, validate_metrics)["native_metrics"]
+            self.assertEqual((metrics["agent_steps"], metrics["settlement_steps"]), (1, 0))
+            self.assertEqual((metrics["control_end"], metrics["health_at_handoff"]), ("native_terminated", 0))
+            self.assertEqual(len(native.actions), 1)
+
     def test_native_reward_and_reported_action_outcome_are_independent(self):
         with session("feedback") as (game, config, _):
             game.submit({"action": "0 0 2", "expected_step": 0, "request_id": "mixed"})

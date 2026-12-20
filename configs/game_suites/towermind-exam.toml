@@ -1,0 +1,130 @@
+schema_version = "game-suite/2.1"
+version = "1.3.0"
+tier = "evaluation"
+name = "games-towermind-exam-v1.3.0"
+files_images = ["connection-files", "game-files", "live-replay-files", "towermind-files"]
+
+[[tasks]]
+name = "towermind-level-4-i01-standard"
+benchmark = "towermind"
+family = "level-4"
+
+[[tasks]]
+name = "towermind-level-4-i02-standard"
+benchmark = "towermind"
+family = "level-4"
+
+[[tasks]]
+name = "towermind-level-4-i03-standard"
+benchmark = "towermind"
+family = "level-4"
+
+[[tasks]]
+name = "towermind-level-4-i04-standard"
+benchmark = "towermind"
+family = "level-4"
+
+[[tasks]]
+name = "towermind-level-4-i05-standard"
+benchmark = "towermind"
+family = "level-4"
+
+[[tasks]]
+name = "towermind-level-5-i01-standard"
+benchmark = "towermind"
+family = "level-5"
+
+[[tasks]]
+name = "towermind-level-5-i02-standard"
+benchmark = "towermind"
+family = "level-5"
+
+[[tasks]]
+name = "towermind-level-5-i03-standard"
+benchmark = "towermind"
+family = "level-5"
+
+[[tasks]]
+name = "towermind-level-5-i04-standard"
+benchmark = "towermind"
+family = "level-5"
+
+[[tasks]]
+name = "towermind-level-5-i05-standard"
+benchmark = "towermind"
+family = "level-5"
+
+[[tasks]]
+name = "towermind-level-7-i01-standard"
+benchmark = "towermind"
+family = "level-7"
+
+[[tasks]]
+name = "towermind-level-7-i02-standard"
+benchmark = "towermind"
+family = "level-7"
+
+[[tasks]]
+name = "towermind-level-7-i03-standard"
+benchmark = "towermind"
+family = "level-7"
+
+[[tasks]]
+name = "towermind-level-7-i04-standard"
+benchmark = "towermind"
+family = "level-7"
+
+[[tasks]]
+name = "towermind-level-7-i05-standard"
+benchmark = "towermind"
+family = "level-7"
+
+[[tasks]]
+name = "towermind-level-6-i01-standard"
+benchmark = "towermind"
+family = "level-6"
+
+[[tasks]]
+name = "towermind-level-6-i02-standard"
+benchmark = "towermind"
+family = "level-6"
+
+[[tasks]]
+name = "towermind-level-6-i03-standard"
+benchmark = "towermind"
+family = "level-6"
+
+[[tasks]]
+name = "towermind-level-6-i04-standard"
+benchmark = "towermind"
+family = "level-6"
+
+[[tasks]]
+name = "towermind-level-6-i05-standard"
+benchmark = "towermind"
+family = "level-6"
+
+[[tasks]]
+name = "towermind-level-8-i01-standard"
+benchmark = "towermind"
+family = "level-8"
+
+[[tasks]]
+name = "towermind-level-8-i02-standard"
+benchmark = "towermind"
+family = "level-8"
+
+[[tasks]]
+name = "towermind-level-8-i03-standard"
+benchmark = "towermind"
+family = "level-8"
+
+[[tasks]]
+name = "towermind-level-8-i04-standard"
+benchmark = "towermind"
+family = "level-8"
+
+[[tasks]]
+name = "towermind-level-8-i05-standard"
+benchmark = "towermind"
+family = "level-8"
