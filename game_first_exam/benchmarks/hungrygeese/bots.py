@@ -149,6 +149,43 @@ def race(starts, release):
     return cost
 
 
+def _route_value(cell, parent, body, remaining, turn, *, delay, rival, hunger, depth):
+    """Score the best escape route after moving tails, eating food and applying hunger."""
+    best = -80
+    exits = 0
+    for q in ADJ[cell]:
+        if q == parent or delay[q] > turn:
+            continue
+        grow = q in remaining
+        next_body = body if grow else body[:-1]
+        if q in next_body:
+            continue
+        next_body = (q,) + next_body
+        if hunger == turn:
+            next_body = next_body[:-1]
+        if not next_body:
+            continue
+        exits += 1
+        lead = rival[q] - turn
+        benefit = 3.5 * (lead > 0) - 5.0 * (lead == 0) + grow * (7 if lead > 0 else 2)
+        if turn < depth:
+            then = _route_value(
+                q,
+                cell,
+                next_body,
+                remaining - {q} if grow else remaining,
+                turn + 1,
+                delay=delay,
+                rival=rival,
+                hunger=hunger,
+                depth=depth,
+            )
+            benefit += then * 0.60
+        if benefit > best:
+            best = benefit
+    return best + exits * 0.7
+
+
 def advanced(obs, seat, previous, options, tier):
     """Compare food races and territory with three- or four-turn survival routes."""
     bodies = obs["geese"]
@@ -195,33 +232,6 @@ def advanced(obs, seat, previous, options, tier):
         value = own + 0.35 * access + min(0, space - length) * 1.5
         collision = rival[dest] == 1
 
-        # Inspect actual short routes rather than counting adjacent openings.
-        # Each projected turn moves the tail, removes eaten food and applies hunger.
-        def extend(cell, parent, body, remaining, turn):
-            best = -80
-            exits = 0
-            for q in ADJ[cell]:
-                if q == parent or delay[q] > turn:
-                    continue
-                grow = q in remaining
-                next_body = body if grow else body[:-1]
-                if q in next_body:
-                    continue
-                next_body = (q,) + next_body
-                if hunger == turn:
-                    next_body = next_body[:-1]
-                if not next_body:
-                    continue
-                exits += 1
-                lead = rival[q] - turn
-                benefit = 3.5 * (lead > 0) - 5.0 * (lead == 0) + grow * (7 if lead > 0 else 2)
-                if turn < depth:
-                    then = extend(q, cell, next_body, remaining - {q} if grow else remaining, turn + 1)
-                    benefit += then * 0.60
-                if benefit > best:
-                    best = benefit
-            return best + exits * 0.7
-
         body = tuple(bodies[seat])
         tail = body if eat else body[:-1]
         projected = (dest,) + tail
@@ -229,7 +239,11 @@ def advanced(obs, seat, previous, options, tier):
             projected = projected[:-1]
         if not projected:
             return -4000
-        future = extend(dest, head, projected, food - {dest}, 2) if depth >= 2 else 0
+        future = (
+            _route_value(dest, head, projected, food - {dest}, 2,
+                         delay=delay, rival=rival, hunger=hunger, depth=depth)
+            if depth >= 2 else 0
+        )
         if collision and not duel_ahead:
             value -= 180
         if urgent:

@@ -1,4 +1,5 @@
-"""Validate the ordered ledger against native ranks and the frozen schedule."""
+"""Count outright wins across the full schedule, including unplayed matches in the denominator."""
+
 import math
 
 from instance_schema import LINEUPS, PRIMARY, SCHEDULE, SEED, TURNS
@@ -9,8 +10,8 @@ def outright(scores, status):
 
 
 def validate_metrics(final, instance):
-    m = final["metrics"]
-    games = m["matches"]
+    metrics = final["metrics"]
+    games = metrics["matches"]
     complete = len(games) == len(SCHEDULE)
     if len(games) > len(SCHEDULE) or final["terminated"] != complete or final["truncated"]:
         raise ValueError("Unexpected league boundary")
@@ -34,13 +35,13 @@ def validate_metrics(final, instance):
             raise ValueError("Result disagrees with native rank")
         wins += int(won)
         ticks += game["tick"]
-    partial = m["current_tick"]
+    partial = metrics["current_tick"]
     if type(partial) is not int or not 0 <= partial < TURNS or (complete and partial):
         raise ValueError("Invalid unfinished game")
-    if ticks + partial != final["steps"] or m["wins"] != wins:
+    if ticks + partial != final["steps"] or metrics["wins"] != wins:
         raise ValueError("Inconsistent totals")
     score = wins / len(SCHEDULE)
-    if m[PRIMARY] != score or not math.isclose(final["return"], score, abs_tol=1e-12):
+    if metrics[PRIMARY] != score or not math.isclose(final["return"], score, abs_tol=1e-12):
         raise ValueError("Inconsistent win rate")
-    if final["success"] != (score == 1) or m["win"] != int(final["success"]):
+    if final["success"] != (score == 1) or metrics["win"] != int(final["success"]):
         raise ValueError("Inconsistent full-credit flag")
