@@ -1,0 +1,15 @@
+schema_version = "game-suite/2.1"
+version = "2.0.0"
+tier = "development"
+name = "games-technitilt-v2.0.0"
+files_images = ["connection-files", "game-files", "technitilt-files"]
+
+[[tasks]]
+name = "technitilt-prism-i01-standard"
+benchmark = "technitilt"
+family = "prism"
+
+[[tasks]]
+name = "technitilt-arc-i01-standard"
+benchmark = "technitilt"
+family = "arc"

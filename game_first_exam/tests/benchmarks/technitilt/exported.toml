@@ -1,0 +1,12 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "technitilt-prism-i01-standard"
+source_task = "Technicolor Tilt-prism"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "technitilt-arc-i01-standard"
+source_task = "Technicolor Tilt-arc"
+protocol = "game-standard/2.2"

@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:technitilt-files-2.0.1@sha256:e16d6b226d19244a7304a664ea6a054bb8063d455effa5f4cbe9c2543121e832",
+  "source": "game_first_exam/benchmarks/technitilt",
+  "files": {
+    "adapter.py": "3c0819950eb63de6bb523123ddfc71c49f34eab1410231d9be55ebafb818a586",
+    "instance_schema.py": "5941762ddf56a9243b048403f020d01dfd48df8461db0da22ce2b0a1cb0ff70e",
+    "metric_rules.py": "9ae2219429832905bf635cfb4e218b3ebbc23e8a6fa3da9dbb455d38b9ef62b3",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "263403e3c0b7dc258004fea493142b7069c49d1d5e728053a2c51345f0e54427",
+    "spectator.py": "2218b013f05bda0d937acc06e2e06d7fa886081799f32c6d37f7412a019c2f46",
+    "table.cjs": "61691fc8c8dd514023bc5b60b17f76117384ac1cabb53fe50de843ab4409dd23"
+  }
+}
