@@ -1,4 +1,4 @@
-"""Score the town panel and independently check the census against its households."""
+"""Check the town census and progress toward the selected development goal."""
 
 from math import isclose
 
@@ -6,15 +6,33 @@ YEAR = 450
 YEARS = 6
 GOALS = {"residents": 50, "food": 15, "approval": 35, "rank": 1}
 WEIGHTS = {"residents": 25, "food": 20, "approval": 15, "rank": 20, "orders": 20}
-GOODS = {"wood", "planks", "stone", "ore", "tools", "fish", "smoked", "wheat", "flour",
-         "bread", "wool", "cloth", "furniture"}
+GOODS = {
+    "wood",
+    "planks",
+    "stone",
+    "ore",
+    "tools",
+    "fish",
+    "smoked",
+    "wheat",
+    "flour",
+    "bread",
+    "wool",
+    "cloth",
+    "furniture",
+}
 NEEDS = ("food", "bread", "cloth", "faith", "furniture")
 
 
 def progress(state):
     c = state["census"]
-    return {"residents": c["settlers"] + c["citizens"], "food": c["food"],
-            "approval": state["approval"], "rank": state["rank"], "orders": state["orders"]}
+    return {
+        "residents": c["settlers"] + c["citizens"],
+        "food": c["food"],
+        "approval": state["approval"],
+        "rank": state["rank"],
+        "orders": state["orders"],
+    }
 
 
 def target(year):
@@ -23,8 +41,11 @@ def target(year):
 
 def annual(row, year):
     goals = target(year)
-    return sum(weight * min(1, max(0, row[key]) / goals[key])
-               for key, weight in WEIGHTS.items() if key != "approval" or row["residents"])
+    return sum(
+        weight * min(1, max(0, row[key]) / goals[key])
+        for key, weight in WEIGHTS.items()
+        if key != "approval" or row["residents"]
+    )
 
 
 def development(state, years):
@@ -55,8 +76,11 @@ def check_census(rows, census):
         if (x, y) in seen or symbol not in ("1", "2", "3", "h", "x"):
             raise ValueError("Duplicate or unknown home")
         seen.add((x, y))
-        if (type(needs) is not str or len(needs) != 5 or
-                any(n not in ("-", letter) for n, letter in zip(needs, "FBCRT"))):
+        if (
+            type(needs) is not str
+            or len(needs) != 5
+            or any(n not in ("-", letter) for n, letter in zip(needs, "FBCRT"))
+        ):
             raise ValueError("Unknown household needs")
         if symbol in ("h", "x"):
             integer(people, 0, 0)
@@ -75,26 +99,33 @@ def check_census(rows, census):
 
 
 def validate_metrics(final, instance):
-    m = final["metrics"]
+    metrics = final["metrics"]
     family = instance["family"]
-    if m["family"] != family:
+    if metrics["family"] != family:
         raise ValueError("Wrong charter objective")
-    integer(m["win"], 0, 1)
-    integer(m["approval"], -100, 100)
-    integer(m["coins"], -10**9)
-    seconds = m["seconds"]
+    integer(metrics["win"], 0, 1)
+    integer(metrics["approval"], -100, 100)
+    integer(metrics["coins"], -(10**9))
+    seconds = metrics["seconds"]
     integer(seconds)
-    lost = m["state"] == "lost"
-    reasons = {"lost": ("bankrupt", "revolt", "abandoned", "dismissed"),
-               "over": ("over",), "playing": ("none",)}
-    if (m["state"] not in reasons or m["reason"] not in reasons[m["state"]]
-            or seconds > YEAR * YEARS or (not lost and (m["state"] == "over") != (seconds == YEAR * YEARS))
-            or not 0 <= final["steps"] * 10 - seconds <= (9 if lost else 0)):
+    lost = metrics["state"] == "lost"
+    reasons = {
+        "lost": ("bankrupt", "revolt", "abandoned", "dismissed"),
+        "over": ("over",),
+        "playing": ("none",),
+    }
+    if (
+        metrics["state"] not in reasons
+        or metrics["reason"] not in reasons[metrics["state"]]
+        or seconds > YEAR * YEARS
+        or (not lost and (metrics["state"] == "over") != (seconds == YEAR * YEARS))
+        or not 0 <= final["steps"] * 10 - seconds <= (9 if lost else 0)
+    ):
         raise ValueError("Inconsistent game clock or fate")
-    integer(m["rank"], 0, min(3, seconds // 120))
-    integer(m["orders"], 0, seconds // 270)
-    check_census(m["houses"], m["census"])
-    made = m["made"]
+    integer(metrics["rank"], 0, min(3, seconds // 120))
+    integer(metrics["orders"], 0, seconds // 270)
+    check_census(metrics["houses"], metrics["census"])
+    made = metrics["made"]
     if seconds < 30:
         if made is not None:
             raise ValueError("Premature production report")
@@ -105,7 +136,7 @@ def validate_metrics(final, instance):
             integer(value)
         if seconds >= 60 and made["bread"] % 2:
             raise ValueError("Bread is produced in pairs")
-    years = m["years"]
+    years = metrics["years"]
     completed = (seconds - int(lost)) // YEAR
     if type(years) is not list or len(years) != completed:
         raise ValueError("Missing or repeated annual report")
@@ -119,12 +150,20 @@ def validate_metrics(final, instance):
         integer(row["rank"], rank, 3)
         integer(row["orders"], orders, i * YEAR // 270)
         rank, orders = row["rank"], row["orders"]
-    if (rank > m["rank"] or orders > m["orders"]
-            or (years and not lost and seconds % YEAR == 0 and years[-1] != progress(m))):
+    if (
+        rank > metrics["rank"]
+        or orders > metrics["orders"]
+        or (years and not lost and seconds % YEAR == 0 and years[-1] != progress(metrics))
+    ):
         raise ValueError("Annual report conflicts with the final census")
-    value = development(m, years)
-    if (type(m["development"]) not in (int, float) or m["development"] != value
-            or m["win"] != int(value == 1) or final["success"] != (value == 1)
-            or not isclose(final["return"], value, abs_tol=1e-10, rel_tol=0)
-            or final["terminated"] != (m["state"] != "playing") or final["truncated"]):
+    value = development(metrics, years)
+    if (
+        type(metrics["development"]) not in (int, float)
+        or metrics["development"] != value
+        or metrics["win"] != int(value == 1)
+        or final["success"] != (value == 1)
+        or not isclose(final["return"], value, abs_tol=1e-10, rel_tol=0)
+        or final["terminated"] != (metrics["state"] != "playing")
+        or final["truncated"]
+    ):
         raise ValueError("Inconsistent town verdict")
