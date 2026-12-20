@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "cloudworm",
+  "env_id": "cloudworm-room10",
+  "family": "room10",
+  "seed": 42,
+  "max_steps": 24,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "4f2b25d73db338a7f56f7807f83a2bf56d24c5bfbc2015165a33cab3d35c1d0d"
+}

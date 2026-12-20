@@ -1,0 +1,107 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "cloudworm-room01-i01-standard"
+source_task = "Rainwormhole-room01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room02-i01-standard"
+source_task = "Rainwormhole-room02"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room03-i01-standard"
+source_task = "Rainwormhole-room03"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room07-i01-standard"
+source_task = "Rainwormhole-room07"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room13-i01-standard"
+source_task = "Rainwormhole-room13"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room17-i01-standard"
+source_task = "Rainwormhole-room17"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room12-i01-standard"
+source_task = "Rainwormhole-room12"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room06-i01-standard"
+source_task = "Rainwormhole-room06"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room16-i01-standard"
+source_task = "Rainwormhole-room16"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room11-i01-standard"
+source_task = "Rainwormhole-room11"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room19-i01-standard"
+source_task = "Rainwormhole-room19"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room14-i01-standard"
+source_task = "Rainwormhole-room14"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room09-i01-standard"
+source_task = "Rainwormhole-room09"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room21-i01-standard"
+source_task = "Rainwormhole-room21"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room04-i01-standard"
+source_task = "Rainwormhole-room04"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room15-i01-standard"
+source_task = "Rainwormhole-room15"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room10-i01-standard"
+source_task = "Rainwormhole-room10"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room05-i01-standard"
+source_task = "Rainwormhole-room05"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room18-i01-standard"
+source_task = "Rainwormhole-room18"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room08-i01-standard"
+source_task = "Rainwormhole-room08"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "cloudworm-room20-i01-standard"
+source_task = "Rainwormhole-room20"
+protocol = "game-standard/2.2"

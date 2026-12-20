@@ -1,0 +1,110 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-cloudworm-v1.0.0"
+files_images = ["connection-files", "game-files", "cloudworm-files"]
+
+[[tasks]]
+name = "cloudworm-room01-i01-standard"
+benchmark = "cloudworm"
+family = "room01"
+
+[[tasks]]
+name = "cloudworm-room02-i01-standard"
+benchmark = "cloudworm"
+family = "room02"
+
+[[tasks]]
+name = "cloudworm-room03-i01-standard"
+benchmark = "cloudworm"
+family = "room03"
+
+[[tasks]]
+name = "cloudworm-room07-i01-standard"
+benchmark = "cloudworm"
+family = "room07"
+
+[[tasks]]
+name = "cloudworm-room13-i01-standard"
+benchmark = "cloudworm"
+family = "room13"
+
+[[tasks]]
+name = "cloudworm-room17-i01-standard"
+benchmark = "cloudworm"
+family = "room17"
+
+[[tasks]]
+name = "cloudworm-room12-i01-standard"
+benchmark = "cloudworm"
+family = "room12"
+
+[[tasks]]
+name = "cloudworm-room06-i01-standard"
+benchmark = "cloudworm"
+family = "room06"
+
+[[tasks]]
+name = "cloudworm-room16-i01-standard"
+benchmark = "cloudworm"
+family = "room16"
+
+[[tasks]]
+name = "cloudworm-room11-i01-standard"
+benchmark = "cloudworm"
+family = "room11"
+
+[[tasks]]
+name = "cloudworm-room19-i01-standard"
+benchmark = "cloudworm"
+family = "room19"
+
+[[tasks]]
+name = "cloudworm-room14-i01-standard"
+benchmark = "cloudworm"
+family = "room14"
+
+[[tasks]]
+name = "cloudworm-room09-i01-standard"
+benchmark = "cloudworm"
+family = "room09"
+
+[[tasks]]
+name = "cloudworm-room21-i01-standard"
+benchmark = "cloudworm"
+family = "room21"
+
+[[tasks]]
+name = "cloudworm-room04-i01-standard"
+benchmark = "cloudworm"
+family = "room04"
+
+[[tasks]]
+name = "cloudworm-room15-i01-standard"
+benchmark = "cloudworm"
+family = "room15"
+
+[[tasks]]
+name = "cloudworm-room10-i01-standard"
+benchmark = "cloudworm"
+family = "room10"
+
+[[tasks]]
+name = "cloudworm-room05-i01-standard"
+benchmark = "cloudworm"
+family = "room05"
+
+[[tasks]]
+name = "cloudworm-room18-i01-standard"
+benchmark = "cloudworm"
+family = "room18"
+
+[[tasks]]
+name = "cloudworm-room08-i01-standard"
+benchmark = "cloudworm"
+family = "room08"
+
+[[tasks]]
+name = "cloudworm-room20-i01-standard"
+benchmark = "cloudworm"
+family = "room20"
