@@ -14,7 +14,7 @@ The eight reference routes and the losing control were also run against the unch
 
 The symbolic observation exposes the full active level, including collision lines, switch modes and door links, instead of the scrolling WebGL camera. It does not include future maps, recorded movement vectors or planned actions. The audit fingerprint includes a digest of current and prior movement histories. The schematic replay draws the live map and clocks once at startup and after every decision. The common recorder encodes at 6 fps, so playback is slower than the native 20 Hz clock. The trusted action log retains every tick.
 
-Exit contact completes one independent exam. Rewinds do not end the exam. The verifier checks the selected level sequence, contact coordinates against the original exit radius, loop lengths, manual rewind costs, final clock and total step count. It grades sealed evidence without rerunning user code.
+Exit contact completes one independent exam. Rewinds do not end the exam. The verifier checks the selected level sequence, contact coordinates against the original exit radius, loop lengths, manual rewind costs, final clock and total step count. It checks the simulator log without running the controller again.
 
 | Exam | Native level IDs | Decision limit | Reference steps | Planning challenge |
 |---|---|---:|---:|---|
