@@ -45,7 +45,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 120.0
+timeout_sec = 80.0
 network_mode = "public"
 
 [environment]
