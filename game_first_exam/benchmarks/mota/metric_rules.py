@@ -1,4 +1,4 @@
-"""Compute achievement from the final simulator evidence, also in isolation."""
+"""Determine the tower ending and score from the final game state."""
 
 import math
 
@@ -18,20 +18,29 @@ def outcome(m):
 
 def score(m):
     high = m["highest"]
-    if (type(high) is not int or not 1 <= high <= 50
-            or m["floor"] not in {f"MT{i}" for i in range(high + 1)}):
+    if (
+        type(high) is not int
+        or not 1 <= high <= 50
+        or m["floor"] not in {f"MT{i}" for i in range(high + 1)}
+    ):
         raise ValueError("Invalid floor history")
     return 0.8 * ((high - 1) / 49) + 0.2 * (outcome(m) == "WIN")
 
 
 def validate_metrics(final, instance):
-    m = final["metrics"]
-    if m["tick"] != final["steps"] or m["family"] != instance["family"]:
+    metrics = final["metrics"]
+    if metrics["tick"] != final["steps"] or metrics["family"] != instance["family"]:
         raise ValueError("Episode identity or timing mismatch")
-    expected = outcome(m)
+    expected = outcome(metrics)
     won = expected == "WIN"
-    if (m["status"] != expected or final["terminated"] != (expected != "PLAY")
-            or final["truncated"] or m["win"] != int(won) or final["success"] != won
-            or (not m["tick"] and m["highest"] != 1) or m["score"] != score(m)
-            or not math.isclose(final["return"], score(m), abs_tol=1e-10)):
+    if (
+        metrics["status"] != expected
+        or final["terminated"] != (expected != "PLAY")
+        or final["truncated"]
+        or metrics["win"] != int(won)
+        or final["success"] != won
+        or (not metrics["tick"] and metrics["highest"] != 1)
+        or metrics["score"] != score(metrics)
+        or not math.isclose(final["return"], score(metrics), abs_tol=1e-10)
+    ):
         raise ValueError("Tower outcome and reported score disagree")
