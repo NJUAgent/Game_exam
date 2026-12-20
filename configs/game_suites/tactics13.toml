@@ -1,0 +1,70 @@
+schema_version = "game-suite/2.1"
+version = "2.0.0"
+tier = "development"
+name = "games-tactics13-v2.0.0"
+files_images = ["connection-files", "game-files", "tactics13-files"]
+
+[[tasks]]
+name = "tactics13-opening-i01-standard"
+benchmark = "tactics13"
+family = "opening"
+
+[[tasks]]
+name = "tactics13-angle-i01-standard"
+benchmark = "tactics13"
+family = "angle"
+
+[[tasks]]
+name = "tactics13-turn-i01-standard"
+benchmark = "tactics13"
+family = "turn"
+
+[[tasks]]
+name = "tactics13-fork-i01-standard"
+benchmark = "tactics13"
+family = "fork"
+
+[[tasks]]
+name = "tactics13-pass-i01-standard"
+benchmark = "tactics13"
+family = "pass"
+
+[[tasks]]
+name = "tactics13-flank-i01-standard"
+benchmark = "tactics13"
+family = "flank"
+
+[[tasks]]
+name = "tactics13-path-i01-standard"
+benchmark = "tactics13"
+family = "path"
+
+[[tasks]]
+name = "tactics13-lure-i01-standard"
+benchmark = "tactics13"
+family = "lure"
+
+[[tasks]]
+name = "tactics13-bridge-i01-standard"
+benchmark = "tactics13"
+family = "bridge"
+
+[[tasks]]
+name = "tactics13-refuge-i01-standard"
+benchmark = "tactics13"
+family = "refuge"
+
+[[tasks]]
+name = "tactics13-climb-i01-standard"
+benchmark = "tactics13"
+family = "climb"
+
+[[tasks]]
+name = "tactics13-gate-i01-standard"
+benchmark = "tactics13"
+family = "gate"
+
+[[tasks]]
+name = "tactics13-citadel-i01-standard"
+benchmark = "tactics13"
+family = "citadel"

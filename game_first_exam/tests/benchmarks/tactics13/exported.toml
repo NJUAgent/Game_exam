@@ -1,0 +1,67 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "tactics13-opening-i01-standard"
+source_task = "13s Tactics-opening"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tactics13-angle-i01-standard"
+source_task = "13s Tactics-angle"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tactics13-turn-i01-standard"
+source_task = "13s Tactics-turn"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tactics13-fork-i01-standard"
+source_task = "13s Tactics-fork"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tactics13-pass-i01-standard"
+source_task = "13s Tactics-pass"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tactics13-flank-i01-standard"
+source_task = "13s Tactics-flank"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tactics13-path-i01-standard"
+source_task = "13s Tactics-path"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tactics13-lure-i01-standard"
+source_task = "13s Tactics-lure"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tactics13-bridge-i01-standard"
+source_task = "13s Tactics-bridge"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tactics13-refuge-i01-standard"
+source_task = "13s Tactics-refuge"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tactics13-climb-i01-standard"
+source_task = "13s Tactics-climb"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tactics13-gate-i01-standard"
+source_task = "13s Tactics-gate"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tactics13-citadel-i01-standard"
+source_task = "13s Tactics-citadel"
+protocol = "game-standard/2.2"
