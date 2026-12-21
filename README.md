@@ -4,7 +4,7 @@
 
 Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-first-exam) 的任务封装和 [Harbor](https://github.com/laude-institute/harbor) 执行方式构建。本仓库只包含游戏任务、游戏适配器和它们依赖的公共工具，不包含机器人 benchmark、网站源码、个人配置或历史评测日志。
 
-模型通过 Harbor 原生 coding agent 阅读任务的 `instruction.md`，在容器内编写并执行 Python 等程序，通过客户端操作游戏。游戏环境负责推进状态，独立 verifier 根据可信记录评分。这里没有另建直接 LLM 对话式动作入口或 RL 训练入口。
+模型通过 Harbor 原生 coding agent 阅读任务的 `instruction.md`，在容器内编写并执行 Python 等程序，通过客户端操作游戏或提交控制器。游戏环境负责推进状态，独立 verifier 根据可信记录评分。这里没有另建直接 LLM 对话式动作入口或 RL 训练入口。
 
 > 当前是开发与接入验证版本。冻结任务是已确定环境、实例、seed、观测方式和预算的可复现配置，不等于 benchmark 的全部任务，也不是新的官方排行榜。网站源码在单独的私人仓库维护。
 
@@ -24,7 +24,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 ## 已接入的游戏
 
-当前共有 **5 个 benchmark、42 个 standard 任务配置，另外有 1 个 privileged 和 1 个 realtime 配置，共 44 个任务目录**。同一原生任务的不同模式单独计数。
+下表列出基础的 5 个游戏。各 benchmark 的环境、评分和准备步骤见[各游戏说明](game_first_exam/benchmarks/)。运行 `harbor run --all --standard --list` 可查看当前全部标准任务。
 
 | Benchmark | standard | 其他模式 | 主要内容 | 说明 |
 |---|---:|---|---|---|
@@ -34,7 +34,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | Baba Is AI | 2 | — | 移动文字、改变规则、解谜 | 基础关卡与复合关卡的最小 smoke 验证 |
 | MiniHack | 10 | 1 privileged | Room、River、导航、战斗、Quest、Boxoban | 原生 MiniHack/NLE 环境；Room 另有 privileged 版本 |
 
-套件由 [configs/game_suites/](configs/game_suites/) 定义，可以重叠，数量不能直接相加：
+[套件目录](configs/game_suites/)中，`*-exam.toml` 是各 benchmark 的独立试卷。下表列出常用套件。任务可能重叠，配置数不能直接相加。
 
 | `--game-suite` | 配置数 | 用途 |
 |---|---:|---|
@@ -46,7 +46,9 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | `babaisai` | 2 | Baba Is AI smoke |
 | `minihack` | 3 | Room/River standard + Room privileged |
 | `minihack-balrog` | 8 | 参考 BALROG 选取的原生 MiniHack 任务 |
-| `all` | 44 | 所有套件去重后的任务；汇总时应选择一种模式 |
+| `all` | 动态 | 合并所有套件并去重，汇总时应选择一种模式 |
+
+[Catan SDK](game_first_exam/benchmarks/catan_sdk/README.md) 的独立试卷 `catan-exam` 考查四人局策略编程。每份程序在 8 张固定棋盘、4 组含 CityBot 的对手和不同座位上完成 80 局，整卷汇总 3 份独立作答。首次运行 Catan 或包含它的 `--all --standard` 前，先执行 `python game_first_exam/benchmarks/catan_sdk/engine.py` 构建 SDK 镜像。
 
 `minihack-balrog` 包含 MazeWalk 9×9、MazeWalk 15×15、Corridor R3、CorridorBattle Dark、Quest Easy、Quest Medium、Boxoban Medium、Boxoban Hard。**使用相同原生环境名称不意味着与 BALROG 的 LLM 输入、prompt、agent、seed 和预算完全相同**，成绩不能直接当作 BALROG 排行榜成绩。
 
@@ -153,7 +155,7 @@ harbor run --game-suite minihack --standard --family room \
 
 | 模式 | 执行方式 | 当前覆盖 |
 |---|---|---|
-| `standard` | agent 通过客户端操作可信模拟器，按动作推进；对 live episode 评分 | 5 个游戏、42 个配置 |
+| `standard` | 按任务说明与环境交互或提交程序，评分方式见各游戏说明 | `--all --standard --list` |
 | `privileged` | agent 可本地探索和规划；最终动作序列由独立 verifier 重新执行 | MiniHack Room |
 | `realtime` | 首次有效动作计划启动固定 tick；程序与模型思考期间游戏继续推进 | Crafter survival i01 |
 
@@ -247,6 +249,7 @@ harbor view jobs
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |
 | Crafter | 单局成就比例；跨局另计算成就成功率的 Crafter score | 22 个成就、原生 return、存活状态；木镐是辅助目标 |
+| Catan SDK | 每份程序的 80 局均分，整卷取三份独立作答的均分 | 分组胜率、胜利点、名次、无效局、回合上限及原生回放 |
 
 普通 reducer 按任务族汇总，Crafter 使用独立、带版本的成就 reducer。缺失局、重复局、环境故障和有效失败分开处理；模型未完成应计为有效失败，不能随意删掉。单局成就比例不是官方完整评测集的总分。
 
@@ -331,7 +334,7 @@ docker run --rm -v "$PWD:/repo:ro" game-tests:common \
 python game_first_exam/tests/test_game_harbor.py
 ```
 
-GitHub Actions 执行静态检查、公共测试、5 个原生 adapter 环境及 Harbor 集成测试；不调用真实模型，不部署网站，不发布 PyPI 包或镜像。
+GitHub Actions 执行静态检查、公共测试、原生 adapter 环境及 Harbor 集成测试；不调用真实模型，不部署网站，不发布 PyPI 包或镜像。
 
 - **`harbor` 不识别 `--game-suite`：**确认当前环境执行过 `pip install -e .`，并检查 `which harbor`。也可用 `game-exam run ...`；单独安装 Harbor 不包含本仓库选择逻辑。
 - **选不到任务：**先 `--list`；只有 Room 有 MiniHack privileged，只有 Crafter i01 有 realtime。模式不匹配会拒绝启动。

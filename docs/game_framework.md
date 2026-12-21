@@ -10,7 +10,7 @@ Harbor 保存 config、lock、result、agent 和 verifier 记录。`game_harbor:
 
 ## 数据流和信任边界
 
-标准模式的数据流：
+交互型标准任务的数据流
 
 ```text
 instruction.md → Harbor 原生 coding agent → agent 写的程序
@@ -22,6 +22,8 @@ instruction.md → Harbor 原生 coding agent → agent 写的程序
                       Harbor 收集 → 隔离 verifier → reward.json
 ```
 
+[Catan SDK](../game_first_exam/benchmarks/catan_sdk/README.md) 使用程序提交方式。Harbor 收取最后保存的控制器，停止作答容器后由模拟器启动 80 局比赛。独立验证器按原生记录复算成绩。
+
 `runtime/server.py` 管理动作序号、去重、公共预算和可信封存；`benchmarks/<game>/adapter.py` 管理原生环境、观测、原生动作和原生结束。`grade.py` 检查可信 final 的结构和实例绑定，`metric_rules.py` 检查专属语义；这依赖容器隔离和收集顺序，不宣称任意轨迹都被逐步重放证明。
 
 不要把指纹、原生内部状态或审计帧自动放进 agent 观测。允许看到什么由 instance 的 observation profile、adapter 和 instruction 共同定义。配置校验路径来自宿主可信注册表，不能来自 agent 的输入。
@@ -30,7 +32,7 @@ instruction.md → Harbor 原生 coding agent → agent 写的程序
 
 - `game_first_exam/runtime/`：游戏公共协议、预算、错误类型、评分、录像和 reducer。
 - `game_first_exam/runtime/modes/`：独立的 privileged 和 realtime 执行方式。
-- `game_first_exam/benchmarks/`：五个原生环境的薄适配器、专属 schema、指标和依赖。
+- `game_first_exam/benchmarks/`：各游戏的适配器、专属 schema、指标和依赖。
 - `game_first_exam/tasks/`：自包含冻结任务；运行不依赖宿主源码路径。
 - `shared/connection/`：从上游原样保留的就绪等待、地址选择和连接处理。
 - `images/connection-files/`、`images/monitor/`：共用连接镜像与资源监控。
