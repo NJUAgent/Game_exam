@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-football-v1.0.0"
+files_images = ["connection-files", "game-files", "football-files"]
+
+[[tasks]]
+name = "football-run-and-finish-i01-standard"
+benchmark = "football"
+family = "run-and-finish"
+
+[[tasks]]
+name = "football-pass-and-finish-i01-standard"
+benchmark = "football"
+family = "pass-and-finish"
+
+[[tasks]]
+name = "football-three-on-one-i01-standard"
+benchmark = "football"
+family = "three-on-one"

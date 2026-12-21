@@ -74,6 +74,9 @@ TEXT_REPLACEMENTS = [  # (old, new), applied to task text files in order (a task
 BENCHMARK_TABLE = [
     ("minihack-", "MiniHack", "minihack"),
     ("babaisai-", "Baba Is AI", "babaisai"),
+    ("overcooked-", "Overcooked-AI", "overcooked"),
+    ("microrts-", "MicroRTS", "microrts"),
+    ("football-", "Google Research Football", "football"),
     ("crafter-", "Crafter", "crafter"),
     ("textworld-", "TextWorld", "textworld"),
     ("minigrid-", "MiniGrid", "minigrid"),

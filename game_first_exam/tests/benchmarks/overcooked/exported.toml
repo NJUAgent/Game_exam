@@ -1,0 +1,12 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "overcooked-joint-kitchen-i01-standard"
+source_task = "cramped_room"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "overcooked-partner-kitchen-i01-standard"
+source_task = "asymmetric_advantages"
+protocol = "game-standard/2.2"
