@@ -1,0 +1,9 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:science-birds-novelty-files-0.2.7@sha256:3319cc5341ceea6bb1c77a1d3c26eccb648aa7251af9bb1a16da9e29b24d80ca",
+  "source": "game_first_exam/benchmarks/science_birds_novelty",
+  "files": {
+    "adapter.py": "50cc5a8354e782afeab50a7ca7a6e68adbfa151702bf3cd7bde055c19629b106",
+    "instance_schema.py": "2c293a8184b1e1e7c213a4bbd0a480a47026a0ee55448c7283b53d52becabe8b",
+    "metric_rules.py": "0674c62cb2d53d2a11792c05142b2f049a1d2aa2d13ed6d5dfb37d4916ac96c1"
+  }
+}
