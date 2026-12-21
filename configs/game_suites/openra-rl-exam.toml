@@ -1,0 +1,10 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "evaluation"
+name = "games-openra-rl-exam-v3.0.0"
+files_images = ["connection-files", "game-files", "openra-rl-files"]
+
+[[tasks]]
+name = "openra-rl-program-i01-standard"
+benchmark = "openra_rl"
+family = "program"

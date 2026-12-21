@@ -1,0 +1,19 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:openra-rl-files-0.4.1@sha256:fd2cda38d357582a94eff75383fa8fa2acf0a04b93a3972b7f408938b5f0329a",
+  "source": "game_first_exam/benchmarks/openra_rl",
+  "files": {
+    "adapter.py": "03c959a88e84ce9aa25c7198cf65a5d057b440a699a860019925bc8b8f5b9936",
+    "collect.py": "c53d2e7792ace320408744f6057ebe6caefe6fb278f0286aef2ac275e982b1eb",
+    "evaluate.py": "f4f8604afb01cdf3ca235de75daca3f1e7bc36397134adec280ca044f4e2e93e",
+    "instance_schema.py": "dc2d097f42c7c67cd4efd1a1696d818b31adea3a7932ef98909f4aa27e669fa0",
+    "match_evidence.py": "e67c738512c22ba60544aa095288467d77822c563464c50d88a710d3b7c1ff89",
+    "metric_rules.py": "76f0c7fd5d03a5982faa1671aca62529923a5953b3a8a5c4c1815918338bd9b6",
+    "offline.py": "135886c6480a61ec6c2aa03a41434d706f6fb17090650684b7ae0bc3c39b40c7",
+    "prepare_sdk.py": "dab6dd522bd4db8c1791db0ace7dac0c330954826339cdbd8c4b58582a95b4f7",
+    "program.py": "0d05c569d6677ef8d96fff21e6d75bd4f6fd6acb53a3a2facc106c1d5ded4752",
+    "render_video.py": "06bf57f2d5ba73e769b98513037a269931f3212c71761da839a7b24dc71e1590",
+    "service.py": "e971372cf2b20ce5acb7e2f5867fc5c9ee645a0ee4463cfcb16f7dbbab529ac6",
+    "verify.py": "54566f1be8d39ad7ac80ec093267396261c3d8a0c9fdecbb43b69ffb7f8a7333",
+    "worker.py": "581c9d01ed088a461f41f8540953acaca5fae1738905418fdc69c9c8850fbf5f"
+  }
+}

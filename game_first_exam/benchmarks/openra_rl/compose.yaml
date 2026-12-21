@@ -1,0 +1,27 @@
+services:
+  server:
+    image: game-exam-openra-rl:0fa2239e9bb41711adb1094eaf9c97ba72ee7cb6-exam-v3
+    environment:
+      BOT_TYPE: normal
+      OPENRA_EXAM_SEED: "9011"
+      BENCH_UPLOAD: "0"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 3s
+      timeout: 2s
+      start_period: 30s
+      retries: 30
+  probe:
+    image: game-exam-openra-rl:0fa2239e9bb41711adb1094eaf9c97ba72ee7cb6-exam-v3
+    entrypoint: ["python", "/benchmark/program.py"]
+    command: ["--instance", "/benchmark-instance.json", "--url", "http://server:8000"]
+    depends_on:
+      server:
+        condition: service_healthy
+    volumes:
+      - ./:/benchmark:ro
+      - ../../tests/fixtures/openra_rl-instance.json:/benchmark-instance.json:ro
+
+networks:
+  default:
+    internal: true

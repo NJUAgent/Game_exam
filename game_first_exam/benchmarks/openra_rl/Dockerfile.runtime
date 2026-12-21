@@ -1,0 +1,5 @@
+ARG ENGINE=game-exam-openra-rl:0fa2239e9bb41711adb1094eaf9c97ba72ee7cb6-exam-v3-engine
+FROM ${ENGINE}
+ADD https://github.com/yxc20089/OpenRA-RL-Util.git#7d806f1bb0923333aadc769e945faae7575be058 /util
+ENV PYTHONPATH=/util:/app BENCH_UPLOAD=0
+HEALTHCHECK NONE
