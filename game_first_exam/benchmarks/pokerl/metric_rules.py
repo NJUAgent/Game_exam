@@ -24,12 +24,21 @@ def validate_metrics(final, instance):
     if metrics['native_done'] != bool(final['terminated']):
         raise ValueError('inconsistent PokeRL native-done flag')
     family = instance['family']
+    if family in ('rival-battle', 'story-run', 'starter-sweep'):
+        for name in ('rival_battle_seen', 'rival_battle_won'):
+            if type(metrics.get(name)) is not bool:
+                raise ValueError('invalid rival battle flag')
+        hp = metrics.get('battle_hp_at_end')
+        if metrics['rival_battle_won'] and not (
+                metrics['battle_seen'] and metrics['rival_battle_seen'] and not metrics['in_battle']
+                and type(hp) is int and hp > 0 and metrics.get('map_id') not in (37, 38)):
+            raise ValueError('missing evidence of a rival victory')
     if family == 'house-exit':
-        if success and (metrics.get('map_id') != 0 or not final['terminated']):
-            raise ValueError('house exit scored without reaching the outside map')
+        if success != int(metrics.get('map_id') == 0 and final['terminated']):
+            raise ValueError('inconsistent house exit')
     elif family == 'rival-battle':
-        if success and (not metrics.get('battle_seen') or (metrics.get('battle_hp_at_end') or 0) <= 0):
-            raise ValueError('rival battle scored without a won battle')
+        if success != int(metrics['rival_battle_won'] and final['terminated']):
+            raise ValueError('inconsistent rival battle result')
     elif family == 'reach-viridian':
         for name in ('visited_route1', 'reached_viridian', 'party_alive'):
             if type(metrics.get(name)) is not bool:
@@ -43,7 +52,7 @@ def validate_metrics(final, instance):
                         or not metrics['visited_route1'] or not metrics['party_alive']):
             raise ValueError('reach-viridian scored without crossing Route 1 to Viridian City alive')
     elif family in ('story-run', 'starter-sweep'):
-        for name in ('story_complete', 'visited_outside', 'visited_lab', 'rival_battle_seen', 'rival_battle_won'):
+        for name in ('story_complete', 'visited_outside', 'visited_lab'):
             if type(metrics.get(name)) is not bool:
                 raise ValueError('invalid PokeRL story flag: ' + name)
         starter = metrics.get('starter')
@@ -61,11 +70,13 @@ def validate_metrics(final, instance):
         if family == 'story-run':
             expected = int(metrics['runs_played'] == 1 and metrics['runs_complete'] == 1
                            and metrics['story_complete'] and starter in ('Bulbasaur', 'Charmander', 'Squirtle')
-                           and metrics['starters_mask'] in (1, 2, 4)
+                           and metrics['starters_mask'] == {'Bulbasaur': 1, 'Charmander': 2, 'Squirtle': 4}[starter]
                            and metrics['visited_outside'] and metrics['visited_lab'] and metrics['rival_battle_won'])
         else:
             expected = int(metrics['runs_played'] == instance['runs'] and metrics['runs_complete'] == instance['runs']
-                           and metrics['starters_mask'] == 7 and starter in ('Bulbasaur', 'Charmander', 'Squirtle'))
+                           and metrics['story_complete'] and metrics['visited_outside'] and metrics['visited_lab']
+                           and metrics['rival_battle_won'] and metrics['starters_mask'] == 7
+                           and starter in ('Bulbasaur', 'Charmander', 'Squirtle'))
         if success != expected:
             raise ValueError('PokeRL story validator disagrees with the success flag')
         if success and not final['terminated']:

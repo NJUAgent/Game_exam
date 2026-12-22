@@ -8,7 +8,7 @@ You control the protagonist in Pokemon Red (1996), running on the native PyBoy e
 - **Drive the game with a program.** Use the Python client to read the image observation and submit actions. Your program may run many steps in one execution.
 - **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
 - **One action = one native step.** Each accepted action advances the native PokeRL environment one step; the environment applies its own frame skip inside a step. The episode has a 1500-step budget.
-- Battles, running from wild encounters and item use are allowed when the game offers them; only the final map and party state are scored.
+- Battles, running from wild encounters and item use are allowed when the game offers them; you must cross Route 1 and keep at least one party member alive throughout.
 - The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
 - **Nothing is put into your context automatically.** Observations come back as a PNG in a Python dictionary. What you print, inspect and store is your code's decision.
 

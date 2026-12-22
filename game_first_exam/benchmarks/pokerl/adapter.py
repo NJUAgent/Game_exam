@@ -253,18 +253,20 @@ class Adapter:
             if self.family == 'house-exit':
                 run_won = bool(self.info.get('map_id') == MAP_OUTSIDE)
             else:
-                run_won = bool(self.battle_ended and (self.battle_hp_at_end or 0) > 0)
+                run_won = bool(self.rival_battle_won)
             run_done = bool(run_won or native_terminated or native_truncated
                             or self.run_steps >= self.per_run_steps)
             run_native_done = bool(run_won or native_terminated)
             run_truncated = bool(not run_native_done and
                                  (native_truncated or self.run_steps >= self.per_run_steps))
         elif self.family == 'reach-viridian':
-            run_won = bool(self.reached_viridian and self.party_alive
+            run_won = bool(self.start_map_id == MAP_OUTSIDE and self.visited_route1
+                           and self.reached_viridian and self.party_alive
                            and self.info.get('map_id') == MAP_VIRIDIAN)
-            run_done = bool(run_won or self.run_steps >= self.per_run_steps)
-            run_native_done = run_won
-            run_truncated = bool(not run_won and self.run_steps >= self.per_run_steps)
+            # A blackout ends this exam even if the native game allows recovery.
+            run_native_done = run_won or not self.party_alive
+            run_truncated = not run_native_done and self.run_steps >= self.per_run_steps
+            run_done = run_native_done or run_truncated
         else:
             run_won = bool(self.story_complete)
             run_done = bool(run_won or self.run_steps >= self.per_run_steps)
@@ -290,7 +292,7 @@ class Adapter:
         if self.family == 'house-exit':
             return bool(self.ended and self.info.get('map_id') == MAP_OUTSIDE)
         if self.family == 'rival-battle':
-            return bool(self.battle_ended and (self.battle_hp_at_end or 0) > 0)
+            return bool(self.rival_battle_won)
         if self.family == 'reach-viridian':
             return bool(self.ended and self.start_map_id == MAP_OUTSIDE
                         and self.reached_viridian and self.visited_route1 and self.party_alive
