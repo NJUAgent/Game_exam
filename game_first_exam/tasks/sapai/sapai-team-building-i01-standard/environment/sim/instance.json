@@ -1,0 +1,37 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "sapai",
+  "env_id": "SAPAI-TeamBuilding",
+  "family": "team-building",
+  "seed": 0,
+  "max_steps": null,
+  "native_max_steps": 100,
+  "opponent": "random",
+  "opponent_seed": 0,
+  "target_wins": 1,
+  "max_losses": null,
+  "runs": 1,
+  "runs_required": 1,
+  "run_seeds": null,
+  "engine_versions": {
+    "gym": "0.26.2",
+    "numpy": "1.26.4"
+  },
+  "engine_commit": "e4c2496ded1f4f79cba1de9d10f2e7aaea11829a",
+  "initial_state_sha256": "f48cd0874842e8a6b60b8b949c7fa5a3e0d884fba647085dc6e72fd522381172",
+  "observation_profile": "state-json-v1",
+  "metric_spec": {
+    "primary": "completion_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "exam_objective_met"
+  }
+}

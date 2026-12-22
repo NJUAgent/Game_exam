@@ -1,0 +1,43 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "sapai",
+  "env_id": "SAPAI-MultiSeed10Wins",
+  "family": "multi-seed-10wins",
+  "seed": 3,
+  "max_steps": null,
+  "native_max_steps": 5000,
+  "opponent": "biggest_numbers_horizontal",
+  "opponent_seed": 3,
+  "target_wins": 10,
+  "max_losses": null,
+  "runs": 5,
+  "runs_required": 4,
+  "run_seeds": [
+    2,
+    7,
+    11,
+    16,
+    20
+  ],
+  "engine_versions": {
+    "gym": "0.26.2",
+    "numpy": "1.26.4"
+  },
+  "engine_commit": "e4c2496ded1f4f79cba1de9d10f2e7aaea11829a",
+  "initial_state_sha256": "d259fe0a6c6b1e820fda6dfd8925e2e1c898477a8d01c86faea6cfff97b48001",
+  "observation_profile": "state-json-v1",
+  "metric_spec": {
+    "primary": "completion_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "exam_objective_met"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "sapai",
+  "env_id": "SAPAI-Arena5Wins",
+  "family": "arena-5wins",
+  "seed": 1,
+  "max_steps": null,
+  "native_max_steps": 500,
+  "opponent": "biggest_numbers_horizontal",
+  "opponent_seed": 1,
+  "target_wins": 5,
+  "max_losses": null,
+  "runs": 1,
+  "runs_required": 1,
+  "run_seeds": null,
+  "engine_versions": {
+    "gym": "0.26.2",
+    "numpy": "1.26.4"
+  },
+  "engine_commit": "e4c2496ded1f4f79cba1de9d10f2e7aaea11829a",
+  "initial_state_sha256": "6f81a459f460274f32066c02a452c703a0e9d2fb0ef8a4cf3dcd6f2bde1abe7d",
+  "observation_profile": "state-json-v1",
+  "metric_spec": {
+    "primary": "completion_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "exam_objective_met"
+  }
+}

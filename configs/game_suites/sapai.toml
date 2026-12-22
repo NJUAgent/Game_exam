@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "0.1.1"
+tier = "smoke"
+name = "games-sapai-native-smoke-v0.1.1"
+files_images = ["connection-files", "game-files", "sapai-files"]
+
+[[tasks]]
+name = "sapai-team-building-i01-standard"
+benchmark = "sapai"
+family = "team-building"
+
+[[tasks]]
+name = "sapai-arena-5wins-i02-standard"
+benchmark = "sapai"
+family = "arena-5wins"
+
+[[tasks]]
+name = "sapai-arena-10wins-i03-standard"
+benchmark = "sapai"
+family = "arena-10wins"
+
+[[tasks]]
+name = "sapai-multi-seed-10wins-i04-standard"
+benchmark = "sapai"
+family = "multi-seed-10wins"
