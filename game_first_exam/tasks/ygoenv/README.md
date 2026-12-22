@@ -45,3 +45,5 @@ Per-exam interface demos (committed; one per exam):
 - [YGOEnv-RLThreeDecks](demo-rl-three-decks.md) — Win one duel with each of three hidden-until-runtime YGOEnv decks against the pretrained RL opponent (YGOEnv).
 
 Each demo shows the upstream native example for that exam, the this-repo client call sequence, the expected observation shape and the frozen instance parameters. Committed per-exam demos: real recorded runs for FootsiesGym, SAPAI Gym and YGOEnv; demo-only synthetic game-style displays for PokeRL and MK64 (their native runtime still needs the legally obtained game ROM; see the Calibration TODO).
+
+The recorded return sums rewards from each accepted decision and the automatic opponent moves it triggers. In self-play the final reward is relative to the acting seat. The series score uses seat 0 victories across all scheduled duels.

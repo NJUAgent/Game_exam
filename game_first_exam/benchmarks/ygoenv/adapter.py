@@ -825,6 +825,7 @@ class Adapter:
         self.duel_results = []
         self.duel_reward = 0.0
         self.total_reward = 0.0
+        self._step_reward = 0.0
         self.duel_winner = None
         self.duel_native_done = False
         self.duel_final_reward = None
@@ -938,7 +939,7 @@ class Adapter:
         self.obs, self.info = obs, info
         reward = float(_idx(rewards))
         self.duel_reward += reward
-        self.total_reward += reward
+        self._step_reward += reward
         self._recent.append({'step': self.steps, 'seat': acting, 'action': int(action),
                              'options': n_before, 'reward': reward})
         self._recent = self._recent[-8:]
@@ -970,12 +971,13 @@ class Adapter:
             raise ValueError('action must be a legal option index')
         if not 0 <= index < self._num_options():
             raise ValueError('action outside the legal options')
+        self._step_reward = 0.0
         self._last_action = action
         labels = self._option_labels()
         self._last_label = labels.get(index, 'Option %d' % index)
         if self._to_play() != 0:
             self._advance_opponent()
-        reward = self._env_step(index)
+        self._env_step(index)
         self.steps += 1
         self.duel_steps += 1
         if not self.duel_native_done and self.play_mode == 'self':
@@ -987,15 +989,20 @@ class Adapter:
                                       'steps': self.duel_steps})
             if self.duel_index + 1 < self.duels_total:
                 self._start_duel(self.duel_index + 1)
-                return Transition(reward, False, False)
+                return self._transition(False, False)
             self.ended = True
             self.native_done = bool(self.duel_native_done)
             self.truncated = duel_truncated
             self.winner = self.duel_winner
             self.final_reward = self.duel_final_reward
             self.win_reason = self.duel_win_reason
-            return Transition(reward, bool(self.duel_native_done), duel_truncated)
-        return Transition(reward, False, False)
+            return self._transition(bool(self.duel_native_done), duel_truncated)
+        return self._transition(False, False)
+
+    def _transition(self, terminated, truncated):
+        # Include automatic opponent actions, even when the opponent ends a duel.
+        self.total_reward += self._step_reward
+        return Transition(self._step_reward, terminated, truncated)
 
 
     def _db(self):
