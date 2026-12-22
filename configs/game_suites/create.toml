@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "0.1.0"
+tier = "smoke"
+name = "games-create-native-smoke-v0.1.0"
+files_images = ["connection-files", "game-files", "create-files"]
+
+[[tasks]]
+name = "create-push-easy-i01-standard"
+benchmark = "create"
+family = "push-easy"
+
+[[tasks]]
+name = "create-cannon-medium-i02-standard"
+benchmark = "create"
+family = "cannon-medium"
+
+[[tasks]]
+name = "create-seesaw-hard-i03-standard"
+benchmark = "create"
+family = "seesaw-hard"
+
+[[tasks]]
+name = "create-chain-expert-i04-standard"
+benchmark = "create"
+family = "chain-expert"
