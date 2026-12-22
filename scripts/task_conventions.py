@@ -75,6 +75,7 @@ BENCHMARK_TABLE = [
     ("minihack-", "MiniHack", "minihack"),
     ("babaisai-", "Baba Is AI", "babaisai"),
     ("crafter-", "Crafter", "crafter"),
+    ("gtagym-", "GTAVBench", "gtagym"),
     ("textworld-", "TextWorld", "textworld"),
     ("minigrid-", "MiniGrid", "minigrid"),
 ]

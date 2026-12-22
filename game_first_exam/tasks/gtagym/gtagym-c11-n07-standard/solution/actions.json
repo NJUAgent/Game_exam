@@ -1,0 +1,54 @@
+[
+  {
+    "keys": [],
+    "mouse": {
+      "buttons": [
+        {
+          "button": "right",
+          "event": "down"
+        }
+      ]
+    }
+  },
+  {
+    "keys": [],
+    "mouse": {
+      "move": {
+        "dx": 180,
+        "dy": -1
+      },
+      "buttons": [
+        {
+          "button": "left",
+          "event": "down"
+        }
+      ]
+    }
+  },
+  {
+    "keys": [],
+    "mouse": {
+      "buttons": [
+        {
+          "button": "left",
+          "event": "up"
+        }
+      ]
+    }
+  },
+  {
+    "keys": [],
+    "mouse": {
+      "move": {
+        "dx": -58,
+        "dy": -8
+      },
+      "buttons": [
+        {
+          "button": "left",
+          "event": "down"
+        }
+      ]
+    }
+  }
+]

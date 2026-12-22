@@ -1,0 +1,61 @@
+# GTAGym / GTAVBench
+
+环境绑定到 [GTAGym `0d8f0fd`](https://github.com/ljbro/GTAGym/tree/0d8f0fd7396caa4ccbbab9fe50ab382db717f773)。这是作者发布的 GTAVBench，可运行 Babylon.js / GTA_SZ 重建场景和作者发布的图像环境。题目 ID 从上游冻结 catalog 读取。交互和自动判定由上游执行。游戏代码及各类资产的版权与许可分别记录于上游 `ACKNOWLEDGEMENTS.md` 和 `licenses/`。
+
+## 独立试卷
+
+[gtagym-exam 1.1.0](../../../configs/game_suites/gtagym-exam.toml) 从原始 150 题中选取 60 题。完整任务名为 `gtagym-<原题 ID>-standard`。每题一个冻结实例，运行一次。新增试卷不改变 Game Exam 默认 `core` 套件的 30 道题。
+
+| 原分组 | family | 原题编号 n | 题数 | 每题提交上限 |
+|---|---|---|---:|---:|
+| C01 | outdoor-road | 04、05、06、10、17、18 | 6 | 300 |
+| C03 | follow | 01、06 | 2 | 300 |
+| C04 | chase | 01–13 | 13 | 300 |
+| C05 | escape | 01–16 | 16 | 300 |
+| C08 | air | 01–08 | 8 | 300 |
+| C10 | shooting | 01、12、19 | 3 | 20 |
+| C11 | sniper | 02、03、04、05、07、09、10、12、17、18、21、22 | 12 | 20 |
+
+- 每题 10,800 秒，单局，无重置。原生任务还可能有自己的模拟时间限制。英文题面只显示在 1280 × 720 首帧。3D 场景和图像题都使用上游的私有浏览器会话、步进时钟、低画质、单轮至多 1 秒和 `gui-actions-v7`。
+- 3D 题的种子等于 1234 加上游 `selectFullTasks` 返回的完整序列中的零基下标。图像题固定为 1234。启动时检查真实任务 ID、种子、原始英文指令、原生初始标记、零时刻、画幅和输入状态。每轮另记录包含原生角色、任务进度和输入的状态摘要。渲染耗时和墙钟时间不参与比较。
+- 同一批次固定使用 GPU 或 CPU。私有模拟时间录像取样为 1 fps。物理步长仍是 1/60 秒，公共回放由项目记录器按动作保存。首次加载完整城市可能耗时数分钟。主容器等服务就绪后启动。建议单机串行，每个模拟器预留 10 CPU、6 GiB 内存。公共录像使用原项目的 `game-files-0.6.0` 记录器，输出 `replay.mp4`。
+- 模拟器启动后通过私有管道调用上游 `GameSession`。客户端仅收到截图、动作接受标记和原生结果。语义无效的提交消耗一次公共额度，原生时钟与状态保持不变。网络重试沿用项目请求 ID 去重。只有模拟器访问游戏、标注和原生轨迹。独立判分容器使用冻结实例与可信终局。
+- 上游判定完成得 100 分。原生失败、未完成、耗尽额度得 0 分。环境故障或无效测次不计有效题。全卷分数为 60 题有效分数的算术平均，每题权重为 1/60。官方计分入口为 [score_exam.py](score_exam.py)，它复核 Harbor 锁文件、任务摘要、相同的 agent 配置与每份终局。缺题时总分为 `null`，重复题、跨版本、混合渲染后端或混合 agent 会报错。GameRecords 的 `macro_primary_score` 按七个 family 平均，仅用于分组分析。
+- 图像题提供由固定场景标注离线生成的鼠标动作，经原生 GUI 转换和 `replayStatic` 复核。运行时参考解只用公共客户端。45 道 3D 题的 `oracle = "none"`，参考脚本只提交一次短等待检查通路，未提供通关证明。
+
+## 渲染器选择
+
+在 Linux 或 WSL2 上从仓库根目录执行。下面的命令只运行一道图像题的本地参考解。删除 `-i gtagym-c10-n01-standard` 可选择全部 60 题。评测自己的 agent 时，在 `--` 后传入对应的 Harbor 配置。
+
+```bash
+python game_first_exam/benchmarks/gtagym/run_exam.py --renderer auto -i gtagym-c10-n01-standard -- -c configs/harbor/oracle.json --plugin game_harbor:GameRecords
+```
+
+- `auto` 为默认模式。每批在启动 Harbor 前，用同一原生镜像启动一次无外网的上游浏览器，验证 1280 × 720 WebGL2 绘制及像素读回。确认 NVIDIA 硬件渲染后整批使用 GPU。设备不可用或图形预检失败时整批使用 Chromium SwiftShader。预检不加载城市、不启动 agent，不消耗作答时间和尝试次数。每局仍由上游在实际城市场景中核验渲染器。
+- `gpu` 要求预检通过，否则停止。`cpu` 跳过 GPU 预检。原有的 `harbor run --game-suite gtagym-exam --standard` 仍使用仓库中固定的 CPU 任务。`--list` 只列出任务，`--prepare-only` 可在不启动 agent 的情况下预检并生成 Harbor 配置。
+- GPU 模式需要 Docker 的 NVIDIA 设备透传和可用的硬件 WebGL。只有 `sim` 申请一张卡，按项目资源表格式记录 8 GiB 显存预算。标准模式的资源监控只对 `main` 执行限制，模拟器显存是观察项。WSL2 还需 Mesa D3D12，启动器只向模拟器只读挂载所需的图形库。原生 Linux 无需 WSL 挂载。
+- 启动器在 `jobs/prepared` 保留本批次任务、配置和 `*.renderer.json`。GPU 副本的模拟器与判分器实例、资源声明及任务摘要一起生成。原任务目录不变。实际设备名写入私有终局的 `metrics.renderer_name`，客户端仍只看到原有截图、动作接受标记和结果。开考后发现渲染不符即按环境故障处理，不切换后端或重试。
+- 使用 `score_exam.py` 分开报告 CPU、原生 NVIDIA 和 WSL GPU 结果。它从本地冻结任务重建对应的 Harbor 摘要并复核终局，不依赖启动器的记录文件。不同渲染器的像素可能略有差异。
+
+## 本地检查
+
+从仓库根目录执行。依赖项目固定的 Harbor 0.23.0、Docker 和共享文件镜像。模拟器构建从固定提交取得源码并校验归档与目录摘要。仓库不打包游戏资源。使用支持本地 OCI 摘要引用的 Docker 存储。
+
+```bash
+python scripts/files_image.py build gtagym-files
+python scripts/files_image.py verify-image gtagym-files
+python -S ci_checks/check-games.py
+harbor run --game-suite gtagym-exam --standard --list
+python game_first_exam/benchmarks/gtagym/run_exam.py --prepare-only -i gtagym-c10-n01-standard
+```
+
+以下命令通过标准 CPU 路径验证一道射击题。单题能得到任务分数，整卷总分需集齐 60 道题。
+
+```bash
+harbor run --game-suite gtagym-exam --standard -i gtagym-c10-n01-standard -c configs/harbor/oracle.json --plugin game_harbor:GameRecords
+python game_first_exam/benchmarks/gtagym/score_exam.py jobs/<job-directory>
+```
+
+## 原生 MCP 调试
+
+本目录的独立 Dockerfile 及 `adapter.py` 的 `serve`、`mcp`、`smoke` 命令，便于在固定上游 checkout 内排查渲染问题。单独调试时，先运行 `adapter.py --source <checkout> serve`，再使用 `adapter.py --source <checkout> mcp --task <catalog-id> --seed <seed> --renderer cpu --output <fresh-private-directory>`。两者应位于同一网络命名空间。选择 `gpu` 时须透传驱动并通过上游硬件检查。调试入口不参与标准试卷评分。

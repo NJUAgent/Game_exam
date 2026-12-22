@@ -1,0 +1,72 @@
+[
+  {
+    "keys": [],
+    "mouse": {
+      "buttons": [
+        {
+          "button": "right",
+          "event": "down"
+        }
+      ]
+    }
+  },
+  {
+    "keys": [],
+    "mouse": {
+      "move": {
+        "dx": 179,
+        "dy": -1
+      },
+      "buttons": [
+        {
+          "button": "left",
+          "event": "down"
+        }
+      ]
+    }
+  },
+  {
+    "keys": [],
+    "mouse": {
+      "buttons": [
+        {
+          "button": "left",
+          "event": "up"
+        }
+      ]
+    }
+  },
+  {
+    "keys": [],
+    "mouse": {
+      "scroll": {
+        "direction": "up",
+        "steps": 2
+      }
+    }
+  },
+  {
+    "keys": [],
+    "mouse": {
+      "move": {
+        "dx": 500,
+        "dy": 0
+      }
+    }
+  },
+  {
+    "keys": [],
+    "mouse": {
+      "move": {
+        "dx": 418,
+        "dy": -166
+      },
+      "buttons": [
+        {
+          "button": "left",
+          "event": "down"
+        }
+      ]
+    }
+  }
+]

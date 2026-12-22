@@ -1,0 +1,305 @@
+schema_version = "game-suite/2.1"
+version = "1.1.0"
+tier = "evaluation"
+name = "gtagym-exam"
+files_images = ["connection-files", "game-files", "gtagym-files"]
+
+[[tasks]]
+name = "gtagym-c01-n04-standard"
+benchmark = "gtagym"
+family = "outdoor-road"
+
+[[tasks]]
+name = "gtagym-c01-n05-standard"
+benchmark = "gtagym"
+family = "outdoor-road"
+
+[[tasks]]
+name = "gtagym-c01-n06-standard"
+benchmark = "gtagym"
+family = "outdoor-road"
+
+[[tasks]]
+name = "gtagym-c01-n10-standard"
+benchmark = "gtagym"
+family = "outdoor-road"
+
+[[tasks]]
+name = "gtagym-c01-n17-standard"
+benchmark = "gtagym"
+family = "outdoor-road"
+
+[[tasks]]
+name = "gtagym-c01-n18-standard"
+benchmark = "gtagym"
+family = "outdoor-road"
+
+[[tasks]]
+name = "gtagym-c03-n01-standard"
+benchmark = "gtagym"
+family = "follow"
+
+[[tasks]]
+name = "gtagym-c03-n06-standard"
+benchmark = "gtagym"
+family = "follow"
+
+[[tasks]]
+name = "gtagym-c04-n01-standard"
+benchmark = "gtagym"
+family = "chase"
+
+[[tasks]]
+name = "gtagym-c04-n02-standard"
+benchmark = "gtagym"
+family = "chase"
+
+[[tasks]]
+name = "gtagym-c04-n03-standard"
+benchmark = "gtagym"
+family = "chase"
+
+[[tasks]]
+name = "gtagym-c04-n04-standard"
+benchmark = "gtagym"
+family = "chase"
+
+[[tasks]]
+name = "gtagym-c04-n05-standard"
+benchmark = "gtagym"
+family = "chase"
+
+[[tasks]]
+name = "gtagym-c04-n06-standard"
+benchmark = "gtagym"
+family = "chase"
+
+[[tasks]]
+name = "gtagym-c04-n07-standard"
+benchmark = "gtagym"
+family = "chase"
+
+[[tasks]]
+name = "gtagym-c04-n08-standard"
+benchmark = "gtagym"
+family = "chase"
+
+[[tasks]]
+name = "gtagym-c04-n09-standard"
+benchmark = "gtagym"
+family = "chase"
+
+[[tasks]]
+name = "gtagym-c04-n10-standard"
+benchmark = "gtagym"
+family = "chase"
+
+[[tasks]]
+name = "gtagym-c04-n11-standard"
+benchmark = "gtagym"
+family = "chase"
+
+[[tasks]]
+name = "gtagym-c04-n12-standard"
+benchmark = "gtagym"
+family = "chase"
+
+[[tasks]]
+name = "gtagym-c04-n13-standard"
+benchmark = "gtagym"
+family = "chase"
+
+[[tasks]]
+name = "gtagym-c05-n01-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n02-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n03-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n04-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n05-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n06-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n07-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n08-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n09-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n10-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n11-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n12-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n13-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n14-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n15-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c05-n16-standard"
+benchmark = "gtagym"
+family = "escape"
+
+[[tasks]]
+name = "gtagym-c08-n01-standard"
+benchmark = "gtagym"
+family = "air"
+
+[[tasks]]
+name = "gtagym-c08-n02-standard"
+benchmark = "gtagym"
+family = "air"
+
+[[tasks]]
+name = "gtagym-c08-n03-standard"
+benchmark = "gtagym"
+family = "air"
+
+[[tasks]]
+name = "gtagym-c08-n04-standard"
+benchmark = "gtagym"
+family = "air"
+
+[[tasks]]
+name = "gtagym-c08-n05-standard"
+benchmark = "gtagym"
+family = "air"
+
+[[tasks]]
+name = "gtagym-c08-n06-standard"
+benchmark = "gtagym"
+family = "air"
+
+[[tasks]]
+name = "gtagym-c08-n07-standard"
+benchmark = "gtagym"
+family = "air"
+
+[[tasks]]
+name = "gtagym-c08-n08-standard"
+benchmark = "gtagym"
+family = "air"
+
+[[tasks]]
+name = "gtagym-c10-n01-standard"
+benchmark = "gtagym"
+family = "shooting"
+
+[[tasks]]
+name = "gtagym-c10-n12-standard"
+benchmark = "gtagym"
+family = "shooting"
+
+[[tasks]]
+name = "gtagym-c10-n19-standard"
+benchmark = "gtagym"
+family = "shooting"
+
+[[tasks]]
+name = "gtagym-c11-n02-standard"
+benchmark = "gtagym"
+family = "sniper"
+
+[[tasks]]
+name = "gtagym-c11-n03-standard"
+benchmark = "gtagym"
+family = "sniper"
+
+[[tasks]]
+name = "gtagym-c11-n04-standard"
+benchmark = "gtagym"
+family = "sniper"
+
+[[tasks]]
+name = "gtagym-c11-n05-standard"
+benchmark = "gtagym"
+family = "sniper"
+
+[[tasks]]
+name = "gtagym-c11-n07-standard"
+benchmark = "gtagym"
+family = "sniper"
+
+[[tasks]]
+name = "gtagym-c11-n09-standard"
+benchmark = "gtagym"
+family = "sniper"
+
+[[tasks]]
+name = "gtagym-c11-n10-standard"
+benchmark = "gtagym"
+family = "sniper"
+
+[[tasks]]
+name = "gtagym-c11-n12-standard"
+benchmark = "gtagym"
+family = "sniper"
+
+[[tasks]]
+name = "gtagym-c11-n17-standard"
+benchmark = "gtagym"
+family = "sniper"
+
+[[tasks]]
+name = "gtagym-c11-n18-standard"
+benchmark = "gtagym"
+family = "sniper"
+
+[[tasks]]
+name = "gtagym-c11-n21-standard"
+benchmark = "gtagym"
+family = "sniper"
+
+[[tasks]]
+name = "gtagym-c11-n22-standard"
+benchmark = "gtagym"
+family = "sniper"
