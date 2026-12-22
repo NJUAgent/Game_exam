@@ -4,6 +4,8 @@ def validate_metrics(final, instance):
     win = metrics['win']
     if type(win) is not int or win not in {0, 1}:
         raise ValueError('unknown native win')
+    if win and not final['terminated']:
+        raise ValueError('win without a completed match')
     if final['success'] != bool(win):
         raise ValueError('inconsistent success flag')
     if type(metrics['completion_score']) is not int or metrics['completion_score'] != 100 * win:

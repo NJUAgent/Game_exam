@@ -56,11 +56,11 @@ class Adapter:
         self._react_opponent = None
         self._llm_warmed = False
         self.obs, reward, self.done, self.info = self.env.reset()
-        self.return_ = float(reward)
+        self.return_ = 0.0
         self.steps = 0
         self._opponent_rng = random.Random(instance["seed"] + 1)
-        self._autoplay_opponent()
         self._observations = [self.env.observe(self.PlayerId.PLAYER1)]
+        self._autoplay_opponent()  # Opening moves precede the first public action.
 
     # ------------------------------------------------------------- native loop helpers
 
@@ -353,13 +353,15 @@ class Adapter:
         # Auto-play PLAYER2 until it is PLAYER1's turn (or the game ends). Each
         # opponent action is a distinct event, so capture the board after it for a
         # per-event replay.
+        subtotal = 0.0
         while not self.done and not self._is_agent_turn():
             action = self._opponent_action()
             if action is None:
                 break
             self.obs, reward, self.done, self.info = self.env.step(action)
-            self.return_ += float(reward)
+            subtotal += float(reward)
             self._observations.append(self.env.observe(self.PlayerId.PLAYER1))
+        return subtotal
 
     # ------------------------------------------------------------- contract
 
@@ -399,13 +401,13 @@ class Adapter:
         act = actions[index]
         self.obs, reward, self.done, self.info = self.env.step(act)
         self.steps += 1
-        self.return_ += float(reward)
-        self._autoplay_opponent()
         self._observations.append(self.env.observe(self.PlayerId.PLAYER1))
-        return Transition(float(reward), self.done, False)
+        increment = float(reward) + self._autoplay_opponent()
+        self.return_ += increment
+        return Transition(increment, self.done, False)
 
     def success(self):
-        return self.info.get("winner") == self.PlayerId.PLAYER1
+        return bool(self.done and self.info.get("winner") == self.PlayerId.PLAYER1)
 
     def metrics(self):
         # Called from finalize(), before Harbor collects artifacts: write the HTML

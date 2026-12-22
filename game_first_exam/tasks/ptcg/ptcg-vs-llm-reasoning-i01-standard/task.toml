@@ -11,7 +11,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/ptcg-vs-llm-reasoning-i01-standard"
-description = "Win a Pokemon TCG match against a fixed LLM opponent."
+description = "Win a Pokemon TCG match against the reasoning LLM opponent."
 keywords = ["game", "ptcg", "pokemon-tcg", "standard-mode"]
 
 [metadata]
@@ -21,7 +21,8 @@ robot = "game-agent"
 family = "vs-llm"
 dynamics = "static"
 protocol = "game-standard/2.2"
-oracle = "full"
+oracle = "partial"
+oracle_evidence = "The single action in solution/actions.json exercises the client without demonstrating a win."
 instance_seed = 4
 expert_time_estimate_hours = 0.5
 

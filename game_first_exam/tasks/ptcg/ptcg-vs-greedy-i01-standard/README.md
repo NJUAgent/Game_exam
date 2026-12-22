@@ -7,12 +7,12 @@
 | Twin | — (none: PTCG has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `ptcg` / `game-agent` |
 | Family / instance | `vs-greedy` / seed 1 |
-| Oracle | `full` |
+| Oracle | `partial` — The single action in solution/actions.json exercises the client without demonstrating a win. |
 | Agent time budget | 1800 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Win a Pokemon TCG match against a fixed greedy opponent. Native defaults, seed 0, `random deck (from the preset pool)` mirror decks, 1000 native actions maximum, no reset. Source and dependencies are pinned in the instance and PTCG files image.
+Win a Pokemon TCG match against the greedy opponent. The seeded draw selects the two decks independently (seed 1). Only the scored match counts. The limit is 1000 agent decisions. A native Player 1 win scores 1 (100 points), otherwise 0.
 
 ## Difficulty
 Basic turn-by-turn card play.

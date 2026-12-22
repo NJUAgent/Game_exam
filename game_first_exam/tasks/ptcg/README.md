@@ -1,14 +1,12 @@
-# PTCG
+# PTCG exams
 
-Pokemon TCG (PTCG) tasks for game_exam.
+Eight standard tasks use the pinned ptcg-engine. Three opponents choose a random, greedy or first legal action. Five LLM tasks select basic, reasoning, ReAct, Reflexion or ExpeL. Reflexion and ExpeL configure five unscored warm-up games. The five LLM variants share the `vs-llm` family. Use the task name to report each exam separately.
 
-## Compatibility and deviations
+Each episode scores one match. A native Player 1 victory gives `win = 1` and `completion_score = 100`. All other valid outcomes score zero. The primary metric is `win`. Mean win over trials is distinct from the unweighted mean over families.
 
-- Only the native game engine (`gemelom/ptcg-engine`, pinned to commit `92c3cc4…`) is reused. PTCG-Bench's agents (RandomAgent, CharizardHeuristicAgent, ReActAgent, ReflexionAgent, and the memory/skill-evolution variants), LLM function-calling integration, and evaluation/weave tooling are **not** migrated.
-- The two-player, turn-based game is reduced to a single-agent episode by fixing the opponent at construction (`opponent_policy: random`, a uniform choice over the legal actions the engine exposes; the engine ships no built-in opponent).
-- The agent submits one native action index per own turn; the opponent's turns are auto-played by the adapter.
-- The engine's RNG is seeded from the instance seed, but card-shuffle and coin-flip randomness is engine-internal and not exposed; `win` is the primary metric and the framework's `mean_primary_score` (win rate over frozen instances) aggregates a family rather than claiming a single-seed binary score.
-- `solution/` is currently a smoke placeholder (a single action), not a winning oracle trajectory.
+The seed selects two decks independently. The agent submits one legal action index per decision. The limit is 1000 agent decisions. The state is in `obs["observation"]["observation"]`. The public reward increment includes the agent action and any automatic replies up to the next decision. Reset and opening moves precede the first public action. The verifier checks that the sum of the increments equals the recorded native return.
+
+The reference solution is a protocol smoke test. It does not establish a winning policy.
 
 ## Reference
 

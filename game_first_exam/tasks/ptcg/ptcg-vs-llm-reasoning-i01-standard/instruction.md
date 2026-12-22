@@ -1,19 +1,19 @@
 # PTCG · ptcg-vs-llm-v1
 
-You control Player 1 in a full Pokemon TCG match (the native ptcg-engine) against a fixed LLM opponent. Both players independently draw a deck from the engine's preset deck pool (charizard_ex / gholdengo_ex / miraidon_ex / lugia_archeops / gardevori_ex), selected by the episode seed. The native engine runs one turn at a time; when it is your turn you choose one legal action, and the opponent's turns are played automatically for you.
+You control Player 1 in a full Pokemon TCG match (the native ptcg-engine) against the reasoning LLM opponent. Both players independently draw a deck from the engine's preset deck pool (charizard_ex / gholdengo_ex / miraidon_ex / lugia_archeops / gardevori_ex), selected by the episode seed. The native engine runs one turn at a time; when it is your turn you choose one legal action, and the opponent's turns are played automatically for you.
 
-**Task.** Win the match. Drive Player 1 with a program that reads each observation and submits one legal action index per own turn, until `done` is true. You win when you take all prize cards, knock out all of the opponent's Pokemon, or the opponent decks out.
+**Task.** Win the match. Drive Player 1 with a program that reads each observation and submits one legal action index per decision, until `done` is true. You win when you take all prize cards, knock out all of the opponent's Pokemon, or the opponent decks out.
 
 ## Rules
 - **Drive the game with a program.** Use the Python client to read observations and execute actions. Your program may loop over turns.
-- **One action per turn.** Each accepted action is one index into the observation's `available_actions` list (0-based). The opponent's turn is played for you automatically before control returns.
+- **One action per decision.** A turn can require several decisions. Each accepted action is one index into the observation's `available_actions` list (0-based). The opponent's turn is played for you automatically before control returns.
 - **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
 - **Action and time limits.** The service caps the episode at 1000 of your actions. See `## Time limit` for the separate wall-clock budget.
 - The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
 - **Nothing is put into your context automatically.** Observations come back as JSON in a Python dictionary. What you print, inspect and store is your code's decision.
 
 ## Scoring
-You earn **100 points** if the native engine declares you the winner (`winner` is `player1`) before the action and time limits. A loss or an episode that ends otherwise earns **0 points**.
+You earn **100 points** if the native engine declares you the winner (`winner` is `player1`) within the action and time limits. A loss or an episode that ends otherwise earns **0 points**. The primary win metric is 1 for a win and 0 otherwise.
 
 ## Client (`/app/game_client.py`)
 ```python
@@ -26,7 +26,7 @@ print(spec["action_schema"]["pattern"])    # a single action index, e.g. '0'
 obs = game.observe()                       # current snapshot without spending an action
 print(obs["step"], obs["done"])            # 0 False at the start of a live episode
 if not obs["done"]:
-    data = obs["observation"]              # native game state (see below)
+    data = obs["observation"]["observation"]              # native game state (see below)
     print(data["turn_number"], data["self"]["hand_count"])
     print(data["available_actions"][:3])   # legal actions: '0: ...', '1: ...', ...
 
@@ -36,7 +36,7 @@ if not obs["done"]:
 ```
 
 ### Observations
-`observation` is the native state serialized as JSON. Top-level keys include `turn` (string), `turn_number`, `timestep`, `stadium`, `self`, `opponent`, and `available_actions` (a list of `"<index>: <description>"` strings for the legal actions of your turn; empty during the opponent's turn). Each side (`self` / `opponent`) holds `active`, `bench`, `hand` (`null` for the opponent), `hand_count`, `deck_count`, `prize_count`, and `discard`. Cards carry at least `name`; Pokemon also carry `hp`, `energy`, and `attachment`.
+`obs["observation"]["observation"]` is the native state serialized as JSON. Top-level keys include `turn` (string), `turn_number`, `timestep`, `stadium`, `self`, `opponent`, and `available_actions` (a list of `"<index>: <description>"` strings for the legal actions of your turn; empty during the opponent's turn). Each side (`self` / `opponent`) holds `active`, `bench`, `hand` (`null` for the opponent), `hand_count`, `deck_count`, `prize_count`, and `discard`. Cards carry at least `name`; Pokemon also carry `hp`, `energy`, and `attachment`.
 
 ### Actions and feedback
 The game advances only on your actions. `step()` returns one updated snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining` and `time_left_s`). `step` counts your accepted actions. During the opponent's turn the adapter auto-plays it and returns only when it is your turn again or the game ends.
