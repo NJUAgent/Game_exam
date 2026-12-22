@@ -1,0 +1,10 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:mazebench-files-0.2.0@sha256:234f7cbdc0f7a4a9c352df7e218078eac4aaf09837424c56a34327dc5f715b8c",
+  "source": "game_first_exam/benchmarks/mazebench",
+  "files": {
+    "adapter.py": "64e19e982ebc3b78d4aa4abf2a1f78073fd4b45e52cacc8995c580d60ded2e27",
+    "instance_schema.py": "94986e77022269661b631725cf35580ccb777589d53ca6278e284a27d9ea9105",
+    "metric_rules.py": "3833221c2797c7698eb5794e1ae2f3105e39f677f5914dfdea5644b8509f2c0c",
+    "bridge.mjs": "5a6a8776014bdce64d1ed1c3789a8c92b3e0e513714c56ed8b59dc6fe14ff7b9"
+  }
+}
