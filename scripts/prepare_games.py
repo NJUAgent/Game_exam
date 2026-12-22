@@ -65,6 +65,7 @@ def prepare(suite, plans, selected, output, *, tamper=False):
     # Harbor owns job/model configuration, scheduling, logs, lock.json and result.json.
     # The caller layers a native agent config with -c (or explicitly overrides it with Harbor's CLI).
     config = {"tasks": tasks, "n_attempts": 1, "n_concurrent_trials": 1, "retry": {"max_retries": 0}}
+    config["environment"] = {"import_path": "game_docker:GameDockerEnvironment"}
     output.write_text(json.dumps(config, indent=2) + "\n")
     return output
 

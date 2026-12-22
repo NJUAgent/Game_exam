@@ -368,6 +368,12 @@ def run(argv: list[str], app=None) -> int:
         prepull(engine_of(rest))
         output = find_root() / "jobs/prepared" / f"games-{uuid.uuid4().hex}.json"
         cfg = games.prepare(suite, plans, [row for row in selected if row["name"] in pick], output)
+        # An explicit -e docker otherwise resets the provider set by the game job.
+        for i, arg in enumerate(rest):
+            if arg == "--env=docker":
+                rest[i] = "--env=game_docker:GameDockerEnvironment"
+            elif arg == "docker" and i and rest[i - 1] in ("-e", "--env"):
+                rest[i] = "game_docker:GameDockerEnvironment"
         return harbor(["run", "-c", str(cfg), *rest], app)
 
 
