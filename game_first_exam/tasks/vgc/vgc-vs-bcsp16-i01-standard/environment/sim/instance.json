@@ -1,0 +1,38 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "vgc",
+  "env_id": "vgc-vs-bcsp16-v1",
+  "family": "vs-bcsp16",
+  "seed": 0,
+  "max_steps": null,
+  "initial_state_sha256": "89eac570cd48de8e491451fc324e357f3b4dac3aeb411d02f10d7f025e545e61",
+  "observation_profile": "native-vector-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_battle_won"
+  },
+  "reg": "ma",
+  "team1": "Tyranitar @ Tyranitarite\nAbility: Sand Stream\nLevel: 50\nEVs: 32 HP / 26 Atk / 3 Def / 2 SpD / 3 Spe\nAdamant Nature\n- Crunch\n- Rock Slide\n- Low Kick\n- Protect\n\nMilotic @ Leftovers\nAbility: Competitive\nLevel: 50\nEVs: 22 HP / 31 Def / 13 SpA\nModest Nature\n- Scald\n- Ice Beam\n- Life Dew\n- Protect\n\nSinistcha @ Sitrus Berry\nAbility: Hospitality\nLevel: 50\nEVs: 30 HP / 24 Def / 7 SpA / 2 SpD / 3 Spe\nBold Nature\n- Matcha Gotcha\n- Shadow Ball\n- Calm Mind\n- Protect\n\nRotom-Heat @ Choice Scarf\nAbility: Levitate\nLevel: 50\nEVs: 7 HP / 1 Def / 25 SpA / 1 SpD / 32 Spe\nModest Nature\n- Volt Switch\n- Overheat\n- Electroweb\n- Trick\n\nTauros-Paldea-Aqua (M) @ White Herb\nAbility: Intimidate\nLevel: 50\nEVs: 1 HP / 32 Atk / 1 Def / 32 Spe\nAdamant Nature\n- Wave Crash\n- Close Combat\n- Aqua Jet\n- Protect\n\nSableye @ Roseli Berry\nAbility: Prankster\nLevel: 50\nEVs: 32 HP / 9 Def / 25 SpD\nCalm Nature\n- Night Shade\n- Fake Out\n- Disable\n- Reflect\n",
+  "team2": "Victreebel @ Victreebelite\nAbility: Chlorophyll\nLevel: 50\nEVs: 25 HP / 9 Def / 32 SpA\nModest Nature\n- Strength Sap\n- Sludge Bomb\n- Protect\n- Energy Ball\n\nMamoswine @ Choice Scarf\nAbility: Oblivious\nLevel: 50\nEVs: 29 HP / 32 Atk / 5 Spe\nAdamant Nature\n- Earthquake\n- High Horsepower\n- Icicle Crash\n- Ice Shard\n\nAerodactyl @ Focus Sash\nAbility: Unnerve\nLevel: 50\nEVs: 2 HP / 32 Atk / 32 Spe\nJolly Nature\n- Protect\n- Dual Wingbeat\n- Rock Slide\n- Tailwind\n\nGyarados @ Lum Berry\nAbility: Intimidate\nLevel: 50\nEVs: 32 HP / 8 Atk / 16 Def / 10 SpD\nCareful Nature\n- Waterfall\n- Protect\n- Ice Fang\n- Thunder Wave\n\nPelipper @ Sitrus Berry\nAbility: Drizzle\nLevel: 50\nEVs: 32 HP / 20 Def / 6 SpA / 8 SpD\nBold Nature\n- Hurricane\n- Wide Guard\n- Protect\n- Weather Ball\n\nSneasler @ White Herb\nAbility: Unburden\nLevel: 50\nEVs: 2 HP / 32 Atk / 32 Spe\nJolly Nature\n- Dire Claw\n- Close Combat\n- Protect\n- Taunt\n",
+  "opponent_policy": "bcsp16",
+  "engine_versions": {
+    "poke-env": "0.15.0"
+  },
+  "engine_commit": "379a04628e42b2a2c94790c0788204b652f7ae1b",
+  "battle_format": "gen9championsvgc2026regma",
+  "team_source": "fixed",
+  "team_pool_sha256": null,
+  "heldout_reg": null,
+  "num_heldout_teams": null,
+  "games_per_episode": 5
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "vgc",
+  "env_id": "vgc-vs-sp-heldout-v1",
+  "family": "vs-sp-heldout",
+  "seed": 0,
+  "max_steps": null,
+  "initial_state_sha256": "011e40e31f822ea2d91fcced7c6759d080a5990606bd24e4f3a46ead89e87952",
+  "observation_profile": "native-vector-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_battle_won"
+  },
+  "reg": "ma",
+  "team1": null,
+  "team2": null,
+  "opponent_policy": "sp",
+  "engine_versions": {
+    "poke-env": "0.15.0"
+  },
+  "engine_commit": "379a04628e42b2a2c94790c0788204b652f7ae1b",
+  "battle_format": "gen9championsvgc2026regma",
+  "team_source": "heldout",
+  "team_pool_sha256": "08493d0de115d9747be1d2da411712d90e58975ea2221d26d5feb038550a9167",
+  "heldout_reg": "ma",
+  "num_heldout_teams": 72,
+  "games_per_episode": 5
+}

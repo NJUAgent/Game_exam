@@ -8,6 +8,15 @@
 
 Harbor 保存 config、lock、result、agent 和 verifier 记录。`game_harbor:GameRecords` 是可选的原生 job plugin，仅增加实际镜像来源和派生游戏报告。它不代理模型请求、不篡改原始结果，不把不同模式混成一个分数。历史报告按保存的代码指纹重算，不能使用新算法默默覆盖旧成绩。
 
+## 网络隔离检查
+
+冻结游戏在准备时由 `game_preflight.validate_network` 检查。Docker 作业通过 Harbor 的 `environment.import_path` 加载 `game_docker:GameDockerEnvironment`。直接传任意 `-p` 或外部配置的原生 Harbor 调用不会自动获得这个适配。使用游戏筛选入口或 `prepare_games.py` 生成的配置，并保留其环境设置。
+
+- 独立评分环境在 `[verifier.environment]` 和 `[verifier]` 都声明 `no-network`。使用 Harbor 自带的 Compose 覆盖文件，将评分服务固定为 `network_mode: none`，无需动态代理。评分数据通过 Harbor 文件传输进入容器。
+- `[environment]` 采用 `scripts/set_agent_egress.py` 中的 `SETUP_HOSTS`，`agent.run()` 使用较窄的 `HOSTS`。Harbor 负责代理、DNS 和策略切换，游戏客户端通过回环访问模拟器。资源监控容器保持断网。白名单限制出站连接，允许的模型和依赖站点仍能接收请求。
+- 优先使用 Harbor 0.23.0 原生过滤器。若内核探测失败（例如 WSL2 缺少 `NFT_FIB_INET`），在临时目录复制同一版本的 sidecar，将两条本地地址判断限定为回环出口，保留其余规则。先在隔离容器加载规则，失败则停止。不会修改宿主机防火墙或已安装的 Harbor。
+- 在装好项目和 Linux Docker 的环境下运行 `GAME_DOCKER_TESTS=1 python game_first_exam/tests/test_game_network.py`。测试用本地 HTTP 服务验证允许和拒绝的域名在阶段切换后对调，并检查评分容器只有 `lo`。不调用模型。Docker 可能需要拉取基础镜像。
+
 ## 数据流和信任边界
 
 标准模式的数据流：

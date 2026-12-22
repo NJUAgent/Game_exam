@@ -44,14 +44,18 @@ except ModuleNotFoundError:
 # task's allowlist; PACKAGE_HOSTS, its last entries, is the part that is not a model API.
 HOSTS = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com",
          "api.anthropic.com", "*.anthropic.com", "openrouter.ai",
+         "api.deepseek.com", "generativelanguage.googleapis.com",
          "*.openai.azure.com", "*.cognitiveservices.azure.com",
          "pypi.org", "files.pythonhosted.org", "deb.debian.org", "security.debian.org", "archive.ubuntu.com",
          "security.ubuntu.com", "snapshot.ubuntu.com"]
 PACKAGE_HOSTS = ["pypi.org", "files.pythonhosted.org", "deb.debian.org", "security.debian.org", "archive.ubuntu.com",
                  "security.ubuntu.com", "snapshot.ubuntu.com"]
 assert not PACKAGE_HOSTS or HOSTS[-len(PACKAGE_HOSTS):] == PACKAGE_HOSTS
+# Installation is a separate Harbor phase. These hosts are removed before agent.run().
+SETUP_HOSTS = HOSTS + ["registry.npmjs.org", "nodejs.org", "raw.githubusercontent.com", "github.com", "codeload.github.com"]
 COMMENT = "# model APIs and package registries (scripts/set_agent_egress.py); PROTOCOL Appendix H.6"
 root = pathlib.Path(__file__).resolve().parents[1]
+TASKS = root / "game_first_exam/tasks"
 
 
 def network_of(d: pathlib.Path) -> str:
@@ -79,13 +83,13 @@ def main(argv: list) -> None:
         hosts, args = args[0].split(","), args[1:]
     dirs = [pathlib.Path(d) for d in args]
     if mode != "allowlist":      # a run's or an experiment's copy, never the repository's tasks
-        inside = [d for d in dirs if (root / "tasks").resolve() in [d.resolve(), *d.resolve().parents]]
+        inside = [d for d in dirs if TASKS.resolve() in [d.resolve(), *d.resolve().parents]]
         if not dirs or inside:
-            sys.exit(f"`{mode}` takes copies of task directories, outside {root / 'tasks'}" + (f": {inside[0]}" if inside else ""))
+            sys.exit(f"`{mode}` takes copies of task directories, outside {TASKS}" + (f": {inside[0]}" if inside else ""))
     if not dirs:
         sys.path.insert(0, str(root / "scripts"))
         import task_conventions as tc
-        dirs = tc.iter_tasks(root / "tasks")
+        dirs = tc.iter_tasks(TASKS)
     if mode == "allowlist":                                       # open egress (the author's choice, or a `public` copy) is kept
         for d in [d for d in dirs if network_of(d) == "open"]:
             print(f'skip {d.name}: open egress (network_mode = "public")')
@@ -93,6 +97,14 @@ def main(argv: list) -> None:
     done = 0
     for d in dirs:
         p = d / "task.toml"; s = p.read_text()
+        if mode == "allowlist":
+            # Refresh the installation baseline as well as the agent phase.
+            import json
+            s2 = re.sub(r"(?ms)(^\[environment\]\n[^\[]*?^allowed_hosts = )\[[^\]\n]*\]",
+                        lambda m: m[1] + json.dumps(SETUP_HOSTS), s)
+            if s2 != s:
+                p.write_text(s2)
+                s = s2
         head, sep, rest = s.partition("[agent]\n")
         if not sep:
             if mode != "allowlist":      # a run's copy that cannot be narrowed must not run

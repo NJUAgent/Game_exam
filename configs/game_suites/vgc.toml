@@ -1,0 +1,94 @@
+schema_version = "game-suite/2.1"
+version = "0.1.1"
+tier = "smoke"
+name = "games-vgc-native-smoke-v0.1.1"
+files_images = ["connection-files", "game-files", "vgc-files"]
+
+[[tasks]]
+name = "vgc-vs-random-i01-standard"
+benchmark = "vgc"
+family = "vs-random"
+
+[[tasks]]
+name = "vgc-vs-maxbasepower-i01-standard"
+benchmark = "vgc"
+family = "vs-max-base-power"
+
+[[tasks]]
+name = "vgc-vs-simpleheuristics-i01-standard"
+benchmark = "vgc"
+family = "vs-simple-heuristics"
+
+[[tasks]]
+name = "vgc-vs-bc-i01-standard"
+benchmark = "vgc"
+family = "vs-bc"
+
+[[tasks]]
+name = "vgc-vs-llm-i01-standard"
+benchmark = "vgc"
+family = "vs-llm"
+[[tasks]]
+name = "vgc-vs-sp-i01-standard"
+benchmark = "vgc"
+family = "vs-sp"
+
+[[tasks]]
+name = "vgc-vs-bcsp-i01-standard"
+benchmark = "vgc"
+family = "vs-bcsp"
+
+[[tasks]]
+name = "vgc-vs-random-heldout-i01-standard"
+benchmark = "vgc"
+family = "vs-random-heldout"
+
+[[tasks]]
+name = "vgc-vs-maxbasepower-heldout-i01-standard"
+benchmark = "vgc"
+family = "vs-maxbasepower-heldout"
+
+[[tasks]]
+name = "vgc-vs-simpleheuristics-heldout-i01-standard"
+benchmark = "vgc"
+family = "vs-simpleheuristics-heldout"
+
+[[tasks]]
+name = "vgc-vs-bc-heldout-i01-standard"
+benchmark = "vgc"
+family = "vs-bc-heldout"
+
+[[tasks]]
+name = "vgc-vs-llm-heldout-i01-standard"
+benchmark = "vgc"
+family = "vs-llm-heldout"
+
+[[tasks]]
+name = "vgc-vs-sp-heldout-i01-standard"
+benchmark = "vgc"
+family = "vs-sp-heldout"
+
+[[tasks]]
+name = "vgc-vs-bcsp-heldout-i01-standard"
+benchmark = "vgc"
+family = "vs-bcsp-heldout"
+
+[[tasks]]
+name = "vgc-vs-sp16-i01-standard"
+benchmark = "vgc"
+family = "vs-sp16"
+
+[[tasks]]
+name = "vgc-vs-bcsp16-i01-standard"
+benchmark = "vgc"
+family = "vs-bcsp16"
+
+[[tasks]]
+name = "vgc-vs-sp16-heldout-i01-standard"
+benchmark = "vgc"
+family = "vs-sp16-heldout"
+
+[[tasks]]
+name = "vgc-vs-bcsp16-heldout-i01-standard"
+benchmark = "vgc"
+family = "vs-bcsp16-heldout"
