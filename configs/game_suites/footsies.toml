@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "0.1.1"
+tier = "smoke"
+name = "games-footsies-native-smoke-v0.1.1"
+files_images = ["connection-files", "game-files", "footsies-files"]
+
+[[tasks]]
+name = "footsies-random-fight-i01-standard"
+benchmark = "footsies"
+family = "random-fight"
+
+[[tasks]]
+name = "footsies-attack-fsm-i02-standard"
+benchmark = "footsies"
+family = "attack-fsm"
+
+[[tasks]]
+name = "footsies-three-opponents-i03-standard"
+benchmark = "footsies"
+family = "three-opponents"
+
+[[tasks]]
+name = "footsies-five-strong-games-i04-standard"
+benchmark = "footsies"
+family = "five-strong-games"

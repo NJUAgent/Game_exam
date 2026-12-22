@@ -1,0 +1,45 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "footsies",
+  "env_id": "Footsies-FiveStrongGames",
+  "family": "five-strong-games",
+  "seed": 3,
+  "max_steps": null,
+  "native_max_steps": 20000,
+  "opponent": "sequence",
+  "opponents": [
+    "strong",
+    "strong",
+    "strong",
+    "strong",
+    "strong"
+  ],
+  "phase_max_steps": 4000,
+  "wins_required": 4,
+  "hide_opponent": false,
+  "backend": "c",
+  "frame_skip": 4,
+  "action_delay": 8,
+  "agent_id": "p1",
+  "engine_versions": {
+    "footsies-gym": "1.2.0",
+    "numpy": "1.26.4"
+  },
+  "engine_commit": "f0c36a81686b409a427e05ced0098ed5c65b78ad",
+  "initial_state_sha256": "2f2e35275596b40b9c14f4468ce341912726c333091de1edadc9b6b4731fc47a",
+  "observation_profile": "state-json-v1",
+  "metric_spec": {
+    "primary": "completion_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "exam_objective_met"
+  }
+}

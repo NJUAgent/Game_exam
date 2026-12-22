@@ -1,0 +1,22 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "footsies-random-fight-i01-standard"
+source_task = "Footsies-RandomFight"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "footsies-attack-fsm-i02-standard"
+source_task = "Footsies-AttackFSM"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "footsies-three-opponents-i03-standard"
+source_task = "Footsies-ThreeOpponents"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "footsies-five-strong-games-i04-standard"
+source_task = "Footsies-FiveStrongGames"
+protocol = "game-standard/2.2"
