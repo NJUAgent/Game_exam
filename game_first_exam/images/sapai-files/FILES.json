@@ -3,9 +3,9 @@
   "SOURCE.json": "bf35d3b17d83b05fe0fa24897460df666c8fd5692ac911bd0e698424a8305fe9",
   "adapter.py": "0337ef841b89fab24f8a4063632b409499d324f56dd90b97e3dadb689d2b2e43",
   "instance_schema.py": "e03f877950aca6a4fdd037b968e44bc4bd41f7436b5161d90bb0c84415868a73",
-  "metric_rules.py": "8fcecbfe0d09f91317a34a670621bdf03bef43b3c0ad0a7af712416956f32ddb",
+  "metric_rules.py": "8ba76a955d57a92040da25f0efd33fa683ea823124f8f1a9cae88026aeb02bb6",
   "requirements.txt": "ccd6838f272ba78596d037f5c10a10da20e6eb853bbce0f561944b1d13f8016e"
  },
- "image": "ghcr.io/mll-lab-nu/efe:sapai-files-0.1.0@sha256:1af4f8a49e1d18762ffe28fdd74737150bf03dbb09d858c4c0690a943f6cc84d",
+ "image": "ghcr.io/mll-lab-nu/efe:sapai-files-0.1.1@sha256:a1030232ecefa02694e8c9f3e3067fc121590921742d406bf2eefe8ba4b864da",
  "source": "game_first_exam/benchmarks/sapai"
 }

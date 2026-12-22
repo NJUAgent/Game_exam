@@ -40,11 +40,14 @@ def validate_metrics(final, instance):
     expected_success = int(metrics['runs_played'] == runs and metrics['runs_won'] >= required)
     if success != expected_success:
         raise ValueError('SAPAI Gym success disagrees with the per-run validators')
-    if success == 1:
-        if metrics['wins'] < instance['target_wins']:
-            raise ValueError('SAPAI Gym success without the target wins')
-        if instance['max_losses'] is not None and metrics['losses'] > instance['max_losses']:
-            raise ValueError('SAPAI Gym success without the loss limit')
+    # wins and losses describe only the last run. A failed fifth run is allowed.
+    if metrics['runs_played'] == runs:
+        limit = instance['max_losses']
+        last_won = metrics['wins'] == instance['target_wins'] and (
+            limit is None or metrics['losses'] <= limit)
+        earlier_wins = metrics['runs_won'] - int(last_won)
+        if not 0 <= earlier_wins < runs:
+            raise ValueError('SAPAI run count contradicts the final run')
     if type(metrics.get('native_done')) is not bool:
         raise ValueError('invalid SAPAI Gym native-done flag')
     if metrics['native_done'] != bool(final['terminated']):

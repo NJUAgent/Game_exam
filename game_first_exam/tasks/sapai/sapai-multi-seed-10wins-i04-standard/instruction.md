@@ -13,7 +13,7 @@ You play Super Auto Pets on the native sapai-gym environment. This exam runs fiv
 - **Nothing is put into your context automatically.** Observations come back as a JSON dictionary in Python. What you print, inspect and store is your code's decision.
 
 ## Scoring
-You earn **100 points** if at least 4 of the 5 runs reach 10 wins before losing all lives or exhausting their budgets. Any other outcome, including an action-budget timeout, earns **0 points**.
+Finish all five runs. A run counts as a win if you reach 10 battle wins within its action budget before losing all lives. You earn **100 points** for at least four successful runs and **0 points** otherwise. One failed or timed-out run is allowed.
 
 ## Client (`/app/game_client.py`)
 ```python
