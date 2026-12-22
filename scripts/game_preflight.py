@@ -9,10 +9,24 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'game_first_exam/runtime'))
 import files_image
 import task_conventions as tc
+from set_agent_egress import HOSTS, SETUP_HOSTS
 from config_schema import PROTOCOL, positive, validate_instance, validate_suite
 from game_schemas import load_schema, register_schemas, schema_paths
 sys.path.insert(0, str(ROOT / 'game_first_exam/runtime/modes'))
 from mode_config import validate_mode
+
+
+def validate_network(config, name):
+    verifier = config['verifier']
+    if verifier.get('environment_mode') != 'separate':
+        raise ValueError(f'{name}: verifier isolation is required')
+    for phase in (verifier, verifier.get('environment', {})):
+        if phase.get('network_mode') != 'no-network' or 'allowed_hosts' in phase:
+            raise ValueError(f'{name}: verifier must be offline from startup through grading')
+    for key, hosts in [('environment', SETUP_HOSTS), ('agent', HOSTS)]:
+        policy = config[key]
+        if policy.get('network_mode') != 'allowlist' or sorted(policy.get('allowed_hosts', [])) != sorted(hosts):
+            raise ValueError(f'{name}: unexpected {key} network policy')
 
 
 def validate_task(row, task_path=None):
@@ -82,8 +96,7 @@ def validate_task(row, task_path=None):
     sim_hook = next((item for item in collectors if item['service'] == 'sim'), None)
     if services != expected_services or (mode != 'privileged' and ('-USR1' not in sim_hook['command'] or 'collection.ready' not in sim_hook['command'])):
         raise ValueError(f'{task.name}: invalid collection order for {mode}')
-    if config['verifier']['environment_mode'] != 'separate' or config['verifier']['network_mode'] != 'no-network':
-        raise ValueError(f'{task.name}: verifier isolation is required')
+    validate_network(config, task.name)
     if (task / 'DIGEST').read_text().strip() != tc.digest(task):
         raise ValueError(f'{task.name}: stale task digest; normalize before running')
     return task, config, instance
