@@ -13,7 +13,7 @@ You control seat p1 in a Footsies duel on the native footsies-gym C backend. Thi
 - **Multi-game exam.** This exam runs five consecutive duels (one 4000-step game each) against the same frozen strong opponent; at least four wins are required. The observation shows the current phase number, finished-game results and the wins required. When one duel finishes, the next one starts in the same episode; `done` becomes true only after the last duel.
 
 ## Scoring
-You earn **100 points** if you win at least four of the five duels (each game ends with seat p1 reward higher than seat p2 before its 4000-step budget). A loss, a draw or a step-budget timeout in a counted game earns **0 points**.
+Finish all five duels. A duel counts as a win when it ends natively within 4000 steps and p1 has a higher cumulative reward than p2. A draw, loss or timeout contributes no win. You earn **100 points** for at least four wins and **0 points** otherwise.
 
 ## Client (`/app/game_client.py`)
 ```python
