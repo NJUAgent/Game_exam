@@ -1,0 +1,60 @@
+schema_version = "game-suite/2.1"
+version = "6.0.0"
+tier = "evaluation"
+name = "games-screeps-exam-v6.0.0"
+files_images = ["connection-files", "game-files", "live-replay-files", "screeps-files", "viewer-files"]
+
+[[tasks]]
+name = "screeps-expand-i01-standard"
+benchmark = "screeps"
+family = "expand"
+
+[[tasks]]
+name = "screeps-expand-i02-standard"
+benchmark = "screeps"
+family = "expand"
+
+[[tasks]]
+name = "screeps-expand-i03-standard"
+benchmark = "screeps"
+family = "expand"
+
+[[tasks]]
+name = "screeps-coordinate-i01-standard"
+benchmark = "screeps"
+family = "coordinate"
+
+[[tasks]]
+name = "screeps-coordinate-i02-standard"
+benchmark = "screeps"
+family = "coordinate"
+
+[[tasks]]
+name = "screeps-coordinate-i03-standard"
+benchmark = "screeps"
+family = "coordinate"
+
+[[tasks]]
+name = "screeps-allocate-i01-standard"
+benchmark = "screeps"
+family = "allocate"
+
+[[tasks]]
+name = "screeps-allocate-i02-standard"
+benchmark = "screeps"
+family = "allocate"
+
+[[tasks]]
+name = "screeps-allocate-i03-standard"
+benchmark = "screeps"
+family = "allocate"
+
+[[tasks]]
+name = "screeps-allocate-i04-standard"
+benchmark = "screeps"
+family = "allocate"
+
+[[tasks]]
+name = "screeps-allocate-i05-standard"
+benchmark = "screeps"
+family = "allocate"

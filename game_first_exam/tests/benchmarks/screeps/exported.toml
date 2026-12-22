@@ -1,0 +1,57 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "screeps-expand-i01-standard"
+source_task = "S2-1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "screeps-expand-i02-standard"
+source_task = "S2-3"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "screeps-expand-i03-standard"
+source_task = "E4"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "screeps-coordinate-i01-standard"
+source_task = "S3-1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "screeps-coordinate-i02-standard"
+source_task = "S3-2"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "screeps-coordinate-i03-standard"
+source_task = "C4"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "screeps-allocate-i01-standard"
+source_task = "A4"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "screeps-allocate-i02-standard"
+source_task = "B4"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "screeps-allocate-i03-standard"
+source_task = "D4-1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "screeps-allocate-i04-standard"
+source_task = "D4-2"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "screeps-allocate-i05-standard"
+source_task = "D4-3"
+protocol = "game-standard/2.2"

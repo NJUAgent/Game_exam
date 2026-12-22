@@ -1,0 +1,31 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "screeps",
+  "family": "expand",
+  "env_id": "S2-3",
+  "seed": 0,
+  "max_steps": 300,
+  "initial_state_sha256": "2bcdc6257fba7f4a94f9e480163eb02e5ff680a484770906c06d99e08ade9645",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "native-orders-v2",
+  "metric_spec": {
+    "primary": "objective_fraction",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "all_objectives_completed"
+  },
+  "source_commit": "703645f408dbe770cbe8cb640c5ed8995f5e1c44",
+  "bot_sha256": "474db8c77a00c2cb0dc4a0c712ade81fa6a45c3d1679780f384a2a855ae6849f",
+  "engine_versions": {
+    "screeps": "4.3.0",
+    "screeps-engine": "4.3.0",
+    "screeps-server-mockup": "1.5.1"
+  }
+}
