@@ -9,18 +9,18 @@ METRICS = {'success', 'completion_score', 'native_steps', 'native_max_steps', 'n
            'action_dim', 'robot_com_x', 'robot_com_y', 'max_com_x', 'max_com_y',
            'min_com_y', 'target_x', 'target_height', 'min_height', 'hold_steps',
            'package_x', 'package_y', 'hold_streak', 'best_hold_streak', 'descended',
-           'native_done', 'native_terminated', 'native_truncated'}
+           'native_done', 'native_terminated', 'native_truncated', 'support_window', 'crossing'}
 PROFILES = {'state-json-v1'}
 REDUCERS = {('family_macro', '1.0.0')}
 TASKS = {
     'walker-easy': ('Walker-v0', 500, 'body2x3', 0.40, None, None, None),
     'catcher-medium': ('Catcher-v0', 400, 'body6x16', None, None, 0.5, 50),
-    'platformjumper-hard': ('PlatformJumper-v0', 1000, 'body2x3', 0.60, None, None, None),
-    'climber-expert': ('Climber-v2', 1000, 'body2x3', None, 0.225, None, None),
+    'platformjumper-hard': ('PlatformJumper-v0', 1000, 'jumper3x3', 2.35, None, 0.8, 20),
+    'climber-expert': ('Climber-v2', 1000, 'climber5x5', None, 1.3, 0.95, 30),
 }
 ENGINE_VERSIONS = {'gymnasium': '1.4.0', 'numpy': '1.26.4', 'evogym': '2.0.0', 'Pillow': '11.1.0'}
 ENGINE_COMMIT = 'f63c649c688adda1accad5f86731aad96606388a'
-BODY_DIMS = {'body2x3': 3, 'body6x16': 16}
+BODY_DIMS = {'body2x3': 3, 'body6x16': 16, 'jumper3x3': 7, 'climber5x5': 25}
 
 
 def validate(value):

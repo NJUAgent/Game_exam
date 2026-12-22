@@ -15,11 +15,11 @@
   "max_steps": null,
   "native_max_steps": 1000,
   "native_env_id": "PlatformJumper-v0",
-  "body_profile": "body2x3",
-  "target_x": 0.6,
+  "body_profile": "jumper3x3",
+  "target_x": 2.35,
   "target_height": null,
-  "min_height": null,
-  "hold_steps": null,
+  "min_height": 0.8,
+  "hold_steps": 20,
   "engine_versions": {
     "gymnasium": "1.4.0",
     "numpy": "1.26.4",
@@ -27,7 +27,7 @@
     "Pillow": "11.1.0"
   },
   "engine_commit": "f63c649c688adda1accad5f86731aad96606388a",
-  "initial_state_sha256": "da416aac5688f03edb90009091b42a956df84d4880942637f66f031070b7af7d",
+  "initial_state_sha256": "ae113af90d163afdee4d1f945fb8a712993fe65e2d2fa61c21541429726d6299",
   "observation_profile": "state-json-v1",
   "metric_spec": {
     "primary": "completion_score",

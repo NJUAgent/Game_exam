@@ -6,6 +6,7 @@ exposes the native numeric observation vector plus task progress, and accepts a
 text vector of actuator targets in [0.6, 1.6].  Success is checked by the
 adapter/verifier from recorded task events, not from a native success flag.
 """
+from collections import deque
 import importlib.metadata
 import math
 import os
@@ -25,6 +26,8 @@ TASKS = {
     'climber-expert': 'Climber-v2',
 }
 BODIES = {
+    'jumper3x3': np.array([[3, 3, 3], [4, 0, 4], [4, 0, 4]], dtype=int),
+    'climber5x5': np.array([[3] * 5, [4] * 5, [4] * 5, [4] * 5, [3] * 5], dtype=int),
     'body2x3': np.array([[3, 4, 3], [1, 1, 1]], dtype=int),
     'body6x16': np.array([[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
                           [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
@@ -89,6 +92,8 @@ class Adapter:
         self.hold_streak = 0
         self.descended = False
         self.package_y = None if self.package_com is None else float(self.package_com[1])
+        self.crossing = None
+        self.support_window = deque(maxlen=self.hold_steps)
         self.success_flag = False
         self.ended = False
         self.native_done = False
@@ -142,10 +147,17 @@ class Adapter:
             data.update({'package_com': None if self.package_com is None else [float(x) for x in self.package_com],
                          'hold_streak': self.hold_streak, 'best_hold_streak': self.best_hold_streak,
                          'min_height': self.min_height, 'hold_steps': self.hold_steps})
-        elif self.mode == 'walker' or self.mode == 'platform':
+        elif self.mode == 'walker':
             data['target_x'] = self.target_x
-        elif self.mode == 'climber':
-            data['target_height'] = self.target_height
+        elif self.mode in ('platform', 'climber'):
+            left, right, bottom = self._bounds()
+            data.update(robot_left=left, robot_right=right, robot_bottom=bottom,
+                        hold_steps=self.hold_steps, hold_streak=self.hold_streak,
+                        min_height=self.min_height)
+            if self.mode == 'platform':
+                data.update(target_x=self.target_x, gap_cleared=self.crossing is not None)
+            else:
+                data['target_height'] = self.target_height
         return data
 
     def _parse(self, action):
@@ -163,13 +175,35 @@ class Adapter:
                 raise ValueError('EvoGym actuator values must be finite and within [0.6, 1.6]')
         return np.asarray(values, dtype=float)
 
+    def _bounds(self):
+        x, y = self._u.object_pos_at_time(self._u.get_time(), 'robot')
+        return float(x.min()), float(x.max()), float(y.min())
+
+    def _update_support(self, x, y):
+        left, right, bottom = self._bounds()
+        self.support_window.append([x, y, left, right, bottom])
+        if self.mode == 'platform':
+            # The gap spans x = 2.0 to 2.1 m. The landing surface is at y = 0.8 m.
+            if self.crossing is None and 2.0 <= x <= 2.1 and bottom > 0.81:
+                self.crossing = [self.steps, x, bottom]
+            supported = (self.crossing is not None and x >= self.target_x
+                         and left >= 2.1 and right <= 3.1
+                         and abs(bottom - self.min_height) <= 0.01)
+        else:
+            supported = (y >= self.target_height and bottom >= self.min_height
+                         and left <= 0.105 and right >= 0.595)
+        self.hold_streak = self.hold_streak + 1 if supported else 0
+        self.best_hold_streak = max(self.best_hold_streak, self.hold_streak)
+
     def _update_progress(self):
         self.robot_com = self._com('robot')
         x, y = float(self.robot_com[0]), float(self.robot_com[1])
         self.max_com_x = max(self.max_com_x, x)
         self.max_com_y = max(self.max_com_y, y)
         self.min_com_y = min(self.min_com_y, y)
-        if self.mode == 'catcher':
+        if self.mode in ('platform', 'climber'):
+            self._update_support(x, y)
+        elif self.mode == 'catcher':
             self.package_com = self._com('package')
             self.package_y = float(self.package_com[1])
             if self.package_y < 1.5:
@@ -186,9 +220,9 @@ class Adapter:
         if self.mode == 'catcher':
             return self.best_hold_streak >= int(self.hold_steps)
         if self.mode == 'platform':
-            return self.max_com_x >= float(self.target_x) and self.min_com_y >= 0.4
+            return self.hold_streak >= self.hold_steps and self.min_com_y >= 0.4
         if self.mode == 'climber':
-            return self.max_com_y >= float(self.target_height)
+            return self.hold_streak >= self.hold_steps
         return False
 
     def step(self, action):
@@ -243,7 +277,12 @@ class Adapter:
 
     def metrics(self):
         success = int(self.success())
-        return {'success': success, 'completion_score': 100 * success,
+        evidence = {}
+        if self.mode in ('platform', 'climber'):
+            evidence['support_window'] = list(self.support_window)
+            if self.mode == 'platform':
+                evidence['crossing'] = self.crossing
+        return {**evidence, 'success': success, 'completion_score': 100 * success,
                 'native_steps': self.steps, 'native_max_steps': self.max_steps,
                 'native_return': self.total_reward, 'action_dim': self.action_dim,
                 'robot_com_x': float(self.robot_com[0]), 'robot_com_y': float(self.robot_com[1]),

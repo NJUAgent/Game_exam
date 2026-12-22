@@ -20,7 +20,7 @@ family = "walker-easy"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "none"
-oracle_evidence = "No solution file shipped (oracle = none). The four EvoGym exams were run in a local Linux container against evogym==2.0.0 with frozen reference controllers reaching each objective at steps 307/163/649/916; initial hashes and validators are recorded in the benchmark README."
+oracle_evidence = "Local EvoGym 2.0.0 calibration passed Walker, Catcher, PlatformJumper and Climber at steps 307, 165, 719 and 143 respectively. No solution file is shipped."
 instance_seed = 0
 expert_time_estimate_hours = 0.5
 

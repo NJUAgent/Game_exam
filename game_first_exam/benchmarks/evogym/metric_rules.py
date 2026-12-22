@@ -1,4 +1,52 @@
 """Check Evolution Gym completion scores and extra task validators."""
+import math
+
+
+def _number(value):
+    return type(value) in (float, int) and math.isfinite(value)
+
+
+def _held_objective(m, platform):
+    """Recount consecutive qualifying frames from the sealed tail of the episode."""
+    steps, required = m['native_steps'], m['hold_steps']
+    window = m.get('support_window')
+    if not isinstance(window, list) or len(window) != min(steps, required):
+        raise ValueError('missing EvoGym support samples')
+    crossing = m.get('crossing')
+    if crossing is not None:
+        if not platform or not isinstance(crossing, list) or len(crossing) != 3:
+            raise ValueError('unexpected gap crossing')
+        step, x, bottom = crossing
+        if (type(step) is not int or not 1 <= step <= steps
+                or not _number(x) or not 2.0 <= x <= 2.1 or x > m['max_com_x']
+                or not _number(bottom) or not 0.81 < bottom <= m['max_com_y']):
+            raise ValueError('invalid gap crossing')
+
+    streak = 0
+    for t, sample in enumerate(window, steps - len(window) + 1):
+        if not isinstance(sample, list) or len(sample) != 5 or not all(map(_number, sample)):
+            raise ValueError('invalid EvoGym support sample')
+        x, y, left, right, bottom = sample
+        if not (left <= x <= right and bottom <= y and x <= m['max_com_x']
+                and m['min_com_y'] <= y <= m['max_com_y']):
+            raise ValueError('inconsistent EvoGym bounds')
+        if platform:
+            if crossing and t == crossing[0] and [x, bottom] != crossing[1:]:
+                raise ValueError('inconsistent gap crossing')
+            held = (crossing is not None and crossing[0] < t and x >= m['target_x']
+                    and left >= 2.1 and right <= 3.1 and abs(bottom - m['min_height']) <= 0.01)
+        else:
+            held = (y >= m['target_height'] and bottom >= m['min_height']
+                    and left <= 0.105 and right >= 0.595)
+        streak = streak + 1 if held else 0
+    if window and window[-1][:2] != [m['robot_com_x'], m['robot_com_y']]:
+        raise ValueError('support samples disagree with final position')
+    if (m['hold_streak'] != streak or not streak <= m['best_hold_streak'] <= min(steps, required)
+            or (m['best_hold_streak'] == required and streak != required)):
+        raise ValueError('inconsistent EvoGym hold duration')
+    return streak == required
+
+
 def validate_metrics(final, instance):
     metrics = final['metrics']
     success = metrics.get('success')
@@ -17,14 +65,14 @@ def validate_metrics(final, instance):
         raise ValueError('EvoGym action count outside the budget')
     if type(metrics.get('native_return')) not in (int, float) or metrics['native_return'] != final['return']:
         raise ValueError('inconsistent native return')
-    expected_dim = {'body2x3': 3, 'body6x16': 16}[instance['body_profile']]
+    expected_dim = {'body2x3': 3, 'body6x16': 16, 'jumper3x3': 7, 'climber5x5': 25}[instance['body_profile']]
     if metrics.get('action_dim') != expected_dim:
         raise ValueError('inconsistent EvoGym action dimension')
     for name in ('native_done', 'native_terminated', 'native_truncated', 'descended'):
         if type(metrics.get(name)) is not bool:
             raise ValueError('invalid EvoGym flag: ' + name)
     for name in ('robot_com_x', 'robot_com_y', 'max_com_x', 'max_com_y', 'min_com_y'):
-        if type(metrics.get(name)) not in (int, float):
+        if not _number(metrics.get(name)):
             raise ValueError('invalid EvoGym metric: ' + name)
     for name in ('target_x', 'target_height', 'min_height'):
         if metrics.get(name) != instance[name]:
@@ -49,13 +97,11 @@ def validate_metrics(final, instance):
                        and metrics['descended']
                        and metrics['best_hold_streak'] >= instance['hold_steps']
                        and metrics['package_y'] is not None)
-    elif family == 'platformjumper-hard':
-        expected = int(not metrics['native_terminated']
-                       and metrics['max_com_x'] >= instance['target_x']
-                       and metrics['min_com_y'] >= 0.4)
-    elif family == 'climber-expert':
-        expected = int(not metrics['native_terminated']
-                       and metrics['max_com_y'] >= instance['target_height'])
+    elif family in ('platformjumper-hard', 'climber-expert'):
+        platform = family == 'platformjumper-hard'
+        held = _held_objective(metrics, platform)
+        expected = int(held and not metrics['native_terminated']
+                       and (not platform or metrics['min_com_y'] >= 0.4))
     else:
         raise ValueError('unsupported EvoGym family')
     if success == 1:

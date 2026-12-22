@@ -1,47 +1,45 @@
 # Evolution Gym · EvoGym-ClimberExpert
 
-You control a soft robot in the native Evolution Gym simulator. The native Climber-v2 simulation uses the frozen 2x3 robot body (3 actuators); the native simulator returns numeric observations and has no built-in success flag.
+**Task.** Climb the pipe and stay above the target while bracing against both walls for 30 consecutive steps.
 
-**Task.** Control the fixed EvoGym Climber-v2 robot so its centre-of-mass height reaches the frozen target_height threshold (0.225 m) within the 1000-step budget without an unstable simulation.
+Your robot starts at COM (0.35, 0.35). All positions are in metres. The top and bottom rows each have five horizontal actuators. Each of the three middle rows has five vertical actuators.
 
 ## Rules
-- **Drive the robot with a program.** Use the Python client to read the numeric observation vector and progress fields, then submit actuator targets. Your program may run many steps in one execution.
-- **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
-- **One action = one native simulation step.** Each accepted action advances EvoGym one step. The budget is 1000 steps (one episode, 600 s wall clock).
-- **Action format.** Submit a string of exactly 3 space-separated floats, each finite and in [0.6, 1.6] (the native EvoGym actuator range). For example `"1.0 0.8 1.2"` for a 3-actuator body. Wrong count/range raises `ValueError` without stepping.
-- Reach the frozen COM y height threshold `>= 0.225 m` (calibrated from the frozen reference controller climb, 80% of its climb above the initial COM). The simulator has no native success flag for this task; the adapter's height-progress validator decides success.
-- The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
-- **Nothing is put into your context automatically.** Observations come back as a Python dictionary with the native numeric vector and task-progress fields; what you print, inspect and store is your code's decision.
+- Write your controller in `/app/output/gen.py`. Use the Python client to read observations and submit actions. Your program chooses what to print.
+- You have one episode, 1000 native steps and 600 seconds. There is no reset or undo.
+- Each accepted action advances one native step. Stop when `done` is true. Success, native termination or exhaustion of the budget ends the episode.
 
 ## Scoring
-You earn **100 points** if the robot maximum centre-of-mass y reaches the frozen target_height threshold (0.225 m, calibrated from the frozen reference controller climb) before the budget/native failure. Any other outcome, including a native failure/truncation or an illegal action, earns **0 points**.
+Earn **100 points** by meeting the following requirements without a native failure. Otherwise you earn **0 points**. A missed hold step resets the streak.
+
+For 30 consecutive steps, meet all three conditions.
+- Raise your centre of mass (COM) to y ≥ 1.30.
+- Keep your lowest vertex at y ≥ 0.95.
+- Reach both pipe walls at x = 0.10 and 0.60. The leftmost vertex must be at x ≤ 0.105 and the rightmost at x ≥ 0.595.
 
 ## Client (`/app/game_client.py`)
 ```python
 from game_client import GameClient
 
 game = GameClient()
-spec = game.spec()                            # interface settings
-print(spec["action_schema"])                  # action format: 3 space-separated actuator targets in [0.6, 1.6]
-print(spec["reset_budget"])                   # 0: no resets
-
-obs = game.observe()                          # current snapshot without spending a step
-print(obs["step"], obs["done"])
+spec = game.spec()
+print(spec["action_schema"], spec["reset_budget"])
+obs = game.observe()  # Read without advancing physics.
 if not obs["done"]:
-    data = obs["observation"]                 # native vector + progress fields
-    print(data["action_dim"], len(data["observation"]))
-    print(data["robot_com"], data["max_com_x"], data["max_com_y"])
-    # For the Catcher exam also inspect data["package_com"], data["hold_streak"].
-    # obs = game.step("1.0 0.8 1.2", expected_step=obs["step"])
+    data = obs["observation"]
+    print(data["robot_com"], data["robot_bottom"], data["hold_streak"])
+    action = " ".join(["1.0"] * data["action_dim"])  # One neutral action.
+    obs = game.step(action, expected_step=obs["step"])
+    print(obs["step"], obs["done"], obs["observation"]["steps_left"])
 ```
 
 ### Observations
-`observation` holds `observation` (the native EvoGym numeric observation vector as a list of floats), `action_dim`, `steps_left`, `time`, `robot_com` ([x, y]), `max_com_x`, `max_com_y`. Catcher additionally exposes `package_com` ([x, y]), `hold_streak`, `best_hold_streak`, `min_height`, `hold_steps`; Walker/PlatformJumper expose `target_x`; Climber exposes `target_height`. The native observation vector is the only raw simulator state; no hidden seed/body JSON is exposed.
+The snapshot includes `step`, `done`, `time_left_s`, `steps_remaining` (None because there is no extra service cap) and `observation`. Inside `observation` you receive the 82-number native vector `observation`, `action_dim`, `steps_left`, `time`, `robot_com` ([x, y]), `max_com_x` and `max_com_y`. The vertex extremes are `robot_left`, `robot_right` and `robot_bottom`. Compare `hold_streak` with `hold_steps`. `target_height` is the COM threshold and `min_height` is the minimum height of the lowest vertex.
 
 ### Actions and feedback
-Each `step()` applies one native EvoGym step and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted actions; the native episode limit is 1000 steps. `done` becomes true when the objective succeeds, the native simulator fails/truncates, or the budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
+Send exactly 25 finite decimal values in [0.6, 1.6] in native actuator order, separated by single spaces, at most 512 characters total. `step()` returns an updated snapshot. The native reward tracks vertical displacement plus 0.2 times horizontal displacement with native failure penalties. Only the objective above determines the grade.
 
-An unknown action format, wrong actuator count, out-of-range value or stale step raises `ValueError` without executing anything; call `observe()` before choosing your next move if a response was lost. A single `observe()` costs nothing; every accepted action advances the simulator.
+Invalid actions or stale step numbers raise `ValueError` without advancing the simulation. If a response is lost, call `observe()` to check the current step before acting again.
 
 ## External material
 You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
