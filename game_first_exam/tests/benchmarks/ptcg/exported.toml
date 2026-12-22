@@ -1,0 +1,42 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "ptcg-vs-first-i01-standard"
+source_task = "ptcg-vs-first-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ptcg-vs-greedy-i01-standard"
+source_task = "ptcg-vs-greedy-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ptcg-vs-llm-expel-i01-standard"
+source_task = "ptcg-vs-llm-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ptcg-vs-llm-i01-standard"
+source_task = "ptcg-vs-llm-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ptcg-vs-llm-react-i01-standard"
+source_task = "ptcg-vs-llm-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ptcg-vs-llm-reasoning-i01-standard"
+source_task = "ptcg-vs-llm-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ptcg-vs-llm-reflexion-i01-standard"
+source_task = "ptcg-vs-llm-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "ptcg-vs-random-i01-standard"
+source_task = "ptcg-vs-random-v1"
+protocol = "game-standard/2.2"

@@ -1,0 +1,31 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "ptcg",
+  "env_id": "ptcg-vs-llm-v1",
+  "family": "vs-llm",
+  "seed": 9,
+  "max_steps": 1000,
+  "opponent_policy": "llm",
+  "engine_commit": "92c3cc4fe85a26f102d7bb6b3e8be7678512d2e5",
+  "engine_versions": {
+    "ptcg-engine": "0.1.0"
+  },
+  "initial_state_sha256": "40166ddea53a5988babd8a44d8baafb09a4b98d89e940d402061c04e91ff9a20",
+  "observation_profile": "native-observation-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_victory"
+  },
+  "llm_harness": "expel",
+  "llm_warmup_games": 5
+}
