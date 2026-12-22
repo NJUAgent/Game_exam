@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "0.1.1"
+tier = "smoke"
+name = "games-ygoenv-native-smoke-v0.1.1"
+files_images = ["connection-files", "game-files", "ygoenv-files"]
+
+[[tasks]]
+name = "ygoenv-blue-eyes-i01-standard"
+benchmark = "ygoenv"
+family = "blue-eyes"
+
+[[tasks]]
+name = "ygoenv-mirror-match-i02-standard"
+benchmark = "ygoenv"
+family = "mirror-match"
+
+[[tasks]]
+name = "ygoenv-rl-best-of-5-i03-standard"
+benchmark = "ygoenv"
+family = "rl-best-of-5"
+
+[[tasks]]
+name = "ygoenv-rl-three-decks-i04-standard"
+benchmark = "ygoenv"
+family = "rl-three-decks"

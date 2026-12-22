@@ -29,6 +29,6 @@ Caps per container (PROTOCOL §6).
 | Container | CPUs | Memory | Processes | GPU memory | Disk |
 |---|---|---|---|---|---|
 | `main` (the agent's) | 1 | 1 GiB | 256 | no GPU | 2 GiB |
-| verifier (as `main`) | 1 | 1 GiB | no cap | no GPU | 2 GiB |
+| verifier | 1 | 1 GiB | no cap | no GPU | 2 GiB |
 
 - GPU: not needed.
