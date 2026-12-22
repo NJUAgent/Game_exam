@@ -1,0 +1,11 @@
+{
+ "files": {
+  "SOURCE.json": "66dd65c3be6fbce17946db8497ef8ec51fcb8e30797d009d0e4a876ff957463f",
+  "adapter.py": "1675b11139f60ff6f0d3ed12894443ab1474d56ae9d21ea2b83ca70f4eeadac0",
+  "instance_schema.py": "e7382bfe25f59965641185ab011fac34009bb6640695204b3fc4163340603c4e",
+  "metric_rules.py": "d3f5df193cbeddbc4f704aa63295689b0c63161be735f12335c7527df29d3318",
+  "requirements.txt": "9ce46dfbc688e4edbdb962ea7ec146c927eeede0dfbb601f6ef623f9d3e3b461"
+ },
+ "image": "ghcr.io/mll-lab-nu/efe:pyleste-files-0.1.0@sha256:53aa9353a71600cfebba60652c4b37c2cd07bc22dfc6916b2a35e2874fee06c9",
+ "source": "game_first_exam/benchmarks/pyleste"
+}

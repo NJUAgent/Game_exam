@@ -1,0 +1,6 @@
+{
+  "upstream": "https://github.com/CelesteClassic/Pyleste",
+  "commit": "db213e980908fb69c9ba7ddd3d4f215a450bc50f",
+  "license": "none declared (upstream repository ships no LICENSE file)",
+  "notes": "Pyleste (Python PICO-8 Celeste Classic emulator) is fetched at the pinned commit inside the sim image; it is not redistributed in this repository. The adapter only uses the unmodified PICO8/Celeste modules and CelesteUtils room/load helpers. The audit-video sprite sheet is fetched from the public Celeste Classic cart (https://www.lexaloffle.com/bbs/cposts/1/15133.p8.png, sha256 b8c78f53bc18cd9c8830c794093a3b724d6208de9eae290f0b84403225740188) at sim image build time; not redistributed."
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "pyleste",
+  "env_id": "Pyleste-Custom-Tower",
+  "family": "custom-tower",
+  "seed": 2,
+  "max_steps": null,
+  "native_max_steps": 900,
+  "level_id": 0,
+  "custom_map": "................\n..........wwww..\n................\n......wwww......\n................\n..........wwww..\n................\n......wwww......\n................\n..........wwww..\n................\n......wwww......\n................\n..wwww..........\n.p..............\nwwwwwwwwwwwwwwww",
+  "engine_versions": {
+    "pillow": "10.4.0"
+  },
+  "engine_commit": "db213e980908fb69c9ba7ddd3d4f215a450bc50f",
+  "initial_state_sha256": "8474d120bdc892381083831d7c96f4791f9f8bd36554006e21d77d97ed0f3449",
+  "observation_profile": "map-state-v1",
+  "metric_spec": {
+    "primary": "completion_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "exam_objective_met"
+  }
+}

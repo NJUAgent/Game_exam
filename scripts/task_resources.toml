@@ -21,3 +21,11 @@ match = "^minihack-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
 measured = "Initial CPU-only integration caps; measure during validation"
+
+# Pyleste is a pure-Python PICO-8 emulator; the sim stays small and CPU-only.
+
+[[cap]]
+match = "^pyleste-.*-standard$"
+main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
+sim = { cpus = 1, memory_gb = 1, pids = 128 }
+measured = "Initial CPU-only integration caps; pure-Python emulator shares the sim"

@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "0.1.0"
+tier = "smoke"
+name = "games-pyleste-native-smoke-v0.1.0"
+files_images = ["connection-files", "game-files", "pyleste-files"]
+
+[[tasks]]
+name = "pyleste-room-100m-i01-standard"
+benchmark = "pyleste"
+family = "room-100m"
+
+[[tasks]]
+name = "pyleste-room-2100m-i01-standard"
+benchmark = "pyleste"
+family = "room-2100m"
+
+[[tasks]]
+name = "pyleste-custom-tower-i01-standard"
+benchmark = "pyleste"
+family = "custom-tower"
+
+[[tasks]]
+name = "pyleste-custom-spire-i01-standard"
+benchmark = "pyleste"
+family = "custom-spire"
