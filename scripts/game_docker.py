@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import yaml
+
 from harbor.environments.docker import COMPOSE_NO_NETWORK_PATH, EGRESS_CONTROL_SIDECAR_CONTEXT_PATH
 from harbor.environments.docker.docker import DockerEnvironment
 from harbor.models.task.config import NetworkMode
@@ -54,13 +56,24 @@ class GameDockerEnvironment(DockerEnvironment):
     def __init__(self, *args, environment_dir, network_policy=None, phase_network_policies=(), **kwargs):
         self._offline = environment_dir.name == "tests"
         policies = (network_policy, *phase_network_policies)
+        compose = environment_dir / "docker-compose.yaml"
+        if kwargs.get("extra_docker_compose"):
+            raise ValueError("game network isolation forbids extra Compose overrides")
         if self._offline:
             if any(p is None or p.network_mode != NetworkMode.NO_NETWORK for p in policies):
                 raise ValueError("game verifier must be offline at startup and during grading")
-            if (environment_dir / "docker-compose.yaml").exists() or kwargs.get("extra_docker_compose"):
+            if compose.exists():
                 raise ValueError("game verifier must be a single offline service")
         elif any(p is None or p.network_mode != NetworkMode.ALLOWLIST for p in policies):
             raise ValueError("game agent and setup require an allowlist")
+        elif compose.exists():
+            # Harbor skips services with explicit networking when adding its proxy.
+            services = yaml.safe_load(compose.read_text(encoding="utf-8"))["services"]
+            for name, service in services.items():
+                if name == "rcb_monitor" and service.get("network_mode") == "none":
+                    continue
+                if name not in {"main", "sim"} or "networks" in service or "network_mode" in service:
+                    raise ValueError(f"unexpected game network override for {name}")
         super().__init__(*args, environment_dir=environment_dir, network_policy=network_policy,
                          phase_network_policies=phase_network_policies, **kwargs)
 
