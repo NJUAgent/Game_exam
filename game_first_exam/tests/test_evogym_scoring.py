@@ -1,0 +1,113 @@
+"""Check EvoGym event detection and independent grading at the objective boundaries."""
+from collections import deque
+import json
+from pathlib import Path
+import sys
+import unittest
+
+GAME = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(GAME / 'runtime'))
+sys.path.insert(0, str(GAME))
+from benchmarks.evogym.adapter import Adapter
+from benchmarks.evogym.instance_schema import validate
+from benchmarks.evogym.metric_rules import validate_metrics
+
+
+class EvoGymScoring(unittest.TestCase):
+    def start(self, mode):
+        name = 'platformjumper' if mode == 'platform' else 'climber'
+        path = next((GAME / 'tasks/evogym').glob(f'evogym-{name}-*/tests/instance.json'))
+        self.instance = i = json.loads(path.read_text())
+        validate(i)
+        # Feed synthetic vertex extrema through the same progress and metrics code as a native step.
+        self.robot = a = Adapter.__new__(Adapter)
+        a.mode = mode
+        a.max_steps = i['native_max_steps']
+        a.action_dim = 7 if mode == 'platform' else 25
+        a.target_x, a.target_height = i['target_x'], i['target_height']
+        a.min_height, a.hold_steps = i['min_height'], i['hold_steps']
+        a.support_window = deque(maxlen=a.hold_steps)
+        a.steps = a.hold_streak = a.best_hold_streak = 0
+        a.total_reward = 0.0
+        a.max_com_x, a.max_com_y = (0.25, 0.75) if mode == 'platform' else (0.35, 0.35)
+        a.min_com_y = a.max_com_y
+        a.package_com = a.package_y = a.crossing = None
+        a.native_done = a.native_terminated = a.native_truncated = a.descended = False
+
+    def sample(self, x, y, left, right, bottom, count=1):
+        a = self.robot
+        a._com = lambda name: (x, y)
+        a._bounds = lambda: (left, right, bottom)
+        for _ in range(count):
+            a.steps += 1
+            a._update_progress()
+            a.success_flag = a._success_condition() and not a.native_terminated
+
+    def check(self, expected):
+        a = self.robot
+        m = a.metrics()
+        self.assertEqual(m['completion_score'], expected)
+        final = dict(metrics=m, steps=a.steps, success=a.success(), truncated=False,
+                     terminated=a.success() or a.native_terminated)
+        final['return'] = a.total_reward
+        validate_metrics(final, self.instance)
+        return final
+
+    def test_walking_or_skipping_the_gap_is_insufficient(self):
+        self.start('platform')
+        self.sample(0.61, 0.75, 0.46, 0.76, 0.60)
+        self.check(0)
+        self.sample(2.05, 0.95, 1.9, 2.2, 0.81)
+        self.sample(2.4, 0.95, 2.25, 2.55, 0.80, 20)
+        self.check(0)
+
+    def test_crossing_requires_full_landing_and_evidence(self):
+        self.start('platform')
+        self.sample(2.05, 1.1, 1.9, 2.2, 0.95)
+        self.sample(2.4, 0.95, 2.25, 2.55, 0.80, 19)
+        self.check(0)
+        self.sample(2.4, 0.99, 2.25, 2.55, 0.84)
+        self.assertEqual(self.robot.hold_streak, 0)
+        self.sample(2.35, 0.95, 2.20, 2.50, 0.80, 20)
+        final = self.check(100)
+        final['metrics'].pop('crossing')
+        with self.assertRaises(ValueError):
+            validate_metrics(final, self.instance)
+
+    def test_native_failure_or_fall_overrides_landing(self):
+        for failed in (True, False):
+            self.start('platform')
+            if not failed:
+                self.sample(1.7, 0.39, 1.6, 1.8, 0.24)
+            self.sample(2.05, 1.1, 1.9, 2.2, 0.95)
+            self.robot.native_done = self.robot.native_terminated = failed
+            self.sample(2.4, 0.95, 2.25, 2.55, 0.80, 20)
+            self.check(0)
+
+    def test_climbing_requires_height_clearance_and_both_walls(self):
+        self.start('climber')
+        for sample in [(0.35, 0.38, 0.10, 0.60, 0.10), (0.35, 1.3, 0.10, 0.60, 0.94),
+                       (0.35, 1.3, 0.11, 0.60, 1.0), (0.35, 1.3, 0.10, 0.59, 1.0)]:
+            self.sample(0.35, 1.3, 0.105, 0.595, 0.95, 29)
+            self.check(0)
+            self.sample(*sample)
+            self.assertEqual(self.robot.hold_streak, 0)
+        self.sample(0.35, 1.3, 0.105, 0.595, 0.95, 30)
+        self.check(100)
+
+    def test_grader_rejects_changed_or_missing_support_samples(self):
+        self.start('climber')
+        self.sample(0.35, 1.3, 0.10, 0.60, 1.0, 30)
+        for value in (0.11, float('nan')):
+            final = self.check(100)
+            final['metrics']['support_window'][1] = [0.35, 1.3, value, 0.60, 1.0]
+            with self.assertRaises(ValueError):
+                validate_metrics(final, self.instance)
+        final = self.check(100)
+        final['metrics']['support_window'].pop()
+        with self.assertRaises(ValueError):
+            validate_metrics(final, self.instance)
+
+
+if __name__ == '__main__':
+    unittest.main()

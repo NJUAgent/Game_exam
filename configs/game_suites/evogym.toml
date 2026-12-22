@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "0.2.0"
+tier = "smoke"
+name = "games-evogym-native-smoke-v0.2.0"
+files_images = ["connection-files", "game-files", "evogym-files"]
+
+[[tasks]]
+name = "evogym-walker-easy-i01-standard"
+benchmark = "evogym"
+family = "walker-easy"
+
+[[tasks]]
+name = "evogym-catcher-medium-i02-standard"
+benchmark = "evogym"
+family = "catcher-medium"
+
+[[tasks]]
+name = "evogym-platformjumper-hard-i03-standard"
+benchmark = "evogym"
+family = "platformjumper-hard"
+
+[[tasks]]
+name = "evogym-climber-expert-i04-standard"
+benchmark = "evogym"
+family = "climber-expert"
