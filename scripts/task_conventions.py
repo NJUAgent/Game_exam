@@ -76,6 +76,7 @@ BENCHMARK_TABLE = [
     ("babaisai-", "Baba Is AI", "babaisai"),
     ("crafter-", "Crafter", "crafter"),
     ("textworld-", "TextWorld", "textworld"),
+    ("fm-bench-", "FM-Bench", "fm-bench"),
     ("minigrid-", "MiniGrid", "minigrid"),
 ]
 BENCHMARKS = [(p, label) for p, label, _ in BENCHMARK_TABLE]   # (directory prefix, label): the first matching prefix wins
