@@ -62,6 +62,17 @@ class NetworkTests(unittest.TestCase):
             with patch.dict(stage, network_mode="public"), self.assertRaises(ValueError):
                 validate_network(config, "example")
 
+    def test_compose_cannot_opt_out_of_filtering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            context = root / "environment"
+            context.mkdir()
+            for name in ("main", "sim", "rcb_monitor"):
+                for override in ("network_mode: host", "networks: [default]"):
+                    (context / "docker-compose.yaml").write_text(f"services:\n  {name}:\n    {override}\n")
+                    with self.assertRaisesRegex(ValueError, "network override"):
+                        environment(root, "environment", policy(SETUP_HOSTS), policy(HOSTS))
+
     def test_unsupported_filter_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(
             game_docker.DockerEnvironment, "_egress_control_kernel_support", return_value=False,
