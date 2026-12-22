@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/reddheeraj/PokemonRL",
+  "commit": "7a6710d2cc1214e6cd606a9fc984ce789de32d2e",
+  "license": "MIT",
+  "paper": {
+    "title": "PokeRL: Reinforcement Learning for Pokemon Red",
+    "arxiv": "2604.10812"
+  },
+  "notes": "The adapter imports the pinned PokeRL environment only. The legal Pokemon Red ROM is not redistributed: build hosts place a legally obtained ROM at the task instance path. The generated PyBoy 2.6.1 save states are committed with each task; the adapter/validator files are pinned in the images/pokerl-files files-only image."
+}

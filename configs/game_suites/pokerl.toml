@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "0.2.1"
+tier = "smoke"
+name = "games-pokerl-native-smoke-v0.2.1"
+files_images = ["connection-files", "game-files", "pokerl-files"]
+
+[[tasks]]
+name = "pokerl-house-exit-i01-standard"
+benchmark = "pokerl"
+family = "house-exit"
+
+[[tasks]]
+name = "pokerl-rival-battle-i02-standard"
+benchmark = "pokerl"
+family = "rival-battle"
+
+[[tasks]]
+name = "pokerl-story-run-i03-standard"
+benchmark = "pokerl"
+family = "story-run"
+
+[[tasks]]
+name = "pokerl-starter-sweep-i04-standard"
+benchmark = "pokerl"
+family = "starter-sweep"
+
+[[tasks]]
+name = "pokerl-reach-viridian-i01-standard"
+benchmark = "pokerl"
+family = "reach-viridian"

@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "pokerl-house-exit-i01-standard"
+source_task = "PokeRL-HouseExit"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "pokerl-rival-battle-i02-standard"
+source_task = "PokeRL-RivalBattle"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "pokerl-story-run-i03-standard"
+source_task = "PokeRL-StoryRun"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "pokerl-starter-sweep-i04-standard"
+source_task = "PokeRL-StarterSweep"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "pokerl-reach-viridian-i01-standard"
+source_task = "PokeRL-ReachViridian"
+protocol = "game-standard/2.2"
