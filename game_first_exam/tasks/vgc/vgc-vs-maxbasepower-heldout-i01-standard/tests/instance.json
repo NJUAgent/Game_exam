@@ -13,7 +13,7 @@
   "family": "vs-maxbasepower-heldout",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "3052fc26731b7869ae0d70d789a87cc578cf296604305f0c6ea5132ebb6d3124",
+  "initial_state_sha256": "4be8e9f190691f0e87f154e61ed08712ca63f999277165c3311a5a8d8846d707",
   "observation_profile": "native-vector-v1",
   "metric_spec": {
     "primary": "win",

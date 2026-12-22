@@ -13,7 +13,7 @@
   "family": "vs-llm",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "576ad21fa149723893ed238d9bcbfb11e31243d6de3a703c39d42b416ae331d9",
+  "initial_state_sha256": "6a6735d557639cbda1beeb6d14b27067ec6f8b366f28dea5f1c4fb23f40306b7",
   "observation_profile": "native-vector-v1",
   "metric_spec": {
     "primary": "win",

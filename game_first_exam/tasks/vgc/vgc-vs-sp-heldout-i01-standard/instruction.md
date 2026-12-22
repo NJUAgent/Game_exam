@@ -1,8 +1,8 @@
 # VGC · gen9championsvgc2026regma
 
-You pilot one side of a frozen Pokémon VGC doubles battle (two active Pokémon per side). Your opponent is the native **behavior-cloning (BC)** player. Both teams are fixed and revealed (open team sheet). Win the battle.
+You control two active Pokémon at a time. Teams are drawn from the held-out pool.
 
-**Task.** Use the Python client below to read the battle state and submit one action per active Pokémon (two submissions per turn). Knock out all four of the opponent's brought Pokémon before yours are knocked out.
+**Task.** Win at least three of five VGC doubles battles against the self-play policy (`sp`). Use the Python client to choose a legal action for each active slot.
 
 ## Rules
 - **Drive the battle with a program.** Use the Python client to read observations and submit actions. Your program may run many turns in a loop.
@@ -12,7 +12,7 @@ You pilot one side of a frozen Pokémon VGC doubles battle (two active Pokémon 
 - **Nothing is put into your context automatically.** Observations come back as JSON in a Python dictionary. What you print, inspect and store is your code's decision.
 
 ## Scoring
-You earn **100 points** if your side wins the battle. Any episode that ends without winning earns **0 points**.
+Each win earns **20 points** out of 100. The primary score is wins divided by five. At least three wins count as success. Unfinished battles contribute zero wins. The next battle starts automatically under the same time limit. Keep playing until `done` is true.
 
 ## Client (`/app/game_client.py`)
 ```python
@@ -24,9 +24,9 @@ print(spec["action_schema"])               # the accepted action format for this
 print(spec["opponent"])                    # the fixed native opponent
 
 obs = game.observe()                       # current snapshot without spending a turn
-print(obs["step"], obs["done"])            # accepted turns so far and whether the episode ended
+print(obs["step"], obs["done"])            # accepted submissions so far and whether the episode ended
 if not obs["done"]:
-    data = obs["observation"]              # battle state serialized as JSON
+    data = obs["observation"]["observation"]              # battle state serialized as JSON
     print(data)                            # inspect the fields you need
 
 # Submit one action index per active slot. Read `data["slot"]` and
@@ -37,23 +37,23 @@ if not obs["done"]:
 ```
 
 ### Observations
-`observation` is the native battle state serialized as JSON with these fields:
+`obs["observation"]["observation"]` is the native battle state serialized as JSON with these fields:
 
 - `active` / `opponent_active`: the Pokémon currently on the field (species, HP fraction, status, ability, item, available moves).
-- `team` / `opponent_team`: the six brought Pokémon keyed by slot.
+- `team` / `opponent_team`: lists of Pokémon currently visible for each side.
 - `weather`: the current weather, if any.
 - `slot`: which active slot the next action is for (0 or 1).
 - `available_actions`: the legal actions for that slot, each `"<index>: <order>"` (moves, switches, terastallize).
 
-The team preview is handled for you automatically.
+Team preview is automatic. The inner step counter counts native turns. Use the outer `obs["step"]` for `expected_step`.
 
 Field names match the adapter's serialization (`game_first_exam/benchmarks/vgc/adapter.py`); the agent receives only these player-visible fields, never hidden engine state.
 
 ### Actions and feedback
 Submit a single action index (a number) chosen from `available_actions`. Submitting for slot 0
 returns an updated snapshot asking for slot 1 without advancing the game; submitting for slot 1
-applies both actions, advances one turn, and returns the reward. The action grammar is declared
-in `spec["action_schema"]["pattern"]`. `step` counts accepted turns. Pass the current `step` as
+applies both actions, advances one turn and returns the next snapshot. The action grammar is declared
+in `spec["action_schema"]["pattern"]`. The outer `step` counts accepted submissions. Pass the current `step` as
 `expected_step`; if the step number is stale or a response is lost, call `observe()` before
 choosing the next action.
 

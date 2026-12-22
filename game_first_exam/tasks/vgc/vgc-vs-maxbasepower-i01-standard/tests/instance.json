@@ -13,7 +13,7 @@
   "family": "vs-max-base-power",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "3f166f6e9d6af3185ad6306b5a19799b2b683f51e2d745c34331c0b0ba74b64a",
+  "initial_state_sha256": "4e9aafc185cdbc151fa2fdedd2f056560b2bc22c52439d746c1b24ed8bc57a0d",
   "observation_profile": "native-vector-v1",
   "metric_spec": {
     "primary": "win",

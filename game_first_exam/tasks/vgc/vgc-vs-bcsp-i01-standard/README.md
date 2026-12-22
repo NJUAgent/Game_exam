@@ -4,24 +4,24 @@
 |---|---|
 | Benchmark | VGC |
 | Mode | standard (`game-standard/2.2`) |
-| Twin | — (none: single frozen battle, no privileged replay twin yet) |
+| Twin | — (none: no privileged replay twin yet) |
 | Simulator / robot | `vgc` / `game-agent` |
 | Family / instance | `vs-bcsp` / seed 0 |
-| Oracle | `full` |
+| Oracle | `partial` — The heuristic in solution/solve.sh exercises legal slot submissions without guaranteeing a winning series. |
 | Agent time budget | 600 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Win a frozen VGC doubles battle (regulation MA, `gen9championsvgc2026regma`) against the native random opponent. Both teams are frozen in the instance; the opponent policy is `random`.
+Win at least three of five VGC doubles battles against the self-play initialized from behavior cloning policy (bcsp). Both teams are fixed. Each win earns **20 points** out of 100. The primary score is wins divided by five. At least three wins count as success. Unfinished battles contribute zero wins. The next battle starts automatically under the same time limit. Keep playing until `done` is true.
 
 ## Difficulty
 Piloting a doubles team under partial information and stochastic battle mechanics (damage rolls, speed ties), with the opponent policy fixed but its in-battle RNG unseeded.
 
 ## Reference solution
-See `solution/`.
+The heuristic in solution/solve.sh exercises legal slot submissions without guaranteeing a winning series.
 
 ## Verification
-The isolated verifier checks the trusted `final.json` (win/loss, native return, action count, instance binding). It does not replay the trajectory or run the engine.
+The isolated verifier checks the trusted `final.json` (completed battles, wins, win rate, native return, action count, instance binding). It does not replay the trajectory or run the engine.
 
 ## Resources
 Caps per container (PROTOCOL §6).

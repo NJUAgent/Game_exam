@@ -13,7 +13,7 @@
   "family": "vs-simpleheuristics-heldout",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "118bd0ed6a0ddb070ca106f7a219cbe24ae0dd8aeee9a35af04133407adc7efc",
+  "initial_state_sha256": "a82e6c35f368369947a9ad737c0bb2e759a4bdacf3b6ba5d871df01c4c1752dd",
   "observation_profile": "native-vector-v1",
   "metric_spec": {
     "primary": "win",

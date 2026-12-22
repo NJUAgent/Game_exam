@@ -11,7 +11,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/vgc-vs-maxbasepower-i01-standard"
-description = "Win a frozen VGC doubles battle against the native random opponent."
+description = "Win one VGC doubles battle against the maximum base power policy (max_base_power). Both teams are fixed."
 keywords = ["game", "vgc", "pokemon", "doubles", "standard-mode"]
 
 [metadata]
@@ -21,7 +21,8 @@ robot = "game-agent"
 family = "vs-max-base-power"
 dynamics = "static"
 protocol = "game-standard/2.2"
-oracle = "full"
+oracle = "partial"
+oracle_evidence = "The heuristic in solution/solve.sh exercises legal slot submissions without guaranteeing a winning series."
 instance_seed = 0
 expert_time_estimate_hours = 0.5
 

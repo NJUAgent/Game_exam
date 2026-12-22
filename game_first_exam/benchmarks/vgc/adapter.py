@@ -1,4 +1,4 @@
-"""Thin VGC adapter: one frozen battle against a fixed native opponent.
+"""Thin VGC adapter: one or more battles against a fixed native opponent.
 
 The native battle engine (poke-env fork + Pokemon Showdown) is kept unmodified. The
 opponent is fixed at construction so the two-player game becomes a single-agent
@@ -81,6 +81,16 @@ def _make_opponent(policy, *, battle_format, team, server_configuration):
     raise ValueError(f"unknown opponent_policy: {policy}")
 
 
+def initial_fingerprint(instance):
+    """Bind the frozen matchup and series length before asynchronous team preview."""
+    if instance['team_source'] == 'heldout':
+        fields = ('team_source', 'team_pool_sha256', 'heldout_reg', 'num_heldout_teams')
+    else:
+        fields = ('team1', 'team2')
+    keys = fields + ('opponent_policy', 'seed', 'games_per_episode')
+    return state_hash({key: instance[key] for key in keys})
+
+
 class Adapter:
     def __init__(self, instance, assets=None):
         self.instance = instance
@@ -154,30 +164,8 @@ class Adapter:
         self._games_per_episode = instance.get("games_per_episode", 1)
         self._game = 1
         self._wins = 0
-        # Deterministic frozen identity: the two team texts (which fully specify
-        # species, items, abilities, moves, EVs, natures and tera types) plus the
-        # frozen opponent policy and seed. The engine-parsed battle state is excluded:
-        # HP, status, item-reveal and team-preview selection are async and not
-        # reproducible from Python. For the heldout team source the pool digest
-        # replaces the two team texts (the per-game team is drawn by the seed).
-        if instance.get("team_source") == "heldout":
-            self._fingerprint = state_hash({
-                "team_source": "heldout",
-                "team_pool_sha256": instance["team_pool_sha256"],
-                "heldout_reg": instance["heldout_reg"],
-                "num_heldout_teams": instance["num_heldout_teams"],
-                "opponent_policy": instance["opponent_policy"],
-                "seed": instance["seed"],
-                "games_per_episode": self._games_per_episode,
-            })
-        else:
-            self._fingerprint = state_hash({
-                "team1": self.instance["team1"],
-                "team2": self.instance["team2"],
-                "opponent_policy": self.instance["opponent_policy"],
-                "seed": self.instance["seed"],
-                "games_per_episode": self._games_per_episode,
-            })
+        self._completed = 0
+        self._fingerprint = initial_fingerprint(instance)
         self._wait_for_battle()
 
     def _wait_for_battle(self, timeout: float = 60.0):
@@ -242,6 +230,7 @@ class Adapter:
         reward = float(reward) if reward is not None else 0.0
         self.return_ += reward
         if terminated:
+            self._completed += 1
             self._wins += int(bool(self.battle.won))
             if self._game < self._games_per_episode:
                 # The same agent code plays the next battle: auto-reset the native
@@ -269,14 +258,10 @@ class Adapter:
             "native_return": self.return_,
             "native_steps": self.steps,
             "wins": self._wins,
-            "games_played": self._games_per_episode,
+            "games_played": self._completed,
         }
 
     def fingerprint(self):
-        # Captured at construction, before the auto team preview: both teams'
-        # species, moves, items, abilities, types and tera types, plus
-        # turn/weather/fields. The Showdown engine PRNG and the opponent's random
-        # team-preview selection are excluded (not seedable from Python).
         return self._fingerprint
 
     def frame(self):

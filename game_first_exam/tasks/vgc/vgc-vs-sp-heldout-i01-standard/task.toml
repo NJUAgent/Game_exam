@@ -11,7 +11,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/vgc-vs-sp-heldout-i01-standard"
-description = "Win a frozen VGC doubles battle against the native behavior-cloning (BC) opponent."
+description = "Win at least three of five VGC doubles battles against the self-play policy (sp). Teams are drawn from the held-out pool."
 keywords = ["game", "vgc", "pokemon", "doubles", "standard-mode"]
 
 [metadata]
@@ -21,7 +21,8 @@ robot = "game-agent"
 family = "vs-sp-heldout"
 dynamics = "static"
 protocol = "game-standard/2.2"
-oracle = "full"
+oracle = "partial"
+oracle_evidence = "The heuristic in solution/solve.sh exercises legal slot submissions without guaranteeing a winning series."
 instance_seed = 0
 expert_time_estimate_hours = 0.5
 

@@ -13,7 +13,7 @@
   "family": "vs-random",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "ad45d316cb32ada0fd435b495375352a47c40518804376fd3f87198092e42494",
+  "initial_state_sha256": "a5b69b7e7c74339eda41a0a681c0f862e0ab75b47dfad5ee26d6e67e89ac81d2",
   "observation_profile": "native-vector-v1",
   "metric_spec": {
     "primary": "win",

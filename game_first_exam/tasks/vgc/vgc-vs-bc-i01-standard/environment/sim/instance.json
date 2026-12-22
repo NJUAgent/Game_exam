@@ -13,7 +13,7 @@
   "family": "vs-bc",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "1a7709b8c5d833476a872ef108bedb0594e31baf6f61234ede7d058d18783799",
+  "initial_state_sha256": "0b384b319ffa81f2cf1c864ebc0300430554dd6ac84c3395b37fa52401e4451a",
   "observation_profile": "native-vector-v1",
   "metric_spec": {
     "primary": "win",

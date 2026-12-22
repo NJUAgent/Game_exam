@@ -1,35 +1,12 @@
-# VGC native smoke integration
+# VGC doubles exams
 
-The `vgc` suite contains a frozen Pokémon VGC doubles battle (regulation MA,
-`gen9championsvgc2026regma`) against the native random opponent. The native battle
-engine is poke-env (the `vgc-bench` fork, unmodified) driving a pinned Pokemon
-Showdown simulator. Only the environment is reused; VGC-Bench's RL/BC training,
-LLM agent and evaluation tools are not migrated.
+The 18 standard tasks pair nine opponents with fixed and held-out team settings. The pinned poke-env fork and Pokémon Showdown run in the simulator. Team preview is automatic. Showdown randomness prevents bit-for-bit reproduction of battle outcomes.
 
-## Native settings and mode differences
+| Opponent policies | Battles per episode | Primary metric | Success |
+|---|---:|---|---|
+| random, max_base_power, simple_heuristics, bc, llm | 1 | win (0 or 1) | Win the battle |
+| sp, bcsp, sp16, bcsp16 | 5 | wins / 5 | At least 3 wins |
 
-- The two-player battle is reduced to a single-agent standard episode by fixing the
-  opponent at construction (`opponent_policy`).
-- The joint doubles action (two Pokémon) is expressed as one text action per turn.
-- The Showdown engine PRNG is not seeded from Python, so a single battle is not
-  bit-reproducible. `win` is the primary metric; the framework's `mean_primary_score`
-  (win rate) aggregates frozen instances.
-- Isolation: Showdown and the adapter run inside the `sim` container; the agent
-  reaches the game only through the `server.py` HTTP protocol.
+SP uses self-play. BCSP uses self-play initialized from behavior cloning. The 16 suffix identifies the 16-team checkpoint. The adapter starts the next battle automatically. All battles share the episode deadline. Unfinished battles contribute no wins. `games_played` counts completed battles, while the denominator stays fixed. `completion_score` equals 100 times the win fraction. Report the mean win fraction and the proportion of successful episodes separately.
 
-## Coding-agent interface audit
-
-| Boundary | Native behavior / public evaluation behavior |
-|---|---|
-| Environment | poke-env DoublesEnv + pinned Showdown; no engine modification |
-| Initialization | Frozen teams, seed, regulation, opponent policy are evaluation conditions |
-| Observation | Native battle state serialized as JSON; see the adapter and instruction |
-| Action | One text action per turn (the joint doubles order) |
-| Feedback | observe/step return observation, step, done, steps_remaining, time_left_s |
-| Score | `win` (0/1) per episode; `mean_primary_score` (win rate) aggregates a family |
-| Ending | Native win/loss; timeout/agent exit seals the episode without fabricating a win |
-
-## Task instructions
-
-The instruction follows the game-standard authoring guide. Compatibility and audit
-notes live in this README rather than in the agent prompt.
+The agent submits one legal index per active slot. Two accepted submissions advance a native turn. The outer step counter counts submissions. The battle state is in `obs["observation"]["observation"]`. The verifier checks series counters, score, success, native turns and cumulative return against the sealed record. No training is performed.

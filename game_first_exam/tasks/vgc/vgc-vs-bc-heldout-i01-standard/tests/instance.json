@@ -13,7 +13,7 @@
   "family": "vs-bc-heldout",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "0811d6b531cf2d67302f16a4e9adb9e0856f67bd30a74c15d9a8d0eed93672b1",
+  "initial_state_sha256": "39ced549f30bc15a41ff90a29a873137b3126a02d01bcc2b3d113404f6b58af2",
   "observation_profile": "native-vector-v1",
   "metric_spec": {
     "primary": "win",
