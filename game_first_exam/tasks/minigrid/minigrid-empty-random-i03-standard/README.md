@@ -32,7 +32,7 @@ Caps per container (PROTOCOL §6).
 |---|---|---|---|---|---|
 | `main` (the agent's) | 1 | 1 GiB | 256 | no GPU | 2 GiB |
 | `sim` | 1 | 1 GiB | 128 | no GPU | — |
-| verifier (as `main`) | 1 | 1 GiB | no cap | no GPU | 2 GiB |
+| verifier | 1 | 1 GiB | no cap | no GPU | 2 GiB |
 
 - GPU: not needed.
 
