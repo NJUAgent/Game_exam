@@ -6,6 +6,12 @@ main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
 measured = "CPU-only initial integration; caps chosen conservatively, to be measured during trials"
 
+[[cap]]
+match = "^mazebench-.*-standard$"
+main = { cpus = 1, memory_gb = 2, pids = 256, disk_gb = 2 }
+sim = { cpus = 2, memory_gb = 4, pids = 256 }
+measured = "CPU simulation and live recording for one MazeBench episode"
+
 # Initial CPU-only game integration caps; measure before increasing concurrency.
 
 [[cap]]

@@ -3,6 +3,9 @@
 [benchmarks.minigrid]
 schema = "game_first_exam/benchmarks/minigrid/instance_schema.py"
 
+[benchmarks.mazebench]
+schema = "game_first_exam/benchmarks/mazebench/instance_schema.py"
+
 [benchmarks.crafter]
 schema = "game_first_exam/benchmarks/crafter/instance_schema.py"
 
