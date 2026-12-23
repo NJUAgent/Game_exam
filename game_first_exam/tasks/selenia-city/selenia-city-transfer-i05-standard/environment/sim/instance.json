@@ -1,0 +1,29 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "selenia_city",
+  "family": "transfer",
+  "env_id": "C3-E.json",
+  "seed": 0,
+  "max_steps": 20,
+  "initial_state_sha256": "c5e6dea2c5b66a3cb65486550dd42444932351bb9977450a7ae6d5ec78eb47c8",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "native-month-input-v1",
+  "metric_spec": {
+    "primary": "native_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_referee_win"
+  },
+  "source_commit": "d1cc8a14b1f43692f5ce52c17946ef9039d4cb0e",
+  "scenario_sha256": "a265de6b12e45b170bf1f22f7422e9a6a1e5c1dae4d5a85b35f02cf8aa20c058",
+  "engine_versions": {
+    "codingame-sdk": "4.5.0"
+  }
+}
