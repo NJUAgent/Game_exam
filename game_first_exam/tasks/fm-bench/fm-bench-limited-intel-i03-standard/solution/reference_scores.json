@@ -1,0 +1,38 @@
+{
+  "actions": 5134,
+  "actions_sha256": "d5d77977b0a1aa474d07addaa5a76d4839d3947dcca631c8bd1018c11cb77992",
+  "config": {
+    "draft": {
+      "enabled": true
+    },
+    "market_ai": {
+      "sealed_bids": true
+    },
+    "opponents": {
+      "tier_mix": "555"
+    },
+    "revival": {
+      "enabled": true
+    },
+    "stops": {
+      "offer_budget": 4,
+      "query_budget": 8
+    }
+  },
+  "engine_hash": "1ec7ad508f7ff65ef65497bdc585496494b9297ae4aef013f3c4cb960bc4b508",
+  "exact": {
+    "2026": 101.6787
+  },
+  "family": "limited-intel",
+  "final_state_hash": {
+    "2026": "eb2107c6eb2851fe62115357ce2b22c3"
+  },
+  "oracle": "harbor_adapter/oracle_v4.py (default configuration)",
+  "reference": {
+    "2026": 101.67
+  },
+  "seed": 2026,
+  "source_commit": "47eb43922af60eebf080336ec60b029164c79e17",
+  "stops": 394,
+  "track_years": 20
+}

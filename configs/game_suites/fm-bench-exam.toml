@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "2.1.1"
+tier = "evaluation"
+name = "fm-bench-exam"
+files_images = ["connection-files", "game-files", "fm-bench-files"]
+
+[[tasks]]
+name = "fm-bench-solo-20y-i01-standard"
+benchmark = "fm_bench"
+family = "solo-20y"
+
+[[tasks]]
+name = "fm-bench-elite-league-i02-standard"
+benchmark = "fm_bench"
+family = "elite-league"
+
+[[tasks]]
+name = "fm-bench-limited-intel-i03-standard"
+benchmark = "fm_bench"
+family = "limited-intel"
+
+[[tasks]]
+name = "fm-bench-survival-i04-standard"
+benchmark = "fm_bench"
+family = "survival"
+
+[[tasks]]
+name = "fm-bench-ultimate-i05-standard"
+benchmark = "fm_bench"
+family = "ultimate"
