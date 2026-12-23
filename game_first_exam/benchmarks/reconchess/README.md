@@ -24,8 +24,6 @@
 
 困难档在对局继续时排除已经吃王的假设。如果所有样本都与最新反馈冲突，就根据已知本方棋子和最近侦察修补假设，修补结果可能与较早的历史不一致。每手最多选三个符合普通国际象棋有效性检查的局面，分别向 Stockfish 15.1 请求建议，每次使用一个线程、16 MiB 哈希表和 500 个节点。引擎只参与走法排序。
 
-正式考试对每个任务独立运行三次，先求任务平均胜率，再对每档的六个任务取平均，最后三档等权乘以 100。54 局完整时等价于总胜局数除以 54 再乘以 100。最终保留一位小数。缺失、重复或环境错误的记录须核查，试卷不完整时不发布正式总分。
-
 ## 运行
 
 先按[仓库说明](../../../README.md)安装项目。以下命令在仓库根目录执行。运行环境为 Linux x86-64，Docker 使用 containerd 镜像存储。任务从固定摘要的 Python 基础镜像构建，安装锁定的 Python 包和 `stockfish=15.1-4`。
@@ -42,11 +40,44 @@ harbor run --game-suite reconchess-exam --standard -l 1 \
   -c configs/harbor/nop.json --plugin game_harbor:GameRecords --job-name reconchess-nop
 ```
 
-正式评测使用相同的模型、代理和预算，分别运行三轮。每轮使用独立的作业名，每个任务只尝试一次。
+按[配置说明](../../../configs/harbor/README.md)准备凭据。以下命令会产生模型费用。三轮使用相同的模型、代理和预算，每轮使用独立作业名，每题只尝试一次。
 
 ```bash
 for round in 1 2 3; do
   harbor run --game-suite reconchess-exam --standard -c configs/harbor/codex-deepseek.json \
     --plugin game_harbor:GameRecords --job-name "reconchess-5.1-${round}" || exit 1
 done
+```
+
+## 正式评分
+
+- **整卷成绩**　18 题各 3 局，共 54 局。先求每题的胜率，再求每档 6 题的平均胜率，三档等权。齐卷时等价于 `100 × 总胜局数 ÷ 54`，保留一位小数。
+- **公共报告**　`GameRecords` 在每轮的 `game-report/summary.json` 中记录 `success` 和胜局数 `successes`。本卷直接汇总三轮记录，单轮胜率的取值为 0 到 1。
+
+保留原始作业与锁文件，先核对三轮的配置和预算一致。下例在仓库根目录执行，适用于上面三轮均完整的情况。若缺局、重复或有环境故障，先核查原始记录，暂不发布总分。
+
+```bash
+python - <<'PY'
+import json
+import tomllib
+from pathlib import Path
+
+suite = tomllib.loads(Path("configs/game_suites/reconchess-exam.toml").read_text(encoding="utf-8"))
+tasks = Path("game_first_exam/tasks/reconchess")
+expected = {t["name"]: (tasks / t["name"] / "DIGEST").read_text().strip() for t in suite["tasks"]}
+wins, jobs, agents = 0, set(), set()
+for i in (1, 2, 3):
+    job = Path(f"jobs/reconchess-5.1-{i}")
+    report = json.loads((job / "game-report/summary.json").read_bytes())
+    group = report["benchmarks"]["reconchess"]
+    actual = {name: task["digest"] for name, task in report["tasks"].items()}
+    if actual != expected or not report["complete"] or group["valid"] != 18:
+        raise SystemExit(f"请核对 {job} 的题单、版本和有效局数")
+    jobs.add(json.loads((job / "result.json").read_bytes())["id"])
+    agents.add((report["agent"], report["model"]))
+    wins += group["successes"]
+if len(jobs) != 3 or len(agents) != 1:
+    raise SystemExit("请核对作业是否重复、模型和代理是否一致")
+print(f"{100 * wins / 54:.1f}")
+PY
 ```
