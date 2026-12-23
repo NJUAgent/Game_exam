@@ -72,9 +72,9 @@ TEXT_REPLACEMENTS = [  # (old, new), applied to task text files in order (a task
 # benchmark's game_first_exam/benchmarks/<folder>/; BENCHMARKS and BENCHMARK_DIRS below are views of this table, and
 # ci_checks/ci_scope.py --check holds its UNITS / FILES_IMAGE to it. A new benchmark adds one row here.
 BENCHMARK_TABLE = [
+    ("collab-overcooked-", "Collab-Overcooked", "collab-overcooked"),
     ("minihack-", "MiniHack", "minihack"),
     ("babaisai-", "Baba Is AI", "babaisai"),
-    ("collab-overcooked-", "Collab-Overcooked", "collab-overcooked"),
     ("crafter-", "Crafter", "crafter"),
     ("textworld-", "TextWorld", "textworld"),
     ("minigrid-", "MiniGrid", "minigrid"),
@@ -701,16 +701,6 @@ def render_resources(task: Path) -> str:
     """instruction.md's `## Resources` (PROTOCOL §6): the numbers of the agent's own container, as applied (task_caps),
     and of a service it drives, then RESOURCES_RULE. Who enforces what is PROTOCOL §6's, never repeated here."""
     caps = task_caps(task)
-    if bench_dir(task) == "collab-overcooked":
-        # Both players run in role containers. The Harbor main service only coordinates.
-        if caps["chef"] != caps["assistant"]:
-            raise ValueError("The two kitchen roles must have identical limits")
-        role = caps["chef"]
-        return (RESOURCES_HEADING + "\nEach role has its own container with "
-                f"**{_num(role['cpus'])} CPU**, **{_num(role['memory_gb'])} GiB of memory** and "
-                f"**{role['pids']} processes and threads**. No GPU is available. "
-                "The shared clock and your limits appear in `/run/rcb-limits/usage.json`. "
-                "This file does not measure live usage.\n")
     m = caps["main"]
     gpu = bool(m.get("gpu"))
     lim = rcb_monitor_inject.rcb_limits
@@ -766,8 +756,6 @@ def readme_resources(task: Path, old_readme: str = "") -> list[str]:
     nocap = lambda v, f: "no cap" if v is None else f(v)   # noqa: E731  (the verifier: a key Harbor lacks is no cap)
     for name, c in caps.items():
         who = f"`{name}`" + (" (the agent's)" if name == "main" else "")
-        if name == "main" and bench_dir(task) == "collab-overcooked":
-            who = "`main` (coordinator)"
         gm = _gb(c.get("gpu_memory_gb")) if c.get("gpu") else "no GPU"
         rows.append(f"| {who} | {_num(c['cpus']) if c.get('cpus') else '—'} | {_gb(c.get('memory_gb'))} | "
                     f"{c.get('pids') or '—'} | {gm} | {_gb(c.get('disk_gb'))} |")

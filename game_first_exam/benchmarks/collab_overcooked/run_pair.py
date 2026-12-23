@@ -17,6 +17,17 @@ def pair(config):
     return {**config, "agents": [agent]}
 
 
+def check_role_limits(root):
+    """Both isolated seats must match the resource view served by the kitchen."""
+    tasks = root / "game_first_exam/tasks/collab-overcooked"
+    expected = {"cpus": 1, "memory_gb": 1, "pids": 128}
+    for task in tasks.glob("*/task.toml"):
+        limits = task.parent / "environment/rcb_monitor/limits.json"
+        caps = json.loads(limits.read_bytes())["caps"]
+        if any(caps.get(seat) != expected for seat in ("chef", "assistant")):
+            raise ValueError(f"Unexpected kitchen seat limits in {limits}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("profile", type=Path)
@@ -28,6 +39,7 @@ def main():
         parser.error("Set COLLAB_API_KEY for the isolated similarity service")
     env = os.environ.copy()
     home = Path(__file__).resolve().parent
+    check_role_limits(home.parents[2])
     env["PYTHONPATH"] = os.pathsep.join([str(home), env.get("PYTHONPATH", "")])
     with TemporaryDirectory() as tmp:
         output = Path(tmp) / "profile.json"

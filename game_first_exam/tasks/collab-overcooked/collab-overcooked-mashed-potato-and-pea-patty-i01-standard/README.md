@@ -28,7 +28,7 @@ Caps per container (PROTOCOL §6).
 
 | Container | CPUs | Memory | Processes | GPU memory | Disk |
 |---|---|---|---|---|---|
-| `main` (coordinator) | 1 | 1 GiB | 256 | no GPU | 2 GiB |
+| `main` (the agent's) | 1 | 1 GiB | 256 | no GPU | 2 GiB |
 | `sim` | 2 | 2 GiB | 256 | no GPU | — |
 | `chef` | 1 | 1 GiB | 128 | no GPU | — |
 | `assistant` | 1 | 1 GiB | 128 | no GPU | — |

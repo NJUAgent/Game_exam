@@ -9,6 +9,18 @@ from harbor.environments.docker.docker import DockerEnvironment
 from harbor.models.agent.context import AgentContext
 
 
+def role_instruction(instruction):
+    """Substitute the two players' actual limits for the coordinator budget."""
+    heading, resources, tail = instruction.partition("## Resources\n")
+    _, limit, timing = tail.partition("\n## Time limit\n")
+    if not resources or not limit:
+        raise ValueError("Missing kitchen resource or time section")
+    role = ("Each role has its own container with **1 CPU**, **1 GiB of memory** and "
+            "**128 processes and threads**. No GPU is available. The shared clock and your limits "
+            "appear in `/run/rcb-limits/usage.json`. This file does not measure live usage.\n")
+    return heading + resources + role + limit + timing
+
+
 class RoleEnvironment:
     # Uploads already belong to the role user, so Codex can skip its root chown.
     default_user = None
@@ -59,6 +71,7 @@ class PairedCodex(Codex):
                 tasks.create_task(agent.setup(RoleEnvironment(environment, role, agent.extra_env)))
 
     async def run(self, instruction, environment, context):
+        instruction = role_instruction(instruction)
         result = await environment.service_exec("touch /status/start", service="sim")
         if result.return_code:
             raise RuntimeError("Cannot start the kitchen simulator")

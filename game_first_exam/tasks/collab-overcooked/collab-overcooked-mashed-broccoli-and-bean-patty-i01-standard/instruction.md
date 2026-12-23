@@ -37,7 +37,7 @@ Pass the current decision number as `expected_step`. Submit a native plan on one
 The network is open. Do not consult ready-made solutions for this order.
 
 ## Resources
-Each role has its own container with **1 CPU**, **1 GiB of memory** and **128 processes and threads**. No GPU is available. The shared clock and your limits appear in `/run/rcb-limits/usage.json`. This file does not measure live usage.
+Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator (`sim`) and `chef`, `assistant` and `similarity` run in containers of their own and do not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
 You have 2260 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.

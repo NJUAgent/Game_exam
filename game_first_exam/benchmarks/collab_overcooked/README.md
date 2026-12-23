@@ -1,10 +1,8 @@
 # Collab-Overcooked
 
-[正式试卷 v5.0.0](../../../configs/game_suites/collab-overcooked-exam.toml) · [冻结任务](../../tasks/collab-overcooked/) · [固定版本的原生厨房](https://github.com/YusaeMeow/Collab-Overcooked/tree/d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4)
+[正式试卷 v5.0.1](../../../configs/game_suites/collab-overcooked-exam.toml) · [冻结任务](../../tasks/collab-overcooked/) · [固定版本的原生厨房](https://github.com/YusaeMeow/Collab-Overcooked/tree/d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4)
 
-两席分别控制主厨和助手，协作完成一道菜。只有主厨拿到完整菜谱。每道菜需要 2 局有效作答，每局从同一个初始布局开始。先取每道菜两局的平均分，再对同等级的五道菜等权平均。L5 占 40%（每题 8%），L6 占 60%（每题 12%）。
-
-**整卷总分 = 0.4 × L5 均分 + 0.6 × L6 均分**。只在计算总分后保留一位小数。缺有效局或仍有未收卷的任务时，`score_100` 为 `null`。
+两席分别控制主厨和助手，协作完成一道菜。只有主厨拿到完整菜谱。每道菜两局均从同一初始布局开始。
 
 ## 题目与截止时间
 
@@ -39,11 +37,9 @@
 ```bash
 kitchen=game_first_exam/benchmarks/collab_overcooked
 python "$kitchen/run_pair.py" configs/harbor/codex-deepseek.json --job-name kitchen-list --list
-python game_first_exam/tests/test_collab_overcooked_exam.py
-python game_first_exam/tests/test_collab_overcooked.py
 ```
 
-在 Linux 上运行角色通道测试。首次运行前用 Docker BuildKit 构建四个基础镜像。
+首次运行前，在 Linux 上用 Docker BuildKit 构建四个基础镜像。
 
 ```bash
 python game_first_exam/benchmarks/collab_overcooked/engine.py
@@ -55,6 +51,8 @@ python game_first_exam/benchmarks/collab_overcooked/engine.py
 
 启动器将同一份 Codex 配置绑定至两席，保留模型和工具选项。两席的程序在独立容器中运行，各自只有自己的角色通道和上下文。Harbor 管理网络，角色进程禁用监听和 IP 数据报，保留出站 TCP 和各自的 Unix socket。模拟器通过本地 Unix 通道交互。原生目录名 `gpt-4o` 与截断脚本使用的 `DeepSeek-V3` 仅为兼容路径，实际模型见 Harbor 锁和结果。
 
+主容器负责协调。两席各自的限额为 1 CPU、1 GiB 内存和 128 个进程与线程。双席入口会核对两席资源并在发送角色题面时显示对应的限额。共享计时和角色信息由厨房服务提供。
+
 **真实模型和对话相似度请求都会产生 API 费用。** 按配置提供模型凭据，另设 `COLLAB_API_KEY` 供相似度服务使用，可用 `COLLAB_EMBEDDING_BASE_URL` 选择兼容端点。服务在独立容器中从标准输入接收密钥，每次只比较两句对话。连接或响应等待超过 30 秒按服务故障中止，不能用这类故障替代模型失败。
 
 一次启动默认运行十道菜各一局。下面的 Bash 示例会运行 2 轮，共 20 局。请为每次正式考试选择新的作业名前缀，保留原始记录。
@@ -65,12 +63,22 @@ kitchen=game_first_exam/benchmarks/collab_overcooked
 for round in {01..02}; do
   python "$kitchen/run_pair.py" configs/harbor/codex-deepseek.json --job-name "kitchen-$round"
 done
-python "$kitchen/score_exam.py" jobs/kitchen-{01..02}
+```
+
+## 正式评分
+
+- **整卷成绩**　10 道菜各 2 局，共 20 局。先求每道菜的均分，再对同级的 5 道菜取平均。L5 占 40%（每题 8%），L6 占 60%（每题 12%）。
+- **公共报告**　`exam_score` 使用按时交付和校正后的动作匹配分。`native_exam_score` 保留校正前的数值。单轮均分和等级等权均分都不包含整卷权重。
+
+在仓库根目录运行[评分脚本](score_exam.py)，传入同一配置、同一试卷版本的原始作业目录。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留一位小数。`null` 表示尚无正式成绩。
+
+```bash
+python game_first_exam/benchmarks/collab_overcooked/score_exam.py jobs/kitchen-01 jobs/kitchen-02
 ```
 
 ## 完整性与补跑
 
-以 `score_exam.py` 输出的 `score_100` 为整卷成绩。`per_level` 列出等级权重和均分，未收齐的等级均分为 `null`。`per_task` 和 `per_level` 中的 `weight_percent` 均表示占整卷的百分比。Harbor 单轮报告中的均分和宏平均仅供检查该轮表现。
+`per_level` 列出等级权重和均分，未收齐的等级均分为 `null`。`per_task` 和 `per_level` 中的 `weight_percent` 均表示占整卷的百分比。
 
 汇总器核对任务摘要、模型配置、计时倍率、作业与单局身份、原生轨迹哈希、实时终局、验证器指标和 Harbor 结果。它信任隔离模拟器与验证器的记录，不重新运行游戏。同一作业每题最多一局，同一局不能重复使用。`per_task` 逐题给出有效局、无效局、平均分、原生分、按时率、迟交率、未交付率、超时次数和协作指标。
 
