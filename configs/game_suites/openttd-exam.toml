@@ -1,0 +1,70 @@
+schema_version = "game-suite/2.1"
+version = "2.0.0"
+tier = "evaluation"
+name = "games-openttd-exam-v2.0.0"
+files_images = ["connection-files", "game-files", "openttd-bench-files"]
+
+[[tasks]]
+name = "openttd-bench-o1-i01-standard"
+benchmark = "openttd_bench"
+family = "O1"
+
+[[tasks]]
+name = "openttd-bench-o1-i02-standard"
+benchmark = "openttd_bench"
+family = "O1"
+
+[[tasks]]
+name = "openttd-bench-o1-i03-standard"
+benchmark = "openttd_bench"
+family = "O1"
+
+[[tasks]]
+name = "openttd-bench-o2-i01-standard"
+benchmark = "openttd_bench"
+family = "O2"
+
+[[tasks]]
+name = "openttd-bench-o2-i02-standard"
+benchmark = "openttd_bench"
+family = "O2"
+
+[[tasks]]
+name = "openttd-bench-o2-i03-standard"
+benchmark = "openttd_bench"
+family = "O2"
+
+[[tasks]]
+name = "openttd-bench-o2-i04-standard"
+benchmark = "openttd_bench"
+family = "O2"
+
+[[tasks]]
+name = "openttd-bench-o2-i05-standard"
+benchmark = "openttd_bench"
+family = "O2"
+
+[[tasks]]
+name = "openttd-bench-o3-i01-standard"
+benchmark = "openttd_bench"
+family = "O3"
+
+[[tasks]]
+name = "openttd-bench-o3-i02-standard"
+benchmark = "openttd_bench"
+family = "O3"
+
+[[tasks]]
+name = "openttd-bench-o3-i03-standard"
+benchmark = "openttd_bench"
+family = "O3"
+
+[[tasks]]
+name = "openttd-bench-o3-i04-standard"
+benchmark = "openttd_bench"
+family = "O3"
+
+[[tasks]]
+name = "openttd-bench-o3-i05-standard"
+benchmark = "openttd_bench"
+family = "O3"
