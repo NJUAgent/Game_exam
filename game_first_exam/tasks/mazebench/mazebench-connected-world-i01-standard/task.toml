@@ -42,8 +42,8 @@ timeout_sec = 30
 
 [[verifier.collect]]
 service = "sim"
-command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json"
-timeout_sec = 40
+command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 180 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json"
+timeout_sec = 210
 
 [agent]
 timeout_sec = 43200.0

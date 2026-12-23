@@ -4,7 +4,7 @@
 
 ## 范围与复现
 
-`mazebench-exam` 1.1.0 评测连通世界的一次连续探索。起点为 HxI，地图包含 256 个房间和 100 颗宝石。每次独立启动都从同一张地图开始。实例种子 0 表示固定世界，原生引擎没有随机重建地图。
+`mazebench-exam` 1.1.1 评测连通世界的一次连续探索。起点为 HxI，地图包含 256 个房间和 100 颗宝石。每次独立启动都从同一张地图开始。实例种子 0 表示固定世界，原生引擎没有随机重建地图。
 
 模拟器按提交号和归档 SHA-256 固定上游，以 Node.js 22.22.2 运行 `BenchmarkGameRuntime`、原生 WASM 物理引擎和 ASCII 渲染器。镜像只从上游复制运行目录和 MIT 许可，仓库不内置关卡或上游解法。首次构建需要访问 Docker 基础镜像、GitHub 和 PyPI。运行时不需要访问宿主源码或上游服务。
 
@@ -41,7 +41,30 @@ harbor run --game-suite mazebench-exam --standard -c configs/harbor/oracle.json 
 python game_first_exam/benchmarks/mazebench/score_exam.py jobs/maze-reference
 ```
 
-如已有三个独立的同配置作业，可复核三局均值。
+## 正式运行
+
+按[配置说明](../../../configs/harbor/README.md)准备模型凭据。以下命令会产生模型费用。每次运行使用新的作业名。
+
+```bash
+harbor run --game-suite mazebench-exam --standard \
+  -c configs/harbor/codex-deepseek.json --plugin game_harbor:GameRecords \
+  --job-name maze-1
+```
+
+## 正式评分
+
+**收卷**　引擎通过管道返回每步的观测。作答结束后，模拟器可继续处理已受理的动作并封存终局。收卷命令每秒检查一次，最多等待 180 秒，检测到就绪标记后立即核对 `final.json`。命令超时上限为 210 秒。收卷不延长作答时限。若缺少终局，请核查模拟器日志和验证器记录，不能直接按零分计入成绩。
+
+- **整卷成绩**　默认取 1 次完整探索的宝石数，每颗不同的宝石得 1 分，满分 100。提前结束或超时保留已经取得的宝石。
+- **公共报告**　`gems_collected` 记录整局分数。探索率与是否集齐单独统计。评分脚本的预算视图为 `null` 时，仍可查看整局成绩。
+
+在仓库根目录运行[评分脚本](score_exam.py)，传入同一配置、同一试卷版本的原始作业目录。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留两位小数。`null` 表示尚无正式成绩。
+
+```bash
+python game_first_exam/benchmarks/mazebench/score_exam.py jobs/maze-1
+```
+
+保留原作业和锁文件。另行检查稳定性时，传入三个相同配置的独立作业，`--attempts 3` 给出三局均分。该均分与默认的一局成绩分开报告。
 
 ```bash
 python game_first_exam/benchmarks/mazebench/score_exam.py --attempts 3 jobs/maze-1 jobs/maze-2 jobs/maze-3
