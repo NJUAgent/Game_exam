@@ -1,0 +1,22 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:catan-sdk-files-0.6.1@sha256:ac542cb02e77934367b1b00ffd4bf6e53c0a8b825bbddb532b0f3180edbda934",
+  "source": "game_first_exam/benchmarks/catan_sdk",
+  "files": {
+    "adapter.py": "e1e5509084a1e3a5130664a6bc079402f660b9dd3db225416f1a4d9a0890486c",
+    "city_bot.py": "353ea9efa115d10a068d1120b16d240cbcd81acaa14c4b19fb11a4f4a4601ff3",
+    "collect.py": "c53d2e7792ace320408744f6057ebe6caefe6fb278f0286aef2ac275e982b1eb",
+    "evaluate.py": "ccaed10f454f7d38bcb167ceb4301d3b3d29177f605709b30201ae7392f001f4",
+    "instance_schema.py": "1aeade058449e60088de02f305920e375c6b6693cf1607e46f9cc1e27db9aaa3",
+    "match_evidence.py": "459fed287f0b15252b3e1262647bd4f803533384ff73af067dc0ae07a624c0fb",
+    "metric_rules.py": "a9c4d4855a6324507680596729f88a8ea835217681a55176be0f66839f10d621",
+    "offline.py": "fb71f6caf2855614f664f960e87e442f33ed9be8dc5e47529252623b5ca93886",
+    "prepare_viewer.py": "b91a5f9e3bf1752f1d4bbc7a1697dbd71ca2c4e73f27ef801f7922883ec0e388",
+    "program.py": "205a4048a3a1233792a000bdb8c4be03478263806ee84ac7efc3db76deb5df11",
+    "render_video.py": "e7185dddbd71436dc93486a174e3bde69a637921be2c246194e0a15ead3ad0ce",
+    "replay.py": "cd4a7097cc26f22f28beb964e83320702c3a0998154c60bf54fac18868d32e9f",
+    "service.py": "d66183d3f4633bbbd45579079a31c0a43f70fbe6462488859bed4acf0e0dd442",
+    "verify.py": "d14f257912e0eb35e6eb4e30d7c356c7f9e94e59ae110f768c1cb1a37d21d74c",
+    "video.py": "b8bb95211b5fe1bf437b9e6adc3a9619dce3e58fae0b6f48942cf08c2c5f328a",
+    "worker.py": "e10c0b933e52b7e8583c40000492abc22798d10d68e486756f57044abfc5deb4"
+  }
+}

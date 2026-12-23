@@ -1,0 +1,10 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "evaluation"
+name = "games-catan-exam-v3.0.0"
+files_images = ["catan-sdk-files", "connection-files", "game-files"]
+
+[[tasks]]
+name = "catan-sdk-program-i01-standard"
+benchmark = "catan_sdk"
+family = "program"
