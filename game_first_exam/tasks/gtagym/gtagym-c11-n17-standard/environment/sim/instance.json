@@ -1,0 +1,27 @@
+{
+  "schema_version": "game-instance/2.2",
+  "adapter_version": "1.0.0",
+  "protocol": "game-standard/2.2",
+  "benchmark": "gtagym",
+  "source_commit": "0d8f0fd7396caa4ccbbab9fe50ab382db717f773",
+  "env_id": "c11-n17",
+  "task_id": "c11-n17",
+  "family": "sniper",
+  "seed": 1234,
+  "renderer": "cpu",
+  "observation_profile": "gtavbench-rgb-v1",
+  "max_steps": 20,
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "initial_state_sha256": "2b59c83121b4b820890cd437edef8e0c0c4b5229936cebfff536e42f74f04ae0",
+  "metric_spec": {
+    "primary": "score_100",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_completed"
+  }
+}

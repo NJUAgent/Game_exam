@@ -1,0 +1,28 @@
+[
+  {
+    "keys": [],
+    "mouse": {
+      "buttons": [
+        {
+          "button": "right",
+          "event": "down"
+        }
+      ]
+    }
+  },
+  {
+    "keys": [],
+    "mouse": {
+      "move": {
+        "dx": 145,
+        "dy": 40
+      },
+      "buttons": [
+        {
+          "button": "left",
+          "event": "down"
+        }
+      ]
+    }
+  }
+]

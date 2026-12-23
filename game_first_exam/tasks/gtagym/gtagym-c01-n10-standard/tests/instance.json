@@ -1,0 +1,27 @@
+{
+  "schema_version": "game-instance/2.2",
+  "adapter_version": "1.0.0",
+  "protocol": "game-standard/2.2",
+  "benchmark": "gtagym",
+  "source_commit": "0d8f0fd7396caa4ccbbab9fe50ab382db717f773",
+  "env_id": "c01-n10",
+  "task_id": "c01-n10",
+  "family": "outdoor-road",
+  "seed": 1324,
+  "renderer": "cpu",
+  "observation_profile": "gtavbench-rgb-v1",
+  "max_steps": 300,
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "initial_state_sha256": "3280d905f9b020d47cdc9c8f44af3eed6cb87f1af547daa4528482372b0cf901",
+  "metric_spec": {
+    "primary": "score_100",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_completed"
+  }
+}

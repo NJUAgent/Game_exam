@@ -1,0 +1,17 @@
+[
+  {
+    "keys": [],
+    "mouse": {
+      "move": {
+        "dx": -3,
+        "dy": -29
+      },
+      "buttons": [
+        {
+          "button": "left",
+          "event": "down"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,302 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "gtagym-c01-n04-standard"
+source_task = "c01-n04"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c01-n05-standard"
+source_task = "c01-n05"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c01-n06-standard"
+source_task = "c01-n06"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c01-n10-standard"
+source_task = "c01-n10"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c01-n17-standard"
+source_task = "c01-n17"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c01-n18-standard"
+source_task = "c01-n18"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c03-n01-standard"
+source_task = "c03-n01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c03-n06-standard"
+source_task = "c03-n06"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c04-n01-standard"
+source_task = "c04-n01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c04-n02-standard"
+source_task = "c04-n02"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c04-n03-standard"
+source_task = "c04-n03"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c04-n04-standard"
+source_task = "c04-n04"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c04-n05-standard"
+source_task = "c04-n05"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c04-n06-standard"
+source_task = "c04-n06"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c04-n07-standard"
+source_task = "c04-n07"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c04-n08-standard"
+source_task = "c04-n08"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c04-n09-standard"
+source_task = "c04-n09"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c04-n10-standard"
+source_task = "c04-n10"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c04-n11-standard"
+source_task = "c04-n11"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c04-n12-standard"
+source_task = "c04-n12"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c04-n13-standard"
+source_task = "c04-n13"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n01-standard"
+source_task = "c05-n01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n02-standard"
+source_task = "c05-n02"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n03-standard"
+source_task = "c05-n03"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n04-standard"
+source_task = "c05-n04"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n05-standard"
+source_task = "c05-n05"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n06-standard"
+source_task = "c05-n06"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n07-standard"
+source_task = "c05-n07"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n08-standard"
+source_task = "c05-n08"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n09-standard"
+source_task = "c05-n09"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n10-standard"
+source_task = "c05-n10"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n11-standard"
+source_task = "c05-n11"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n12-standard"
+source_task = "c05-n12"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n13-standard"
+source_task = "c05-n13"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n14-standard"
+source_task = "c05-n14"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n15-standard"
+source_task = "c05-n15"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c05-n16-standard"
+source_task = "c05-n16"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c08-n01-standard"
+source_task = "c08-n01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c08-n02-standard"
+source_task = "c08-n02"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c08-n03-standard"
+source_task = "c08-n03"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c08-n04-standard"
+source_task = "c08-n04"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c08-n05-standard"
+source_task = "c08-n05"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c08-n06-standard"
+source_task = "c08-n06"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c08-n07-standard"
+source_task = "c08-n07"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c08-n08-standard"
+source_task = "c08-n08"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c10-n01-standard"
+source_task = "c10-n01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c10-n12-standard"
+source_task = "c10-n12"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c10-n19-standard"
+source_task = "c10-n19"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c11-n02-standard"
+source_task = "c11-n02"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c11-n03-standard"
+source_task = "c11-n03"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c11-n04-standard"
+source_task = "c11-n04"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c11-n05-standard"
+source_task = "c11-n05"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c11-n07-standard"
+source_task = "c11-n07"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c11-n09-standard"
+source_task = "c11-n09"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c11-n10-standard"
+source_task = "c11-n10"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c11-n12-standard"
+source_task = "c11-n12"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c11-n17-standard"
+source_task = "c11-n17"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c11-n18-standard"
+source_task = "c11-n18"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c11-n21-standard"
+source_task = "c11-n21"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "gtagym-c11-n22-standard"
+source_task = "c11-n22"
+protocol = "game-standard/2.2"

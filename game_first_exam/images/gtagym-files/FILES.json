@@ -1,0 +1,10 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:gtagym-files-0.3.0@sha256:896980740abdca5f52839490a2a0d41ba3ffdc14a76c923818795056da83181e",
+  "source": "game_first_exam/benchmarks/gtagym",
+  "files": {
+    "adapter.py": "a5cf426ab96bbebe449e75c035ecef50e512029e69ac25cfade2bb67e376b7e4",
+    "bridge.mjs": "23dc5b8db42cfacbf13822f1961e1c0785d882d247a5f7b28bd72e8015c1166d",
+    "instance_schema.py": "f8570bf242d2662441ed6ee493f605562ed70881c1697d34db4ee5976137cf36",
+    "metric_rules.py": "ba68754a53232a509cb8357b835b09dae3b1745b6e07be846394b52d62e9ec41"
+  }
+}
