@@ -6,18 +6,11 @@
 
 ## 构建与检查
 
-在仓库根目录按项目说明安装 Harbor 0.23.0。前两条命令不需要模型、容器或 SDK。第一次运行 Catan 或包含它的 `--all --standard` 前，执行第三条命令，用 Docker BuildKit 构建固定版本的 SDK。
+在仓库根目录按项目说明安装 Harbor 0.23.0。第一条命令列出题单，无需模型或游戏引擎。首次运行前请执行第二条命令，用 Docker BuildKit 构建固定版本的本地镜像。
 
 ```bash
 harbor run --game-suite catan-exam --standard --list
-python game_first_exam/tests/test_catan_sdk_exam.py
 python game_first_exam/benchmarks/catan_sdk/engine.py
-```
-
-使用本地镜像运行 SDK 原生赛程、终局交叉校验、超时与恢复测试。缺少镜像时会先构建。
-
-```bash
-bash game_first_exam/tests/benchmarks/catan-sdk/ci.sh
 ```
 
 下列命令在 Harbor 中运行一份示例程序，检查交卷、对局、回放和判分。示例直接使用 SDK 的 BasicPlayer，成绩仅用于验收。
@@ -57,8 +50,28 @@ harbor run --game-suite catan-exam --standard -c configs/harbor/oracle.json --pl
 
 模拟器和独立验证器都会核对原生记录中的棋盘布局、种子、四人顺序、布局后 VP、胜者、名次、最终 VP 和回合数。验证器从逐局记录复算分数并核对回放摘要。原始回放存放在 `artifacts/evidence/replays/`，可选录像渲染与评分分离。
 
+## 正式运行
+
+按[配置说明](../../../configs/harbor/README.md)准备模型凭据。以下命令会产生模型费用。三轮使用同一配置，各用独立作业名。
+
 ```bash
-python game_first_exam/benchmarks/catan_sdk/score_exam.py jobs/attempt-1 jobs/attempt-2 jobs/attempt-3
+for round in 1 2 3; do
+  harbor run --game-suite catan-exam --standard --allow-agent-host api.deepseek.com \
+    -c configs/harbor/codex-deepseek.json --plugin game_harbor:GameRecords \
+    --job-name "catan-r$round" || exit 1
+done
 ```
 
-传入同版任务、同一 agent 配置的独立作业目录。允许同时传入环境作废记录与补测，作废记录列入 `void`，不占三个名额。超出 token 预算而被判失格的尝试计零。三份齐全才报告 `score_100`，按原始分取均值后保留一位小数。`weights_pct` 列出各组百分比权重。`observed` 和 `by_opponent` 汇总已验证且未失格的游戏，各组均分保留加权前的数值。
+## 正式评分
+
+- **整卷成绩**　每份程序打 80 场，CCC、CCD、CCH、DDC 分别占 40%、20%、20%、20%。3 份独立答卷共 240 场，整卷取三份成绩的算术平均。
+- **公共报告**　`exam_score` 已包含该份程序的四组权重。`success` 表示 80 局全胜。评分脚本的 `attempts` 列出分次成绩。
+
+在仓库根目录运行[评分脚本](score_exam.py)，传入同一配置、同一试卷版本的原始作业目录。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留一位小数。`null` 表示尚无正式成绩。
+
+```bash
+python game_first_exam/benchmarks/catan_sdk/score_exam.py \
+  jobs/catan-r1 jobs/catan-r2 jobs/catan-r3
+```
+
+保留原始作业和锁文件。允许同时传入环境作废记录与补测，作废记录列入 `void`，不占三个名额。超出 token 预算而被判失格的尝试计零。`weights_pct` 列出各组百分比权重。`observed` 和 `by_opponent` 汇总已验证且未失格的游戏，各组均分保留加权前的数值。

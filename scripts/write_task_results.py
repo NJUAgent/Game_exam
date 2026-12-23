@@ -69,8 +69,7 @@ def not_a_result(trial, r, rw):
 
 def load_json(p):
     try:
-        with open(p) as stream:
-            d = json.load(stream)
+        d = json.load(open(p))
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
