@@ -1,0 +1,31 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "science_birds_novelty",
+  "family": "novelty",
+  "env_id": "hard",
+  "seed": 0,
+  "max_steps": 8,
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "native-gpi-competition",
+  "metric_spec": {
+    "primary": "native_level_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "level_won"
+  },
+  "native": {
+    "benchmark": "science_birds_novelty",
+    "protocol": "science-birds-novelty/gpi",
+    "source_commit": "1bc38e50bdcfd2eef4b3ecbd5ef693995486c075",
+    "linux_asset_sha256": "758043c6bba25dce842048cf2c5e426a611b828b4ad917718bb4e9cb65ae4b0d",
+    "mode": "competition"
+  },
+  "initial_state_sha256": "cf56c552679aac4557d3687550757ea2a490fcd1f8d5c7c4036730fa88cc69fa"
+}

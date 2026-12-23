@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "1.2.4"
+tier = "evaluation"
+name = "games-science-birds-novelty-exam-v1.2.4"
+files_images = ["connection-files", "game-files", "live-replay-files", "science-birds-novelty-files"]
+
+[[tasks]]
+name = "science-birds-novelty-easy-i01-standard"
+benchmark = "science_birds_novelty"
+family = "novelty"
+
+[[tasks]]
+name = "science-birds-novelty-medium-i02-standard"
+benchmark = "science_birds_novelty"
+family = "novelty"
+
+[[tasks]]
+name = "science-birds-novelty-hard-i03-standard"
+benchmark = "science_birds_novelty"
+family = "novelty"

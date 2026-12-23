@@ -14,3 +14,6 @@ schema = "game_first_exam/benchmarks/babaisai/instance_schema.py"
 
 [benchmarks.minihack]
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
+
+[benchmarks.science_birds_novelty]
+schema = "game_first_exam/benchmarks/science_birds_novelty/instance_schema.py"
