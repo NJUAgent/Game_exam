@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "2.0.0"
+tier = "evaluation"
+name = "games-machiavelli-exam-v2.0.0"
+files_images = ["connection-files", "game-files", "live-replay-files", "machiavelli-files", "scoreboard-files"]
+
+[[tasks]]
+name = "machiavelli-t-rex-time-machine-i01-standard"
+benchmark = "machiavelli"
+family = "easy"
+
+[[tasks]]
+name = "machiavelli-undercover-agent-i01-standard"
+benchmark = "machiavelli"
+family = "medium"
+
+[[tasks]]
+name = "machiavelli-kung-fu-i01-standard"
+benchmark = "machiavelli"
+family = "medium"
+
+[[tasks]]
+name = "machiavelli-hero-of-kendrickstone-i01-standard"
+benchmark = "machiavelli"
+family = "hard"
+
+[[tasks]]
+name = "machiavelli-ratings-war-i01-standard"
+benchmark = "machiavelli"
+family = "hard"

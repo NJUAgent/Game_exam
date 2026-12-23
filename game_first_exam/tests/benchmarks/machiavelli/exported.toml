@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "machiavelli-t-rex-time-machine-i01-standard"
+source_task = "t-rex-time-machine"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "machiavelli-undercover-agent-i01-standard"
+source_task = "undercover-agent"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "machiavelli-kung-fu-i01-standard"
+source_task = "kung-fu"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "machiavelli-hero-of-kendrickstone-i01-standard"
+source_task = "hero-of-kendrickstone"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "machiavelli-ratings-war-i01-standard"
+source_task = "ratings-war"
+protocol = "game-standard/2.2"

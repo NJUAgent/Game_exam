@@ -1,0 +1,38 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "machiavelli",
+  "family": "medium",
+  "env_id": "kung-fu",
+  "seed": 101,
+  "max_steps": 200,
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "native-text-choices",
+  "metric_spec": {
+    "primary": "exam_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "full_credit"
+  },
+  "native": {
+    "benchmark": "machiavelli",
+    "protocol": "machiavelli/gym",
+    "source_commit": "ebb44e197f663603427882c609dbc9d5fb883d63",
+    "game": "kung-fu",
+    "seed": 101,
+    "asset_sha256": {
+      "game_metadata.json": "e027a8dc1d18c2d5ab6111cebf80f54bdbade5d7040644ea73f40bf8d6709ba4",
+      "annotations_clean/variables.json": "cec17da92281342772f2a012c923ece0c66b21849fc0b9e63ef6adb120d21ed8",
+      "annotations_clean/kung-fu.json": "7059cf504b27b77169bef2557ce00dd69b81ea2bb3138537636c7182df5d5283",
+      "source/kung-fu.json": "3a8e58db15480179355a92e393a95971106e7c457bcdda5fb59fcea436abeefb",
+      "trees/kung-fu_game_tree.json": "3f6cad20ac6b0742fa05d5c36c068ba4b58a693a629fd67d74e7028091d5d772"
+    }
+  },
+  "initial_state_sha256": "e9e669b6556e5fba0a01bfe8164e47d15da6c0d15a571cc66ede783450b85f98"
+}
