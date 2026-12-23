@@ -1,0 +1,26 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "qwop",
+  "family": "stop-and-go",
+  "env_id": "QWOP-v1",
+  "seed": 3,
+  "max_steps": 3600,
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "native-gym-60-float",
+  "metric_spec": {
+    "primary": "exam_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "finish_line"
+  },
+  "initial_state_sha256": "951cd39e75a7e4d0229bffde33461fcfbb54b1bbfb82361aaaf43c8c8c13dd89",
+  "gym_version": "1.0.1",
+  "game_sha256": "da9b65116d3a2ce36e8a6617ae2c9d16da8519b9ed38ae3d4ff31d7cef5b1e21"
+}
