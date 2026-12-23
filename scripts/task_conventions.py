@@ -1086,7 +1086,7 @@ def image_of(task: Path) -> str:
         if imgs:
             return imgs[0]
         for sub in ("sim", "scorer"):   # a sidecar built from its own directory: the base image of its Dockerfile
-            m = re.search(r"^FROM\s+(?:--platform=\S+\s+)?(\S+)", read_text(task / "environment" / sub / "Dockerfile") or "", re.M)
+            m = re.search(r"^FROM\s+(\S+)", read_text(task / "environment" / sub / "Dockerfile") or "", re.M)
             if m:
                 return m.group(1)
     d = read_text(task / "environment/Dockerfile") or ""

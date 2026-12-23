@@ -10,6 +10,7 @@ services:
     pids_limit: 256   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_observe:/run/rcb-observe:ro   # rcb-monitor
+    platform: linux/amd64
     build:
       context: sim
       dockerfile: Dockerfile

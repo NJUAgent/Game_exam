@@ -1,8 +1,6 @@
 # Fixed game test environments
 
-Each test image pins its Python base by OCI digest and installs explicit dependency versions with `--no-deps`. `common` needs no native game package. The `invariants` job requires the common tests and all adapter jobs in the CI matrix to pass.
-
-TowerMind uses Python 3.10.12 for the native Unity tests and the client probe. Its exam scoring tests run in `common`. See the [TowerMind test instructions](../../benchmarks/towermind/README.md) for the separate native and network checks.
+All images pin Python 3.12.10 by OCI digest and install explicit Python dependency versions with `--no-deps`. `common` needs no native game package. Each adapter has an independent image and missing dependencies fail the tests. The existing required `invariants` job depends on common unit tests and all adapter matrix jobs.
 
 ```bash
 docker build -f game_first_exam/tests/envs/common.Dockerfile -t game-tests:common .

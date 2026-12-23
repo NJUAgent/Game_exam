@@ -24,7 +24,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 ## 已接入的游戏
 
-下表列出基础游戏和独立接入的试卷。运行 `harbor run --all --standard --list` 可查看当前全部标准任务。
+运行 `harbor run --all --standard --list` 查看当前全部标准任务。同一原生任务的不同模式单独计数。
 
 | Benchmark | standard | 其他模式 | 主要内容 | 说明 |
 |---|---:|---|---|---|
@@ -32,14 +32,13 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | Crafter | 3 | 1 realtime | 生存、采集、制造、成就 | 原生 RGB 与成就记录；realtime 是额外的定时交互条件 |
 | TextWorld | 9 | — | 文字探索、寻宝、烹饪 | 冻结 `.z8` 游戏，通过原生引擎执行 |
 | Baba Is AI | 2 | — | 移动文字、改变规则、解谜 | 基础关卡与复合关卡的最小 smoke 验证 |
-| [TowerMind](game_first_exam/benchmarks/towermind/README.md) | 25 | — | 视觉塔防、资源调度和长期规划 | 5 关，每关 5 次独立控制 |
 | MiniHack | 10 | 1 privileged | Room、River、导航、战斗、Quest、Boxoban | 原生 MiniHack/NLE 环境；Room 另有 privileged 版本 |
+| [TowerMind](game_first_exam/benchmarks/towermind/README.md) | 25 | — | 视觉塔防、资源调度和长期规划 | 5 关，每关 5 次独立控制 |
 
-[套件目录](configs/game_suites/)中，`*-exam.toml` 是各 benchmark 的独立试卷。下表列出常用套件。任务可能重叠，配置数不能直接相加。
+套件由 [configs/game_suites/](configs/game_suites/) 定义，可以重叠，数量不能直接相加：
 
 | `--game-suite` | 配置数 | 用途 |
 |---|---:|---|
-| `towermind-exam` | 25 | 第 4–8 关，每关 5 个种子，按关卡等权计分 |
 | `smoke` | 3 | MiniGrid、Crafter、TextWorld 各一个标准模式任务 |
 | `core` | 30 | MiniGrid 18 + Crafter 3 + TextWorld 9；开发套件 |
 | `minigrid` | 18 | MiniGrid 全部当前实例 |
@@ -48,11 +47,12 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | `babaisai` | 2 | Baba Is AI smoke |
 | `minihack` | 3 | Room/River standard + Room privileged |
 | `minihack-balrog` | 8 | 参考 BALROG 选取的原生 MiniHack 任务 |
-| `all` | 动态 | 合并所有套件并去重，汇总时应选择一种模式 |
+| `towermind-exam` | 25 | [TowerMind 试卷、运行与评分](game_first_exam/benchmarks/towermind/README.md) |
+| `all` | 按模式列出 | 所有套件去重后的任务，汇总时应选择一种模式 |
 
 `minihack-balrog` 包含 MazeWalk 9×9、MazeWalk 15×15、Corridor R3、CorridorBattle Dark、Quest Easy、Quest Medium、Boxoban Medium、Boxoban Hard。**使用相同原生环境名称不意味着与 BALROG 的 LLM 输入、prompt、agent、seed 和预算完全相同**，成绩不能直接当作 BALROG 排行榜成绩。
 
-游戏版本、观测方式、冻结参数与已知差异见[基础游戏说明](game_first_exam/tasks/)和[独立试卷说明](game_first_exam/benchmarks/)。具体实例以任务的 `tests/instance.json`、`task.toml` 和 `instruction.md` 为准。
+每个游戏的原生版本、观测、冻结参数与已知差异，见对应 [benchmark README](game_first_exam/benchmarks/)；具体实例以任务的 `tests/instance.json`、`task.toml` 和 `instruction.md` 为准。
 
 ## 安装与第一次运行
 
@@ -60,7 +60,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 - Python **3.12–3.14**，建议 3.12；Harbor 固定为 **0.23.0**。
 - Git、Docker Engine/桌面版，包含 Compose v2 与 BuildKit。
-- 当前游戏任务均为 CPU 环境，不要求 GPU。macOS 需要可用的 Linux Docker 虚拟机；Linux 可直接运行 Docker。
+- 默认任务使用 CPU。macOS 需要可用的 Linux Docker 虚拟机；Linux 可直接运行 Docker。
 - 首次构建需要访问基础镜像、Python/系统依赖及部分上游源码。源码体积不代表镜像占用；镜像和 `jobs/` 应预留数 GB 以上空间。
 - files-only 镜像会在本地按冻结源码组装。建议使用 **containerd image store**（如 Docker Engine 29/支持该功能的 Docker Desktop）；旧 classic store 可能仍尝试从注册表拉取 `@sha256` 引用，详见 [镜像说明](docs/protocol/running.md#镜像与平台)。
 
@@ -155,7 +155,7 @@ harbor run --game-suite minihack --standard --family room \
 
 | 模式 | 执行方式 | 当前覆盖 |
 |---|---|---|
-| `standard` | 按任务说明与环境交互或提交程序，评分方式见各游戏说明 | `--all --standard --list` |
+| `standard` | 按任务说明操作模拟器或提交程序，依据可信记录评分 | 见[已接入的游戏](#已接入的游戏) |
 | `privileged` | agent 可本地探索和规划；最终动作序列由独立 verifier 重新执行 | MiniHack Room |
 | `realtime` | 首次有效动作计划启动固定 tick；程序与模型思考期间游戏继续推进 | Crafter survival i01 |
 
@@ -245,9 +245,9 @@ harbor view jobs
 
 | 游戏 | 主指标 | 同时保留的信息 |
 |---|---|---|
+| TowerMind | 自然终局每点基地生命 5 分，失守 0 分 | 胜负、原生回报、推进波次、主动操作与自动等待 |
 | MiniGrid / Baba Is AI | 原生目标是否成功 | reward、步数、原生终局 |
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
-| TowerMind | 自然终局每点基地生命 5 分，失守 0 分 | 胜负、原生回报、推进波次、主动操作与自动等待 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |
 | Crafter | 单局成就比例；跨局另计算成就成功率的 Crafter score | 22 个成就、原生 return、存活状态；木镐是辅助目标 |
 
@@ -334,7 +334,7 @@ docker run --rm -v "$PWD:/repo:ro" game-tests:common \
 python game_first_exam/tests/test_game_harbor.py
 ```
 
-GitHub Actions 执行静态检查、公共测试、原生 adapter 环境及 Harbor 集成测试；不调用真实模型，不部署网站，不发布 PyPI 包或镜像。
+GitHub Actions 执行静态检查、公共测试、5 个原生 adapter 环境及 Harbor 集成测试；不调用真实模型，不部署网站，不发布 PyPI 包或镜像。
 
 - **`harbor` 不识别 `--game-suite`：**确认当前环境执行过 `pip install -e .`，并检查 `which harbor`。也可用 `game-exam run ...`；单独安装 Harbor 不包含本仓库选择逻辑。
 - **选不到任务：**先 `--list`；只有 Room 有 MiniHack privileged，只有 Crafter i01 有 realtime。模式不匹配会拒绝启动。

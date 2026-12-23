@@ -15,7 +15,7 @@ from task_conventions import digest
 from write_task_results import classify
 
 SUITE = "towermind-exam"
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 ATTEMPTS = 1
 
 
