@@ -33,29 +33,12 @@ def mask(s: str) -> str:
 STOP_AFTER = 3   # model calls in a row that failed on the way at the end of a trial: the harness gave up retrying
 
 
-def last_codex_error(lines):
-    """Only the last root event can attest to a terminal Codex failure."""
-    last = None
-    for line in lines:
-        if line.startswith("{"):
-            try:
-                last = json.loads(line)
-            except ValueError:
-                continue
-    if isinstance(last, dict) and last.get("type") in ("turn.failed", "error"):
-        error = last.get("error")
-        message = error.get("message") if isinstance(error, dict) else last.get("message")
-        return last["type"], str(message or "")
-    return None, ""
-
-
 def check(t: str) -> dict:
     why, infra = [], []
     name = os.path.basename(t.rstrip("/"))
     gw = os.path.join(t, "gateway", "totals.json")             # the usage gateway refused it: the trial's own budget, not
     try:                                                        # the account (PROTOCOL §5); never stop the lane for it
-        with open(gw, encoding="utf-8") as stream:
-            tot = json.load(stream)
+        tot = json.load(open(gw))
         if not isinstance(tot, dict):
             raise ValueError
         if tot.get("over_token_budget"):
@@ -87,10 +70,18 @@ def check(t: str) -> dict:
             if last.get("rate_limit_reached_type") or max(used) >= 100:
                 why.append(f"quota: rate_limit_reached_type={last.get('rate_limit_reached_type')} used_percent={used}")
     for f in glob.glob(os.path.join(t, "agent", "codex.txt")):
-        with open(f, encoding="utf-8", errors="replace") as stream:
-            event, msg = last_codex_error(stream)
-        if PAT.search(msg):
-            why.append(f"codex: {event}: {mask(msg)}")
+        last = None
+        for line in open(f, errors="replace"):
+            if line.startswith("{"):
+                try:
+                    last = json.loads(line)
+                except ValueError:
+                    continue
+        if isinstance(last, dict) and last.get("type") in ("turn.failed", "error"):
+            err = last.get("error")
+            msg = str(err.get("message") if isinstance(err, dict) else last.get("message") or "")
+            if PAT.search(msg):
+                why.append(f"codex: {last['type']}: {mask(msg)}")
     for f in glob.glob(os.path.join(t, "agent", "claude-code.txt")):
         last = None
         for line in open(f, errors="replace"):

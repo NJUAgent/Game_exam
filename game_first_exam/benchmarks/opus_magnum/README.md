@@ -1,12 +1,12 @@
 # Opus Magnum
 
-[opus-magnum-exam v4.2.0](../../../configs/game_suites/opus-magnum-exam.toml) 使用 4 份固定的原生 `.puzzle` 题面。模型通过标准客户端读取题面并提交二进制 `.solution` 文件的 Base64 编码。每题用同一实例独立运行 3 次，种子为 0，共 12 局。
+[opus-magnum-exam v4.2.2](../../../configs/game_suites/opus-magnum-exam.toml) 使用 4 份固定的原生 `.puzzle` 题面。模型通过标准客户端读取题面并提交二进制 `.solution` 文件的 Base64 编码。每题用同一实例独立运行 3 次，种子为 0，共 12 局。
 
 ## 通关条件
 
 一台机器在同一次模拟中交付每种产物至少 6 份。四份题目的 `output_scale` 均为 1。固定版 [omsim](https://github.com/ianh/omsim/tree/7f2f44786915b75381c6ddb5e2b75c8775cb678e) 按产量最少的输出判定通关。考试另要求每个原料及产物编号只放一个对应端口，所有输出均为 `out-std`。原生指标 `overlap`、`duplicate reagents` 和 `duplicate products` 都必须为 0。
 
-每局限时 1,800 秒，最多提交 12 次，无法重置。单次解文件最多 3,072 字节，编码后最长 4,096 个字符。模拟和布局校验共用 60 秒。布局不合规或单次模拟超时会消耗一次提交，仍可在剩余预算内重试。首个合规解通过即结束。有效作答的单局主分为 `completion_score`，通关得 100 分，未通关得 0 分。`solved`、Harbor 的 `success` 和原生回报仍用 0 或 1 表示。成本、周期、面积和指令数只作诊断。
+每局限时 1,800 秒，最多提交 12 次，无法重置。单次解文件最多 3,072 字节，编码后最长 4,096 个字符。布局不合规会消耗一次提交。首个合规解通过即结束。有效作答的单局主分为 `completion_score`，通关得 100 分，未通关得 0 分。`solved`、Harbor 的 `success` 和原生回报仍用 0 或 1 表示。成本、周期、面积和指令数只作诊断。
 
 | 统计档位 | 题目 | 目标 | 计分组 |
 |---|---|---|---|
@@ -18,23 +18,24 @@
 
 作答容器预装 GCC、C 标准库头文件、Make 和与判题器同一提交的 `omsim` 命令行程序。模型可以把客户端返回的题面解码保存为 `input.puzzle`，用 `omsim --puzzle-file input.puzzle -- candidate.solution` 自测。还需核对端口和重叠。本地调试消耗作答时间，只有通过客户端正式提交的解才进入终局。作答容器不含正式题面文件、参考解或判题适配器。
 
-v4.2.0 的四个任务显式使用 `output_limit_policy = "grade_final"`。模型作答超时或单次生成达到输出上限时，使用封存终局。已经通过的解保留 100 分，未通过计 0 分，均占一次有效作答。输出截断的识别要求当前任务摘要、Codex 非零退出，以及 Harbor 异常和 Codex 末条事件都指明 `turn.failed` 和 `max_output_tokens`。工具打印该字符串、已恢复的错误或单独一条退出码都不够。账户、网关和验证器故障仍按基础设施规则处理。各模型的输出限制可能不同，正式对比应固定配置并报告截断次数。
+本卷使用 `output_limit_policy = "grade_final"`。作答超时或单次生成达到输出上限时，评分脚本核验已封存的终局和验证器结果。已通关保留 100 分，未通关记 0 分，均占一次有效作答。识别输出截断要求任务摘要匹配、Codex 非零退出，且 Harbor 异常与 Codex 日志中的末条事件都指明 `turn.failed` 和 `max_output_tokens`。仅有退出码、工具打印的字符串或已恢复的错误均不足以认定截断。
 
-本版采用资源监控镜像 0.5.3。采样时间 `t` 从启动时刻按单调时钟推进，`wall_t` 记录采样时的系统时间。校时不会改变作答倒计时，实际漏采仍按原阈值检查。启动后的第一个采样间隔内，监控器会每隔约 0.2 秒检查一次作答容器是否已启动。发现后立即恢复正常采样周期。未发现容器时仍标记监控记录缺失。旧版任务包与记录保持原版规则，不能与本版合并。
+单次生成截断与整局 token 超支分开处理。若网关判定整局超出 token 预算，且奖励记录没有 `ended_session_end` 字段，该局按预算规则计 0 分。正式对比应固定模型配置并报告截断次数。
+
+- **作答时限**　Harbor 限制每局作答 1,800 秒。模拟器从首次观测或首次接受动作时开始单独计时，读取 `spec` 不启动该计时。模拟器按单调时钟检查新提交，达到 1,800 秒时关闭本局。截止前已受理的提交仍可完成判定，以封存结果为准。客户端的剩余秒数不会延长 Harbor 时限。
+- **提交上限**　第 12 次提交仍可通关。单次模拟与布局校验共用 60 秒，超时会消耗本次提交。剩余时间和次数都充足时才可重试。
+- **资源监控**　原项目 `0.5.0` 监控器从环境启动开始计时，按系统时间更新 `usage.json`。系统校时可能让 `time_left_s` 跳变。该值只供参考，请保留原始监控记录。
+- **收卷窗口**　Harbor 结束作答后，模拟器先完成已受理的判定，再封存终局和录像。收卷命令每秒检查一次，最多等待 90 秒，为最长 60 秒的判定和封存留出时间。检测到 `collection.ready` 后立即核对 `final.json`，命令本身的超时上限为 120 秒。收卷不增加作答时间或提交次数。若收卷出现警告，请核对 `artifacts/data/final.json` 和验证器记录，缺失终局时不能直接按未通关计分。
 
 ## 准备与运行
 
-按[仓库说明](../../../README.md)安装项目和 Harbor 0.23.0。以下命令在仓库根目录执行。Windows 用户请在支持 Docker 的 WSL2 Linux 文件系统内运行。前两条只做本地检查，构建命令准备监控程序、本地引擎和四份题面的数据镜像。以下本地构建命令需要 Docker Buildx 和 containerd 镜像存储。0.5.3 监控镜像通过 `build-local` 在本地按固定摘要构建，首次构建需能拉取 0.5.0 基础镜像。
+按[仓库说明](../../../README.md)安装 Harbor 0.23.0 和 Docker Buildx。在 Linux 环境的仓库根目录列出任务，然后准备本地引擎和题面镜像。
 
 ```bash
-python game_first_exam/tests/test_opus_magnum_exam.py
 harbor run --game-suite opus-magnum-exam --standard --list
-python images/monitor/rcb_monitor/inject.py build-local
 docker build --platform linux/amd64 -t game-exam-omsim:7f2f447 game_first_exam/benchmarks/opus_magnum
 python game_first_exam/benchmarks/opus_magnum/build_assets.py
 ```
-
-如需额外核验本地监控镜像，运行 `python ci_checks/check-monitor.py --tier advisory --docker game_first_exam/tasks/opus-magnum/*`。默认的远端校验需要镜像已在 GHCR 发布。
 
 题面保存在 [puzzles/](puzzles/)。构建和运行时都会核对标识与摘要。模拟器使用 omsim 的默认仿真限制。引擎在导管复制和部分轨道重置上的已知差异见上游 README 与 COPYING。录像展示提交和判定面板。
 
@@ -48,18 +49,19 @@ for round in 1 2 3; do
 done
 ```
 
-## 正式计分
+## 正式评分
 
-保留各轮 Harbor 原始作业、任务副本和锁文件。将全部作业目录交给[整卷评分脚本](score_exam.py)。单轮也可以查看已测题目的成功率。
+- **整卷成绩**　4 题各 3 局，共 12 局。单输出组占 25%，多输出组占 75%，等价于 `100 × 通关局数 ÷ 12`。每题占 25%，O1、O2、O3 只用于分析。
+- **公共报告**　`completion_score` 为单局的 0 或 100 分。公共报告的宏平均对两个任务组等权，且可能将截断后未通关的局标为 `not_a_result`。决定是否补跑前，先查本卷的 `output_limits` 和 `voids`。
+
+在仓库根目录运行[评分脚本](score_exam.py)，传入同一配置、同一试卷版本的原始作业目录。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留一位小数。`null` 表示尚无正式成绩。
 
 ```bash
 python game_first_exam/benchmarks/opus_magnum/score_exam.py \
   jobs/opus-magnum-r1 jobs/opus-magnum-r2 jobs/opus-magnum-r3
 ```
 
-**总分 = 25 × 单输出成功率 + 75 × 多输出成功率**。两组分别有 3 局和 9 局，成功率取 0 到 1。四题各占 25 分。12 局齐全后，`score_100` 等于通关局数除以 12 再乘以 100，保留一位小数。通用报告里的任务族等权均值仅作辅助统计。
-
 - `puzzles`、`levels` 和 `families` 分别报告每题、三个档位和两个计分组的 `wins`、`graded`、`success_rate`。分母只包含已判分的有效作答。零局时成功率为 `null`。档位用于分析难度，不参与加权。
-- `output_limits` 单列已计分的输出截断局及其通关状态。通用报告将这类未通过的有效局标为 `output_limit`。
-- 每个作业内每题最多一局。脚本检查任务摘要、模型、作业锁和局标识，使用对应实例重新校验封存的 `final.json`，再核对验证器和 Harbor 的结果。不同版本、重复结果或互相矛盾的记录会报错。缺少必要证据的局列在 `unresolved`，整卷不出分。
-- 模型作答失败和限时结束的有效结果都会计入三次作答。已确认的基础设施故障列在 `voids`，不占有效名额。保留原作业，记录补跑原因，沿用原配置和 `-i '<任务全名>'` 单独运行受影响的题目。将新作业目录追加到评分命令。第四次有效作答会被拒绝。
+- `output_limits` 记录已计分的截断局及其通关状态。即使公共报告标为无效，也不能补跑已计分的局。
+- 每个作业内每题最多一局。脚本检查任务摘要、模型、作业锁和单局标识，复核封存的 `final.json`、验证器结果和 Harbor 记录。不同版本、重复结果或相互矛盾的记录会报错。`unresolved` 表示证据待核查，不能直接补跑。
+- 只补跑 `voids` 中已确认因基础设施故障作废的局。保留原作业和锁文件，记录原因，用原配置和 `-i '任务全名'` 单独运行受影响的题，再把新作业目录追加到评分命令。第四次有效作答会被拒绝。

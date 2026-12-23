@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "4.2.0"
+version = "4.2.2"
 tier = "evaluation"
-name = "games-opus-magnum-exam-v4.2.0"
+name = "games-opus-magnum-exam-v4.2.2"
 files_images = ["connection-files", "game-files", "opus-magnum-files", "scoreboard-files"]
 
 [[tasks]]

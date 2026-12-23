@@ -140,14 +140,8 @@ SESSION_LOG_TAIL = 4096         # bytes of the copied tail compared at every tic
 
 
 # --------------------------------------------------------------------------------------------------- small helpers
-# Keep Unix timestamps for the agent's UTC deadline and for existing readers.
-# Elapsed time (sampling, gaps, deadlines and backstops) must be independent
-# of host clock corrections. Take one wall-clock reading per monitor start.
-_EPOCH_OFFSET = time.time() - time.monotonic()
-
-
 def now():
-    return _EPOCH_OFFSET + time.monotonic()
+    return time.time()
 
 
 def rl(p):
@@ -2243,20 +2237,13 @@ class Monitor:
             for k in list(self.prev_grp):
                 if t - self.prev_grp[k][0] > 60:
                     del self.prev_grp[k]
-            time.sleep(self.sample_delay(t))
+            time.sleep(max(0.2, self.tick - (now() - t)))
         self.seal()
         if not own_cgroup():                          # its runtime cannot stop it: it ends itself (own_cgroup)
             self.linger(SEAL_DONE_WAIT_SEC)
             return
         while True:                                   # stay up: Harbor copies the record after the hook
             time.sleep(3600)
-
-    def sample_delay(self, t):
-        # Main can start just after the sidecar. Harbor stops it before the
-        # seal hook, so discover it promptly during the first sampling interval.
-        if not self.scope_seen and t - self.t0 < self.tick:
-            return 0.2
-        return max(0.2, self.tick - (now() - t))
 
     def linger(self, wait):
         """After the seal, in a container without a cgroup of its own (own_cgroup): stay until the seal hook has read the
@@ -2307,7 +2294,7 @@ class Monitor:
                 event("gpu_unmeasured", processes=unknown,
                       why="NVML does not tell the GPU memory of processes in scope (MIG / vGPU?): counted as 0")
         obs = [m for m in ms if m["kind"] == "observe"]
-        append("samples.jsonl", {"t": round(t, 2), "wall_t": round(time.time(), 2), "scope": vals,
+        append("samples.jsonl", {"t": round(t, 2), "scope": vals,
                                  "observe": {"gpu_memory_gb": round(sum(m["gpu_memory_gb"] for m in obs), 3),
                                              "memory_gb": round(sum(m["memory_gb"] for m in obs), 3),
                                              "processes": sum(m["processes"] for m in obs)},

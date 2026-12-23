@@ -1163,8 +1163,8 @@ def test_oom_watch():
         monitor.OOM_CAP_WINDOW_SEC = keep
         m.oomw.start()
         f.cgroup("docker-main.scope", oom=3, oom_kill=6)
-        end = time.monotonic() + 5
-        while time.monotonic() < end and len(f.events("oom")) == n:
+        end = time.time() + 5
+        while time.time() < end and len(f.events("oom")) == n:
             time.sleep(0.01)
         check(len(f.events("oom")) == n + 1 and f.events("oom")[-1]["cause"] == "cap", "the thread records a kill by itself")
         # the seal closes the record: the counters are read once more, then the thread ends (what happens to a sidecar
@@ -1429,36 +1429,6 @@ def test_default_is_neutral():
             print("NOT NEUTRAL", rn, cn, repr(sw), repr(txt), problems)
     check(n == len(rewards) * len(records) * 12 and n >= 1320, f"the battery ran ({n} combinations)")
     check(bad == 0, f"{bad} of {n} combinations changed a verdict with enforcement off")
-
-
-def test_discovery_during_startup():
-    from unittest.mock import Mock, patch
-    for seen, age, expected in ((False, 0, 0.2), (True, 0, 5), (False, 5, 5), (False, 60, 5)):
-        probe = Mock(scope_seen=seen, t0=1000, tick=5)
-        with patch.object(monitor, "now", return_value=1000 + age):
-            delay = monitor.Monitor.sample_delay(probe, 1000 + age)
-        check(delay == expected, "short discovery interval must be bounded and stop once main is found")
-        check(probe.scope_seen == seen, "only an actual observation can establish coverage")
-
-
-def test_clock_corrections():
-    """A host resync must neither consume agent time nor hide a stalled sampler."""
-    from unittest.mock import patch
-    summary = {"format": rcb_limits.FORMAT, "scope_seen": True}
-    limits = {"format": rcb_limits.LIMITS_FORMAT, "tick_sec": 5}
-    samples = []
-    with patch.object(monitor.time, "time") as wall, patch.object(monitor.time, "monotonic") as stable:
-        for i in range(361):
-            stable.return_value = 1000 + i * 5
-            wall.return_value = 1700000000 + i * 5 + (25 if i % 6 == 5 else 0)
-            t = monitor.now()
-            samples.append({"t": t})
-            clock = monitor.clock(t, samples[0]["t"], 1800)
-            check(clock["time_left_s"] == 1800 - 5 * i, f"deadline moved at sample {i}")
-    check(not rcb_limits.record_problems(summary, samples, [], limits), "wall time correction counted as a gap")
-    stalled = samples[:40] + samples[140:]
-    check(any("unobserved" in issue for issue in rcb_limits.record_problems(summary, stalled, [], limits)),
-          "a real sampling outage must remain visible")
 
 
 def test_clock_and_beacon():
@@ -2098,8 +2068,8 @@ def test_real_pidfd():
         return monitor.state_of(f"/proc/{p}")
 
     def wait_state(p, want, sec=2.0):
-        t = time.monotonic()
-        while time.monotonic() - t < sec:
+        t = time.time()
+        while time.time() - t < sec:
             if state(p) == want:
                 return True
             time.sleep(0.005)
@@ -2175,7 +2145,7 @@ def main():
               test_backstop_pids, test_backstop_cpu, test_backstop_gpu, test_backstop_disk, test_runtime_first,
               test_throttle_signals, test_cgroup_container, test_runtime_while_starting, test_bad_tolerance, test_selftest_fixtures, test_backstop_services,
               test_backstop_record, test_switch, test_verify_edges, test_oom_watch, test_oom_verdicts, test_sanitize, test_default_is_neutral,
-              test_discovery_during_startup, test_clock_corrections, test_clock_and_beacon, test_session_log_copy, test_stop_without_cgroup,
+              test_clock_and_beacon, test_session_log_copy, test_stop_without_cgroup,
               test_throttle_restart_and_ownership, test_review6_minor, test_pids_zombies_for_good, test_throttle_churn,
               test_throttle_controller, test_emergency_never_blocks, test_cumulative_cpu, test_write_errors,
               test_real_pidfd):

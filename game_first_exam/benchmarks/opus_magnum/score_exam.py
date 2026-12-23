@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 import json
 from pathlib import Path
 import sys
+import tomllib
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -11,7 +12,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
 from grade import grade
 from metric_rules import validate_metrics
 from prepare_games import load_suite
-from write_task_results import classify, output_limit_reached
+from write_task_results import classify
 
 SUITE = "opus-magnum-exam"
 ATTEMPTS = 3
@@ -42,13 +43,65 @@ def read_record(path):
     return record
 
 
+TASKS = ROOT / "game_first_exam/tasks/opus-magnum"
+PUZZLE_TASKS = {item["name"] for item in tomllib.loads(
+    (ROOT / "configs/game_suites" / f"{SUITE}.toml").read_text(encoding="utf-8")
+)["tasks"]}
+
+
+def last_codex_error(lines):
+    """Only the last root event can attest to a terminal Codex failure."""
+    last = None
+    for line in lines:
+        if line.startswith("{"):
+            try:
+                last = json.loads(line)
+            except ValueError:
+                continue
+    if isinstance(last, dict) and last.get("type") in ("turn.failed", "error"):
+        error = last.get("error")
+        message = error.get("message") if isinstance(error, dict) else last.get("message")
+        return last["type"], str(message or "")
+    return None, ""
+
+
+def output_limit_reached(trial, r):
+    """A frozen task may grade the last sealed state after a single-response cutoff."""
+    ex = r.get("exception_info") or {}
+    if (ex.get("exception_type") != "NonZeroAgentExitCodeError"
+            or ((r.get("config") or {}).get("agent") or {}).get("name") != "codex"):
+        return False
+    expected = ("turn.failed", "Incomplete response returned, reason: max_output_tokens")
+    if last_codex_error((ex.get("exception_message") or "").splitlines()) != expected:
+        return False
+    # Read policy from this checkout, never from an agent-controlled artifact.
+    entry = read_record(trial / "lock.json").get("task") or {}
+    name = entry.get("name")
+    if name not in PUZZLE_TASKS or name != (r.get("task_name") or "").rsplit("/", 1)[-1]:
+        return False
+    task = TASKS / name
+    if tomllib.loads((task / "task.toml").read_text(encoding="utf-8"))["metadata"].get("output_limit_policy") != "grade_final":
+        return False
+    try:
+        if (task / "DIGEST").read_text().strip() != entry.get("digest"):
+            return False
+        with (trial / "agent/codex.txt").open(encoding="utf-8", errors="replace") as stream:
+            return last_codex_error(stream) == expected
+    except OSError:
+        return False
+
+
 def trial_result(trial, result, instance):
     """Return a credited win/loss, an explicit infrastructure void, or a missing-evidence flag."""
     rewards = (result.get("verifier_result") or {}).get("rewards") or {}
     saved = read_record(trial / "verifier/reward.json")
     if saved and rewards and saved != rewards:
         raise ValueError(f"{trial.name}: Harbor and verifier rewards disagree")
-    status, reason, over_budget = classify(trial, result, rewards)
+    # Only the local exam recognizes this verified cutoff. Keep the original result intact.
+    outcome = result
+    if rewards.get("result_valid") and output_limit_reached(trial, result):
+        outcome = {**result, "exception_info": None}
+    status, reason, over_budget = classify(trial, outcome, rewards)
     if status == "not_a_result":
         failure = (result.get("exception_info") or {}).get("exception_type")
         # Missing files alone must not make it possible to replace a scored loss.

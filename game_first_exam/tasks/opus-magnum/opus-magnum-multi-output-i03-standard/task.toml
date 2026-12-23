@@ -22,7 +22,6 @@ protocol = "game-standard/2.2"
 oracle = "none"
 oracle_evidence = "Two different machines solved this puzzle in omsim with zero overlap and unique ports. No solution files are bundled."
 instance_seed = 0
-resource_monitor_version = "0.5.3"
 output_limit_policy = "grade_final"
 expert_time_estimate_hours = 0.5
 
@@ -44,8 +43,8 @@ timeout_sec = 30
 
 [[verifier.collect]]
 service = "sim"
-command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json"
-timeout_sec = 40
+command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 90 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json"
+timeout_sec = 120
 
 [agent]
 timeout_sec = 1800.0
