@@ -9,6 +9,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -31,15 +32,24 @@ import run_games
 
 class GameSelection(unittest.TestCase):
     def test_game_only_default_and_all_selection_never_launches(self):
-        for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], 43)):
+        # Use the exported task fixtures as an independent inventory of standard instances.
+        fixtures = ROOT / "game_first_exam/tests/benchmarks"
+        standard = [
+            task["name"]
+            for path in sorted(fixtures.glob("*/exported.toml"))
+            for task in tomllib.loads(path.read_text(encoding="utf-8"))["tasks"]
+            if task["name"].endswith("-standard") and "-i00-" not in task["name"]
+        ]
+        core = tomllib.loads((ROOT / "configs/game_suites/core.toml").read_text(encoding="utf-8"))
+        default = [task["name"] for task in core["tasks"]]
+        self.assertEqual(len(default), 30)
+        for flags, expected in ((["--list", "--standard"], default),
+                                (["--all", "--standard", "--list"], standard)):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)
             names = output.getvalue().splitlines()
-            self.assertEqual(len(names), expected)
-            self.assertTrue(all(name.startswith(("minigrid-", "crafter-", "textworld-", "babaisai-", "minihack-", "messenger-"))
-                                for name in names))
+            self.assertCountEqual(names, expected)
             launch.assert_not_called()
             pull.assert_not_called()
 

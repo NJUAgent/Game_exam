@@ -51,12 +51,25 @@ harbor run --game-suite messenger-exam --standard -c configs/harbor/oracle.json 
 
 ## 三轮模型作答
 
-整卷评分要求三次独立作答的任务摘要和 agent 配置一致。缺少任意一轮时，`score_100` 为空。以下命令会调用模型。按 [Harbor 配置说明](../../../configs/harbor/README.md) 准备凭据，每轮使用新的作业名。
+按[配置说明](../../../configs/harbor/README.md)准备凭据。以下命令会产生模型费用。三轮使用同一配置，各用新的作业名。
 
 ```bash
 for round in 1 2 3; do
   harbor run --game-suite messenger-exam --standard -c configs/harbor/codex-deepseek.json \
     --plugin game_harbor:GameRecords --job-name "messenger-r$round" || exit 1
 done
-python game_first_exam/benchmarks/messenger/score_exam.py jobs/messenger-r1 jobs/messenger-r2 jobs/messenger-r3
 ```
+
+## 正式评分
+
+- **整卷成绩**　每份控制器运行 M1、M2、M3 各 20 局。三组等权得到单份成绩，再对 3 份独立答卷取平均，共 180 局。
+- **公共报告**　`exam_score` 已包含该份程序的取信、送达和三组权重。单轮报告只覆盖一份程序。
+
+在仓库根目录运行[评分脚本](score_exam.py)，传入同一配置、同一试卷版本的原始作业目录。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留一位小数。`null` 表示尚无正式成绩。
+
+```bash
+python game_first_exam/benchmarks/messenger/score_exam.py \
+  jobs/messenger-r1 jobs/messenger-r2 jobs/messenger-r3
+```
+
+请保留三轮的原始作业、任务副本与锁文件。只汇总相同任务摘要和 agent 配置的独立作答。缺轮时查看 `missing`。
