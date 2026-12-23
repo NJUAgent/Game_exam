@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "2.0.0"
+tier = "evaluation"
+name = "games-little-alchemy2-exam-v2.0.0"
+files_images = ["connection-files", "game-files", "little-alchemy2-files", "live-replay-files", "scoreboard-files"]
+
+[[tasks]]
+name = "little-alchemy2-exploration-i01-standard"
+benchmark = "little_alchemy2"
+family = "exploration"
+
+[[tasks]]
+name = "little-alchemy2-glass-workshop-i01-standard"
+benchmark = "little_alchemy2"
+family = "targeted"
+
+[[tasks]]
+name = "little-alchemy2-town-development-i01-standard"
+benchmark = "little_alchemy2"
+family = "targeted"
+
+[[tasks]]
+name = "little-alchemy2-farm-to-table-i01-standard"
+benchmark = "little_alchemy2"
+family = "planning"
+
+[[tasks]]
+name = "little-alchemy2-moon-mission-i01-standard"
+benchmark = "little_alchemy2"
+family = "planning"

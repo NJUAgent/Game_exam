@@ -1,0 +1,9 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:little-alchemy2-files-0.4.0@sha256:8c5670b89fed6d8c27c179b33f49da86480b6bd8dbb22dd4290b43c6b215ab9b",
+  "source": "game_first_exam/benchmarks/little_alchemy2",
+  "files": {
+    "adapter.py": "6eb6c3569d5109f93170c907a89983eb7d047a83076e0da0ac3a9e5297295d80",
+    "instance_schema.py": "f595cb1518b20d0bd49002163441affafb0c3303d4ced745affbe2fb00865379",
+    "metric_rules.py": "6659948854ab0e7525f9b011233130d18c909d386129dadb9bee3f7265a296e0"
+  }
+}

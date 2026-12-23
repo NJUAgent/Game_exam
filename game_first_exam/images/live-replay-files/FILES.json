@@ -1,0 +1,8 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:live-replay-files-1.0.1@sha256:0ad20131fd9eb975bba03458b410628b059f174ed0e236b5456837d98cfc0973",
+  "source": "game_first_exam/images/live-replay-files/src",
+  "files": {
+    "capture.py": "0ee7c221b4070b2d20e11472df196efa4d4263fc8ba017cd0ac8bc17a62e1ea9",
+    "serve.py": "4bb09ab13d6d45ff3b40ffa384b6ffaa931c48821968ce42aed93c8c6b47b052"
+  }
+}
