@@ -20,7 +20,7 @@ def command(argv):
 def report_code_metadata():
     # Hash the conservative local import closure, including imports inside functions.
     # This includes account_failure_check/retry_policy, which can change the denominator.
-    roots = [ROOT / 'scripts', ROOT / 'game_first_exam/runtime', ROOT / 'images/monitor', ROOT]
+    roots = [ROOT / 'scripts', ROOT / 'game_first_exam/runtime', ROOT / 'images/monitor']
     pending = [ROOT / 'scripts' / name for name in
                ('efe.py', 'run_games.py', 'game_reports.py', 'game_harbor.py', 'prepare_games.py')]
     files = set()

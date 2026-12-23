@@ -47,11 +47,10 @@ docker network rm game-exam-openttd-smoke
 
 ## 标准模式考试
 
-[openttd-exam](../../../configs/game_suites/openttd-exam.toml) 使用项目统一入口。列题和静态检查无需引擎或地图下载。
+[openttd-exam](../../../configs/game_suites/openttd-exam.toml) 使用项目统一入口。列题无需引擎或地图下载。
 
 ~~~bash
 harbor run --game-suite openttd-exam --standard --list
-python game_first_exam/tests/test_openttd_bench_exam.py
 ~~~
 
 首次执行前，按以下命令构建固定的原生引擎和记录依赖。已安装对应镜像的主机可直接运行。
@@ -75,7 +74,6 @@ harbor run --game-suite openttd-exam --standard -i openttd-bench-o1-i01-standard
 
 ~~~bash
 harbor run --game-suite openttd-exam --standard -k 1 -c configs/harbor/codex-deepseek.json --plugin game_harbor:GameRecords --jobs-dir "$PWD/jobs" --job-name rail-r1
-python game_first_exam/benchmarks/openttd_bench/score_exam.py jobs/rail-r1
 ~~~
 
 ### 试卷与分数
@@ -89,8 +87,20 @@ python game_first_exam/benchmarks/openttd_bench/score_exam.py jobs/rail-r1
 - 三组从 1950 年开始，初始现金 200 万，贷款为零，只允许铁路。13 局的操作时间上限合计 7 小时 40 分钟。O1 三个题位都用种子 101，独立开局。其余 10 局各用不同地图。
 - O1 按公司累计送达、由目的地接收的旅客数线性给分，3,000 人封顶 100 分。计入所有城镇，盈利不影响得分。
 - O2、O3 均面对三家 RailwAI，可经营客运和货运。累计营业利润为运输收入扣除运营费用，建设与购车费用不直接计入该指标。利润在 0 到 300 万之间线性给 0 到 60 分，超出区间时按上下限计算。另按严格击败的对手数乘以 `40 / 3` 给排名分。并列不算击败，亏损也可获排名分。满分要求利润至少 300 万且独居第一。
-- `score_exam.py` 按组内均分乘权重求和，最后保留一位小数。每局沿用原生连续得分，满分记为成功。`families` 列出组权重、有效局数、均分与满分率，`questions` 列出每个题位的实测指标、分项、得分与计时。未完成时只统计已有有效局的表现。
-- 单套模型作业启用 `GameRecords` 后，`game-report/summary.json` 的 `benchmarks.openttd_bench.exam_score_100` 使用同一个评分入口。普通逐局均值与等权分组均值只供诊断。分批考试按执行顺序将所有作业目录传给 `score_exam.py`。跨版本成绩需分开记录。
+- 每局沿用原生连续得分，满分记为成功。`families` 列出组权重、有效局数、均分与满分率，`questions` 列出每个题位的实测指标、分项、得分与计时。
+
+## 正式评分
+
+- **整卷成绩**　13 个题位各 1 局。按组取均分，O1 占 10%，O2 和 O3 各占 45%。请读取顶层总分，`questions` 内的分数只对应各自题位。
+- **公共报告**　`exam_score` 是单局分。逐局均分和任务组等权均分均未应用上述权重。查看作答用时请读 `control_seconds`，公共报告的 `elapsed_seconds` 记录结算用时。
+
+在仓库根目录运行[评分脚本](score_exam.py)，传入同一配置、同一试卷版本的原始作业目录。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留一位小数。`null` 表示尚无正式成绩。
+
+```bash
+python game_first_exam/benchmarks/openttd_bench/score_exam.py jobs/rail-r1
+```
+
+分批考试按执行顺序传入所有作业目录。不同版本分别汇总。
 
 ### 作废与补跑
 
@@ -104,7 +114,7 @@ python game_first_exam/benchmarks/openttd_bench/score_exam.py jobs/rail-r1 jobs/
 
 ### 计时与结算
 
-- Harbor 的 `agent_execution` 记录实际操作阶段。安装、作答、结算、验证分别记为 `agent_setup_seconds`、`control_seconds`、`settlement_seconds`、`verifier_seconds`。公共报告中 OpenTTD 的 `elapsed_seconds` 为操作时间。原始 `artifacts/data/final.json` 的同名字段只覆盖一次可信结算，保留其原始含义。
+- 本卷评分脚本从 Harbor 和封存终局提取 `agent_setup_seconds`、`control_seconds`、`settlement_seconds`、`verifier_seconds`。作答时间取 Harbor 的 `agent_execution`。
 - 在 Codex 或 Claude 的工具终端执行 `ottd-time`，根据当前会话进程的单调启动时间估算剩余秒数。首次启动工具前的模型思考时间已经计入。该估计不含 Harbor 启动客户端的开销，找不到会话进程时返回 `null`。资源监控从环境启动时计时，不能用来判断操作截止时间。超时始终由 Harbor 执行。
 - 正式操作使用 `ottd` 和 `openttd_client.Game` 访问 8000 端口的公司接口。8001 端口只提供 `spec` 和 `status`。标准记录的一个步骤代表一次受信结算，建造、查询与等待次数没有额外上限。自动推进至终局期间选手已停止控制。O1 的自动推进与收集上限分别为 1,800 和 2,100 秒。十年竞争局的上限分别为 2,400 和 2,700 秒，涵盖从未主动推进月份的情况。
 - 断网验证器依据 `artifacts/evidence/final.json` 重算分数，核对城镇指纹、结算回执、公司账目和标准记录。汇总还核对任务摘要、作业锁、模型、时间配置和验证器输出。录像展示暂停的原生终局地图。若无法导出地图，则显示已验证的铁路经营指标。录像失败不改变成绩。
