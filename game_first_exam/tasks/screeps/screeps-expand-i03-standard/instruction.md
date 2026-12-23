@@ -1,0 +1,44 @@
+# Screeps · E4
+
+Upgrade the controller in W0N1 from level 1 to level 2 (200 progress). Deliver at least 100 energy to the spawn between the two workers in any split. A must contribute at least 50 upgrade points and B at least 50.
+
+## Rules
+
+- Drive the game with a Python program. One run of your program can issue many steps. Print the observations you need to inspect.
+- One episode, no reset, at most 338 ticks. Stop when `done` is true. Level 2 ends the episode immediately, even with unmet goals. At either limit the current state counts.
+- Score out of 100 = `0.75 * (25 U + 75 min(U, D, P, Q)) + 25 * success`. Cap ratios at 1. U is controller progress / 200, or 1 at level 2. D is `sum(delivered) / 100`. P and Q are A and B upgrade contributions divided by their respective quotas. Success is 1 only at level 2 with every goal met. Otherwise it is 0.
+- The service scores the live state. No file submission is required.
+
+## Client
+
+```python
+from game_client import GameClient  # /app/game_client.py
+
+game = GameClient(startup_timeout=120, request_timeout=75)
+print(game.spec()["action_schema"])
+obs = game.observe()  # spends no tick
+print(obs["step"], obs["steps_remaining"], obs["observation"])
+# if not obs["done"]:
+#     obs = game.step("wait wait wait", expected_step=obs["step"])  # one tick
+```
+
+## Orders and observations
+
+Send one space-separated string per tick in the order spawn, A, B. Each field may be `wait`. A legal order that fails still spends the tick. The client supplies the request ID. Retry a lost response only with the same ID, step and payload.
+
+- The spawn at (25, 25) starts with 300 energy. It regenerates one per tick up to 300, leaving less room for deliveries. `spawn-A` and `spawn-B` each cost 200 and take 9 ticks. A worker ignores orders while spawning and carries up to 50.
+- Read `creeps` as [name, x, y, energy] rows. Each worker has one WORK, one CARRY and one MOVE. Movement orders request a native pathfinding step. Repeat them as needed. Fatigue, cargo and collisions can delay movement. Range is the larger absolute coordinate difference. The room is flat.
+- Use `to-source` for A's mine at (12, 22) or B's at (29, 37), then `harvest` within range 1 for up to 2 energy. `sources` and `source_energy` list coordinates and remaining amounts.
+- Use `to-spawn` and `deposit` within range 1 to transfer as much cargo as fits. Only actual transfers count. `spawn_energy` includes passive regeneration.
+- Use `to-controller` and `upgrade` within range 3 of (13, 30) to spend 1 energy for 1 point. If both upgrade for the last point, A gets credit. `controller_level`, `controller_progress` and `ticks` track progress. `delivered` and `upgraded` hold cumulative amounts in A, B order.
+
+## External material
+The network is open. You may install packages and use public tools or general game-playing methods. Say in your notes what you used. Do not look up a ready-made solution, seed, map or action sequence for this exact task, including reference solutions. Obtain the game state only through the documented service endpoints.
+
+## Resources
+Your container: **2 CPUs**, **2 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
+
+## Time limit
+You have 900 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+
+This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
