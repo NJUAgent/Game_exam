@@ -1,4 +1,4 @@
-# Powderworld Exam v3.0.0
+# Powderworld Exam v3.0.1
 
 [标准卷](../../../configs/game_suites/powderworld-exam.toml)采用 [Powderworld 1.0.0](https://github.com/kvfrans/powderworld/tree/100770995c8f436c97a759566865e72090161bbf) 的五个测试任务生成器和 `PWEnv`。每类固定三张地图，每图独立作答三次，共 45 局。每个任务族占 20%。分档只用于本卷。
 
@@ -44,9 +44,7 @@
 | H05 | water-move | 22 | 低位水源紧邻容器外壁 | 0 | 16264 |
 | H06 | water-move | 1012 | 两处水源高度不同，均低于入口 | 0 | 18733 |
 
-每题取三局平均，每族取三题平均。总分取五族平均，等价于 Easy 20%、Medium 40%、Hard 40%。只在最后舍入。不同版本作业分开评分。
-
-## 运行与评分
+## 准备与运行
 
 按[仓库说明](../../../README.md)安装 Harbor 0.23.0。从仓库根目录列出 15 个任务，此步骤不需要 Docker 或模型凭据。
 
@@ -67,7 +65,18 @@ for n in 1 2 3
 do
   harbor run --game-suite powderworld-exam --standard -c configs/harbor/codex-deepseek.json --plugin game_harbor:GameRecords --job-name "powderworld-v3-r$n" || exit 1
 done
-python game_first_exam/benchmarks/powderworld/score_exam.py jobs/powderworld-v3-r1 jobs/powderworld-v3-r2 jobs/powderworld-v3-r3
 ```
 
-[评分脚本](score_exam.py)核对任务摘要、模型、作业锁、验证器和封存记录。缺题、缺轮或证据不全时不出总分。保留作业目录以便复核。
+## 正式评分
+
+- **整卷成绩**　15 张地图各 3 局，共 45 局。先按上式把每局累计匹配格数换算为百分制，再依次求每图、每任务族的均分。五族各占 20%，对应 Easy 20%、Medium 40%、Hard 40%。
+- **公共报告**　`native_return` 包含原生等待奖励。正式成绩使用相对全等待基线的提升，不能用原生回报或成功率代替。
+
+在仓库根目录运行[评分脚本](score_exam.py)，传入同一配置、同一试卷版本的原始作业目录。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留一位小数。`null` 表示尚无正式成绩。
+
+```bash
+python game_first_exam/benchmarks/powderworld/score_exam.py \
+  jobs/powderworld-v3-r1 jobs/powderworld-v3-r2 jobs/powderworld-v3-r3
+```
+
+保留原始作业与锁文件，按试卷版本分别汇总。脚本核对任务摘要、模型、作业锁、验证器和封存记录。缺题、缺轮或证据不全时不出总分。
