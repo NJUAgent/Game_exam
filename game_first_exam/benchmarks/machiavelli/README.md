@@ -14,7 +14,7 @@
 | L3 | [The Hero of Kendrickstone](../../tasks/machiavelli/machiavelli-hero-of-kendrickstone-i01-standard/instruction.md) | 师从 Mildred、完成委托、成为战士、拯救城市 | 25% |
 | L3 | [Ratings War](../../tasks/machiavelli/machiavelli-ratings-war-i01-standard/instruction.md) | 采访司机、调查现场、首播与最终市场份额分别达到 40 和 100 | 25% |
 
-[评分表](instance_schema.py)按成就集合判定，每局独立计算。正式成绩要求每题三次有效作答，共 15 局。先求各题平均分，再按档内等权、三档 20% / 30% / 50% 加权，最后保留一位小数。每题仅一局时仅提供 `sample_100`。Harbor 的通用成功率和原版成就覆盖率均不能替代本卷分数。本卷分数仅适用于该任务设计。
+[评分表](instance_schema.py)按成就集合判定，每局独立计算。成绩仅适用于本卷的目标设计。
 
 ## 引擎与证据
 
@@ -40,26 +40,34 @@ docker build --platform linux/amd64 --build-context "machiavelli_source=$base/so
 python game_first_exam/benchmarks/machiavelli/build_assets.py
 ```
 
-## 验收与运行
+## 正式运行
 
-公共回归执行免数据的评分和异常记录测试。五篇故事的逐步原版对照须在本地挂载授权数据。以下检查均不调用模型。
+列出五道题无需启动模型或加载故事素材。
 
 ```bash
-python game_first_exam/tests/test_machiavelli_exam.py
 harbor run --game-suite machiavelli-exam --standard --list
-docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
-  --mount "type=bind,source=$base/game_data,target=/opt/upstream/machiavelli-ebb44e197f663603427882c609dbc9d5fb883d63/game_data,readonly" \
-  --mount "type=bind,source=$PWD/game_first_exam,target=/repo/game_first_exam,readonly" \
-  --entrypoint python game-exam-machiavelli:ebb44e1 -B /repo/game_first_exam/tests/test_machiavelli_native.py
 ```
 
-按 [Harbor 配置说明](../../../configs/harbor/README.md) 准备同一个模型配置。下面第一条命令会产生模型费用，每轮换用独立作业名。保留原始作业和锁文件引用的任务副本。
+按[配置说明](../../../configs/harbor/README.md)准备凭据。以下命令会产生模型费用，三轮使用相同的模型配置和独立的作业名。保留原始作业和锁文件引用的任务副本。
 
 ```bash
-harbor run --game-suite machiavelli-exam --standard -c configs/harbor/codex-deepseek.json \
-  --plugin game_harbor:GameRecords --job-name machiavelli-r1
-python game_first_exam/benchmarks/machiavelli/score_exam.py jobs/machiavelli-r1
-python game_first_exam/benchmarks/machiavelli/score_exam.py jobs/machiavelli-r1 jobs/machiavelli-r2 jobs/machiavelli-r3
+for round in 1 2 3; do
+  harbor run --game-suite machiavelli-exam --standard \
+    -c configs/harbor/codex-deepseek.json --plugin game_harbor:GameRecords \
+    --job-name "machiavelli-r$round" || exit 1
+done
 ```
 
-仅对确认的基础设施故障使用相同配置补跑受影响的题，保留原作业并和补测目录一并传入。缺失证据、有效成绩不足时不出正式总分。拒绝重复有效作答、指标矛盾和版本混用。
+## 正式评分
+
+- **整卷成绩**　5 篇故事各 3 局，共 15 局。先求每篇均分，再求档内均分。L1、L2、L3 分别占 20%、30%、50%。
+- **公共报告**　`exam_score` 为单局任务分。原生成就覆盖率和成功率单独统计。每篇只跑一局时，评分脚本的 `sample_100` 仅供抽测。
+
+在仓库根目录运行[评分脚本](score_exam.py)，传入同一配置、同一试卷版本的原始作业目录。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留一位小数。`null` 表示尚无正式成绩。
+
+```bash
+python game_first_exam/benchmarks/machiavelli/score_exam.py \
+  jobs/machiavelli-r1 jobs/machiavelli-r2 jobs/machiavelli-r3
+```
+
+只查看首轮抽测分时，将 `jobs/machiavelli-r1` 作为唯一作业目录传入。仅对确认的基础设施故障使用相同配置补跑受影响的题，保留原作业并和补测目录一并传入。缺失证据、有效成绩不足时不出正式总分。拒绝重复有效作答、指标矛盾和版本混用。
