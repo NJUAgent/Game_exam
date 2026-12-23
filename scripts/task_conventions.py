@@ -72,6 +72,7 @@ TEXT_REPLACEMENTS = [  # (old, new), applied to task text files in order (a task
 # benchmark's game_first_exam/benchmarks/<folder>/; BENCHMARKS and BENCHMARK_DIRS below are views of this table, and
 # ci_checks/ci_scope.py --check holds its UNITS / FILES_IMAGE to it. A new benchmark adds one row here.
 BENCHMARK_TABLE = [
+    ("towermind-", "TowerMind", "towermind"),
     ("minihack-", "MiniHack", "minihack"),
     ("babaisai-", "Baba Is AI", "babaisai"),
     ("crafter-", "Crafter", "crafter"),
@@ -205,6 +206,9 @@ CUTOFF_NOTE["realtime"] = CUTOFF_NOTE["standard"]
 assert set(CUTOFF_NOTE) == set(MODE_REGISTRY), "every mode of MODE_REGISTRY needs its CUTOFF_NOTE (PROTOCOL §5)"
 # A benchmark whose service counts the limit its own way has a note of its own (PROTOCOL §5).
 CUTOFF_NOTE_OWN = {}   # (benchmark label, mode) -> its note
+CUTOFF_NOTE_OWN["TowerMind", "standard"] = (
+    "When you stop or reach the wall-clock limit, the same game continues with wait actions until game over. Check /run/rcb-limits/usage.json for your remaining decision time."
+)
 CUTOFF_NOTE_TASK = {}
 CUTOFF_NOTE_TASK["crafter-survival-i01-realtime"] = (
     "The wall-clock budget starts with your session and includes startup, planning and tool execution. "
