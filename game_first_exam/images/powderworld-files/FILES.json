@@ -1,0 +1,10 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:powderworld-files-0.5.0@sha256:12a4f9990d87765ef636b976215a4faa2e303486eab2dcb5f4aaab6a540765ac",
+  "source": "game_first_exam/benchmarks/powderworld",
+  "files": {
+    "adapter.py": "32c6b4047ce9fee777255b90727f7d10f839a04e42a75cc5cbc7486587a2d3bf",
+    "instance_schema.py": "adb7295b0301c0550174b5e607b900131d02f4a954c37fef888fe715485e5190",
+    "metric_rules.py": "ad98f5e6556b4ce732e35844cff7fa8b06fa1c171de057c78b167a322ce74cd5",
+    "settlement.py": "dea6708622e699b5daa067e5587feed2a93be0f367196c95a28be61b940dcb7b"
+  }
+}

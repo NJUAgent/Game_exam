@@ -1,0 +1,80 @@
+schema_version = "game-suite/2.1"
+version = "3.0.1"
+tier = "evaluation"
+name = "games-powderworld-exam-v3.0.1"
+files_images = ["connection-files", "game-files", "live-replay-files", "powderworld-files"]
+
+[[tasks]]
+name = "powderworld-plant-gas-burn-i01-standard"
+benchmark = "powderworld"
+family = "plant-gas-burn"
+
+[[tasks]]
+name = "powderworld-plant-gas-burn-i02-standard"
+benchmark = "powderworld"
+family = "plant-gas-burn"
+
+[[tasks]]
+name = "powderworld-plant-gas-burn-i03-standard"
+benchmark = "powderworld"
+family = "plant-gas-burn"
+
+[[tasks]]
+name = "powderworld-build-kangaroo-bridge-i01-standard"
+benchmark = "powderworld"
+family = "build-kangaroo-bridge"
+
+[[tasks]]
+name = "powderworld-build-kangaroo-bridge-i02-standard"
+benchmark = "powderworld"
+family = "build-kangaroo-bridge"
+
+[[tasks]]
+name = "powderworld-build-kangaroo-bridge-i03-standard"
+benchmark = "powderworld"
+family = "build-kangaroo-bridge"
+
+[[tasks]]
+name = "powderworld-make-plant-spread-wood-i01-standard"
+benchmark = "powderworld"
+family = "make-plant-spread-wood"
+
+[[tasks]]
+name = "powderworld-make-plant-spread-wood-i02-standard"
+benchmark = "powderworld"
+family = "make-plant-spread-wood"
+
+[[tasks]]
+name = "powderworld-make-plant-spread-wood-i03-standard"
+benchmark = "powderworld"
+family = "make-plant-spread-wood"
+
+[[tasks]]
+name = "powderworld-preserve-ice-i01-standard"
+benchmark = "powderworld"
+family = "preserve-ice"
+
+[[tasks]]
+name = "powderworld-preserve-ice-i02-standard"
+benchmark = "powderworld"
+family = "preserve-ice"
+
+[[tasks]]
+name = "powderworld-preserve-ice-i03-standard"
+benchmark = "powderworld"
+family = "preserve-ice"
+
+[[tasks]]
+name = "powderworld-water-move-i01-standard"
+benchmark = "powderworld"
+family = "water-move"
+
+[[tasks]]
+name = "powderworld-water-move-i02-standard"
+benchmark = "powderworld"
+family = "water-move"
+
+[[tasks]]
+name = "powderworld-water-move-i03-standard"
+benchmark = "powderworld"
+family = "water-move"
