@@ -6,18 +6,11 @@
 
 ## 准备与验收
 
-在仓库根目录按项目说明安装 Harbor 0.23.0。前两条命令不需要模型、容器或游戏依赖。首次运行还需用 Docker BuildKit 构建带种子支持的本地镜像。不要用旧版同一上游提交的镜像替代。
+在仓库根目录按项目说明安装 Harbor 0.23.0。第一条命令列出题单，无需模型或游戏引擎。首次运行前请执行第二条命令，用 Docker BuildKit 构建固定版本的本地镜像。
 
 ```bash
 harbor run --game-suite openra-rl-exam --standard --list
-python game_first_exam/tests/test_openra_rl_exam.py
 python game_first_exam/benchmarks/openra_rl/engine.py
-```
-
-运行原生赛程检查会逐场核对回放、重复开局并验证原生评分。缺少固定镜像时脚本会先构建。
-
-```bash
-bash game_first_exam/tests/benchmarks/openra-rl/ci.sh
 ```
 
 通过下列命令检查真实交卷、离线执行、独立判卷和录像收集。oracle 在每一局部署基地车，确认建造场后主动投降，目的在于快速验证终局和收集。该程序不用于测量难度或报告模型成绩。
@@ -49,12 +42,32 @@ docker compose -f "$compose" down
 
 每个可信框架步骤对应一场比赛。每场从重置完成起计时，原生终局、30,000 tick（25 tick/秒）或实际对战 1,200 秒取最早者。恰好在上限到达的原生终局有效。跨过限制时取最后一份限内观测，记为 timeout，无胜利分。每次尝试另有 1,320 秒的引擎故障保护，包含初始化，不延长计分时间。9 场在交卷后串行评测，正常对战时限合计最多 3 小时，另计初始化、清理、重试和验证。
 
-## 评分与汇总
+## 单场和单份计分
 
 每场沿用上游逐局合成公式。胜利加 50 分。战损效率为 25 × 击毁价值 ÷（击毁价值 + 损失价值），分母为零时给 12.5 分。资产项为 25 × 剩余资产 ÷（剩余资产 + 10,000），现金不计。因而无交战的有效败局也可能保留部分分。非法回调直接记零，仍占一个场次。每组取三场均值，再取三组均值。单份的 `success` 表示九战全胜，和连续主分 `exam_score` 分开报告。
 
+## 正式运行
+
+按[配置说明](../../../configs/harbor/README.md)准备模型凭据。以下命令会产生模型费用。三轮使用同一配置，各用独立作业名。
+
 ```bash
-python game_first_exam/benchmarks/openra_rl/score_exam.py jobs/attempt-1 jobs/attempt-2 jobs/attempt-3
+for round in 1 2 3; do
+  harbor run --game-suite openra-rl-exam --standard \
+    -c configs/harbor/codex-deepseek.json --plugin game_harbor:GameRecords \
+    --job-name "openra-r$round" || exit 1
+done
 ```
 
-可同时传入作废记录和对应补测。脚本检查任务版本、同一 agent 配置、独立 trial 身份、胜率与分数的一致性。只有三份有效作答才生成 `score_100`，按三份原始分数取均值，最后保留一位小数。超出 token 预算而被判失格的答卷计零。环境故障保留在 `void`，不占三次名额。分组与整体的观察统计只含已验证且未失格的场次，报告胜负、平局、超时、非法回调数和胜率。单个作业的报告只描述该份程序。
+## 正式评分
+
+- **整卷成绩**　每份程序与 Turtle、Normal、Rush 各打 3 场，三组等权。3 份独立答卷共 27 场，整卷取三份成绩的算术平均。
+- **公共报告**　`exam_score` 是单份程序的连续得分。`success` 表示该份程序九战全胜。评分脚本的 `attempts` 列出分次成绩。
+
+在仓库根目录运行[评分脚本](score_exam.py)，传入同一配置、同一试卷版本的原始作业目录。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留一位小数。`null` 表示尚无正式成绩。
+
+```bash
+python game_first_exam/benchmarks/openra_rl/score_exam.py \
+  jobs/openra-r1 jobs/openra-r2 jobs/openra-r3
+```
+
+保留原始作业和锁文件，可同时传入作废记录和对应补测。脚本检查任务版本、agent 配置、独立 trial 身份、胜率与分数的一致性。超出 token 预算而被判失格的答卷计零。环境故障保留在 `void`，不占三次名额。分组与整体的观察统计只含已验证且未失格的场次，报告胜负、平局、超时、非法回调数和胜率。
