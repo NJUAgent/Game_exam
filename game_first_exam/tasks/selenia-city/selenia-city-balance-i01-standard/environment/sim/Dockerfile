@@ -15,5 +15,5 @@ COPY instance.json /srv/instance.json
 RUN mkdir -p /data && chown 10001 /data
 USER 10001
 WORKDIR /srv
-COPY --from=ghcr.io/mll-lab-nu/efe:live-replay-files-1.0.0@sha256:672ac616eae7623894f797a6de10b68cc86009584e791512cd5de390c5a67a08 /capture.py /serve.py /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:live-replay-files-1.0.1@sha256:0ad20131fd9eb975bba03458b410628b059f174ed0e236b5456837d98cfc0973 /capture.py /serve.py /srv/
 CMD ["python3", "/srv/serve.py"]

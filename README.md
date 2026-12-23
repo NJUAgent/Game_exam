@@ -24,7 +24,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 ## 已接入的游戏
 
-当前共有 **6 个 benchmark、55 个 standard 任务配置，另外有 1 个 privileged 和 1 个 realtime 配置，共 57 个任务目录**。同一原生任务的不同模式单独计数。
+运行 `harbor run --all --standard --list` 查看当前全部标准任务。同一原生任务的不同模式单独计数。
 
 | Benchmark | standard | 其他模式 | 主要内容 | 说明 |
 |---|---:|---|---|---|
@@ -47,12 +47,12 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | `babaisai` | 2 | Baba Is AI smoke |
 | `minihack` | 3 | Room/River standard + Room privileged |
 | `minihack-balrog` | 8 | 参考 BALROG 选取的原生 MiniHack 任务 |
-| [`selenia-city-exam`](configs/game_suites/selenia-city-exam.toml) | 13 | Selenia City 基础分流、动态扩张与多段换乘 |
-| `all` | 57 | 所有套件去重后的任务；汇总时应选择一种模式 |
+| `selenia-city-exam` | 13 | [Selenia City 试卷、运行与评分](game_first_exam/benchmarks/selenia_city/README.md) |
+| `all` | 按模式列出 | 所有套件去重后的任务，汇总时应选择一种模式 |
 
 `minihack-balrog` 包含 MazeWalk 9×9、MazeWalk 15×15、Corridor R3、CorridorBattle Dark、Quest Easy、Quest Medium、Boxoban Medium、Boxoban Hard。**使用相同原生环境名称不意味着与 BALROG 的 LLM 输入、prompt、agent、seed 和预算完全相同**，成绩不能直接当作 BALROG 排行榜成绩。
 
-每个游戏的原生版本、观测、冻结参数与已知差异，见对应 [benchmark README](game_first_exam/tasks/)；具体实例以任务的 `tests/instance.json`、`task.toml` 和 `instruction.md` 为准。
+每个游戏的原生版本、观测、冻结参数与已知差异，见对应 [benchmark README](game_first_exam/benchmarks/)；具体实例以任务的 `tests/instance.json`、`task.toml` 和 `instruction.md` 为准。
 
 ## 安装与第一次运行
 
@@ -60,7 +60,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 - Python **3.12–3.14**，建议 3.12；Harbor 固定为 **0.23.0**。
 - Git、Docker Engine/桌面版，包含 Compose v2 与 BuildKit。
-- 当前游戏任务均为 CPU 环境，不要求 GPU。macOS 需要可用的 Linux Docker 虚拟机；Linux 可直接运行 Docker。
+- 默认任务使用 CPU。macOS 需要可用的 Linux Docker 虚拟机；Linux 可直接运行 Docker。
 - 首次构建需要访问基础镜像、Python/系统依赖及部分上游源码。源码体积不代表镜像占用；镜像和 `jobs/` 应预留数 GB 以上空间。
 - files-only 镜像会在本地按冻结源码组装。建议使用 **containerd image store**（如 Docker Engine 29/支持该功能的 Docker Desktop）；旧 classic store 可能仍尝试从注册表拉取 `@sha256` 引用，详见 [镜像说明](docs/protocol/running.md#镜像与平台)。
 
@@ -155,7 +155,7 @@ harbor run --game-suite minihack --standard --family room \
 
 | 模式 | 执行方式 | 当前覆盖 |
 |---|---|---|
-| `standard` | agent 通过客户端操作可信模拟器，按动作推进；对 live episode 评分 | 6 个游戏、55 个配置 |
+| `standard` | 按任务说明操作模拟器或提交程序，依据可信记录评分 | 见[已接入的游戏](#已接入的游戏) |
 | `privileged` | agent 可本地探索和规划；最终动作序列由独立 verifier 重新执行 | MiniHack Room |
 | `realtime` | 首次有效动作计划启动固定 tick；程序与模型思考期间游戏继续推进 | Crafter survival i01 |
 
@@ -245,10 +245,10 @@ harbor view jobs
 
 | 游戏 | 主指标 | 同时保留的信息 |
 |---|---|---|
+| Selenia City | 按各图参考分折算，单图上限 100 分 | [整卷评分](game_first_exam/benchmarks/selenia_city/score_exam.py)按三档均分加权，权重为 20%、40%、40% |
 | MiniGrid / Baba Is AI | 原生目标是否成功 | reward、步数、原生终局 |
 | TextWorld | 原生 score / max_score | 原生得分、胜负、步数 |
 | MiniHack | 完成 100，未完成 0 | 原生 return、end status、动作数；100 是分数，不是 100 步 |
-| Selenia City | 按各图参考分折算，单图上限 100 分 | [整卷评分](game_first_exam/benchmarks/selenia_city/score_exam.py)按三档均分加权，权重为 20%、40%、40% |
 | Crafter | 单局成就比例；跨局另计算成就成功率的 Crafter score | 22 个成就、原生 return、存活状态；木镐是辅助目标 |
 
 普通 reducer 按任务族汇总，Crafter 使用独立、带版本的成就 reducer。缺失局、重复局、环境故障和有效失败分开处理；模型未完成应计为有效失败，不能随意删掉。单局成就比例不是官方完整评测集的总分。

@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "5.0.0"
+version = "5.0.2"
 tier = "evaluation"
-name = "games-selenia-city-exam-v5.0.0"
+name = "games-selenia-city-exam-v5.0.2"
 files_images = ["connection-files", "game-files", "live-replay-files", "scoreboard-files", "selenia-city-files", "viewer-files"]
 
 [[tasks]]

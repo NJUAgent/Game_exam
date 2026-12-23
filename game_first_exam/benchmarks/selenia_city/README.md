@@ -11,7 +11,7 @@
 
 ## 标准模式考试
 
-[selenia-city-exam](../../../configs/game_suites/selenia-city-exam.toml) v5.0.0 包含 13 张不同的地图，每图独立作答一次。每局 900 秒，共 20 个月，每月提交一行指令。考生仅能看到当月可用资金、已有交通网和当月新增的建筑。
+[selenia-city-exam](../../../configs/game_suites/selenia-city-exam.toml) v5.0.2 包含 13 张不同的地图，每图独立作答一次。每局 900 秒，共 20 个月，每月提交一行指令。考生仅能看到当月可用资金、已有交通网和当月新增的建筑。
 
 - 基础分流占 20%。在同类模块之间分配客流，应对通勤方向与抵达批次的变化。
 - 动态扩张占 40%。新增停机坪、目的地和分批客流会改变运力需求。管道和传送门建成后会保留到终局。
@@ -39,7 +39,7 @@
 
 新图的参考分来自可复现的完整运输方案。制题时逐月读取已公开的建筑和资金，比较新建线路、重排舱车和扩容对当月运输的影响，再交由固定版本的 Java 裁判执行全部 20 个月。参考分代表一条可达路线，不要求考生使用相同方案。
 
-## 运行与评分
+## 准备与运行
 
 按[项目说明](../../../README.md)安装 Python 3.12 和 Harbor 0.23.0。从仓库根目录列出 13 题，此步骤无需 Docker 或模型凭据。
 
@@ -59,10 +59,19 @@ docker build -f game_first_exam/benchmarks/selenia_city/Dockerfile.runtime -t ga
 harbor run --game-suite selenia-city-exam --standard -c configs/harbor/codex-deepseek.json --plugin game_harbor:GameRecords --job-name selenia-city-r1
 ```
 
-Harbor 的游戏报告保留原生运输分。保留原始作业目录、锁文件和终局记录，用[评分脚本](score_exam.py)计算百分制成绩。分批运行时只合并相同 agent 和模型配置下互不重叠的题目。缺题或证据不完整时不出总分，重复作答、任务版本不符或评分记录冲突时会报错。
+## 正式评分
+
+**收卷**　Java 裁判的单次重放限时 30 秒。作答结束后，模拟器可继续处理已受理的动作并封存终局。收卷命令每秒检查一次，最多等待 60 秒，检测到就绪标记后立即核对 `final.json`。命令超时上限为 90 秒。收卷不延长作答时限。若缺少终局，请核查模拟器日志和验证器记录，不能直接按零分计入成绩。
+
+- **整卷成绩**　13 张地图各 1 局。按上表参考分换算为百分制后，分别求三组均分。基础分流占 20%，动态扩张占 40%，多段换乘占 40%。
+- **公共报告**　`native_score` 是原生运输积分。不同地图的参考分不同，直接平均原始积分不能得到整卷分。
+
+在仓库根目录运行[评分脚本](score_exam.py)，传入同一配置、同一试卷版本的原始作业目录。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留一位小数。`null` 表示尚无正式成绩。
 
 ```bash
 python game_first_exam/benchmarks/selenia_city/score_exam.py jobs/selenia-city-r1
 ```
+
+保留原始作业目录、锁文件和终局记录。分批运行时只合并相同 agent 和模型配置下互不重叠的题目。缺题或证据不完整时不出总分，重复作答、任务版本不符或评分记录冲突时会报错。
 
 每局的 `artifacts/data/replay.mp4` 记录实况面板。验证器完成评分后，用原生裁判重放指令，核对积分、完成月份和终局判定，再用官方视图渲染 `verifier/replay.mp4`。原生回放依赖 Linux x86-64 版 esbuild 和 Chromium。回放不可用时可查阅 `verifier/recording.json` 和实况录像，评分保持不变。
