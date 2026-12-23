@@ -1,4 +1,4 @@
-# QWOP Exam v3.0.0
+# QWOP Exam v3.0.1
 
 [标准试卷](../../../configs/game_suites/qwop-exam.toml)用 QWOP Gym 1.0.1 的 `QWOP-v1` 环境评测三项跑步控制能力。每题 3 次独立作答，共 9 局。难度由任务目标与动作预算决定。种子用于复现，不能代表不同难度。
 
@@ -49,7 +49,18 @@ do
   harbor run --game-suite qwop-exam --standard -c configs/harbor/codex-deepseek.json \
     --plugin game_harbor:GameRecords --job-name "qwop-v3-r$n" || exit 1
 done
-python game_first_exam/benchmarks/qwop/score_exam.py jobs/qwop-v3-r1 jobs/qwop-v3-r2 jobs/qwop-v3-r3
 ```
 
-[评分脚本](score_exam.py)检查任务摘要、模型、作业锁、封存记录和验证器输出。各题先取三次作答的均值，整卷按表中权重加权，仅在输出时舍入。缺题或缺少有效成绩时不出正式总分。保留原始作业目录以便复核。
+## 正式评分
+
+- **整卷成绩**　3 题各 3 局，共 9 局。各题先取三次均分，再按 Easy 20%、Medium 40%、Hard 40% 加权。
+- **公共报告**　`exam_score` 记录单局距离和阶段目标得分。冲线率、原生奖励和三题等权平均均不能代替加权总分。
+
+在仓库根目录运行[评分脚本](score_exam.py)，传入同一配置、同一试卷版本的原始作业目录。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留两位小数。`null` 表示尚无正式成绩。
+
+```bash
+python game_first_exam/benchmarks/qwop/score_exam.py \
+  jobs/qwop-v3-r1 jobs/qwop-v3-r2 jobs/qwop-v3-r3
+```
+
+保留原始作业目录。脚本检查任务摘要、模型、作业锁、封存记录和验证器输出。缺题或缺少有效成绩时不出正式总分。

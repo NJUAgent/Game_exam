@@ -28,7 +28,7 @@ QUESTIONS = {row["name"]: row["family"] for row in PLAN["tasks"]}
 
 def frozen_instances():
     load_schema("qwop")
-    if (PLAN["version"] != "3.0.0" or PLAN["name"] != "games-qwop-exam-v3.0.0"
+    if (PLAN["version"] != "3.0.1" or PLAN["name"] != "games-qwop-exam-v3.0.1"
             or len(PLAN["tasks"]) != len(EVENTS) or set(QUESTIONS.values()) != set(EVENTS)
             or sum(event.weight for event in EVENTS.values()) != 100):
         raise ValueError("QWOP suite and scoring rules disagree")

@@ -6,7 +6,7 @@ import signal
 
 from adapter import Adapter
 from capture import Recorder
-from server import Game, Handler, HTTPServer
+from server import EnvironmentFault, Game, Handler as BaseHandler, HTTPServer, InvalidAction
 
 
 # Only settling tasks ship this module in their pinned simulator.
@@ -14,6 +14,30 @@ if Path(__file__).with_name("settlement.py").is_file():
     from settlement import SettlingGame as Session
 else:
     Session = Game
+
+
+class Handler(BaseHandler):
+    """Allow a full text action plus its JSON envelope in the recorded service."""
+
+    def do_POST(self):
+        if self.path != "/submit":
+            return self.reply(404, {"error": "unknown endpoint"})
+        game = self.server.game
+        # A 3,072-byte solution uses all 4,096 ASCII characters. Reserve room for
+        # the step, field names and up to 80 JSON-escaped request ID characters.
+        schema = game.spec().get("action_schema", {})
+        limit = max(4096, schema.get("max_length", 0) + 1024)
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= limit:
+                raise ValueError(f"body must be 1..{limit} bytes")
+            self.reply(200, game.submit(json.loads(self.rfile.read(length))))
+        except InvalidAction as exc:
+            self.reply(400, {"error_category": "invalid_action", "error": str(exc)})
+        except (ValueError, TypeError) as exc:
+            self.reply(400, {"error_category": "invalid_request", "error": str(exc)})
+        except EnvironmentFault:
+            self.reply(500, {"error_category": "environment", "error": "environment unavailable"})
 
 
 class RecordedGame(Session):
