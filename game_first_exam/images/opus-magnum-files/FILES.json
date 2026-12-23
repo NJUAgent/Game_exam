@@ -1,0 +1,10 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:opus-magnum-files-0.4.4@sha256:5f426bd8cd8ff988d27c7bdd1d7d2438d0ad3a12d857304e61b2efac3b1347a8",
+  "source": "game_first_exam/benchmarks/opus_magnum",
+  "files": {
+    "adapter.py": "672852db5f46dd3ce38f6dca0cbecabf1426038211c15881d31c2687d7cdf5df",
+    "instance_schema.py": "4fc3fdbca60965704ba9f5eca5a1e1882b4056badc32d1f270d9c7e90791a45c",
+    "metric_rules.py": "1affe0f1f1a1735213cba07c64f8817a0b63b81ae162391644896f55fa5cacf0",
+    "serve.py": "a1f28bf2476cb5a9bb2b7be4d850afb5e27ae219bab819a210e303112e92f83f"
+  }
+}
