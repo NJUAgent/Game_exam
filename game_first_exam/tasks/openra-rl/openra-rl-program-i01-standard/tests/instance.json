@@ -1,0 +1,46 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "openra_rl",
+  "env_id": "openra-rl/openenv",
+  "family": "program",
+  "seed": 9011,
+  "max_steps": 9,
+  "initial_state_sha256": "a7de909ed4bad7b7196c67c74cb66eaa5d4ad4cda20f336fb181f1658e7e6d47",
+  "observation_profile": "native-openenv",
+  "metric_spec": {
+    "primary": "exam_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "won_all_matches"
+  },
+  "native": {
+    "benchmark": "openra_rl",
+    "family": "program",
+    "protocol": "openra-rl/openenv",
+    "source_commit": "0fa2239e9bb41711adb1094eaf9c97ba72ee7cb6",
+    "engine_commit": "de92f675141c8ceff6621417ce74f82497765698",
+    "map": "singles.oramap",
+    "map_uid": "a4c43b57c10d0e6db1a7c8f93c7fa362892c4986",
+    "seed": 9011,
+    "groups": [
+      "turtle",
+      "normal",
+      "rush"
+    ],
+    "seeds": [
+      9011,
+      9029,
+      9041
+    ],
+    "max_ticks": 30000,
+    "max_wall_time_s": 1200
+  }
+}
