@@ -4,7 +4,7 @@
 
 ## 独立试卷
 
-[gtagym-exam 1.1.0](../../../configs/game_suites/gtagym-exam.toml) 从原始 150 题中选取 60 题。完整任务名为 `gtagym-<原题 ID>-standard`。每题一个冻结实例，运行一次。新增试卷不改变 Game Exam 默认 `core` 套件的 30 道题。
+[gtagym-exam 1.1.1](../../../configs/game_suites/gtagym-exam.toml) 从原始 150 题中选取 60 题。完整任务名为 `gtagym-<原题 ID>-standard`。每题一个冻结实例，运行一次。新增试卷不改变 Game Exam 默认 `core` 套件的 30 道题。
 
 | 原分组 | family | 原题编号 n | 题数 | 每题提交上限 |
 |---|---|---|---:|---:|
@@ -20,7 +20,7 @@
 - 3D 题的种子等于 1234 加上游 `selectFullTasks` 返回的完整序列中的零基下标。图像题固定为 1234。启动时检查真实任务 ID、种子、原始英文指令、原生初始标记、零时刻、画幅和输入状态。每轮另记录包含原生角色、任务进度和输入的状态摘要。渲染耗时和墙钟时间不参与比较。
 - 同一批次固定使用 GPU 或 CPU。私有模拟时间录像取样为 1 fps。物理步长仍是 1/60 秒，公共回放由项目记录器按动作保存。首次加载完整城市可能耗时数分钟。主容器等服务就绪后启动。建议单机串行，每个模拟器预留 10 CPU、6 GiB 内存。公共录像使用原项目的 `game-files-0.6.0` 记录器，输出 `replay.mp4`。
 - 模拟器启动后通过私有管道调用上游 `GameSession`。客户端仅收到截图、动作接受标记和原生结果。语义无效的提交消耗一次公共额度，原生时钟与状态保持不变。网络重试沿用项目请求 ID 去重。只有模拟器访问游戏、标注和原生轨迹。独立判分容器使用冻结实例与可信终局。
-- 上游判定完成得 100 分。原生失败、未完成、耗尽额度得 0 分。环境故障或无效测次不计有效题。全卷分数为 60 题有效分数的算术平均，每题权重为 1/60。官方计分入口为 [score_exam.py](score_exam.py)，它复核 Harbor 锁文件、任务摘要、相同的 agent 配置与每份终局。缺题时总分为 `null`，重复题、跨版本、混合渲染后端或混合 agent 会报错。GameRecords 的 `macro_primary_score` 按七个 family 平均，仅用于分组分析。
+- 环境故障或无效测次不计有效题。保留原始任务副本和作业。评分脚本复核 Harbor 锁文件、任务摘要、agent 配置与每份终局。重复题、跨版本、混合渲染后端或混合 agent 会报错。
 - 图像题提供由固定场景标注离线生成的鼠标动作，经原生 GUI 转换和 `replayStatic` 复核。运行时参考解只用公共客户端。45 道 3D 题的 `oracle = "none"`，参考脚本只提交一次短等待检查通路，未提供通关证明。
 
 ## 渲染器选择
@@ -52,9 +52,33 @@ python game_first_exam/benchmarks/gtagym/run_exam.py --prepare-only -i gtagym-c1
 以下命令通过标准 CPU 路径验证一道射击题。单题能得到任务分数，整卷总分需集齐 60 道题。
 
 ```bash
-harbor run --game-suite gtagym-exam --standard -i gtagym-c10-n01-standard -c configs/harbor/oracle.json --plugin game_harbor:GameRecords
-python game_first_exam/benchmarks/gtagym/score_exam.py jobs/<job-directory>
+harbor run --game-suite gtagym-exam --standard -i gtagym-c10-n01-standard -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --job-name gtagym-probe
+python game_first_exam/benchmarks/gtagym/score_exam.py jobs/gtagym-probe
 ```
+
+## 正式运行
+
+按[配置说明](../../../configs/harbor/README.md)准备凭据。以下命令会调用模型完成 60 题，可能产生较高费用。使用新的作业名，保留本批的任务副本和原始作业。
+
+```bash
+python game_first_exam/benchmarks/gtagym/run_exam.py --renderer auto -- \
+  -c configs/harbor/codex-deepseek.json --plugin game_harbor:GameRecords --job-name gtagym-full
+```
+
+## 正式评分
+
+**收卷**　浏览器单步响应的初始等待上限为 300 秒。作答结束后，模拟器可继续处理已受理的动作并封存终局。收卷命令每秒检查一次，最多等待 360 秒，检测到就绪标记后立即核对 `final.json`。命令超时上限为 390 秒。收卷不延长作答时限。若缺少终局，请核查模拟器日志和验证器记录，不能直接按零分计入成绩。
+
+- **整卷成绩**　60 题各 1 局。原生任务完成得 100 分，其余有效结果得 0 分。总分按 60 题等权平均，同一批使用相同的渲染后端。
+- **公共报告**　单题的 `score_100` 只表示该题得分。`macro_primary_score` 把七个题数不同的任务族等权平均，仅供分组分析。
+
+在仓库根目录运行[评分脚本](score_exam.py)，传入同一配置、同一试卷版本的原始作业目录。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留两位小数。`null` 表示尚无正式成绩。
+
+```bash
+python game_first_exam/benchmarks/gtagym/score_exam.py jobs/gtagym-full
+```
+
+分批运行时传入同一模型及渲染后端的所有作业目录。CPU、原生 NVIDIA 和 WSL GPU 成绩分开报告。
 
 ## 原生 MCP 调试
 
