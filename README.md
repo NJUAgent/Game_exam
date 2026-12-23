@@ -24,7 +24,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 
 ## 已接入的游戏
 
-当前共有 **6 个 benchmark、47 个 standard 任务配置，另外有 1 个 privileged 和 1 个 realtime 配置，共 49 个任务目录**。同一原生任务的不同模式单独计数。
+运行 `harbor run --all --standard --list` 查看当前全部标准任务。同一原生任务的不同模式单独计数。
 
 | Benchmark | standard | 其他模式 | 主要内容 | 说明 |
 |---|---:|---|---|---|
@@ -48,7 +48,7 @@ Game Exam 基于 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-fi
 | `minihack` | 3 | Room/River standard + Room privileged |
 | `minihack-balrog` | 8 | 参考 BALROG 选取的原生 MiniHack 任务 |
 | `little-alchemy2-exam` | 5 | [三档试卷、准备方法与评分](game_first_exam/benchmarks/little_alchemy2/README.md) |
-| `all` | 49 | 所有套件去重后的任务；汇总时应选择一种模式 |
+| `all` | 按模式列出 | 所有套件去重后的任务，汇总时应选择一种模式 |
 
 `minihack-balrog` 包含 MazeWalk 9×9、MazeWalk 15×15、Corridor R3、CorridorBattle Dark、Quest Easy、Quest Medium、Boxoban Medium、Boxoban Hard。**使用相同原生环境名称不意味着与 BALROG 的 LLM 输入、prompt、agent、seed 和预算完全相同**，成绩不能直接当作 BALROG 排行榜成绩。
 
@@ -155,7 +155,7 @@ harbor run --game-suite minihack --standard --family room \
 
 | 模式 | 执行方式 | 当前覆盖 |
 |---|---|---|
-| `standard` | agent 通过客户端操作可信模拟器，按动作推进；对 live episode 评分 | 6 个游戏、47 个配置 |
+| `standard` | agent 通过客户端操作可信模拟器，按动作推进；对 live episode 评分 | 见[已接入的游戏](#已接入的游戏) |
 | `privileged` | agent 可本地探索和规划；最终动作序列由独立 verifier 重新执行 | MiniHack Room |
 | `realtime` | 首次有效动作计划启动固定 tick；程序与模型思考期间游戏继续推进 | Crafter survival i01 |
 
@@ -334,7 +334,7 @@ docker run --rm -v "$PWD:/repo:ro" game-tests:common \
 python game_first_exam/tests/test_game_harbor.py
 ```
 
-GitHub Actions 执行静态检查、公共测试、5 个基础原生 adapter 环境、Little Alchemy 2 免素材测试及 Harbor 集成测试；不调用真实模型，不部署网站，不发布 PyPI 包或镜像。
+GitHub Actions 执行静态检查、公共测试、5 个原生 adapter 环境及 Harbor 集成测试；不调用真实模型，不部署网站，不发布 PyPI 包或镜像。
 
 - **`harbor` 不识别 `--game-suite`：**确认当前环境执行过 `pip install -e .`，并检查 `which harbor`。也可用 `game-exam run ...`；单独安装 Harbor 不包含本仓库选择逻辑。
 - **选不到任务：**先 `--list`；只有 Room 有 MiniHack privileged，只有 Crafter i01 有 realtime。模式不匹配会拒绝启动。

@@ -4,7 +4,7 @@
 
 ## 任务和计分
 
-每道题从水、火、土、空气开始，seed 固定为 0，墙钟上限 600 秒，无重置。三个独立会话测量同一任务的稳定性。每局按实际终局计分，正常超时保留已得分。每题先求三局的平均分，各档内等权，再按 L1、L2、L3 的 20%、30%、50% 加权。正式成绩保留一位小数。
+每道题从水、火、土、空气开始，seed 固定为 0，墙钟上限 600 秒，无重置。每局按实际终局计分，正常超时保留已得分。
 
 | 档位 | 题目 | 步数 | 单局分值 | 整卷权重 |
 |---|---|---:|---|---:|
@@ -23,25 +23,35 @@
 - 达到库存 50 和 100 且相应元素未拥有时分别解锁 metal 和 time。研究脚本在下一次决策前结算，本套在动作后立即结算，末步也适用。100 次最多新增 102 种。目标题的满分终止由本套适配器实现。
 - 验证器在独立断网环境核对冻结实例与封存终局，从最终库存重算分值。汇总脚本检查任务副本、任务锁、模型配置、轨迹首尾和奖励，依赖可信模拟器及收集流程。验证器不加载配方。
 
-## 无模型验收
+## 准备模拟器
 
-先用 `harbor run --game-suite little-alchemy2-exam --standard --list` 查看题单。免素材测试已纳入公共测试。运行游戏前需在获授权的本机准备三份输入。请勿发布私有素材镜像或把其内容复制到仓库、选手和验证器中。构建模拟器和每次启动时都会核对文件摘要。源码与数据各自保留原有权利。
+在仓库根目录执行 `harbor run --game-suite little-alchemy2-exam --standard --list` 可以查看五道题，无需素材或模型密钥。
+
+实际运行前，请在获授权的本机准备三份输入。基础镜像使用项目锁定的 Python 依赖。素材镜像只从本地素材目录复制这三份文件，构建模拟器和每次启动时都会核对摘要。请勿发布素材镜像，或将素材复制到仓库、选手容器和验证器中。源码与数据各自保留原有权利。
 
 ```bash
-python game_first_exam/tests/test_little_alchemy2_exam.py
 python game_first_exam/benchmarks/little_alchemy2/prepare_assets.py .local/little-alchemy2
-docker build -f game_first_exam/tests/envs/little-alchemy2.Dockerfile -t game-tests:little-alchemy2 .
-docker run --rm --network none -v "$PWD:/repo:ro" -v "$PWD/.local/little-alchemy2:/assets:ro" game-tests:little-alchemy2 python3 game_first_exam/tests/test_little_alchemy2_native.py
+docker build -f game_first_exam/benchmarks/little_alchemy2/Dockerfile.base -t game-exam-local:little-alchemy2-base-d6a685c .
 docker build --network none -f game_first_exam/benchmarks/little_alchemy2/Dockerfile.assets -t game-exam-local:little-alchemy2-assets-d6a685c .local/little-alchemy2
 ```
 
-## 运行和汇总
+## 正式运行
 
 以下命令会调用已配置的模型。按[项目说明](../../../README.md)设置凭据，保留完整 Harbor 作业和锁中引用的准备副本。
 
 ```bash
 harbor run --game-suite little-alchemy2-exam --standard -c configs/harbor/codex-deepseek.json -k 3 --job-name alchemy-three
+```
+
+## 正式评分
+
+- **整卷成绩**　5 题各独立作答 3 次，共 15 局。先求每题均分，再求档内均分。L1、L2、L3 分别占 20%、30%、50%。
+- **公共报告**　`points` 是单局百分制分数。`GameRecords` 每题只支持一次作答，使用 `-k 3` 时省略该插件。每题仅一局时，评分脚本的 `sample_100` 仅供抽测。
+
+在仓库根目录运行[评分脚本](score_exam.py)，传入同一配置、同一试卷版本的原始作业目录。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留一位小数。`null` 表示尚无正式成绩。
+
+```bash
 python game_first_exam/benchmarks/little_alchemy2/score_exam.py jobs/alchemy-three
 ```
 
-也可分三轮使用 `-k 1` 和不同作业名，评分时一次传入所有作业目录。可选的 GameRecords 插件只支持单轮。每题恰好一局时仅报告抽测 `sample_100`，三局齐全才出 `score_100`。仅可对明确的基础设施故障按相同配置补跑，保留原记录并一并传入。缺失证据会阻止整卷出分，重复有效作答、证据矛盾或版本混用会报错。
+也可用 `-k 1` 和不同作业名分三轮运行，评分时一次传入所有作业目录。仅可对明确的基础设施故障按相同配置补跑，保留原记录并一并传入。缺失证据会阻止整卷出分，重复有效作答、证据矛盾或版本混用会报错。
