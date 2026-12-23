@@ -1,0 +1,55 @@
+schema_version = "game-suite/2.1"
+version = "5.0.1"
+tier = "evaluation"
+name = "games-collab-overcooked-exam-v5.0.1"
+files_images = ["collab-overcooked-files", "connection-files", "game-files"]
+
+[[tasks]]
+name = "collab-overcooked-mashed-broccoli-and-bean-patty-i01-standard"
+benchmark = "collab_overcooked"
+family = "level_5"
+
+[[tasks]]
+name = "collab-overcooked-mashed-carrot-and-chickpea-patty-i01-standard"
+benchmark = "collab_overcooked"
+family = "level_5"
+
+[[tasks]]
+name = "collab-overcooked-mashed-cauliflower-and-lentil-patty-i01-standard"
+benchmark = "collab_overcooked"
+family = "level_5"
+
+[[tasks]]
+name = "collab-overcooked-mashed-potato-and-pea-patty-i01-standard"
+benchmark = "collab_overcooked"
+family = "level_5"
+
+[[tasks]]
+name = "collab-overcooked-mashed-sweet-potato-and-bean-patty-i01-standard"
+benchmark = "collab_overcooked"
+family = "level_5"
+
+[[tasks]]
+name = "collab-overcooked-potato-carrot-and-onion-patty-i01-standard"
+benchmark = "collab_overcooked"
+family = "level_6"
+
+[[tasks]]
+name = "collab-overcooked-romaine-lettuce-pea-and-tomato-patty-i01-standard"
+benchmark = "collab_overcooked"
+family = "level_6"
+
+[[tasks]]
+name = "collab-overcooked-sweet-potato-spinach-and-mushroom-patty-i01-standard"
+benchmark = "collab_overcooked"
+family = "level_6"
+
+[[tasks]]
+name = "collab-overcooked-taro-bean-and-bell-pepper-patty-i01-standard"
+benchmark = "collab_overcooked"
+family = "level_6"
+
+[[tasks]]
+name = "collab-overcooked-zucchini-green-pea-and-onion-patty-i01-standard"
+benchmark = "collab_overcooked"
+family = "level_6"

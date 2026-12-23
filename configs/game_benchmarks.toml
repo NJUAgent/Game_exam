@@ -6,6 +6,9 @@ schema = "game_first_exam/benchmarks/minigrid/instance_schema.py"
 [benchmarks.crafter]
 schema = "game_first_exam/benchmarks/crafter/instance_schema.py"
 
+[benchmarks.collab_overcooked]
+schema = "game_first_exam/benchmarks/collab_overcooked/instance_schema.py"
+
 [benchmarks.textworld]
 schema = "game_first_exam/benchmarks/textworld/instance_schema.py"
 

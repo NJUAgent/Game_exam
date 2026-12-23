@@ -1,0 +1,19 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:collab-overcooked-files-0.5.0@sha256:d00f9b5d047219a72b276bcb996509f08ef79a4bb4b05ed296963eb44812fdb8",
+  "source": "game_first_exam/benchmarks/collab_overcooked",
+  "files": {
+    "instance_schema.py": "c4a9841d15cd8844c2342577664fbfe0a182e996bbfb360d6dfc87a21a85ad31",
+    "metric_rules.py": "4d7d97eb90f7b6d83634a3ae96022f0323691820e94c6852fd412d5fc15be576",
+    "adapter.py": "c5904eb8a30fd9cb0bc89a39f242accf3e733e8eab5d590d1f35a163040766a6",
+    "role_channel.py": "9b0d70f0e7894e646e28e64cb4acafce8bdeb1b324ffe3e48b969a86ea85a8ef",
+    "pixel_replay.py": "df33f7a2771d023c104e46ed457cc473236e334a809c6a07cc9a8121a726f421",
+    "kitchen_video.py": "0ee7c221b4070b2d20e11472df196efa4d4263fc8ba017cd0ac8bc17a62e1ea9",
+    "native_grade.py": "ff38c378c73f0a9c34868f7e87f2daac91cf95aaf6c9afd5747aa138f8312d3c",
+    "verify.py": "d560c826bc995d07cf4b101d0c832aacab12ca2b018380e336347802c06e4909",
+    "wire.py": "28f2c88803c6361c9a9ba351475b4019e584a7043ee144c81b066b0c5d931946",
+    "guard.py": "11dff2fea5780ff22df10c7275d45892b77b5d792d2da13efa2f203cb88a1c4d",
+    "offline.py": "fb71f6caf2855614f664f960e87e442f33ed9be8dc5e47529252623b5ca93886",
+    "similarity.py": "69c6c7b4f5b2183bac537dfdffbfcbf5a1f59b7c669e53c117b40ce18b0443e5",
+    "game_client.py": "abc454a3a1c387837921f96b924b040410db1bd8a3330ba1e402fb462dc7b80d"
+  }
+}
