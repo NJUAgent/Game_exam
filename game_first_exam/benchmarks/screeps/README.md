@@ -1,6 +1,6 @@
 # Screeps
 
-[screeps-exam](../../../configs/game_suites/screeps-exam.toml) v6.0.0 共 9 题，每题 3 局。每轮每题一次，三轮共 27 局。每局是一个独立的 900 秒会话，按原生 tick 推进。出生点位于 (25, 25)，控制器从 1 级开始。两名工人合计贡献 200 点升级时控制器达到 2 级，当步立即结束，不能补交。用尽步数、到时或提前结束时按当时状态计分。
+[screeps-exam](../../../configs/game_suites/screeps-exam.toml) v6.0.1 共 9 题，每题 3 局。每轮每题一次，三轮共 27 局。每局是一个独立的 900 秒会话，按原生 tick 推进。出生点位于 (25, 25)，控制器从 1 级开始。两名工人合计贡献 200 点升级时控制器达到 2 级，当步立即结束，不能补交。用尽步数、到时或提前结束时按当时状态计分。
 
 ## 任务和权重
 
@@ -46,17 +46,17 @@ D4 三张地图共用一个题位。清单中有 11 个冻结任务包，每轮�
 - R 在 O3 为新增道路进度除以开局剩余工程量，其他组为 1。
 - 只有达到 2 级且满足全部终局和阶段条件，`success` 才为 1。提前结束也按事先分配的目标计算进度。
 
-原生引擎读回工人消耗、控制器进度和施工对象。被动恢复、失败命令和升级溢出均不计贡献。通关奖励单次结算。公共报告的 `primary_score` 为 0 到 1 的 `objective_fraction`。旧版成绩单独保留。
+原生引擎读回工人消耗、控制器进度和施工对象。被动恢复、失败命令和升级溢出均不计贡献。通关奖励单次结算。不同版本的成绩单独保留。
 
 ## 隔离和运行
 
 环境使用 [Screeps Server Mockup 703645f](https://github.com/screepers/screeps-server-mockup/tree/703645f408dbe770cbe8cb640c5ed8995f5e1c44) 的离线设施、上游 npm 锁文件、Node 22.22.2 和 Screeps 4.3.0。Mockup 使用 MIT，Screeps 引擎使用 ISC。无需 Steam 或线上游戏服务器。
 
-在仓库根目录检查全部 11 个包。首次运行前先构建模拟器所需的本地镜像 `game-tests:screeps`。下面的 `ci.sh` 会构建镜像并运行断网回归。
+在仓库根目录检查全部 11 个任务包。首次运行前按第二条命令构建原生模拟器依赖。
 
 ```bash
 python scripts/run_games.py --suite screeps-exam --validate-only
-bash game_first_exam/tests/benchmarks/screeps/ci.sh
+docker build -f game_first_exam/benchmarks/screeps/Dockerfile.runtime -t game-tests:screeps .
 ```
 
 [开考脚本](run_exam.py) 在仓库外生成私有排期，独立打乱两题的任务和 D4 地图顺序。开考前留存输出的带随机盐排期摘要。各模型复用同一份排期，独立作业目录。仅对应的模拟器服务通过 Compose 获取本局分配。智能体只使用公开客户端和模拟器接口，不挂载排期、宿主仓库、验题脚本、旧局或评分记录。验证器独立运行且断网。模拟器的实时录像仅绘制公开观察。未使用排期的直接启动只适合练习或开发，不能计入正式卷。
@@ -75,11 +75,21 @@ for r in 1 2 3
 do
   python "$S/run_exam.py" --plan "$PLAN" --round "$r" -- -c configs/harbor/codex-deepseek.json --job-name "screeps-r$r"
 done
-python "$S/score_exam.py" --plan "$PLAN" jobs/screeps-r1 jobs/screeps-r2 jobs/screeps-r3
 ```
 
-[验分脚本](score_exam.py) 校验任务摘要、模型配置、排期和轮次，逐步核对 `room.jsonl` 和 `episode.jsonl` 的状态摘要、任务下达时点、第 299 步计数以及 `final.json` 和验证器记录。原生证据缺失、提前下达或错用任务均不计入有效样本。单独的视频文件不参与验分。
+## 正式评分
 
-先平均每题三次成绩，再对每组的三题取平均，最后按 15%、35%、50% 加权，保留一位小数。公共报告的宏平均用于诊断。正式成绩以 `score_100` 为准。缺少任意一局时该值为 `null`。
+- **整卷成绩**　每轮按同一份排期选择 9 个题位，3 轮共 27 局。每题取三次均分，再对组内三题求平均。O1、O2、O3 分别占 15%、35%、50%。
+- **公共报告**　`objective_fraction` 是 0 到 1 的单局进度指标。公共报告的宏平均不含整卷权重。请用开考时的私有排期核对轮次和抽题。
+
+在仓库根目录运行[评分脚本](score_exam.py)，`PLAN` 指向开考时保存的原排期。当 `complete` 为 `true` 时，读取顶层的 `score_100`，结果保留一位小数。`null` 表示尚无正式成绩。
+
+```bash
+PLAN="$HOME/screeps-v6-private.json"
+python game_first_exam/benchmarks/screeps/score_exam.py \
+  --plan "$PLAN" jobs/screeps-r1 jobs/screeps-r2 jobs/screeps-r3
+```
+
+评分脚本校验任务摘要、模型配置、排期和轮次，逐步核对 `room.jsonl` 和 `episode.jsonl` 的状态摘要、任务下达时点、第 299 步计数以及 `final.json` 和验证器记录。原生证据缺失、提前下达或错用任务均不计入有效样本。单独的视频文件不参与验分。
 
 `questions` 和 `families` 给出观测均分、有效数、通关数和成功率。`missing_rounds` 列出待补轮次，`excluded` 列出无效或缺失的记录。如需补测，仅在对应轮次加 `--only <任务包名>`，置于 `--` 前，给作业取新名称。保留原作业并把补测目录追加到验分命令。有效的失败和超时均占用该题该轮名额，重复有效结果会被拒绝。
