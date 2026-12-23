@@ -1,0 +1,29 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "reconchess",
+  "family": "seek",
+  "env_id": "ReconChess-LocalGame-v1",
+  "seed": 4441,
+  "max_steps": 240,
+  "initial_state_sha256": "137254ae172b0bbd5ed32859e9d7c02b3041531ec6b273aa95432e8b38f83f88",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "native-player-feedback-v1",
+  "metric_spec": {
+    "primary": "success",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_win"
+  },
+  "color": "black",
+  "engine_versions": {
+    "reconchess": "1.6.9",
+    "chess": "1.11.2"
+  }
+}

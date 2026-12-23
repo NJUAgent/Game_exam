@@ -1,0 +1,95 @@
+schema_version = "game-suite/2.1"
+version = "5.1.0"
+tier = "evaluation"
+name = "games-reconchess-exam-v5.1.0"
+files_images = ["connection-files", "game-files", "reconchess-files"]
+
+[[tasks]]
+name = "reconchess-seek-i01-standard"
+benchmark = "reconchess"
+family = "seek"
+
+[[tasks]]
+name = "reconchess-seek-i02-standard"
+benchmark = "reconchess"
+family = "seek"
+
+[[tasks]]
+name = "reconchess-seek-i03-standard"
+benchmark = "reconchess"
+family = "seek"
+
+[[tasks]]
+name = "reconchess-seek-i04-standard"
+benchmark = "reconchess"
+family = "seek"
+
+[[tasks]]
+name = "reconchess-seek-i05-standard"
+benchmark = "reconchess"
+family = "seek"
+
+[[tasks]]
+name = "reconchess-seek-i06-standard"
+benchmark = "reconchess"
+family = "seek"
+
+[[tasks]]
+name = "reconchess-shield-i01-standard"
+benchmark = "reconchess"
+family = "shield"
+
+[[tasks]]
+name = "reconchess-shield-i02-standard"
+benchmark = "reconchess"
+family = "shield"
+
+[[tasks]]
+name = "reconchess-shield-i03-standard"
+benchmark = "reconchess"
+family = "shield"
+
+[[tasks]]
+name = "reconchess-shield-i04-standard"
+benchmark = "reconchess"
+family = "shield"
+
+[[tasks]]
+name = "reconchess-shield-i05-standard"
+benchmark = "reconchess"
+family = "shield"
+
+[[tasks]]
+name = "reconchess-shield-i06-standard"
+benchmark = "reconchess"
+family = "shield"
+
+[[tasks]]
+name = "reconchess-belief-i01-standard"
+benchmark = "reconchess"
+family = "belief"
+
+[[tasks]]
+name = "reconchess-belief-i02-standard"
+benchmark = "reconchess"
+family = "belief"
+
+[[tasks]]
+name = "reconchess-belief-i03-standard"
+benchmark = "reconchess"
+family = "belief"
+
+[[tasks]]
+name = "reconchess-belief-i04-standard"
+benchmark = "reconchess"
+family = "belief"
+
+[[tasks]]
+name = "reconchess-belief-i05-standard"
+benchmark = "reconchess"
+family = "belief"
+
+[[tasks]]
+name = "reconchess-belief-i06-standard"
+benchmark = "reconchess"
+family = "belief"
