@@ -13,10 +13,10 @@ REDUCERS = {("family_macro", "1.0.0")}
 
 
 CAPABILITIES = {"images": True, "action_mode": "text", "timing": "action-stepped", "native_truncation": False}
+BASE_LEVEL = "./Levels/novelty_level_36/type30/Levels/00153_1_0_3_36.xml"
 LEVELS = {
-    "type30": "./Levels/novelty_level_36/type30/Levels/00153_1_0_3_36.xml",
     "easy": "./Levels/novelty_level_37/type70/Levels/00318_1_0_7_37.xml",
-    "medium": "./Levels/novelty_level_36/type30/Levels/00153_1_0_3_36.xml",
+    "medium": BASE_LEVEL,
     "hard": "./Levels/novelty_level_38/type80/Levels/00101_0_0_8_38.xml",
 }
 

@@ -93,15 +93,15 @@ class Adapter:
     """One frozen level per fresh GPI process. Never advance to the next level."""
 
     def __init__(self, instance, assets=None):
-        from instance_schema import LEVELS
+        from instance_schema import BASE_LEVEL, LEVELS
         validate(instance)
         self.level = instance["env_id"]
         root = Path("/opt/science-birds/linux")
         config = root / "config.xml"
         xml = config.read_text()
-        if LEVELS["type30"] not in xml or not (root / LEVELS[self.level]).is_file():
+        if BASE_LEVEL not in xml or not (root / LEVELS[self.level]).is_file():
             raise RuntimeError("missing frozen competition level")
-        config.write_text(xml.replace(LEVELS["type30"], LEVELS[self.level], 1))
+        config.write_text(xml.replace(BASE_LEVEL, LEVELS[self.level], 1))
         self.process = None
         self.session = None
         self.original = (config, xml)
