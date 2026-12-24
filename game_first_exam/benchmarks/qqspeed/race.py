@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from adapter import Adapter, digest
-from program import run
+from program import SandboxStartupError, run
 
 
 def save(path, value):
@@ -32,6 +32,7 @@ def official(instance, directory, snapshot, practice_renderer=None):
             raise ValueError("wrong sealed instance")
         if snapshot:
             save(directory / "sealed.json", snapshot)
+        fault = None
         with gzip.open(directory / "race.jsonl.gz", "wt", compresslevel=2) as stream:
 
             def log(game, a):
@@ -44,7 +45,10 @@ def official(instance, directory, snapshot, practice_renderer=None):
 
             log(g, None)
             if snapshot:
-                run(g, snapshot["bundle"], log)
+                try:
+                    run(g, snapshot["bundle"], log)
+                except SandboxStartupError as exc:
+                    fault = {"stage": "sandbox_startup", "message": str(exc)}
             else:
                 g.status = "no_submission"
         reason = (
@@ -86,6 +90,12 @@ def official(instance, directory, snapshot, practice_renderer=None):
             video_source="live",
             submission_sha256=seal,
         )
+        if fault:
+            final.update(
+                success=None, metrics=None, result_valid=False, sim_error=1,
+                reason="environment_error", end_source="environment",
+                error_category="environment", error=fault,
+            )
         final["return"] = 0.0
         save(directory / "road.json", g.road)
         final["road_sha256"] = digest(g.road)
@@ -94,7 +104,9 @@ def official(instance, directory, snapshot, practice_renderer=None):
         ).hexdigest()
         save(directory / "final.json", final)
         save(directory / "episode.jsonl", dict(event="final", **final))
-        if snapshot:
+        if fault:
+            save(directory / "recording.json", dict(status="environment_error", error=fault))
+        elif snapshot:
             try:
                 from replay import export
 

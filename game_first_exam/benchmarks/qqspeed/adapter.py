@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
 from contracts import Transition
-from metric_rules import metrics, hardware
+from metric_rules import metrics, hardware, terminal_status
 
 ROOT = Path(__file__).resolve().parent
 ZERO = 0
@@ -109,12 +109,9 @@ class Adapter:
             self._terminal()
 
     def _terminal(self):
-        if self.row[12]:
-            self.status = "finished"
-        elif self.row[38]:
-            self.status = "grace_expired"
-        elif self.ticks == self.instance["max_steps"]:
-            self.status = "timeout"
+        self.status = terminal_status(
+            self.row[12], self.row[38], self.ticks, self.instance["max_steps"]
+        )
 
     def spec(self):
         return dict(

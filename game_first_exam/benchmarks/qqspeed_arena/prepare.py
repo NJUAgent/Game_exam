@@ -52,6 +52,7 @@ You drive in a four-agent {game} series on {track}. In practice you control car 
         "45 CPU seconds per driver and 900 wall seconds per run including image requests.",
         "45 CPU seconds per driver per race and 900 wall seconds per race shared by all four drivers, including image requests.",
     )
+    text = text.replace("The official run checks wall time", "Each official race checks shared wall time")
     if game == "item":
         text = text.replace("0 to 255", "0 to 511").replace(
             "Nitro | Recover (R)", "Use first item | Recover (R)"

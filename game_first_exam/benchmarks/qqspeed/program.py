@@ -10,6 +10,10 @@ import time
 from adapter import ROOT, ZERO, action
 
 
+class SandboxStartupError(RuntimeError):
+    """No entrant code has run. Invalidate the environment, including in a shared race."""
+
+
 class PolicyError(Exception):
     pass
 
@@ -53,16 +57,25 @@ class Driver:
         options = (
             dict(user=65534, group=65534, extra_groups=[]) if os.getuid() == 0 else {}
         )
-        self.p = subprocess.Popen(
-            [sys.executable, "-I", str(ROOT / "sandbox.py")],
-            cwd="/tmp",
-            env={},
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            **options,
-        )
         try:
+            self.p = subprocess.Popen(
+                [sys.executable, "-I", str(ROOT / "sandbox.py")],
+                cwd="/tmp",
+                env={},
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                **options,
+            )
+        except OSError as exc:
+            raise SandboxStartupError("cannot launch trusted runtime") from exc
+        try:
+            try:
+                # A missing script, import failure or timeout here belongs to the judge.
+                if self.exchange(b"") != b"runtime-ready\n":
+                    raise SandboxStartupError("unexpected runtime handshake")
+            except PolicyError as exc:
+                raise SandboxStartupError("trusted runtime did not initialize") from exc
             if self.exchange(json.dumps(bundle).encode() + b"\n") != b"ready\n":
                 raise PolicyError
         except BaseException:
@@ -106,6 +119,7 @@ class Driver:
 
 
 def run(game, bundle, sink=None, stop=lambda: False):
+    """Admit batches up to and including 900 s. An admitted batch runs to completion."""
     mode = validate(bundle)
     driver = None
     start = time.monotonic()

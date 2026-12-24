@@ -310,6 +310,200 @@ class SixCars(unittest.TestCase):
         with self.assertRaises(ValueError):
             rank([row("a", 1, 5000, 0.99), dict(label="b", courses={"city": {}})])
 
+    def test_early_runtime_failure(self):
+        from program import PolicyError, SandboxStartupError
+
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp)
+            with patch("program.ROOT", missing), self.assertRaises(SandboxStartupError):
+                Driver({"driver.js": "function act(){return 0}"})
+            (missing / "sandbox.py").write_text("print('wrong handshake', flush=True)")
+            with patch("program.ROOT", missing), self.assertRaises(SandboxStartupError):
+                Driver({"driver.js": "function act(){return 0}"})
+        with (
+            patch("program.subprocess.Popen", side_effect=OSError("spawn")),
+            self.assertRaises(SandboxStartupError),
+        ):
+            Driver({"driver.js": "function act(){return 0}"})
+        with self.assertRaises(PolicyError):
+            Driver({"driver.js": "throw Error('entrant init')"})
+
+    def test_official_fault_attribution(self):
+        import instance_schema
+        from config_schema import register_instance_schema
+        from grade import grade
+        from metric_rules import validate_metrics
+        from contextlib import nullcontext
+
+        register_instance_schema(instance_schema)
+        instance = frozen("city")
+        good = "function act(){return Array(250).fill(1)}"
+        for label, source, valid in (
+            ("normal", good, True),
+            ("entrant_init", "throw Error('entrant')", True),
+            ("entrant_callback", "function act(){throw Error('entrant')}", True),
+            ("missing_runtime", good, False),
+        ):
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                driver = {"manifest.json": {"version": 1, "mode": "driver"}, "driver.js": source}
+                sealed = dict(task=digest(instance), version=1, bundle=driver)
+                with patch("program.ROOT", root) if not valid else nullcontext():
+                    final = official(instance, root, sealed)
+                verify(root, final, instance)
+                result = grade(final, instance, validate_metrics)
+                self.assertEqual(result["result_valid"], valid)
+                self.assertEqual(result["infra_error"], int(not valid))
+                if not valid:
+                    self.assertEqual(final["reason"], "environment_error")
+                    self.assertEqual(final["error"]["stage"], "sandbox_startup")
+                    self.assertEqual((final["steps"], final["invalid_actions"]), (0, 0))
+                    self.assertIsNone(result["primary_score"])
+                    self.assertIsNone(final["metrics"])
+                    with self.assertRaises(ValueError):
+                        verify(root, dict(final, result_valid=True), instance)
+                elif label.startswith("entrant"):
+                    self.assertEqual(final["metrics"]["end_reason"], "policy_error")
+                    self.assertEqual(final["invalid_actions"], 1)
+                    self.assertEqual(result["primary_score"], 0)
+                else:
+                    self.assertGreater(final["steps"], 0)
+                    self.assertEqual(final["invalid_actions"], 0)
+                    self.assertEqual(final["metrics"]["end_reason"], "grace_expired")
+
+    def test_terminal_priority(self):
+        from metric_rules import validate_metrics
+
+        inst = frozen("city")
+        for ticks, finished, grace, first, expected in (
+            (18181, True, True, 290, "finished"),
+            (18181, True, False, 300, "finished"),
+            (18181, False, True, 290, "grace_expired"),
+            (18181, False, False, 291, "timeout"),
+            (18181, False, False, -1, "timeout"),
+            (18180, False, True, 289.95, "grace_expired"),
+        ):
+            with self.subTest(expected=expected, grace=grace, first=first):
+                g = Adapter.__new__(Adapter)
+                g.instance, g.ticks, g.row = inst, ticks, [0] * 39
+                g.row[12], g.row[29] = finished, (ticks - 181) / 60
+                g.row[36], g.row[37], g.row[38] = list(range(6)), first, grace
+                g._terminal()
+                self.assertEqual(g.status, expected)
+                m = metrics(g.status, ticks, g.row, 100, [], 0)
+                final = dict(success=finished, terminated=finished, steps=ticks, metrics=m,
+                             invalid_actions=0, submission_sha256="sealed")
+                final["return"] = 0.0
+                validate_metrics(final, inst)
+                for bad in {"finished", "timeout", "grace_expired", "policy_error"} - {expected}:
+                    with self.assertRaises(ValueError):
+                        validate_metrics(dict(final, metrics=dict(m, end_reason=bad)), inst)
+                if not finished:
+                    with self.assertRaises(ValueError):
+                        validate_metrics(dict(final, metrics=dict(m, first_finish_s=291 if grace else 290)), inst)
+
+    def test_last_tick_evidence(self):
+        """Run the trace verifier on synthetic six-car races up to the final input."""
+        import gzip
+        import hashlib
+
+        inst = frozen("city")
+        road = dict(map="city", length=100, html=inst["html_sha256"])
+        limit = inst["max_steps"]
+        renderer = "ANGLE (NVIDIA, Vulkan)"
+        timing = dict(renderer=renderer, views=0, render_s=0, driver_s=0, advance_s=0)
+
+        def frame(i, first_finish, finished, grace):
+            row = [0] * 39
+            row[29] = max(0, i - 181) / 60
+            row[35] = [[0] * 18 for _ in range(5)]
+            row[36], row[37] = list(range(6)), -1
+            if row[29] >= first_finish:
+                row[35][0][7:9] = [1, first_finish]
+                row[37] = first_finish
+            if i == limit:
+                row[12], row[38] = finished, grace
+                if finished:
+                    row[36] = [0, 3, 1, 2, 4, 5]
+            return row
+
+        for finished, first, flag, expected in (
+            (True, 290, False, "finished"),
+            (False, 290, True, "grace_expired"),
+            (False, 291, False, "timeout"),
+            (False, 290, False, "grace_expired"),  # clock and native flag disagree
+        ):
+            with self.subTest(expected=expected, flag=flag), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                trace = root / "race.jsonl.gz"
+                (root / "road.json").write_text(json.dumps(road))
+                with gzip.open(trace, "wt", compresslevel=1) as stream:
+                    for i in range(limit + 1):
+                        row = frame(i, first, finished, flag)
+                        if i == 0:
+                            inst["initial_state_sha256"] = digest([road, 0, row])
+                        stream.write(json.dumps([i, 0 if i else None, row]) + "\n")
+                seal = dict(task=digest(inst), version=1, bundle=bundle([0]))
+                (root / "sealed.json").write_text(json.dumps(seal))
+                final = dict(
+                    success=finished, terminated=finished, steps=limit, invalid_actions=0,
+                    submission_sha256=digest(seal), road_sha256=digest(road),
+                    trajectory_sha256=hashlib.sha256(trace.read_bytes()).hexdigest(),
+                    timing=timing, practice_renderer=renderer,
+                    metrics=metrics(expected, limit, row, road["length"], [], 0),
+                )
+                final["return"] = 0.0
+                if expected == "grace_expired" and not flag:
+                    with self.assertRaisesRegex(ValueError, "terminal evidence mismatch"):
+                        verify(root, final, inst)
+                else:
+                    verify(root, final, inst)
+
+    def test_watchdog_boundary(self):
+        from types import SimpleNamespace
+        from program import run
+
+        for start in (899.999, 900.0, 900.001):
+            for completes in (False, True):
+                with self.subTest(start=start, completes=completes):
+                    g = SimpleNamespace(ticks=0, status="running", failure=None)
+                    now = [0.0]
+
+                    def advance(actions, sink):
+                        g.ticks += len(actions)
+                        now[0] = 901.0
+                        if completes:
+                            g.status = "finished"
+
+                    def stop():
+                        if g.ticks == 0:
+                            now[0] = start
+                        return False
+
+                    g.advance = advance
+                    with patch("program.time.monotonic", side_effect=lambda: now[0]):
+                        run(g, bundle([1]), stop=stop)
+                    self.assertEqual(g.ticks, int(start <= 900))
+                    if completes and start <= 900:
+                        self.assertEqual((g.status, g.failure), ("finished", None))
+                    else:
+                        self.assertEqual((g.status, g.failure), ("policy_error", "wall_timeout"))
+
+        # The image/decision stage can carry a driver over the deadline before admission.
+        g = SimpleNamespace(ticks=0, status="running", driver_s=0, render_s=0, failure=None)
+        driver = {"manifest.json": {"version": 1, "mode": "driver"}, "driver.js": "function act(){return 1}"}
+        with patch("program.Driver") as cls, patch("program.time.monotonic", side_effect=[0,899,899,901,901]):
+            cls.return_value.next.return_value = [1]
+            run(g, driver)
+            self.assertEqual((g.ticks, g.status, g.failure), (0, "policy_error", "wall_timeout"))
+
+    def test_image_prerequisites(self):
+        for path in [G / "tests/envs/qqspeed.Dockerfile",
+                     *(G / "tasks/qqspeed").glob("*/environment/sim/Dockerfile")]:
+            text = path.read_text()
+            self.assertLess(text.index("libatomic1"), text.index("python -m playwright install"))
+            self.assertIn(frozen("city")["html_sha256"], text)
+
     def test_order(self):
         row = [0] * 39
         row[37] = -1
@@ -337,6 +531,11 @@ if __name__ == "__main__":
         sys.argv[1:] = [
             "SixCars.test_" + case
             for case in (
+                "early_runtime_failure",
+                "terminal_priority",
+                "last_tick_evidence",
+                "watchdog_boundary",
+                "image_prerequisites",
                 "single_leaderboard",
                 "order",
                 "deadline",

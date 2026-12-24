@@ -9,6 +9,15 @@ def hardware(name):
             and not any(x in name.lower() for x in ("swiftshader", "llvmpipe", "software")))
 
 
+def terminal_status(finished, grace_expired, ticks, max_steps):
+    """The native finish and grace signals take precedence over the input budget."""
+    if finished:
+        return "finished"
+    if grace_expired:
+        return "grace_expired"
+    return "timeout" if ticks == max_steps else "running"
+
+
 def solo_score(finished, race_ticks, progress):
     """Leave a strict gap even for a finish on the last allowed tick."""
     return 100 - race_ticks / 1800 if finished else 40 * progress
@@ -26,6 +35,9 @@ def metrics(status, ticks, row, length, laps, resets):
     score = solo_score(done, n, p)
     return dict(
         place=place,
+        # Keep the native accumulated clock. Reconstructing it as ticks/60 can
+        # change the upstream >= 10 comparison by a frame at the boundary.
+        race_clock_s=row[29],
         first_finish_s=None if row[37] < 0 else row[37],
         end_reason=status,
         finished=done,
@@ -45,6 +57,15 @@ def validate_metrics(final, instance):
     p = m["progress"]
     place = m["place"]
     state = m["end_reason"]
+    clock, first = m["race_clock_s"], m["first_finish_s"]
+    if (type(clock) not in (float, int) or not math.isfinite(clock)
+            or abs(clock - n / 60) > 1e-7
+            or first is not None and (type(first) not in (float, int) or not 0 <= first <= clock)):
+        raise ValueError("inconsistent race clock")
+    grace = first is not None and clock - first >= 10
+    expected = terminal_status(ok, grace, final["steps"], instance["max_steps"])
+    if expected == "running":
+        expected = "no_submission" if final["submission_sha256"] is None else "policy_error"
     if (
         state
         not in ("finished", "grace_expired", "timeout", "no_submission", "policy_error")
@@ -61,7 +82,9 @@ def validate_metrics(final, instance):
         or type(final["steps"]) is not int
         or not 0 <= final["steps"] <= 18181
         or (ok and n <= 0)
-        or (state == "timeout") != (n == 18000 and not ok)
+        or state != expected
+        or m["finished"] != ok
+        or final["invalid_actions"] != int(state == "policy_error")
         or (state == "no_submission") != (final["submission_sha256"] is None)
         or (state == "no_submission" and final["steps"])
         or m["finish_time_s"] != (n / 60 if ok else None)
@@ -78,6 +101,13 @@ def digest(obj):
 
 
 def verify(folder, final, instance):
+    if final.get("reason") == "environment_error":
+        # The shared grader checks the environment_error schema and emits no score.
+        if (final.get("result_valid") is not False or final.get("metrics") is not None
+                or final.get("steps") != 0 or final.get("invalid_actions") != 0
+                or final.get("error", {}).get("stage") != "sandbox_startup"):
+            raise ValueError("inconsistent trusted startup failure")
+        return
     validate_metrics(final, instance)
     timing = final["timing"]
     if not hardware(timing["renderer"]) or timing["renderer"] != final["practice_renderer"]:
@@ -152,8 +182,9 @@ def verify(folder, final, instance):
     if (
         i != final["steps"]
         or row[12] != final["success"]
-        or row[38] != (state == "grace_expired")
-        or (row[38] and (row[37] < 0 or row[29] - row[37] < 10))
+        or (not row[12] and row[38] != (row[37] >= 0 and row[29] - row[37] >= 10))
+        or terminal_status(row[12], row[38], i, instance["max_steps"])
+        != ("running" if state in ("policy_error", "no_submission") else state)
         or metrics(state, i, row, length, laps, resets) != final["metrics"]
     ):
         raise ValueError("terminal evidence mismatch")

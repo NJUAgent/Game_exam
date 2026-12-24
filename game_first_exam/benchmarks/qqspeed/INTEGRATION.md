@@ -2,6 +2,12 @@
 
 This development suite evaluates how a coding agent learns a two-lap race against five interacting native AI cars. Each course starts a separate 1,800-second development session. All practice, optimization and uploads share the session clock. A fresh simulation then runs the last accepted submission once.
 
+## Runtime and verdicts in 1.3.1
+
+All three browser images install libatomic1 before invoking Playwright. The sandbox announces that QuickJS is ready before reading a submission. A failed trusted startup invalidates the trial and excludes it from ranking. An exception in the submitted program remains a driver error. In a multiplayer race a trusted startup failure aborts the heat.
+
+On a single input, finishing takes priority over native grace expiry, then the input budget. The grader checks the native accumulated clock against the frame count and uses it for the grace comparison. The official watchdog checks the 900-second limit before starting each batch, including after driver computation. A batch admitted at the deadline completes and its terminal outcome counts.
+
 ## Scoring change in 1.3.0
 
 Use this version for time-based comparisons. Older scores include AI place. Keep their task digests, receipts and raw records separate. The native race still includes five opponents, collisions and the first finisher's grace period. The position shown in the HUD and saved in `place` is descriptive only. Compare agents on the same course and suite version. The separate [four-agent series](../qqspeed_arena/ARENA.md) has its own ranking and does not enter this suite's family macro.

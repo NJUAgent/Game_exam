@@ -7,7 +7,7 @@ You control the red car on City 11 in a six-car race against five AI opponents.
 ## Rules
 - Practice matches the official course, starting grid, vehicle and opponents. You can restart practice without limit during development. The wall clock starts when your agent session begins.
 - Only your last accepted upload races. The official race starts from the grid once. You cannot restart it.
-- Racing ends when you finish, the 10-second grace period after the first car finishes expires, or the race clock reaches 300 seconds. Finishing on the last input counts.
+- Racing ends when you finish, the 10-second grace period after the first car finishes expires, or the race clock reaches 300 seconds. Finishing on the last input counts. On the same input, finishing takes priority over grace expiry, then the 300-second limit.
 
 ## Scoring
 Higher is better. Only finishing both laps counts as success.
@@ -100,6 +100,8 @@ function act(obs, params, actions) {
 Return one mask or an array of 1–512 masks. `obs.tick` counts applied inputs. At each new tick `obs.rgb` starts empty. Return `"view"` once to receive another call at that tick with a 480 × 270 RGB image. Then return inputs. Read channel `c` (0, 1, 2 for R, G, B) with `obs.rgb.charCodeAt((y * 480 + x) * 3 + c) - 1`.
 
 No imports, clock, network or filesystem. Limits are 256 KiB of JavaScript, 32 MiB of JS heap, 10 ms per callback, 45 CPU seconds per driver and 900 wall seconds per run including image requests.
+
+The official run checks wall time before advancing each input batch, including after driver computation. A batch admitted at or before 900 seconds completes even if it crosses the deadline. No batch starts after 900 seconds.
 
 ## External material
 You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
