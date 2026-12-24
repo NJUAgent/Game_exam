@@ -2,12 +2,12 @@
 
 import argparse
 import gzip
-import hashlib
 import json
 import math
 from pathlib import Path
 
 import imageio_ffmpeg as ffmpeg
+from metric_rules import verify
 from PIL import Image, ImageDraw, ImageFont
 from vision import axes, prepare, view, xyz
 
@@ -26,20 +26,10 @@ COLORS = [
 
 def read(directory, name, color):
     final = json.loads((directory / "final.json").read_text())
+    if not final["submission_sha256"] or not final["result_valid"]:
+        raise ValueError("missing submission or invalid result")
+    verify(directory, final)
     raw = (directory / "race.jsonl.gz").read_bytes()
-    road = json.loads((directory / "road.json").read_text())
-    if (
-        hashlib.sha256(
-            json.dumps(road, sort_keys=True, separators=(",", ":")).encode()
-        ).hexdigest()
-        != final["road_sha256"]
-    ):
-        raise ValueError("changed road data")
-    if (
-        not final["submission_sha256"]
-        or hashlib.sha256(raw).hexdigest() != final["trajectory_sha256"]
-    ):
-        raise ValueError("missing submission or corrupt replay")
     frames = []
     for n, line in enumerate(gzip.decompress(raw).splitlines()):
         tick, a, row, best = json.loads(line)

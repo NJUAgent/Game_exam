@@ -1,6 +1,8 @@
 """Real engine, public client, policy sandbox, collection and live-grade tests."""
 
 import base64
+import gzip
+import hashlib
 import io
 import json
 import sys
@@ -21,17 +23,17 @@ sys.path[:0] = [
     str(ROOT / "shared/connection"),
     str(ROOT / "scripts"),
 ]
-from adapter import ZERO, Adapter
+from adapter import Adapter, digest
 from config_schema import validate_instance, validate_spec
-from driftline_leaderboard import leaderboard, totals
+from driftline_leaderboard import check_monitor, leaderboard, totals
 from game_client import GameClient
 from game_schemas import load_schema
 from grade import grade
 from instance_schema import frozen
-from metric_rules import validate_metrics, verify
+from metric_rules import ZERO, validate_metrics, verify
 from practice import Handler, HTTPServer, Session
 from program import run, validate
-from race import save
+from race import official, save
 from replay import export
 
 load_schema("driftline")
@@ -127,6 +129,157 @@ class DriftlineTests(unittest.TestCase):
             g = self.game()
             run(g, {**bundle, "driver.js": source})
             self.assertEqual((g.status, g.ticks), ("policy_error", 0))
+
+    def race(self, folder, bundle):
+        inst = validate_instance(frozen("crossover"))
+        snapshot = {"task": digest(inst), "version": 1, "bundle": bundle}
+        with patch("replay.export"):
+            final = official(inst, folder, snapshot)
+        verify(folder, final, inst)
+        return final, grade(final, inst, validate_metrics)
+
+    def test_driver_startup_and_policy_error(self):
+        bundle = {
+            "manifest.json": {"mode": "driver", "version": 1},
+            "driver.js": "function act(){return [0,0,0,false,false]}",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            with patch("program.ROOT", folder):
+                final, result = self.race(folder, bundle)
+            self.assertEqual(final["error"]["phase"], "driver_startup")
+            self.assertEqual(
+                (
+                    result["infra_error"],
+                    result["environment_error"],
+                    final["invalid_actions"],
+                ),
+                (1, 1, 0),
+            )
+            self.assertFalse(result["result_valid"])
+            self.assertIsNone(result["primary_score"])
+        for source in ("throw 1", "function act(){throw 1}"):
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as tmp:
+                final, result = self.race(Path(tmp), {**bundle, "driver.js": source})
+                self.assertTrue(result["result_valid"])
+                self.assertEqual(
+                    (
+                        result["infra_error"],
+                        result["primary_score"],
+                        final["invalid_actions"],
+                    ),
+                    (0, 0, 1),
+                )
+                self.assertEqual(final["metrics"]["end_reason"], "policy_error")
+
+    def test_recorded_actions(self):
+        bundle = {
+            "manifest.json": {"mode": "driver", "version": 1},
+            "driver.js": "function act(o){if(o.tick)throw 1; return [1,0,0,false,false]}",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            final, _ = self.race(folder, bundle)
+            self.assertEqual(final["steps"], 1)
+            trace = folder / "race.jsonl.gz"
+            first, last = [
+                json.loads(line)
+                for line in gzip.decompress(trace.read_bytes()).splitlines()
+            ]
+            self.assertIsNone(first[1])
+            for index, value in [
+                (0, ZERO),
+                (1, {"bad": 1}),
+                (1, None),
+                (1, [0, 0, 2, False, False]),
+                (1, [0, 0, 0, 0, 0]),
+                (1, ZERO),
+            ]:
+                with self.subTest(index=index, value=value):
+                    frames = [first.copy(), last.copy()]
+                    frames[index][1] = value
+                    self.check_trace(folder, final, frames, invalid=True)
+            # Same physical frame, but a sealed sequence is directly comparable.
+            snapshot = json.loads((folder / "sealed.json").read_text())
+            snapshot["bundle"] = program([last[1]])
+            save(folder / "sealed.json", snapshot)
+            final["submission_sha256"] = digest(snapshot)
+            del final["driver_actions_sha256"]
+            padding = [
+                2,
+                ZERO,
+                dict(last[2], state=dict(last[2]["state"], tick=302)),
+                last[3],
+            ]
+            final["steps"] = 2
+            self.check_trace(folder, final, [first, last, padding])
+            for frame in ([1, ZERO, *last[2:]], [2, last[1], *padding[2:]]):
+                frames = [first, last, padding]
+                frames[frame[0]] = frame
+                self.check_trace(folder, final, frames, invalid=True)
+
+    def check_trace(self, folder, final, frames, invalid=False):
+        raw = gzip.compress(b"".join(json.dumps(f).encode() + b"\n" for f in frames))
+        (folder / "race.jsonl.gz").write_bytes(raw)
+        evidence = dict(final, trajectory_sha256=hashlib.sha256(raw).hexdigest())
+        if invalid:
+            with self.assertRaises(ValueError):
+                verify(folder, evidence)
+        else:
+            verify(folder, evidence)
+
+    def test_watchdog(self):
+        class Lap:
+            status = "running"
+            ticks = 0
+
+            def advance(self, batch, sink):
+                self.ticks += len(batch)
+                self.ended = time.monotonic()
+                self.status = "finished"
+
+        for start in (119.999, 120, 120.001, 119):
+            with (
+                self.subTest(start=start),
+                patch("program.time.monotonic", side_effect=[0, start, 121]),
+            ):
+                lap = Lap()
+                if start > 120:
+                    with self.assertRaises(TimeoutError):
+                        run(lap, program([ZERO] * 250))
+                    self.assertEqual(lap.ticks, 0)
+                else:
+                    run(lap, program([ZERO] * 250))
+                    self.assertEqual(
+                        (lap.status, lap.ticks, lap.ended), ("finished", 250, 121)
+                    )
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("race.run", side_effect=TimeoutError),
+        ):
+            final, result = self.race(Path(tmp), program([ZERO]))
+            self.assertEqual(final["error"]["phase"], "simulation_watchdog")
+            self.assertFalse(result["result_valid"])
+            self.assertIsNone(result["primary_score"])
+
+    def test_monitor_required_per_trial(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            trial = Path(tmp) / "driftline-showcase-i01-standard__short"
+            path = trial / "artifacts/var/rcb-monitor/summary.json"
+            path.parent.mkdir(parents=True)
+            rewards = {"resource_monitor_missing": 0, "resource_limit_exceeded": 0}
+            summary = {"sealed": True, "scope_seen": True, "n_samples": 1}
+            with self.assertRaisesRegex(ValueError, trial.name):
+                check_monitor(trial, rewards)
+            for bad in ({"sealed": False}, {"scope_seen": False}, {"n_samples": 0}):
+                save(path, {**summary, **bad})
+                with self.assertRaisesRegex(ValueError, trial.name):
+                    check_monitor(trial, rewards)
+            save(path, summary)
+            for key in rewards:
+                with self.assertRaisesRegex(ValueError, trial.name):
+                    check_monitor(trial, {**rewards, key: 1})
+            check_monitor(trial, rewards)
 
     def test_boundaries(self):
         for v in [

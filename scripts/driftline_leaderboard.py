@@ -44,6 +44,29 @@ def totals(tracks):
     }
 
 
+def check_monitor(trial, rewards):
+    evidence = trial / "artifacts/var/rcb-monitor/summary.json"
+    try:
+        summary = read(evidence)
+    except (OSError, ValueError) as exc:
+        raise ValueError(
+            f"{trial.name}: missing or unreadable resource monitor summary"
+        ) from exc
+    if (
+        not isinstance(summary, dict)
+        or summary.get("sealed") is not True
+        or summary.get("scope_seen") is not True
+        or type(summary.get("n_samples")) is not int
+        or summary["n_samples"] < 1
+        or rewards.get("resource_monitor_missing") != 0
+    ):
+        raise ValueError(
+            f"{trial.name}: incomplete resource monitoring (check scope_seen, n_samples and resource_monitor_missing)"
+        )
+    if rewards.get("resource_limit_exceeded") != 0:
+        raise ValueError(f"{trial.name}: missing or failed resource limit check")
+
+
 def write_totals(job):
     """Convenience summary only. A partial selection has no two-course result."""
     from game_reports import summarize_trial
@@ -56,6 +79,7 @@ def write_totals(job):
             continue
         if not row["valid"] or family in tracks:
             return
+        check_monitor(path.parent, read(path.parent / "verifier/reward.json"))
         tracks[family] = row["native_metrics"]
     if set(tracks) == set(TRACKS):
         (job / "driftline-score.json").write_text(
@@ -84,6 +108,8 @@ def audit_trial(path, lock, plan, job_id):
     agent = cfg["agent"]
     frozen = lock["task"]
     data = trial / "artifacts/data"
+    rewards = read(trial / "verifier/reward.json")
+    check_monitor(trial, rewards)
     row = summarize_trial(path)
     if (
         not row["valid"]
@@ -122,7 +148,6 @@ def audit_trial(path, lock, plan, job_id):
         raise ValueError(f"{trial.name}: missing clock or inconsistent submission")
     expected = grade(final, instance, validate_metrics)
     verify(data, final, instance)
-    rewards = read(trial / "verifier/reward.json")
     if (
         not expected["result_valid"]
         or read(trial / "verifier/metrics.json") != expected
@@ -132,8 +157,6 @@ def audit_trial(path, lock, plan, job_id):
             for k, v in expected.items()
             if isinstance(v, (int, float))
         )
-        or rewards.get("resource_monitor_missing") != 0
-        or rewards.get("resource_limit_exceeded") != 0
     ):
         raise ValueError(f"{trial.name}: inconsistent verifier evidence")
     return expected["native_metrics"]

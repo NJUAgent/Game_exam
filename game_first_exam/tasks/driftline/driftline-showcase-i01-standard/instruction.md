@@ -95,6 +95,8 @@ Define `function act(obs, params, actions)` in QuickJS. Return one JSON-serializ
 
 No file, network, wall-clock or random APIs are available. Limits are 256 KiB of JS source, 32 MiB of JS memory, 100 ms CPU for setup, 10 ms CPU per call and 45 CPU seconds total.
 
+The simulator checks its 120-second wall-clock watchdog before each driver tick or batch of up to 250 recorded actions, including neutral padding. Timing starts before driver setup. A batch may start at exactly 120 seconds. A finish in a batch that started on time counts even if the batch ends later. If another batch is needed after 120 seconds, the run is an environment error with no score. This safeguard is separate from the 18,000-tick game limit.
+
 ## External material
 You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
 

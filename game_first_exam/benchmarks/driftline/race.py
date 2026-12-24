@@ -7,7 +7,8 @@ import time
 from pathlib import Path
 
 from adapter import Adapter, digest
-from program import run
+from metric_rules import driver_digest, record_control
+from program import RuntimeStartupError, run
 
 
 def save(path, value):
@@ -30,9 +31,15 @@ def official(instance, directory, snapshot):
             raise ValueError("wrong sealed instance")
         if snapshot:
             save(directory / "sealed.json", snapshot)
+        fault = None
+        checksum = None
+        if snapshot and snapshot["bundle"]["manifest.json"]["mode"] == "driver":
+            checksum = driver_digest(seal)
         with gzip.open(directory / "race.jsonl.gz", "wt", compresslevel=2) as stream:
 
             def log(game, a):
+                if checksum is not None and a is not None:
+                    record_control(checksum, a)
                 record = [game.ticks, a, game.row, game.progress.best]
                 stream.write(
                     json.dumps(record, separators=(",", ":"), allow_nan=False) + "\n"
@@ -42,7 +49,15 @@ def official(instance, directory, snapshot):
 
             log(g, None)
             if snapshot:
-                run(g, snapshot["bundle"], log)
+                try:
+                    run(g, snapshot["bundle"], log)
+                except (RuntimeStartupError, TimeoutError) as exc:
+                    fault = {
+                        "phase": "driver_startup"
+                        if isinstance(exc, RuntimeStartupError)
+                        else "simulation_watchdog",
+                        "type": type(exc).__name__,
+                    }
             else:
                 g.status = "no_submission"
         reason = (
@@ -82,6 +97,20 @@ def official(instance, directory, snapshot):
             "video_source": "live",
             "submission_sha256": seal,
         }
+        if checksum is not None:
+            final["driver_actions_sha256"] = checksum.hexdigest()
+        if fault:
+            final.update(
+                reason="environment_error",
+                end_source="environment",
+                sim_error=1,
+                result_valid=False,
+                error_category="environment",
+                error=fault,
+                success=None,
+                metrics=None,
+                invalid_actions=0,
+            )
         final["return"] = 0.0
         save(directory / "road.json", g.road)
         final["road_sha256"] = digest(g.road)
@@ -90,7 +119,7 @@ def official(instance, directory, snapshot):
         ).hexdigest()
         save(directory / "final.json", final)
         save(directory / "episode.jsonl", dict(event="final", **final))
-        if snapshot:
+        if snapshot and not fault:
             try:
                 from replay import export
 
@@ -103,7 +132,11 @@ def official(instance, directory, snapshot):
         else:
             save(
                 directory / "recording.json",
-                {"video_source": "live", "render_error": None, "status": "not_started"},
+                {
+                    "video_source": "live",
+                    "render_error": None,
+                    "status": "environment_error" if fault else "not_started",
+                },
             )
         return final
     finally:

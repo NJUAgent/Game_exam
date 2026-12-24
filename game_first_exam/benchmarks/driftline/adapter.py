@@ -6,11 +6,11 @@ import subprocess
 from pathlib import Path
 
 from contracts import Transition
+from metric_rules import action
 from progress import Progress
 from vision import png, prepare, view
 
 ROOT = Path(__file__).resolve().parent
-ZERO = [0, 0, 0, False, False]
 
 
 def digest(value):
@@ -19,20 +19,6 @@ def digest(value):
             value, sort_keys=True, separators=(",", ":"), allow_nan=False
         ).encode()
     ).hexdigest()
-
-
-def action(value):
-    if (
-        not isinstance(value, list)
-        or len(value) != 5
-        or any(
-            type(x) not in (int, float) or not (-int(i == 2) <= x <= 1)
-            for i, x in enumerate(value[:3])
-        )
-        or any(type(x) is not bool for x in value[3:])
-    ):
-        raise ValueError("expected [throttle,brake,steer,handbrake,respawn]")
-    return value
 
 
 class Adapter:

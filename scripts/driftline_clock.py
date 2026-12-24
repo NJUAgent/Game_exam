@@ -9,6 +9,57 @@ PROGRAM = "driftline-program/1.0"
 PLUGIN = "driftline_clock:DriftlineClock"
 
 
+async def container_id(project, service):
+    lookup = await asyncio.create_subprocess_exec(
+        "docker",
+        "ps",
+        "-q",
+        "--filter",
+        "label=com.docker.compose.project=" + project,
+        "--filter",
+        "label=com.docker.compose.service=" + service,
+        stdout=asyncio.subprocess.PIPE,
+    )
+    stdout, _ = await lookup.communicate()
+    ids = stdout.decode().split()
+    if lookup.returncode or len(ids) != 1:
+        raise RuntimeError(f"program trial service lookup failed for {service}")
+    return ids[0]
+
+
+# The monitor can start before main. A fast control can finish before its next
+# five-second poll. Wait only for actual observations, never write monitor data.
+WAIT_FOR_SCOPE = """
+import json, time
+from pathlib import Path
+deadline = time.monotonic() + 11
+while time.monotonic() < deadline:
+    try:
+        with Path('/var/rcb-monitor/samples.jsonl').open() as samples:
+            if any((json.loads(line).get('scope') or {}).get('processes') for line in samples):
+                break
+    except (OSError, ValueError):
+        pass
+    time.sleep(0.2)
+else:
+    raise SystemExit(1)
+"""
+
+
+async def wait_for_scope(project, trial):
+    try:
+        monitor = await container_id(project, "rcb_monitor")
+        proc = await asyncio.create_subprocess_exec(
+            "docker", "exec", monitor, "python3", "-c", WAIT_FOR_SCOPE
+        )
+        if await proc.wait() == 0:
+            return
+    except (OSError, RuntimeError):
+        pass
+    # Collection and grading must still run. The leaderboard rejects missing scope.
+    print(f"{trial}: no confirmed resource sample before collection", file=sys.stderr)
+
+
 async def publish(event, name, record):
     task = Path(event.config.task.path)
     if not (task / "tests/instance.json").is_file():
@@ -19,25 +70,12 @@ async def publish(event, name, record):
     ):
         return
     project = event.trial_name.lower() + "__env"
-    lookup = await asyncio.create_subprocess_exec(
-        "docker",
-        "ps",
-        "-q",
-        "--filter",
-        "label=com.docker.compose.project=" + project,
-        "--filter",
-        "label=com.docker.compose.service=sim",
-        stdout=asyncio.subprocess.PIPE,
-    )
-    stdout, _ = await lookup.communicate()
-    ids = stdout.decode().split()
-    if lookup.returncode or len(ids) != 1:
-        raise RuntimeError("program trial service lookup failed")
+    sim = await container_id(project, "sim")
     proc = await asyncio.create_subprocess_exec(
         "docker",
         "exec",
         "-i",
-        ids[0],
+        sim,
         "python3",
         "-c",
         "import os,sys; from pathlib import Path; p=Path(sys.argv[1]); "
@@ -48,6 +86,7 @@ async def publish(event, name, record):
     await proc.communicate(json.dumps(record).encode())
     if proc.returncode:
         raise RuntimeError("program trial clock write failed")
+    return project
 
 
 class DriftlineClock:
@@ -74,7 +113,7 @@ class DriftlineClock:
         # Harbor 0.23 emits AGENT_END inline from the agent phase's finally block,
         # before it records AgentTimeoutError / NonZeroAgentExitCodeError on the result.
         fault = sys.exc_info()[0]
-        await publish(
+        project = await publish(
             event,
             "end",
             {
@@ -84,6 +123,10 @@ class DriftlineClock:
                 "exception": fault.__name__ if fault else None,
             },
         )
+
+        # Commit the original end timestamp first. Waiting cannot extend development.
+        if project is not None:
+            await wait_for_scope(project, event.trial_name)
 
     async def on_job_end(self, job_result):
         from driftline_gallery import gallery, render_movies

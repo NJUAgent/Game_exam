@@ -11,6 +11,68 @@ GATES = {
 }
 
 
+ZERO = [0, 0, 0, False, False]
+
+
+def action(value):
+    if (
+        not isinstance(value, list)
+        or len(value) != 5
+        or any(
+            type(x) not in (int, float) or not (-int(i == 2) <= x <= 1)
+            for i, x in enumerate(value[:3])
+        )
+        or any(type(x) is not bool for x in value[3:])
+    ):
+        raise ValueError("expected [throttle,brake,steer,handbrake,respawn]")
+    return value
+
+
+def validate(bundle):
+    if not isinstance(bundle, dict) or set(bundle) - {
+        "manifest.json",
+        "driver.js",
+        "params.json",
+        "actions.json",
+    }:
+        raise ValueError("files")
+    if (
+        not isinstance(bundle.get("manifest.json"), dict)
+        or type(bundle["manifest.json"].get("version")) is not int
+    ):
+        raise ValueError("manifest")
+    mode = bundle["manifest.json"].get("mode")
+    if mode not in ("actions", "driver") or bundle["manifest.json"] != {
+        "mode": mode,
+        "version": 1,
+    }:
+        raise ValueError("manifest")
+    if not isinstance(bundle.get("params.json", {}), dict):
+        raise ValueError("params")  # noqa: TRY004 - all malformed bundles use ValueError
+    if mode == "actions" or "actions.json" in bundle:
+        actions = bundle.get("actions.json")
+        if not isinstance(actions, list) or not 1 <= len(actions) <= 18000:
+            raise ValueError("sequence length")
+        for a in actions:
+            action(a)
+    if mode == "driver" or "driver.js" in bundle:
+        source = bundle.get("driver.js")
+        if not isinstance(source, str) or not 1 <= len(source.encode()) <= 262144:
+            raise ValueError("driver")
+    return mode
+
+
+def driver_digest(seal):
+    # Commit to the exact dynamic control stream under this particular submission.
+    return hashlib.sha256(b"driftline-driver-v1\n" + bytes.fromhex(seal))
+
+
+def record_control(checksum, control):
+    checksum.update(
+        json.dumps(control, allow_nan=False, separators=(",", ":")).encode() + b"\n"
+    )
+
+
 def validate_metrics(final, instance):
     m = final["metrics"]
     ticks, done = final["steps"], final["success"]
@@ -49,7 +111,7 @@ def validate_metrics(final, instance):
         raise ValueError("inconsistent lap result")
 
 
-def verify(folder, final, instance):
+def verify(folder, final, instance=None):
     road = json.loads((folder / "road.json").read_text())
     if (
         hashlib.sha256(
@@ -61,7 +123,8 @@ def verify(folder, final, instance):
     raw = (folder / "race.jsonl.gz").read_bytes()
     if hashlib.sha256(raw).hexdigest() != final["trajectory_sha256"]:
         raise ValueError("corrupt trace")
-    if final["submission_sha256"]:
+    sequence = checksum = None
+    if final["submission_sha256"] is not None:
         sealed = json.loads((folder / "sealed.json").read_text())
         data = json.dumps(
             sealed, sort_keys=True, separators=(",", ":"), allow_nan=False
@@ -71,14 +134,33 @@ def verify(folder, final, instance):
             or sealed["task"] != final["instance_sha256"]
         ):
             raise ValueError("submission mismatch")
+        bundle = sealed["bundle"]
+        if validate(bundle) == "actions":
+            sequence = bundle["actions.json"]
+        else:
+            checksum = driver_digest(final["submission_sha256"])
     splits = []
     best = respawns = n = 0
     with gzip.open(folder / "race.jsonl.gz", "rt") as stream:
         for line in stream:
-            i, _action, row, p = json.loads(line)
+            i, control, row, p = json.loads(line)
+            if type(i) is not int or i != n:
+                raise ValueError("trace order")
+            if i == 0:
+                if control is not None:
+                    raise ValueError("initial action must be null")
+            else:
+                action(control)
+                if sequence is not None:
+                    expected = sequence[i - 1] if i <= len(sequence) else ZERO
+                    if control != expected:
+                        raise ValueError("action differs from sealed sequence")
+                elif checksum is not None:
+                    record_control(checksum, control)
+                else:
+                    raise ValueError("action without submission")
             if (
-                i != n
-                or row["state"]["tick"] != 300 + i
+                row["state"]["tick"] != 300 + i
                 or p < best
                 or (
                     row["ms"] is not None
@@ -93,10 +175,17 @@ def verify(folder, final, instance):
             respawns += int(row["respawn"])
             best = p
             n += 1
+    if checksum is not None and checksum.hexdigest() != final.get(
+        "driver_actions_sha256"
+    ):
+        raise ValueError("driver actions mismatch")
+    if n != final["steps"] + 1:
+        raise ValueError("incomplete trace")
+    if final.get("reason") == "environment_error":
+        return  # No native metrics on infrastructure failures. grade() checks the fault.
     m = final["metrics"]
     if (
-        n != final["steps"] + 1
-        or m["splits_ms"] != splits
+        m["splits_ms"] != splits
         or m["respawns"] != respawns
         or m["best_mm"] != best
         or row["ms"] != m["elapsed_ms"]

@@ -5,8 +5,8 @@ RUN pip install --no-cache-dir Pillow==11.3.0 imageio-ffmpeg==0.6.0 quickjs==1.1
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /reducers.py /srv/reducers.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /config_schema.py /srv/config_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:driftline-files-1.1.0@sha256:37e021111c7326fa41cdd6196411a894dec63106e0e795db707bcb9b2f22d303 /native/ /srv/native/
-COPY --from=ghcr.io/mll-lab-nu/efe:driftline-files-1.1.0@sha256:37e021111c7326fa41cdd6196411a894dec63106e0e795db707bcb9b2f22d303 /LICENSE /adapter.py /engine.mjs /instance_schema.py /metric_rules.py /player.html /practice.py /program.py /progress.py /race.py /replay.py /resolve.mjs /sandbox.py /scene.js /vision.py /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:driftline-files-1.1.1@sha256:7173aeb19a8bf1d92b9a893cc3a66668cb84b71ebb35dce7ce4c505868837300 /native/ /srv/native/
+COPY --from=ghcr.io/mll-lab-nu/efe:driftline-files-1.1.1@sha256:7173aeb19a8bf1d92b9a893cc3a66668cb84b71ebb35dce7ce4c505868837300 /LICENSE /adapter.py /engine.mjs /instance_schema.py /metric_rules.py /player.html /practice.py /program.py /progress.py /race.py /replay.py /resolve.mjs /sandbox.py /scene.js /vision.py /srv/
 COPY instance.json /srv/instance.json
 WORKDIR /srv
 RUN mkdir -m 700 /data

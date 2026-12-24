@@ -7,45 +7,16 @@ import subprocess
 import sys
 import time
 
-from adapter import ROOT, ZERO, action
+from adapter import ROOT
+from metric_rules import ZERO, action, validate
 
 
 class PolicyError(Exception):
     pass
 
 
-def validate(bundle):
-    if not isinstance(bundle, dict) or set(bundle) - {
-        "manifest.json",
-        "driver.js",
-        "params.json",
-        "actions.json",
-    }:
-        raise ValueError("files")
-    if (
-        not isinstance(bundle.get("manifest.json"), dict)
-        or type(bundle["manifest.json"].get("version")) is not int
-    ):
-        raise ValueError("manifest")
-    mode = bundle["manifest.json"].get("mode")
-    if mode not in ("actions", "driver") or bundle["manifest.json"] != {
-        "mode": mode,
-        "version": 1,
-    }:
-        raise ValueError("manifest")
-    if not isinstance(bundle.get("params.json", {}), dict):
-        raise ValueError("params")  # noqa: TRY004 - all malformed bundles use ValueError
-    if mode == "actions" or "actions.json" in bundle:
-        actions = bundle.get("actions.json")
-        if not isinstance(actions, list) or not 1 <= len(actions) <= 18000:
-            raise ValueError("sequence length")
-        for a in actions:
-            action(a)
-    if mode == "driver" or "driver.js" in bundle:
-        source = bundle.get("driver.js")
-        if not isinstance(source, str) or not 1 <= len(source.encode()) <= 262144:
-            raise ValueError("driver")
-    return mode
+class RuntimeStartupError(RuntimeError):
+    """The trusted interpreter failed before accepting any contestant code."""
 
 
 class Driver:
@@ -55,16 +26,28 @@ class Driver:
             if os.getuid() == 0
             else {}
         )
-        self.p = subprocess.Popen(
-            [sys.executable, "-I", str(ROOT / "sandbox.py")],
-            cwd="/tmp",
-            env={},
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            **options,
-        )
         try:
+            self.p = subprocess.Popen(
+                [sys.executable, "-I", str(ROOT / "sandbox.py")],
+                cwd="/tmp",
+                env={},
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                **options,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise RuntimeStartupError("cannot start driver runtime") from exc
+        try:
+            # No user data crosses the pipe until QuickJS and its limits are ready.
+            try:
+                if (
+                    not select.select([self.p.stdout], [], [], 3)[0]
+                    or os.read(self.p.stdout.fileno(), 1024) != b"runtime_ready\n"
+                ):
+                    raise RuntimeStartupError("driver runtime not ready")
+            except OSError as exc:
+                raise RuntimeStartupError("driver startup pipe failed") from exc
             if self.exchange(json.dumps(bundle).encode() + b"\n") != b"ready\n":
                 raise PolicyError
         except BaseException:
