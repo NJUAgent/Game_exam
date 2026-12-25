@@ -16,6 +16,10 @@ Each task's [suite entry](../../../configs/game_suites/stardojo-lite.toml) point
 - **0 points** for a valid episode that stops without completion, including an agent exit, action-limit stop or wall-clock stop. Native progress quantities are recorded for review.
 - An environment, infrastructure or evidence failure is unscored. Keep its evidence and replace an invalid attempt from the same frozen start. Use one valid attempt for each task.
 
+The verifier checks progress against the frozen entry for the episode. Reaching or exceeding the target counts, including a multi-item craft or a whole-stack sale. The location and sleep evaluators report a 0/1 event flag. Friendship uses the current point total. The quest cancellation counter measures the net reduction in quests and can be negative. Before the first action, reported progress is zero.
+
+As of 1.5.1, disagreement between progress, success, native termination or reward invalidates the evidence. The verifier awards no score for that attempt. This consistency check does not replay the trajectory or change the game's completion rules.
+
 The simple average across the 100 tasks is the pass rate. GameRecords also reports the framework's complete family macro score, the unweighted mean of the success rates for combat (12 tasks), crafting (14), exploration (28), farming (21) and social (25). A complete suite score requires a valid result for every task.
 
 The agent has one episode with no reset. Each accepted public command uses one action even if the game does not change. Reading an observation or the spec is free of action cost. The game pauses between commands. Harbor waits for the simulator to start before the agent runs. The simulator allows up to 180 seconds for the SMAPI title screen on cold starts. Its readiness check also covers loading the save and preparing the task. The 900-second agent limit includes planning, tool execution and any waiting during that session. The simulator exposes a separate countdown from the first observation or accepted action. Its `time_left_s` can therefore differ from the agent deadline.
@@ -46,7 +50,7 @@ The reference traces and frozen starts are public repository material for reprod
 
 ## Version and player documentation
 
-Suite **1.5.0** uses `local-rgb-v3` and StarDojoMod **1.0.1**. Rebuild the licensed runtime in a new directory before running this version. A mismatched mod manifest stops startup. Keep results separate from 1.4.0 (`local-rgb-v2`) and earlier runs. The player documentation and menu behavior changed. The task catalog, time and step budgets, and native scoring rules are unchanged.
+Suite **1.5.1** uses `local-rgb-v3` and StarDojoMod **1.0.1**. An existing 1.5.0 runtime with the pinned versions can be reused. When upgrading from an older mod, rebuild the licensed runtime in a new directory. A mismatched mod manifest stops startup. Keep results separate from 1.4.0 (`local-rgb-v2`) and earlier runs. The player documentation and menu behavior changed. The task catalog, time and step budgets, and native scoring rules are unchanged.
 
 Each instruction gives the goal, a gameplay caution, a read-only client example and a search term for the [shared player manual](../../benchmarks/stardojo/game_manual.md). The agent image copies only the public client, its connection helper and the manual at `/app/game_manual.md` (mode `0444`). The static manual explains controls and visible feedback. It contains no per-episode setup, hidden progress, NPC locations, reference moves or click coordinates.
 

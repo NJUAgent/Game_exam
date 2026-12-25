@@ -1,12 +1,12 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.7@sha256:e255e7eb290f316629523c51902aa94830023f71c1f36155d954622ed587b236",
+  "image": "ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.8@sha256:a2096cdc5b79163ff492f0becc607a9e2aa97212f90fa360ff9c37bb7737cc12",
   "source": "game_first_exam/benchmarks/stardojo",
   "files": {
     "adapter.py": "81e300cf58b7c2fc259687c4f4ca8da0468b55a8d7670eebc6caea43ab11d35b",
     "catalog.json": "3b4d65d67219a0378c83025596d8e5b8a5419a800cd6d7ec0abe8e9660ab5ed8",
     "game_manual.md": "14d91cc06467e72ca461394a3d0b0e96756c8b7eb2b65f400d055ae2d90c1308",
     "instance_schema.py": "0b4b4c2e325382f5e370e9101797c994e8f86efc2c6aaf489fa529bd2d075099",
-    "metric_rules.py": "6a4b74040a5e187d86b9b065266f499adff64d146b92ad0e3a322accd8344c90",
+    "metric_rules.py": "626ca7319786c0fe97767936dae104292f563701622a5ab790f4cd4141c9c545",
     "requirements.txt": "5e477994a7230e92bdb67f4048d7d306d169a0de724178d944c3f0ea13bb859d",
     "vendor/LICENSE": "28d0000d8857280206c926237c256ae8fe190e121415f1f17991586b7fb7d9e7",
     "vendor/SOURCE.json": "9c488d4edf95810005ee23235f76b4034ab70f66646694be8cf8d5fa997702bc",

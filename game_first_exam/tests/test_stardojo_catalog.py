@@ -1,4 +1,4 @@
-"""Regression checks for the frozen Lite mapping and public observation boundary."""
+"""Regression checks for the frozen Lite mapping, public observations and native verdicts."""
 
 import ast
 from collections import Counter
@@ -15,6 +15,9 @@ SOURCE = ROOT / "game_first_exam/benchmarks/stardojo"
 sys.path[:0] = [str(ROOT / "game_first_exam/runtime"), str(SOURCE), str(ROOT / "scripts")]
 import files_image
 import instance_schema
+from game_schemas import load_schema
+from grade import grade
+from metric_rules import validate_metrics
 from set_agent_egress import HOSTS
 
 
@@ -88,6 +91,99 @@ class StarDojoCatalogTests(unittest.TestCase):
             save = next((SOURCE / "vendor/env/tasks/saves" / task["save"]).glob("StarDojo_*"))
             for file, expected in task["save_sha256"].items():
                 self.assertEqual(hashlib.sha256((save / file).read_bytes()).hexdigest(), expected)
+
+
+class StarDojoEvidenceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        load_schema("stardojo")
+        cls.cases = {}
+        for path in (ROOT / "game_first_exam/tasks/stardojo").glob("*/tests/instance.json"):
+            case = json.loads(path.read_text())
+            cls.cases[case["env_id"]] = case
+
+    @staticmethod
+    def evidence(case, quantity, success, steps=1):
+        encoded = json.dumps(case, sort_keys=True, separators=(",", ":")).encode()
+        final = {k: case[k] for k in ("benchmark", "env_id", "seed", "max_steps", "initial_state_sha256")}
+        return {
+            **final, "schema": case["protocol"], "instance_sha256": hashlib.sha256(encoded).hexdigest(),
+            "finalized": True, "result_valid": True, "sim_error": 0, "elapsed_seconds": 1,
+            "steps": steps, "invalid_actions": 0, "budget_exhausted": steps == case["max_steps"],
+            "success": success, "terminated": success, "truncated": False, "return": float(success),
+            "reason": "native_terminated" if success else "agent_finished",
+            "end_source": "native" if success else "agent",
+            "metrics": {"native_quantity": quantity, "native_steps": steps, "success": int(success)},
+        }
+
+    def test_completion_boundary_for_every_task(self):
+        self.assertEqual(self.cases.keys(), instance_schema.CATALOG.keys())
+        for env_id, case in self.cases.items():
+            with self.subTest(task=env_id):
+                target = instance_schema.CATALOG[env_id]["quantity"]
+                for success, quantity in ((True, target), (False, target - 1)):
+                    final = self.evidence(case, quantity, success)
+                    score = grade(final, case, validate_metrics)
+                    self.assertTrue(score["result_valid"])
+                    self.assertEqual(score["primary_score"], int(success))
+
+                    # F01 and its converse. Change only the native progress field.
+                    final["metrics"]["native_quantity"] = target - 1 if success else target
+                    with self.assertRaises(ValueError):
+                        validate_metrics(final, case)
+                    with self.assertRaises(ValueError):
+                        grade(final, case, validate_metrics)
+
+    def test_native_progress_encodings(self):
+        for env_id, quantity, success in (
+            ("crafting/craft_1_cherry_bomb", 2, True),
+            ("social/sell_5_parsnip_to_pierre", 10, True),
+            ("social/upgrade_to_large_pack", 12, True),
+            ("exploration/quit_1_quest", -1, False),
+            ("social/earn_100_friendship_with_elliott", 99, False),
+        ):
+            with self.subTest(task=env_id):
+                case = self.cases[env_id]
+                final = self.evidence(case, quantity, success)
+                self.assertEqual(grade(final, case, validate_metrics)["primary_score"], int(success))
+        for env_id in ("exploration/go_to_bed", "exploration/go_to_coop"):
+            case = self.cases[env_id]
+            with self.subTest(task=env_id), self.assertRaises(ValueError):
+                grade(self.evidence(case, 2, True), case, validate_metrics)
+
+    def test_malformed_progress_and_inconsistent_terminal_fields(self):
+        case = self.cases["crafting/craft_1_cherry_bomb"]
+        for quantity in (True, 1.0, 1.5, "1", None, float("nan"), float("inf")):
+            with self.subTest(quantity=quantity), self.assertRaises(ValueError):
+                grade(self.evidence(case, quantity, True), case, validate_metrics)
+        with self.assertRaises(ValueError):
+            grade(self.evidence(case, -1, False), case, validate_metrics)
+        for field, value in (("success", False), ("terminated", False), ("truncated", True),
+                             ("return", 0), ("reason", "agent_finished"), ("metrics.success", 0),
+                             ("metrics.success", True), ("metrics.native_steps", 2)):
+            with self.subTest(field=field, value=value):
+                final = self.evidence(case, 1, True)
+                if field.startswith("metrics."):
+                    final["metrics"][field.split(".")[1]] = value
+                else:
+                    final[field] = value
+                with self.assertRaises(ValueError):
+                    validate_metrics(final, case)
+                with self.assertRaises(ValueError):
+                    grade(final, case, validate_metrics)
+
+    def test_zero_and_last_step(self):
+        case = self.cases["farming/water_5_crop_with_watering_can"]
+        zero = self.evidence(case, 0, False, steps=0)
+        self.assertEqual(grade(zero, case, validate_metrics)["primary_score"], 0)
+        for quantity, success in ((1, False), (5, True)):
+            with self.subTest(quantity=quantity), self.assertRaises(ValueError):
+                grade(self.evidence(case, quantity, success, steps=0), case, validate_metrics)
+        for quantity, success in ((4, False), (5, True)):
+            final = self.evidence(case, quantity, success, steps=case["max_steps"])
+            if not success:
+                final.update(reason="step_limit", end_source="budget")
+            self.assertEqual(grade(final, case, validate_metrics)["primary_score"], int(success))
 
 
 if __name__ == "__main__":

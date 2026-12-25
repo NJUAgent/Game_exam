@@ -7,5 +7,5 @@ COPY --from=ghcr.io/mll-lab-nu/efe:connection-files-0.1.0@sha256:6d1002dea6ca507
 ENV PYTHONUNBUFFERED=1 PYTHONPATH=/app
 RUN mkdir -p /app/output
 WORKDIR /app
-COPY --from=ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.7@sha256:e255e7eb290f316629523c51902aa94830023f71c1f36155d954622ed587b236 /game_manual.md /app/game_manual.md
+COPY --from=ghcr.io/mll-lab-nu/efe:stardojo-files-0.2.8@sha256:a2096cdc5b79163ff492f0becc607a9e2aa97212f90fa360ff9c37bb7737cc12 /game_manual.md /app/game_manual.md
 RUN chmod 0444 /app/game_manual.md
