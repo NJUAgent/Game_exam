@@ -1,0 +1,64 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Nothing Works",
+  "family": "bonding_7",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      413,
+      4,
+      59
+    ],
+    [
+      419,
+      4,
+      58
+    ],
+    [
+      465,
+      4,
+      42
+    ],
+    [
+      736,
+      4,
+      38
+    ],
+    [
+      742,
+      4,
+      36
+    ],
+    [
+      808,
+      4,
+      35
+    ]
+  ],
+  "difficulty": "easy",
+  "kind": "production",
+  "seconds": 600,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "042bac5f9cd8bfdbf7b79b7ae24954f4332d1dfe72fa34793d287448bf79f81a"
+}

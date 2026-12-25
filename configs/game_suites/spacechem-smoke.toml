@@ -1,0 +1,15 @@
+schema_version = "game-suite/2.1"
+version = "0.1.0"
+tier = "smoke"
+name = "games-spacechem-smoke-v0.1.0"
+files_images = ["connection-files", "game-files", "spacechem-files"]
+
+[[tasks]]
+name = "spacechem-research-tutorial-1-i01-standard"
+benchmark = "spacechem"
+family = "research_tutorial_1"
+
+[[tasks]]
+name = "spacechem-bonding-5-i01-standard"
+benchmark = "spacechem"
+family = "bonding_5"

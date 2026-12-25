@@ -1,0 +1,37 @@
+# spacechem-mining-3-i01-standard
+
+| | |
+|---|---|
+| Benchmark | SpaceChem |
+| Mode | standard (`game-standard/2.2`) |
+| Twin | — (none: SpaceChem has no privileged mode, PROTOCOL §2) |
+| Simulator / robot | `spacechem` / `game-agent` |
+| Family / instance | `mining_3` / seed 0 |
+| Oracle | `full` |
+| Agent time budget | 2400 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
+
+## Task
+mining_3 · research · medium · 2400 s. See the [benchmark protocol](../../../benchmarks/spacechem/README.md).
+
+## Difficulty
+Medium · 40 minutes. Route two waldos on one fixed reactor. Output targets in simulator order: 10, 10.
+
+## Reference solution
+Oracle exports (MIT)
+
+- Wincon (Sonnet 5.5), mining_3.137-1-23.txt
+
+## Verification
+The isolated verifier rebuilds every retained CE design, checks random inputs and recomputes all scores.
+
+## Resources
+Caps per container (PROTOCOL §6).
+
+| Container | CPUs | Memory | Processes | GPU memory | Disk |
+|---|---|---|---|---|---|
+| `main` (the agent's) | 1 | 1 GiB | 256 | no GPU | 2 GiB |
+| `sim` | 1 | 1 GiB | 128 | no GPU | — |
+| verifier (as `main`) | 1 | 1 GiB | no cap | no GPU | 2 GiB |
+
+- GPU: not needed.

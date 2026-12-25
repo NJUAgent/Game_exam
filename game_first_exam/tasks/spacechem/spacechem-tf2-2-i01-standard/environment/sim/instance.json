@@ -1,0 +1,89 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Moustachium 604",
+  "family": "tf2_2",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      63,
+      1,
+      41
+    ],
+    [
+      65,
+      1,
+      40
+    ],
+    [
+      66,
+      1,
+      33
+    ],
+    [
+      67,
+      1,
+      32
+    ],
+    [
+      87,
+      1,
+      23
+    ],
+    [
+      100,
+      1,
+      19
+    ],
+    [
+      101,
+      1,
+      18
+    ],
+    [
+      127,
+      1,
+      13
+    ],
+    [
+      173,
+      1,
+      12
+    ],
+    [
+      314,
+      1,
+      10
+    ],
+    [
+      713,
+      1,
+      9
+    ]
+  ],
+  "difficulty": "medium",
+  "kind": "research",
+  "seconds": 2400,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "efd2bc7fb6dfae4dc557aea6cb5a24a408f205caa220dc9c465450071f10f67d"
+}

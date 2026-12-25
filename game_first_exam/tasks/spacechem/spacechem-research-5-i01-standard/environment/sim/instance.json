@@ -1,0 +1,89 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Right All Along",
+  "family": "research_5",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      672,
+      1,
+      52
+    ],
+    [
+      906,
+      1,
+      48
+    ],
+    [
+      921,
+      1,
+      47
+    ],
+    [
+      966,
+      1,
+      45
+    ],
+    [
+      979,
+      1,
+      41
+    ],
+    [
+      1021,
+      1,
+      26
+    ],
+    [
+      1877,
+      1,
+      19
+    ],
+    [
+      1977,
+      1,
+      18
+    ],
+    [
+      2051,
+      1,
+      17
+    ],
+    [
+      2211,
+      1,
+      16
+    ],
+    [
+      2705,
+      1,
+      15
+    ]
+  ],
+  "difficulty": "hard",
+  "kind": "research",
+  "seconds": 3600,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "22bc3f3215446102fdd0ccb0325c37f30297c231e7e28ef6f78814991af369ea"
+}

@@ -1,0 +1,74 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Σ-Ethylene",
+  "family": "organic_6",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      2011,
+      2,
+      88
+    ],
+    [
+      2012,
+      2,
+      81
+    ],
+    [
+      2014,
+      2,
+      79
+    ],
+    [
+      2018,
+      2,
+      69
+    ],
+    [
+      2020,
+      2,
+      67
+    ],
+    [
+      2104,
+      2,
+      63
+    ],
+    [
+      2579,
+      2,
+      54
+    ],
+    [
+      4097,
+      2,
+      47
+    ]
+  ],
+  "difficulty": "hard",
+  "kind": "production",
+  "seconds": 3600,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "d23a2e10acdb3f2dca00160321ed2e0a87d60da07f1c6948732c6b6b131e21c5"
+}

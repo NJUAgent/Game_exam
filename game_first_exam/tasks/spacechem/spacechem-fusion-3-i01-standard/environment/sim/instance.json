@@ -1,0 +1,69 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Unknown Sender",
+  "family": "fusion_3",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      124,
+      1,
+      33
+    ],
+    [
+      126,
+      1,
+      32
+    ],
+    [
+      129,
+      1,
+      26
+    ],
+    [
+      149,
+      1,
+      20
+    ],
+    [
+      304,
+      1,
+      16
+    ],
+    [
+      602,
+      1,
+      13
+    ],
+    [
+      1400,
+      1,
+      11
+    ]
+  ],
+  "difficulty": "medium",
+  "kind": "research",
+  "seconds": 2400,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "11ec0ccc66064a11424cb3bb1023548743aaf39d3dd50aa7f0aa5786162be735"
+}

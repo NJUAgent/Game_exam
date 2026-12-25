@@ -1,0 +1,124 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "No Ordinary Headache",
+  "family": "sensing_4",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      817,
+      2,
+      104
+    ],
+    [
+      819,
+      2,
+      44
+    ],
+    [
+      820,
+      2,
+      43
+    ],
+    [
+      828,
+      1,
+      66
+    ],
+    [
+      842,
+      1,
+      53
+    ],
+    [
+      855,
+      1,
+      48
+    ],
+    [
+      878,
+      2,
+      31
+    ],
+    [
+      895,
+      1,
+      44
+    ],
+    [
+      1100,
+      1,
+      42
+    ],
+    [
+      1116,
+      2,
+      24
+    ],
+    [
+      1129,
+      1,
+      39
+    ],
+    [
+      1138,
+      1,
+      37
+    ],
+    [
+      1256,
+      1,
+      32
+    ],
+    [
+      1276,
+      2,
+      23
+    ],
+    [
+      1700,
+      1,
+      24
+    ],
+    [
+      3202,
+      1,
+      23
+    ],
+    [
+      3325,
+      1,
+      18
+    ],
+    [
+      3380,
+      1,
+      17
+    ]
+  ],
+  "difficulty": "medium",
+  "kind": "production",
+  "seconds": 2400,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "482416eaeac33c2bc2f5e2eec99b52679f68a54b92e3e3639949484a30304e75"
+}

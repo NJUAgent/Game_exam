@@ -1,0 +1,74 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Challenge: Applied Fusion",
+  "family": "fusion_6",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      2019,
+      1,
+      60
+    ],
+    [
+      2023,
+      1,
+      59
+    ],
+    [
+      2418,
+      1,
+      39
+    ],
+    [
+      2549,
+      1,
+      38
+    ],
+    [
+      3455,
+      1,
+      37
+    ],
+    [
+      5457,
+      1,
+      31
+    ],
+    [
+      6427,
+      1,
+      28
+    ],
+    [
+      7627,
+      1,
+      27
+    ]
+  ],
+  "difficulty": "medium",
+  "kind": "production",
+  "seconds": 2400,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "1c34b2e429eba76e584a4d38fdf9e1b29b425be1e1ddd86aa4047f2b47fb0b98"
+}

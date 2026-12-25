@@ -1,0 +1,89 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Falling",
+  "family": "fusion_5",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      874,
+      5,
+      238
+    ],
+    [
+      875,
+      5,
+      237
+    ],
+    [
+      876,
+      5,
+      189
+    ],
+    [
+      880,
+      3,
+      109
+    ],
+    [
+      882,
+      3,
+      104
+    ],
+    [
+      1015,
+      2,
+      75
+    ],
+    [
+      1017,
+      2,
+      73
+    ],
+    [
+      1020,
+      2,
+      58
+    ],
+    [
+      1124,
+      2,
+      46
+    ],
+    [
+      1224,
+      2,
+      43
+    ],
+    [
+      1420,
+      2,
+      39
+    ]
+  ],
+  "difficulty": "medium",
+  "kind": "production",
+  "seconds": 2400,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "7b75b2dc7f6257d0b3c8660876aa0a6e96f3c006a72b37422f52d1216ce24ee2"
+}

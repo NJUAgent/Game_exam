@@ -1,0 +1,39 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "An Introduction to Pipelines",
+  "family": "production_tutorial_1",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      407,
+      0,
+      0
+    ]
+  ],
+  "difficulty": "easy",
+  "kind": "production",
+  "seconds": 600,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "237274cce0c3cf1205f623e129a8c7f21f7fd5552cef988edef90fa3c8d0b1fd"
+}

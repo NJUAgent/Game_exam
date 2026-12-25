@@ -1,0 +1,29 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:spacechem-files-0.2.0@sha256:77a0330f5641c30e175adc857ead4ac182fed157e1e2bbe337d9007d130c4848",
+  "source": "game_first_exam/benchmarks/spacechem",
+  "files": {
+    "adapter.py": "8d55c9c70f8973e27a2bc3fc3fbfe679c54bafe4674a4fc980cf4a160dabc7c7",
+    "instance_schema.py": "7c158baf1176a3588cf2a564d9bdd4e25d4eec2ac1d47ef8ce58a93691bc93b6",
+    "metric_rules.py": "d7b28ef810a89c2c06deb5e6ba86235ec76c8755d7f1f6a23aac2284aa958acc",
+    "requirements.txt": "47423a84a8a3e3fdfc24e9627c92e98c02dafba0c3935127f5e78a6bcb642237",
+    "schem/LICENSE": "9d129feb3382649bb33a468a2a71991a5d20dfcea5df9e111c53d74d2c000f7f",
+    "schem/__init__.py": "8cc5896472cf7b0fcc64893681d7ed0e29d709ba91c56037b6d8ae102d925801",
+    "schem/_version.py": "84da24e85de13f53d0d6b5c197130966ef01a94245209db309d9503fd79bed0b",
+    "schem/components.py": "c80a680d0f3a7e3d25701ff140a8f900f014eb8c8085095f69507f78e39b1544",
+    "schem/elements.py": "11698bc239249dc720ba79e1d8549ee72ddecadc65f8052043c9ded80a1f1918",
+    "schem/exceptions.py": "a69c1d910210c2b8f09975d381f17bcc111932fb1d24d091757a5e29e1ba1902",
+    "schem/grid.py": "d8529afebc8deb16dd759a7bb1adc8011c10b8062dd55a69b101cf6ae034175f",
+    "schem/level.py": "5711ef0b1df386de0fd758538c2febb55f82f92c615565984825f0bcb0277ca5",
+    "schem/levels.py": "3ede00c5f734ec7ea022f0037e9e97e676bf6b18020e32c53e23990672f19741",
+    "schem/molecule.py": "5aaae66e89062c8c62cffc300e59f88d8e5ab363b9a5303fd4be4551f1132bc9",
+    "schem/precognition.py": "7d4fbfa5090aeb5c5666df3295cf90b309e27fc3c65f8fa35a9cf49fda75ea15",
+    "schem/schem_random.py": "f70617fe865043b26ccd6d48594bc05ffd0e8e039bd7f5ac6f4ccb87a83c84a2",
+    "schem/solution.py": "380df42a342b55589cac5331e5d65f4add738d6570de0e8da41f609bd5b91686",
+    "schem/terrains.py": "cec623a4a6cf66193690666e29e878ca3286bd439346ad8491d0abd6bbb659ab",
+    "schem/waldo.py": "92a0a7fe62155a17a3b6868a49795e9c27cf79b0fab4b5d6b6bed1b476ee2405",
+    "scoring.py": "9546d0c3386a3703b0c14de71ba815fac9bdf0cacee85aff1830a6113f058a58",
+    "simulation.py": "64744180f0c03474c48481948bfddbeddaa6ac92198422bfd25d9561d5d2c737",
+    "spacechem_client.py": "c58393ebb5412f9d2fe48a24c62b749174ff537233b1d24293527e0da0c21ec4",
+    "manual.md": "0e2682c9cbe8fe075ecc067f8d745d6b290171d98bfe75f7c1f05f4fd0ade96e"
+  }
+}

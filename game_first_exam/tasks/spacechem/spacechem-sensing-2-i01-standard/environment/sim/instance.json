@@ -1,0 +1,74 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Prelude to a Migraine",
+  "family": "sensing_2",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      67,
+      1,
+      14
+    ],
+    [
+      74,
+      1,
+      13
+    ],
+    [
+      78,
+      1,
+      12
+    ],
+    [
+      81,
+      1,
+      11
+    ],
+    [
+      127,
+      1,
+      10
+    ],
+    [
+      129,
+      1,
+      9
+    ],
+    [
+      151,
+      1,
+      8
+    ],
+    [
+      152,
+      1,
+      7
+    ]
+  ],
+  "difficulty": "medium",
+  "kind": "research",
+  "seconds": 2400,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "9e1ddba0a1d2f910be376dc845012f044068a0d9e3640667976ba5ad2ed28504"
+}

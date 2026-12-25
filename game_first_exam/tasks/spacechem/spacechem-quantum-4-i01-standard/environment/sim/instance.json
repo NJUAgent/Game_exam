@@ -1,0 +1,74 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Teleporters",
+  "family": "quantum_4",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      983,
+      3,
+      48
+    ],
+    [
+      988,
+      2,
+      43
+    ],
+    [
+      990,
+      2,
+      42
+    ],
+    [
+      1068,
+      2,
+      40
+    ],
+    [
+      1448,
+      2,
+      39
+    ],
+    [
+      1828,
+      2,
+      38
+    ],
+    [
+      1950,
+      2,
+      32
+    ],
+    [
+      3859,
+      2,
+      27
+    ]
+  ],
+  "difficulty": "hard",
+  "kind": "production",
+  "seconds": 3600,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "21bffedaa896533791b2c703a712986492787859b3930ccb5b9686f485647666"
+}
