@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:llm-racing-files-1.0.2@sha256:9d315c4bdbc2a5beafbb665b7744756fbb401ba230fe97685d46dcd1ee29c313",
+  "image": "ghcr.io/mll-lab-nu/efe:llm-racing-files-1.0.3@sha256:1cf3e408a41bce58602d2a7d23de6068a02b89a8eef8c1b2cecb9b5216db0ad2",
   "source": "game_first_exam/benchmarks/llm_racing",
   "files": {
     "SOURCE.json": "b003adf50938e9547aa6b66ed47df3280b68fa0066152c5752fa59167fa293dc",
@@ -13,7 +13,7 @@
     "kit/car-public.json": "f00dbff29540a9bc99d8a617cedc4ece99839fd23be189e4aeba6f86ab8eb1bd",
     "kit/driver.d.ts": "9c339f9d2eac5975fe59aca4a8425906749b4731970781f0fc7d222708b0bcbb",
     "kit/racing.py": "343aaa6e16817952c0216e9ee21c0d9b1493b6eeb526cbedd2ecbd76ea586083",
-    "metric_rules.py": "90ac8f217b47572c760f0a0bdf648c750d8a865d1805595f32c94f7a3ac2994e",
+    "metric_rules.py": "a59a894e5f0b88d9114d19bb397c9ca9520a3d8cedcf3c6af279361cb211ced8",
     "native/LICENSE": "fab0e1620f7371cfa9d4ef8e4b8c6f3a58b0ccb87741d3136a25d34381c38993",
     "native/build.cjs": "ffd7e927956f0801b20fdfc1f1d8497c6619f93298c2b8b02c8c620dcb16c99d",
     "native/car.json": "c2574f450ad32f06df9ca360a7bae0dc86aa0e0fa489ad1187a23643ef790be3",

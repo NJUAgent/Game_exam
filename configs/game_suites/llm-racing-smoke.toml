@@ -1,5 +1,5 @@
 schema_version = "game-suite/2.1"
-version = "1.0.1"
+version = "1.0.2"
 tier = "smoke"
 name = "llm-racing-smoke-v1"
 files_images = ["connection-files", "llm-racing-files"]

@@ -3,8 +3,8 @@ RUN python -c "import urllib.request, hashlib, tarfile; p='/tmp/node.tar.xz'; ur
 ENV PATH=/opt/node-v22.23.4-linux-x64/bin:$PATH
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
 RUN npm install -g @openai/codex@0.167.1 && npm cache clean --force
-COPY --from=ghcr.io/mll-lab-nu/efe:llm-racing-files-1.0.2@sha256:9d315c4bdbc2a5beafbb665b7744756fbb401ba230fe97685d46dcd1ee29c313 /kit/ /app/kit/
+COPY --from=ghcr.io/mll-lab-nu/efe:llm-racing-files-1.0.3@sha256:1cf3e408a41bce58602d2a7d23de6068a02b89a8eef8c1b2cecb9b5216db0ad2 /kit/ /app/kit/
 COPY --from=ghcr.io/mll-lab-nu/efe:connection-files-0.1.0@sha256:6d1002dea6ca507b4148d3196e233838e645b33bcfa9a27ae4a43027ae519999 /service_connection.py /app/kit/service_connection.py
-COPY --from=ghcr.io/mll-lab-nu/efe:llm-racing-files-1.0.2@sha256:9d315c4bdbc2a5beafbb665b7744756fbb401ba230fe97685d46dcd1ee29c313 /tracks/silverstone.json /app/kit/tracks/
+COPY --from=ghcr.io/mll-lab-nu/efe:llm-racing-files-1.0.3@sha256:1cf3e408a41bce58602d2a7d23de6068a02b89a8eef8c1b2cecb9b5216db0ad2 /tracks/silverstone.json /app/kit/tracks/
 RUN mkdir -p /app/output && cp /app/kit/baseline-driver.js /app/output/driver.js
 WORKDIR /app

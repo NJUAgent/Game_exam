@@ -3,7 +3,11 @@ import argparse
 import hashlib
 import json
 import math
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from game_first_exam.benchmarks.llm_racing.metric_rules import timed
 
 TASK = "llm-racing-championship-i01-standard"
 TRACKS = ["monaco", "silverstone", "portimao", "barcelona", "spa", "proto-ring"]
@@ -21,21 +25,14 @@ def rank(rows):
             invalid.append(row)
             continue
         if row["status"] == "NO ENTRY":
+            for track in row.get("tracks", []):
+                if timed(track) or track["status"] != "NO ENTRY":
+                    raise ValueError("inconsistent no-entry record")
             no_entry.append(row)
             continue
         if row["status"] not in {"COMPLETE", "INCOMPLETE"}:
             raise ValueError("unrecognized championship status")
-        times = []
-        for track in row["tracks"]:
-            seconds = track["lapTime"]
-            if seconds is None:
-                continue
-            lap = track["lap"]
-            if (track["status"] != "FINISHED" or not lap or lap["valid"] is not True
-                    or type(seconds) not in (int, float) or not math.isfinite(seconds)
-                    or seconds <= 0 or lap["time"] != seconds):
-                raise ValueError("inconsistent native lap in championship results")
-            times.append(seconds)
+        times = [track["lapTime"] for track in row["tracks"] if timed(track)]
         if len(times) != row["valid_track_count"]:
             raise ValueError("valid laps disagree with the championship count")
         if times:

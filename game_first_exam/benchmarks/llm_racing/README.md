@@ -7,7 +7,9 @@ One Harbor coding session produces a single ES module. The practice server and d
 | llm-racing-smoke | Silverstone | Silverstone, proto-ring | No |
 | llm-racing | Monaco, Silverstone, Portimão | Monaco, Silverstone, Portimão, Barcelona, Spa, proto-ring | Yes |
 
-Suite version 1.0.1 uses the Game Exam driver guide in `kit/DRIVER_SPEC.md` and the same public starter as 1.0.0. The guide replaces upstream CLI instructions, strategy hints and TypeScript support claims with the actual JavaScript submission and practice API. Smoke exercises the valid-lap count only. The championship exporter breaks ties by mean valid time. Keep results from different task digests separate.
+As of suite version 1.0.2, the verifier and leaderboard reject inconsistent lap records. A valid finish requires a positive finite `lap.time` and an equal `lapTime`. A deleted finish retains its raw time with `lap.valid` false and `lapTime` null. Retirements, timeouts and NO ENTRY have both `lap` and `lapTime` null. Scoring and ranking for consistent results are unchanged.
+
+Suite version 1.0.1 introduced the Game Exam driver guide in `kit/DRIVER_SPEC.md` and retained the public starter from 1.0.0. The guide replaces upstream CLI instructions, strategy hints and TypeScript support claims with the actual JavaScript submission and practice API. Smoke exercises the valid-lap count only. The championship exporter breaks ties by mean valid time. Keep results from different task digests separate.
 
 Development lasts 1,800 wall seconds including coding, thinking and practice. There is no count limit on laps or short checks. Practice seed is 1. The official seed is 2026 and each track has one flying lap, up to 300 simulated seconds. Undisclosed geometry is unavailable for practice but all drivers receive the current circuit at init. The default egress allows the OpenAI API endpoint. Models requiring another endpoint need an explicitly recorded provider configuration. Official runs should use an agent configuration with web tools disabled.
 

@@ -84,6 +84,47 @@ class RacingTests(unittest.TestCase):
             self.assertEqual(ecu["status"], "DNF: ECU FAILURE")
             self.assertIsNone(ecu["lapTime"])
 
+    def test_lap_time_must_agree_with_native_finish(self):
+        valid = {"status": "FINISHED", "lap": {"valid": True, "time": 12.5}, "lapTime": 12.5}
+        deleted = {"status": "FINISHED", "lap": {"valid": False, "time": 14}, "lapTime": None}
+        for count in (2, 6):
+            tracks = [valid] * count
+            self.assertEqual(score(tracks), {"valid_track_count": count, "official_total_s": 12.5 * count})
+            tracks[0] = {**valid, "lapTime": None}
+            with self.assertRaises(ValueError):
+                score(tracks)
+            # Reject even if the claimed aggregate was lowered to match the missing time.
+            with self.assertRaises(ValueError):
+                rank([{"status": "INCOMPLETE", "tracks": tracks, "valid_track_count": count - 1}])
+
+        for row in [
+            {**valid, "lapTime": 12.6}, {**deleted, "lapTime": 14},
+            {**deleted, "lap": None}, {**deleted, "lap": {"time": 14}},
+            {**deleted, "lap": {"valid": 0, "time": 14}},
+            {**valid, "lap": {"valid": True, "time": True}, "lapTime": 1},
+            {**deleted, "status": "TIME UP"}, {**valid, "status": "DNF: CRASHED"},
+            {**valid, "status": "NO ENTRY", "lapTime": None},
+            {"status": "RUNNING", "lap": None, "lapTime": None},
+            {"status": "NO ENTRY", "lap": None},
+        ]:
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                score([row])
+        for value in [None, True, 0, -1, "12", float("inf"), float("nan")]:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                score([{**deleted, "lap": {"valid": False, "time": value}}])
+
+    def test_untimed_terminal_results(self):
+        for status in ("NO ENTRY", "TIME UP", "DNF: CRASHED", "DNF: STALLED", "DNF: ECU FAILURE"):
+            row = {"status": status, "lap": None, "lapTime": None}
+            with self.subTest(status=status):
+                self.assertEqual(score([row]), {"valid_track_count": 0, "official_total_s": None})
+                with self.assertRaises(ValueError):
+                    score([{**row, "lapTime": 1}])
+        empty = {"status": "NO ENTRY", "lap": None, "lapTime": None}
+        self.assertEqual(len(rank([{"status": "NO ENTRY", "tracks": [empty] * 6}])["no_entry"]), 1)
+        with self.assertRaises(ValueError):
+            rank([{"status": "NO ENTRY", "tracks": [{**empty, "lapTime": 12}]}])
+
     def test_fallback(self):
         clean = b"clean"
         ev = {"clean": [digest(clean)], "last_source": "clean", "clock": {"exception": "AgentTimeoutError"}}

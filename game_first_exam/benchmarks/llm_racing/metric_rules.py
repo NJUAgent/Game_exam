@@ -2,15 +2,26 @@
 import math
 
 
+UNTIMED_STATUSES = ("NO ENTRY", "TIME UP", "DNF: CRASHED", "DNF: STALLED", "DNF: ECU FAILURE")
+
+
+def _positive_time(value):
+    return type(value) in (int, float) and math.isfinite(value) and value > 0
+
+
 def timed(row):
-    lap = row["lap"]
-    seconds = row["lapTime"]
-    if seconds is None:
+    """Check the native lap and its public time together, including deleted finishes."""
+    if not isinstance(row, dict) or not {"status", "lap", "lapTime"} <= row.keys():
+        raise ValueError("incomplete native lap record")
+    status, lap, seconds = row["status"], row["lap"], row["lapTime"]
+    if status in UNTIMED_STATUSES and lap is None and seconds is None:
         return False
-    if (row["status"] != "FINISHED" or not lap or lap["valid"] is not True
-            or type(seconds) not in (int, float) or not math.isfinite(seconds)
-            or seconds <= 0 or lap["time"] != seconds):
+    if status != "FINISHED" or not isinstance(lap, dict) or not _positive_time(lap.get("time")):
         raise ValueError("inconsistent native lap")
+    if lap.get("valid") is False and seconds is None:
+        return False
+    if lap.get("valid") is not True or not _positive_time(seconds) or lap["time"] != seconds:
+        raise ValueError("inconsistent native lap time")
     return True
 
 
