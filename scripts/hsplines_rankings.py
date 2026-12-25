@@ -54,6 +54,20 @@ def rankings(rows):
     return result
 
 
+def matches_grade(rewards, verdict):
+    """Check every numeric field exported by grade, ignoring monitor-only fields."""
+    if not isinstance(rewards, dict):
+        return False
+    for key, expected in verdict.items():
+        if not isinstance(expected, (int, float)):
+            continue
+        actual = rewards.get(key)
+        # Harbor converts the verifier's boolean result_valid to a number.
+        if type(actual) not in (int, float, type(expected)) or actual != expected:
+            return False
+    return True
+
+
 def trial_row(path, plan, instance):
     if path is None:
         return {"error": "missing_trial"}
@@ -66,7 +80,10 @@ def trial_row(path, plan, instance):
         final = read(path.parent / "artifacts/data/final.json")
         verdict = grade(final, instance, validate_metrics)
         metrics = verdict["native_metrics"]
+        reward = read(path.parent / "verifier/reward.json")
+        recorded = read(path)["verifier_result"]["rewards"]
         if (not verdict["result_valid"] or read(path.parent / "verifier/metrics.json") != verdict
+                or not matches_grade(reward, verdict) or not matches_grade(recorded, verdict)
                 or trial["native_metrics"] != metrics or trial["success"] != verdict["success"]):
             return {"error": "inconsistent_evidence"}
         completed = metrics["horizon_completed"] and trial["status"] == "success"

@@ -19,7 +19,7 @@ from adapter import Adapter
 from city_tools import buildable, tiles
 from game_schemas import register_schemas
 from grade import grade
-from hsplines_rankings import rankings
+from hsplines_rankings import rankings, trial_row
 from metric_rules import validate_metrics
 from server import Game, EnvironmentFault
 
@@ -362,6 +362,40 @@ class CityTests(unittest.TestCase):
             self.assertEqual(hook["service"], "sim")
             self.assertLess(hook["command"].index("collection.ready"), hook["command"].index("demo.py"))
             self.assertNotIn("/srv/demo", (task(family) / "environment/Dockerfile").read_text())
+
+    def test_rankings_reconcile_verifier_and_harbor_rewards(self):
+        game = self.game()
+        submit(game, "advance 12")
+        verdict = grade(game.final, game.instance, validate_metrics)
+        reward = {k: v for k, v in verdict.items() if isinstance(v, (int, float))}
+        reward["resource_monitor_missing"] = 0
+        harbor = dict(reward, result_valid=1.0)
+        name = task("starter").name
+        plan = {"task": {"name": name}}
+        root = game.output / "trial"
+        (root / "artifacts/data").mkdir(parents=True)
+        (root / "verifier").mkdir()
+        (root / "lock.json").write_text(json.dumps(plan))
+        (root / "artifacts/data/final.json").write_text(json.dumps(game.final))
+        (root / "verifier/metrics.json").write_text(json.dumps(verdict))
+
+        def row(file_rewards, result_rewards):
+            (root / "verifier/reward.json").write_text(json.dumps(file_rewards))
+            result = {"task_name": name, "verifier_result": {"rewards": result_rewards}}
+            path = root / "result.json"
+            path.write_text(json.dumps(result))
+            return trial_row(path, plan, game.instance)
+
+        self.assertTrue(row(reward, harbor)["completed"])
+        for key in ("primary_score", "steps", "return", "success", "result_valid", "infra_error"):
+            bad = {**reward, key: reward[key] + 1}
+            for source, pair in (("file", (bad, harbor)), ("result", (reward, bad)), ("both", (bad, bad))):
+                with self.subTest(key=key, source=source):
+                    board = rankings([row(*pair)])
+                    self.assertEqual(len(board["invalid"]), 1)
+                    self.assertFalse(board["by_population"] or board["by_score"] or board["unfinished"])
+        for bad in ({}, dict(reward, primary_score=False), dict(reward, primary_score="0")):
+            self.assertIn("error", row(bad, harbor))
 
     def test_rankings(self):
         rows = [dict(completed=True, population=p, city_score=s) for p, s in ((100, 200), (0, 500), (100, 450))]
