@@ -3,6 +3,7 @@
 import argparse
 import gzip
 import json
+import math
 import os
 import statistics
 import subprocess
@@ -16,7 +17,7 @@ from account_failure_check import check as check_account
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "game_first_exam/benchmarks/soccer-arena"
 sys.path.insert(0, str(ENGINE))
-from metric_rules import validate_leg
+from metric_rules import TICKS_PER_SECOND, validate_leg
 from submission import sha
 from soccer_live import run_live_leg
 
@@ -91,20 +92,78 @@ def docker_image(env=None):
     return subprocess.check_output(inspect, text=True, env=env).strip()
 
 
+def replay_terminal(stream):
+    """Decode just the clocks and top-level fields from native football-recording/1 frames."""
+    top = {}
+    millis = clock = 0
+    result = None
+    for line in stream:
+        row = json.loads(line)
+        if not isinstance(row, dict):
+            raise ValueError("invalid replay record")
+        if result is not None:
+            if row.get("k") != "end" or row.get("result") != result or next(stream, None) is not None:
+                raise ValueError("replay footer differs from the terminal event")
+            return millis, clock, top, result
+        if row.get("k") == "f":
+            # Keyframes are absolute. Subsequent frames store integer deltas
+            # (milliseconds and hundredths of a match minute) and changed fields.
+            if row.get("K"):
+                millis = clock = 0
+                top = {}
+            elif not top:
+                raise ValueError("replay missing initial keyframe")
+            if (type(row.get("t")) is not int or type(row.get("c")) is not int
+                    or not isinstance(row.get("g", {}), dict)):
+                raise ValueError("invalid replay frame")
+            millis += row["t"]
+            clock += row["c"]
+            top.update(row.get("g", {}))
+        elif row.get("k") == "a":
+            event = row.get("event")
+            if not isinstance(event, dict):
+                raise ValueError("invalid replay event")
+            if event.get("type") != "end":
+                continue
+            result = event.get("result")
+            if not isinstance(result, dict):
+                raise ValueError("missing replay end result")
+        elif row.get("k") == "end":
+            raise ValueError("missing replay end event")
+    raise ValueError("missing replay end record")
+
+
 def verify_replay(path, leg):
     if sha(path.read_bytes()) != leg["replay_sha256"]:
         raise ValueError("replay digest differs")
-    with gzip.open(path, "rt") as stream:
+    with gzip.open(path, "rt", encoding="utf-8") as stream:
         header = json.loads(next(stream, "{}"))
-        end = {}
-        for line in stream:
-            end = json.loads(line)
-    if (header.get("seed") != leg["seed"] or header.get("repeat") != leg.get("repeat")
-            or (leg.get("repeat") is not None and header.get("side") != leg["side"])
-            or header.get("source_sha256") != leg["source_sha256"]):
-        raise ValueError("replay header mismatch")
-    if end.get("k") != "end" or end["result"]["score"] != leg["score"] or end["result"]["reason"] != leg["reason"]:
+        if (not isinstance(header, dict) or header.get("format") != "football-recording/1"
+                or header.get("kind") != "arena" or header.get("halfLengthSec") != leg["half_length_s"]
+                or header.get("snapshotHz") != TICKS_PER_SECOND // 2
+                or header.get("seed") != leg["seed"] or header.get("repeat") != leg.get("repeat")
+                or (leg.get("repeat") is not None and header.get("side") != leg["side"])
+                or header.get("source_sha256") != leg["source_sha256"]):
+            raise ValueError("replay header mismatch")
+        millis, clock, frame, result = replay_terminal(stream)
+
+    # _end emits a final snapshot even on odd ticks or when the last tick was
+    # already recorded. Frame count alone therefore cannot identify the last tick.
+    home, away = leg["score"]
+    winner = 0 if home > away else 1 if away > home else -1
+    if (millis != round(leg["ticks"] * 1000 / TICKS_PER_SECOND)
+            or millis != round(leg["sim_seconds"] * 1000)
+            or frame.get("score") != leg["score"] or result.get("score") != leg["score"]
+            or result.get("reason") != leg["reason"] or result.get("winner") != winner):
         raise ValueError("replay end mismatch")
+    if leg["reason"] == "fulltime":
+        if frame.get("phase") != "fulltime" or frame.get("half") != 2 or clock != 9000 or result.get("clock") != 90:
+            raise ValueError("replay does not reach full time")
+    elif (not frame.get("phase") or frame["phase"] == "fulltime" or not 0 <= clock <= 9000
+          or type(result.get("clock")) not in (int, float)
+          or not math.isclose(result["clock"], clock / 100, rel_tol=0, abs_tol=0.050001)):
+        # The event rounds to tenths of a minute, the frame to hundredths.
+        raise ValueError("inconsistent replay clock at policy failure")
 
 
 def check_entry(node, src, image, name, output, env=None):

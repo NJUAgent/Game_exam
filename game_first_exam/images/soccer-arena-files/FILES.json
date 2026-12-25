@@ -13,7 +13,7 @@
     "kit/fixed_opponent.js": "3b5eb7ecd03e4cefe68fc7b0e55ff7f4f2ad8fd48b004cb4f13eeebbcdc19eb9",
     "kit/practice": "eaa2ebf3c804bca101029194c19afb5a8ffaf051f929b9fff2345973ed8519ed",
     "live.js": "048f022df67167766b2d00f4c23d67bd315bbf4bc1fa356dca0cfea92d58a1fb",
-    "metric_rules.py": "5f84adf0d34492e27cc27f213bd85ef9a4a9acc7435dda2f39645f014d396aa5",
+    "metric_rules.py": "ca55963a598361527e66c0df6072112c8f0aaff19c842c6560acd5fa89479030",
     "native/roster.json": "b9887ad28e1d88be24e85e30a2d445a9aeed798ae266d2cee96a73b7572f5b67",
     "native/server/arena/brain_worker.js": "2ee1bd6305400378ceedbf01d98d446eaef315d430e0822479040ea657d1710c",
     "native/server/arena/brainbox.js": "9704f31982c31f48364badd971b13aa1e731f8b4132136a047693983234c61e5",
@@ -49,5 +49,5 @@
     "play.js": "eea0f365f203fc701e02e579011e6fb25e716d0b2db930bbbd579a2fc8399d60",
     "submission.py": "a9de08efe156eba7cdfc1f218d3f12bd0643d99f2acf7a136c9e4130ef323fe6"
   },
-  "image": "ghcr.io/mll-lab-nu/efe:soccer-arena-files-1.2.0@sha256:1c7256d046113e38dce2205eb5f5cc8486e72f83922473e528522df23ad8c086"
+  "image": "ghcr.io/mll-lab-nu/efe:soccer-arena-files-1.2.1@sha256:080f11b715578b5b4d7d9e6477f41681cc4c677bee5a712e5f4e647dc9552e32"
 }
