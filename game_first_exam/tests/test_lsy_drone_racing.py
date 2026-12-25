@@ -12,10 +12,11 @@ import unittest
 root = Path(__file__).resolve().parents[2]
 bench = root / "game_first_exam/benchmarks/lsy_drone_racing"
 task = root / "game_first_exam/tasks/lsy_drone_racing/lsy-drone-racing-level2-i01-standard"
-sys.path[:0] = list(map(str, (bench, root / "game_first_exam/runtime", root / "shared/connection")))
+sys.path[:0] = list(map(str, (bench, root / "game_first_exam/runtime", root / "shared/connection", task / "environment")))
 from adapter import Adapter, config
 from game_client import GameClient
 from grader import freeze, Channel
+from install_codex import ensure_archive
 from metric_rules import rank_key, score
 import practice
 import numpy as np
@@ -28,6 +29,52 @@ def rows(k, steps):
     return [dict(race=i + 1, steps=steps, gates=5 if i < k else 1,
                  status="finished" if i < k else "dnf", time_s=(steps-1)/50 if i < k else None,
                  terminated=True, truncated=steps == 1500, stopped=False) for i in range(20)]
+
+
+class CodexCache(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.source = Path(folder.name) / "source"
+        self.source.write_bytes(b"complete archive")
+        self.digest = hashlib.sha256(self.source.read_bytes()).hexdigest()
+        self.cache = Path(folder.name) / "cli" / "codex.tgz"
+        self.cache.parent.mkdir()
+
+    def fetch(self):
+        ensure_archive(self.cache, self.source.as_uri(), self.digest)
+        self.assertEqual(self.cache.read_bytes(), b"complete archive")
+
+    def test_empty_cache(self):
+        self.fetch()
+
+    def test_partial_cache(self):
+        self.cache.write_bytes(b"partial")
+        self.fetch()
+
+    def test_valid_cache_offline(self):
+        self.cache.write_bytes(self.source.read_bytes())
+        self.source.unlink()
+        self.fetch()
+
+    def test_failed_download_can_retry(self):
+        from unittest.mock import patch
+
+        def interrupt(url, destination):
+            destination.write_bytes(b"partial")
+            self.assertFalse(self.cache.exists())
+            raise OSError("interrupted")
+
+        with patch("install_codex.urlretrieve", interrupt), self.assertRaises(OSError):
+            self.fetch()
+        self.assertEqual(list(self.cache.parent.iterdir()), [])
+        self.fetch()
+
+    def test_reject_bad_download(self):
+        self.source.write_bytes(b"wrong package")
+        with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+            self.fetch()
+        self.assertEqual(list(self.cache.parent.iterdir()), [])
 
 
 class Racing(unittest.TestCase):

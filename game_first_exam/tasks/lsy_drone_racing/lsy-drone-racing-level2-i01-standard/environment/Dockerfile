@@ -4,7 +4,9 @@ COPY --from=ghcr.io/mll-lab-nu/efe:lsy-drone-racing-files-1.0.2@sha256:40129d05f
 RUN --mount=type=cache,id=lsy-cp312,target=/wheels \
     (pip install --no-index --no-compile --find-links=/wheels --require-hashes --no-deps -r /app/controller-requirements.txt || \
      pip install --no-compile --only-binary=:all: --require-hashes --no-deps -r /app/controller-requirements.txt) && pip check
-RUN --mount=type=cache,id=lsy-codex,target=/cli python -c "import urllib.request as u,hashlib,pathlib,tarfile; p=pathlib.Path('/cli/codex.tgz'); p.exists() or u.urlretrieve('https://registry.npmjs.org/@openai/codex/-/codex-0.167.1-linux-x64.tgz',p); assert hashlib.file_digest(p.open('rb'),'sha256').hexdigest()=='944cbabe58a2c599a30141bc0220c31963205c33e69b43b414dd5da6adaf957f'; tarfile.open(p).extractall('/opt',filter='data')"
+RUN --mount=type=cache,id=lsy-codex,target=/cli,sharing=locked \
+    --mount=type=bind,source=install_codex.py,target=/install_codex.py \
+    python /install_codex.py
 ENV PATH=/opt/package/vendor/x86_64-unknown-linux-musl/bin:/opt/package/vendor/x86_64-unknown-linux-musl/codex-path:$PATH
 COPY --from=ghcr.io/mll-lab-nu/efe:lsy-drone-racing-files-1.0.2@sha256:40129d05f4e7650032c5c5fd05645a3cd1f02bc778e450b4be4ff4753231dd0e /public/ /usr/local/lib/python3.12/site-packages/
 COPY --from=ghcr.io/mll-lab-nu/efe:lsy-drone-racing-files-1.0.2@sha256:40129d05f4e7650032c5c5fd05645a3cd1f02bc778e450b4be4ff4753231dd0e /game_client.py /app/game_client.py
