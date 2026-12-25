@@ -1,4 +1,5 @@
 from collections import Counter
+from contextlib import closing
 from io import BytesIO
 import json
 import queue
@@ -102,13 +103,104 @@ class ScheduleTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "reserved namespace"):
                     schedule.validate(sealed)
 
-    def test_points_and_incomplete_series_are_distinct(self):
-        rows = [{"points_a": 1, "points_b": 0}] * 16 + [{"points_a": 0, "points_b": 1}] * 10
-        rows += [{"points_a": 0.5, "points_b": 0.5}] * 4
-        self.assertEqual(series.summary(rows)["scores"]["A"],
-                         {"wins": 16, "draws": 4, "losses": 10, "points": 18.0})
-        self.assertEqual(series.summary(rows)["winner"], "A")
-        self.assertIsNone(series.summary(rows[:-1])["winner"])
+
+class GradingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.run_dir = Path(cls.enterClassContext(tempfile.TemporaryDirectory())) / "run"
+        proof = schedule.prepare(cls.run_dir)
+        cls.games = list(schedule.games(schedule.load(cls.run_dir)))
+        official = cls.run_dir / "official"
+        cls.replays = official / "games"
+        cls.replays.mkdir(parents=True)
+        series.dump(official / "provenance.json", {"schedule_sha256": proof})
+        cls.rows = []
+        with series._grading_referee() as engine:
+            for index, game in enumerate(cls.games):
+                seat = game["a_seat"]
+                names = ["A", "B"] if seat == 0 else ["B", "A"]
+                style = schedule.STYLES.index(game["style"])
+                # Exercise a native 300-turn draw, a simultaneous exit and both single exits.
+                if index == 0:
+                    dead = []
+                elif index == 1:
+                    dead = [0, 1]
+                else:
+                    dead = [seat ^ (index % 2)]
+                faults = [{"seat": i, "turn": 1, "kind": "exit"} for i in dead]
+                with closing(engine.Game(2, game["seed"], style=style)) as judge:
+                    orders = []
+                    if dead:
+                        judge.forfeit(dead)
+                    else:
+                        while not judge.done:
+                            orders.append(judge.step(None)["orders"])
+                    result = dict(judge.result(), sig=judge.signature(), n_faults=len(faults),
+                                  seed=game["seed"], names=names,
+                                  bots=[{"dead": "exit" if i in dead else None} for i in range(2)])
+                    replay = dict(judge.header(), result=result, names=names, mode="formal",
+                                  faults=faults, orders=orders)
+                series.dump(cls.replays / f"{game['id']}.json", replay)
+                cls.rows.append(dict(game, points_a=result["score"][seat], points_b=result["score"][1 - seat],
+                                     reason=result["reason"], turns=result["turns"],
+                                     signature=result["sig"], faults=len(faults), attempt=1))
+
+    def test_complete_swapped_series_and_partial_series(self):
+        rows = [{k: str(v) for k, v in row.items()} for row in reversed(self.rows)]
+        report = series.summary(rows, self.run_dir)
+        self.assertEqual(report["winner"], "draw")
+        self.assertEqual(report["scores"]["A"], {"wins": 14, "draws": 2, "losses": 14, "points": 15})
+        partial = series.summary(self.rows[:-1], self.run_dir)
+        self.assertEqual((partial["status"], partial["games_played"], partial["winner"]),
+                         ("incomplete", 29, None))
+
+    def test_cannot_grade_by_count_or_points_alone(self):
+        with self.assertRaisesRegex(ValueError, "committed run"):
+            series.summary(self.rows)
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            series.summary([self.rows[1], *self.rows[1:]], self.run_dir)
+        first = self.rows[0]
+        for key, value in (("id", "unknown"), ("seed", first["seed"] + 1), ("style", "other"),
+                           ("map", 2), ("a_seat", 1 - first["a_seat"])):
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                series.summary([dict(first, **{key: value}), *self.rows[1:]], self.run_dir)
+
+    def test_conflicting_and_complementary_score_edits(self):
+        loss = self.rows[2]
+        self.assertEqual((loss["points_a"], loss["points_b"]), (0, 1))
+        for points_b in (1, 0):
+            edited = dict(loss, points_a=1, points_b=points_b)
+            with self.subTest(points_b=points_b), self.assertRaisesRegex(ValueError, "points_a"):
+                series.summary([edited, *self.rows[:2], *self.rows[3:]], self.run_dir)
+
+    def test_mismatched_commitment_cannot_publish(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp) / "other"
+            schedule.prepare(run)
+            (run / "official").mkdir()
+            proof = schedule.commitment(schedule.load(self.run_dir))
+            series.dump(run / "official/provenance.json", {"schedule_sha256": proof})
+            with self.assertRaisesRegex(ValueError, "commitment"):
+                series.summary(self.rows, run)
+
+    def test_replay_claims_must_match_native_outcome(self):
+        with series._grading_referee() as engine:
+            for index in (0, 2):
+                game = self.games[index]
+                path = self.replays / f"{game['id']}.json"
+                for field, value in (("winner", game["a_seat"]), ("score", [1, 1]),
+                                     ("final", "changed"), ("sig", "changed"), ("names", ["A", "A"])):
+                    replay = series.read(path)
+                    replay["result"][field] = value
+                    with self.subTest(game=index, field=field), self.assertRaisesRegex(ValueError, field):
+                        series._replay_score(engine, game, replay)
+                replay = series.read(path)
+                if index == 0:
+                    replay["orders"].pop()
+                else:
+                    replay["faults"].clear()
+                with self.assertRaises(ValueError):
+                    series._replay_score(engine, game, replay)
 
 
 if __name__ == "__main__":

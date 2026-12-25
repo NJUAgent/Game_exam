@@ -2,7 +2,7 @@
 """Coordinate two independent Harbor development jobs and one private Tank series."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import csv
 import hashlib
 import json
@@ -13,6 +13,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 
 import isolated
 import schedule
@@ -188,11 +189,18 @@ def game_deadline():
         signal.signal(signal.SIGALRM, previous)
 
 
-def play(run, maps, binaries, runtime, cpus):
+def _native_modules():
     sys.path.insert(0, str(VENDOR))
-    import core
-    import engine
+    try:
+        import core
+        import engine
+        return core, engine
+    finally:
+        sys.path.pop(0)
 
+
+def play(run, maps, binaries, runtime, cpus):
+    core, engine = _native_modules()
     kit = run / "judge"
     shutil.copytree(VENDOR, kit)
     core.set_kit(kit)
@@ -236,15 +244,115 @@ def play(run, maps, binaries, runtime, cpus):
     return rows, errors, info
 
 
-def summary(rows):
+def _check_fields(record, expected, game_id, *, csv_row=False):
+    """Accept native values or their exact CSV representation, never bool as a score."""
+    for key, wanted in expected.items():
+        actual = record.get(key)
+        if csv_row and isinstance(actual, str) and actual == str(wanted):
+            continue
+        if type(wanted) is float and type(actual) is int and actual == wanted:
+            continue
+        if type(actual) is not type(wanted) or actual != wanted:
+            raise ValueError(f"{game_id}: inconsistent {key}")
+
+
+@contextmanager
+def _grading_referee():
+    """Build from the pinned SDK, never from executables in an archived run."""
+    verify_upstream()
+    core, engine = _native_modules()
+    with tempfile.TemporaryDirectory() as tmp:
+        previous = core.KIT
+        core.set_kit(shutil.copytree(VENDOR, Path(tmp) / "judge", ignore=shutil.ignore_patterns("build")))
+        try:
+            yield engine
+        finally:
+            engine.shutdown()
+            core.set_kit(previous)
+
+
+def _replay_score(engine, game, replay):
+    """Rebuild the starting board from the commitment, then resolve the orders without bots."""
+    game_id, seat = game["id"], game["a_seat"]
+    names = list(SIDES if seat == 0 else reversed(SIDES))
+    style = schedule.STYLES.index(game["style"])
+    result = replay["result"]
+    identity = {"seed": game["seed"], "names": names}
+    _check_fields(replay, {**identity, "style": style, "mode": "formal"}, game_id)
+    _check_fields(result, identity, game_id)
+    with closing(engine.Game(2, game["seed"], style=style)) as judge:
+        _check_fields(replay, {"engine": judge.header()["engine"], "start": judge.start}, game_id)
+        for pair in replay["orders"]:
+            if (judge.done or not isinstance(pair, list) or len(pair) != 2
+                    or any(not isinstance(order, str) or not order.isprintable() for order in pair)):
+                raise ValueError(f"{game_id}: invalid replay orders")
+            if judge.step(pair)["orders"] != pair:
+                raise ValueError(f"{game_id}: noncanonical replay orders")
+
+        # A native forfeit stops *before* the faulting turn. Its board is still live.
+        # Use the referee's process reports, not the claimed winner or forfeited list.
+        bots = result["bots"]
+        if len(bots) != 2:
+            raise ValueError(f"{game_id}: expected two bot reports")
+        dead = [i for i, bot in enumerate(bots) if bot["dead"]]
+        if dead:
+            faults = {(f["turn"], f["seat"]) for f in replay["faults"]}
+            if judge.done or any((judge.turn + 1, i) not in faults for i in dead):
+                raise ValueError(f"{game_id}: inconsistent forfeit")
+            judge.forfeit(dead)
+        if not judge.done:
+            raise ValueError(f"{game_id}: unfinished replay")
+        native = judge.result()
+        signature = judge.signature()
+    _check_fields(result, {**native, "sig": signature, "n_faults": len(replay["faults"])}, game_id)
+    if any(type(p) not in (float, int) for p in result["score"]):
+        raise ValueError(f"{game_id}: invalid native score")
+    return {"points_a": native["score"][seat], "points_b": native["score"][1 - seat],
+            "turns": native["turns"], "reason": native["reason"], "signature": signature,
+            "faults": len(replay["faults"])}
+
+
+def summary(rows, run=None):
+    """Grade play() rows or csv.DictReader rows against a trusted run directory.
+
+    Only verified results count. A partial series has no winner, and conflicting
+    records raise ValueError before official() publishes the CSV or match report.
+    """
+    if run is None:
+        raise ValueError("grading requires the committed run and native replays")
+    maps = schedule.load(run)
+    match = run / "official"
+    if read(match / "provenance.json")["schedule_sha256"] != schedule.commitment(maps):
+        raise ValueError("official match does not match the schedule commitment")
+    remaining = {game["id"]: game for game in schedule.games(maps)}
+    pairs = []
+    for row in rows:
+        game_id = row.get("id")
+        game = remaining.pop(game_id, None)
+        if game is None:
+            raise ValueError(f"unknown or duplicate game: {game_id}")
+        _check_fields(row, game, game_id, csv_row=True)
+        pairs.append((game, row))
+
+    verified = []
+    with _grading_referee() as engine:
+        for game, row in pairs:
+            game_id = game["id"]
+            replay = read(match / "games" / f"{game_id}.json")
+            points = _replay_score(engine, game, replay)
+            if set(row) != game.keys() | points.keys() | {"attempt"}:
+                raise ValueError(f"{game_id}: unexpected game fields")
+            _check_fields(row, points, game_id, csv_row=True)
+            verified.append(points)
+
     totals = {}
     for side in SIDES:
-        points = [row[f"points_{side.lower()}"] for row in rows]
+        points = [row[f"points_{side.lower()}"] for row in verified]
         totals[side] = {"wins": points.count(1), "draws": points.count(0.5),
                         "losses": points.count(0), "points": sum(points)}
     a, b = (totals[side]["points"] for side in SIDES)
-    winner = ("A" if a > b else "B" if b > a else "draw") if len(rows) == 30 else None
-    return {"games_played": len(rows), "status": "complete" if len(rows) == 30 else "incomplete",
+    winner = None if remaining else ("A" if a > b else "B" if b > a else "draw")
+    return {"games_played": len(verified), "status": "incomplete" if remaining else "complete",
             "winner": winner, "scores": totals}
 
 
@@ -286,13 +394,14 @@ def official(run, args):
     cpus = [[cpu] for cpu in args.cpus] if args.cpus else None
     dump(match / "provenance.json", {**match_record, "cpus_by_seat": cpus})
     rows, errors, native = play(match, maps, binaries, compiler["runtime"], cpus)
+    grading = summary(rows, run)
     if rows:
         with (match / "games.csv").open("w", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
             writer.writeheader()
             writer.writerows(rows)
     dump(match / "revealed-schedule.json", maps)
-    report = {**match_record, **summary(rows), "native": native, "infrastructure_errors": errors}
+    report = {**match_record, **grading, "native": native, "infrastructure_errors": errors}
     dump(match / "match.json", report)
     print(json.dumps({key: report[key] for key in ("status", "winner", "games_played", "scores")}, indent=2))
     return int(report["status"] != "complete")
