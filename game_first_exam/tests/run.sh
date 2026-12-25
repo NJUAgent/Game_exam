@@ -15,6 +15,8 @@ case "${1:-common}" in
     ;;
   spacechem)
     python3 game_first_exam/tests/test_spacechem.py
+    python3 game_first_exam/tests/benchmarks/spacechem/test_report.py
+    python3 game_first_exam/tests/benchmarks/spacechem/test_cache.py
     python3 game_first_exam/tests/benchmarks/spacechem/check_instructions.py
     python3 game_first_exam/tests/benchmarks/spacechem/http_suite.py
     ;;

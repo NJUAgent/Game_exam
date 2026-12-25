@@ -17,7 +17,11 @@ harbor run --game-suite spacechem-smoke --standard -c configs/harbor/nop.json --
 python game_first_exam/benchmarks/spacechem/report.py jobs/sc-oracle --smoke
 ```
 
-For 55 tasks use `--game-suite spacechem` and omit `--smoke` from the report command. It rejects incomplete runs and mixed task sets. Compare the same suite version and engine conditions. Oracle replays known designs and does not estimate model ability.
+For 55 tasks use `spacechem` and omit `--smoke`. Run the report from the repository checkout with the SpaceChem dependencies installed. Retain the complete Harbor job including both job and trial locks, result files, game provenance, the game report, verifier metrics and rewards, and sealed `artifacts/data/final.json` files. Moving the whole job is supported. A standalone summary is insufficient.
+
+The single-job report matches each trial to its planned task and agent, replays all retained designs against the checkout's frozen instances, checks verifier and Harbor results, and compares the derived per-trial and aggregate metrics with the saved summary. A conflict or missing evidence stops publication. This checks consistency within a trusted collection boundary. It cannot authenticate a replacement of the entire job. Compare only complete full-suite jobs with matching `task_set_sha256` and evaluation conditions. The two-task smoke suite is diagnostic. Oracle replays known designs and does not estimate model ability.
+
+The agent build checks the pinned Codex archive on every cache lookup. An invalid entry is removed under a shared-cache lock. Only verified temporary downloads are renamed into place. This packaging change updates all 55 task digests. For reproducibility the report also recognizes the exact full and smoke digest sets from f41b000, with identical instances, scoring and simulator. Mixed digest sets are rejected.
 
 ## Protocol and trust boundary
 
