@@ -68,6 +68,18 @@ class Ranking(unittest.TestCase):
         with self.assertRaises(ValueError):
             board.score(self.job, self.plans)
 
+    def test_grade_rejects_impossible_classic_clock(self):
+        name = "minimetro-classic-i01-standard"
+        _, instance = self.plans[name]
+        final = json.loads((self.job / name / "artifacts/data/final.json").read_text())
+        final.update(steps=958, terminated=True, reason="native_terminated", end_source="native",
+                     success=True, metrics=dict(deliveries=20, simulation_time_ms=95784))
+        final["return"] = 20
+        self.assertEqual(board.grade(final, instance, board.validate_metrics)["primary_score"], 20)
+        final["metrics"]["simulation_time_ms"] = 383199
+        with self.assertRaisesRegex(ValueError, "impossible player clock"):
+            board.grade(final, instance, board.validate_metrics)
+
     def test_refuse_conflicting_verifier_reward(self):
         path = self.job / self.report["trials"][0]["trial"] / "verifier/reward.json"
         rewards = json.loads(path.read_text())

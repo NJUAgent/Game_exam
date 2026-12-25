@@ -76,6 +76,11 @@ class PlayerTests(unittest.TestCase):
                                      metrics["simulation_time_ms"], metrics["deliveries"]])
                     self.assertTrue(result.terminated)
                     self.assertEqual(sum(row[2] for row in rows), deliveries)
+                    final = {"steps": steps, "terminated": True, "truncated": False,
+                             "metrics": metrics, "return": deliveries, "success": deliveries > 0, "sim_error": 0}
+                    validate_metrics(final, cfg)
+                    with self.assertRaisesRegex(ValueError, "impossible player clock"):
+                        validate_metrics(dict(final, metrics=dict(metrics, simulation_time_ms=400 * steps - 1)), cfg)
                     raw = json.dumps([initial, rows], separators=(",", ":")).encode()
                     self.assertEqual(hashlib.sha256(raw).hexdigest(), digest)
                 finally:
@@ -219,6 +224,46 @@ class PlayerTests(unittest.TestCase):
                 http.shutdown()
                 thread.join()
                 game.close()
+
+    def test_clock_reachability(self):
+        from game_clock import FixedStepClock
+        from itertools import accumulate
+
+        ticks = FixedStepClock().take_exact_steps(self.config["fixed_ticks"])
+        self.assertEqual(ticks, (17, 17, 16, 17, 17, 16))
+        # Enumerate short runs independently, including unused decisions spent paused.
+        final = {"terminated": False, "truncated": False, "sim_error": 0, "return": 0,
+                 "success": False, "metrics": {"deliveries": 0, "simulation_time_ms": 0}}
+        totals = {0}
+        for steps in range(5):
+            final["steps"] = steps
+            for ms in range(400 * steps + 1):
+                final["metrics"]["simulation_time_ms"] = ms
+                if ms in totals:
+                    validate_metrics(final, self.config)
+                else:
+                    with self.assertRaisesRegex(ValueError, "impossible player clock"):
+                        validate_metrics(final, self.config)
+            totals = {t + speed * sum(ticks) for t in totals for speed in (0, 1, 2, 4)}
+
+        # Only game over can interrupt an active decision, including at the horizon.
+        limit = self.config["native_max_steps"]
+        final.update(steps=limit, terminated=True)
+        for speed in (1, 2, 4):
+            for prefix in accumulate(ticks):
+                final["metrics"]["simulation_time_ms"] = 40000 + speed * prefix
+                validate_metrics(final, self.config)
+        for ms in (39900, 40001, 40016, 40033, 40099, 400 * limit - 100, 400 * limit - 1):
+            final["metrics"]["simulation_time_ms"] = ms
+            with self.assertRaisesRegex(ValueError, "impossible player clock"):
+                validate_metrics(final, self.config)
+        final.update(terminated=False, truncated=True)
+        for ms in (0, 100, 400 * limit):
+            final["metrics"]["simulation_time_ms"] = ms
+            validate_metrics(final, self.config)
+        final["metrics"]["simulation_time_ms"] = 40017
+        with self.assertRaisesRegex(ValueError, "impossible player clock"):
+            validate_metrics(final, self.config)
 
     def test_native_game_over_priority_and_horizon(self):
         for limit in (4, 400):
