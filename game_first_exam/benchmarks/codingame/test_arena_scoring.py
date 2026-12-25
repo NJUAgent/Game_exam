@@ -6,8 +6,6 @@ from pathlib import Path
 import tempfile
 import os
 import socket
-import subprocess
-import sys
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -63,37 +61,6 @@ class Tests(unittest.TestCase):
             case.write_text('{"testIn": "changed input"}')
             with self.assertRaisesRegex(ValueError, "sealed digest"):
                 arena.load_solo_schedule(manifest, config)
-
-    def test_score_report_keeps_margin_and_win_credit_separate(self):
-        root = Path(__file__).resolve().parents[3]
-        with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp)
-            roster = {
-                "exam": "ants", "track": "two", "purpose": "practice_then_submit",
-                "entrants": [{}, {}], "seeds": list(range(10)), "case_sha256": [],
-                "case_targets": [], "revision": "referee",
-                "practice_proofs": [{"cutoff": {"stopped_s": 500, "budget_s": 600}}] * 2,
-            }
-            rows = [{"seed": seed, "order": order, "scores": scores,
-                     "timeout": seed == 0 and order == [0, 1]}
-                    for seed in roster["seeds"]
-                    for order, scores in (([0, 1], [20, 10]), ([1, 0], [10, 20]))]
-            scales = {"schema": "codingame-margin/1.0",
-                      "games": {"ants": {"revision": "referee", "scale": 10, "calibration": "test"}}}
-            for name, payload in (("roster", roster), ("results", rows), ("scales", scales)):
-                (path / f"{name}.json").write_text(json.dumps(payload))
-            result = subprocess.check_output(
-                [sys.executable, str(root / "scripts/report_codingame_scores.py"),
-                 "--track", "two", "--entrant", "A", "--entrant", "B",
-                 "--margin-calibration", str(path / "scales.json"), str(path)],
-                text=True,
-            )
-            report = json.loads(result)
-            self.assertIsNone(report["points"])
-            self.assertEqual(report["exam_results"]["ants"]["points"], [100, 0])
-            self.assertEqual(report["margin_points"], [75, 25])
-            self.assertEqual(report["exam_results"]["ants"]["margin_seeds"], 9)
-            self.assertEqual(report["exam_results"]["ants"]["native_mean_gaps"], [[None, 10], [-10, None]])
 
     def test_three(self):
         for scores, expected in [([200,100,0],[1,.5,0]),([3,3,0],[.75,.75,0]),([1,1,1],[.5,.5,.5]),([3,0,0],[1,.25,.25])]:

@@ -1,4 +1,5 @@
 """Relay only the official seat's stdin and stdout across a local socket."""
+import hashlib
 import os
 import select
 import socket
@@ -47,6 +48,9 @@ def worker():
         os.chmod("/wire/" + WIRE, 0o600)
         listener.listen(1)
         peer, _ = listener.accept()
+        # Harbor can start the worker before the judge stages the frozen file.
+        with open("/wire/bot.py", "rb") as source:
+            digest = hashlib.file_digest(source, "sha256").hexdigest()
         with peer, subprocess.Popen(
             [sys.executable, "-I", "-u", "/wire/bot.py"],
             stdin=peer,
@@ -61,8 +65,8 @@ def worker():
             # Obtain EOF even when the Python entry point exits immediately.
             # Only the child owns the accepted endpoint while it runs.
             peer.close()
-            with open("/wire/launched", "x"):
-                pass
+            with open("/wire/launched", "x") as marker:
+                marker.write(digest)
             # The judge runner bounds the entire match and removes the seat container.
             child.wait()
 

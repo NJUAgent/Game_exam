@@ -39,7 +39,15 @@ python scripts/run_codingame_arena.py --track two --environment "$TASK_ENV" \
 
 Supply at least ten distinct seeds for a duel and four for a three-seat match. The arena fills all seat orders for every seed. For fixed-opponent Ants, use `--track one --fixed-tier strong` with one tested policy. For solo games use twenty distinct private cases, passed via repeated `--case` for BlockOut and Minesweeper or through a revision-bound `--solo-schedule` for Selenia City and Bender. Each optimization case declares a relative file path, SHA-256 and positive integer target. Mean Max writes native frames to `game.json` and uses a separate replay viewer.
 
-`scripts/report_codingame_scores.py` reads arena output directories without changing their records. Supply the tested entrants in the same order across games using repeated `--entrant`. Pass `--track one`, `two` or `three` to select a suite. The report publishes a 0–100 suite score when all its games are present. Compare single-agent reports with matching schedule digests and authoring budgets. Multiplayer reports can also use `--margin-calibration` with a pre-registered JSON file:
+### Evidence required for scoring
+
+Regenerate the task environments before running the arena. Each seat writes the digest of the policy it launches. After the full schedule completes, the operator-side arena writes `evidence.json` (`codingame-arena-evidence/1.0`). It binds the frozen roster to the ordered cases or seeds, seat assignments, policy digests and exact native game bytes. Keep this receipt and the series directory under operator control. The hashes detect inconsistent files and depend on the integrity of the receipt itself.
+
+Keep `roster.json`, `evidence.json`, `policy-*.py`, solo `cases/`, each `match-NNN/game.json` and `launched-*` marker, `results.json` and `summary.json` together. Replay paths are relative to the series root. The reporter derives scores, timeouts, ranks, winners and credits from the scheduled native files and checks both result tables. Missing evidence, substitutions and conflicts stop the command before it prints a report. Series produced before this evidence format require a new arena run with the original frozen policies and schedule. Do not reconstruct receipts from old results.
+
+### Score reports
+
+`scripts/report_codingame_scores.py` reads arena output directories without changing their records. Supply the tested entrants in the same order across games using repeated `--entrant`. Pass `--track one`, `two` or `three` to select a suite. The report publishes 0–100 suite scores only when all games are present. A partial suite retains per-game scores and lists the missing games. Both suite totals are null. Compare single-agent reports with matching schedule digests and authoring budgets. Multiplayer reports can also use `--margin-calibration` with a pre-registered JSON file:
 
 ```json
 {

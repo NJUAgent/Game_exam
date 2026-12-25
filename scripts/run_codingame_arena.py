@@ -14,7 +14,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 GAME = ROOT / "game_first_exam/benchmarks/codingame"
 sys.path.insert(0, str(GAME))
-from match import native_timeout, solo_reward
+from match import native_timeout, score, solo_reward
 
 def docker(*args, capture=False):
     return subprocess.run(["docker", *map(str,args)], check=True, text=True,
@@ -64,11 +64,82 @@ def score_solo_game(exam, game, target):
     if exam in {"bender", "selenia"}:
         metadata = game.get("metadata") or {}
         metadata = json.loads(metadata) if isinstance(metadata, str) else metadata
-        value = float(metadata.get("Points" if exam == "bender" else "points", 0))
+        key = "Points" if exam == "bender" else "points"
+        if not isinstance(metadata, dict) or (scores == [1] and not timed_out and key not in metadata):
+            raise ValueError("Missing native optimization score")
+        value = float(metadata.get(key, 0))
         if not math.isfinite(value) or value < 0:
             raise ValueError("Invalid native optimization score")
         return value, solo_reward(exam, scores, value, target, timeout=timed_out)
     return float(scores == [1]), solo_reward(exam, scores, None, None)
+
+
+EVIDENCE_SCHEMA = "codingame-arena-evidence/1.0"
+
+
+def scheduled_matches(roster):
+    """Index matches by the operator's case order or seed-major seat permutations."""
+    seats = len(roster["entrants"])
+    if seats == 1:
+        for digest, target in zip(roster["case_sha256"], roster["case_targets"], strict=True):
+            yield {"seed": 0, "order": [0], "case_sha256": digest, "target": target}
+    else:
+        for seed in roster["seeds"]:
+            for order in itertools.permutations(range(seats)):
+                yield {"seed": seed, "order": list(order)}
+
+
+def match_receipt(directory, index, scheduled, entrants, raw):
+    policies = []
+    for seat, entrant in enumerate(scheduled["order"]):
+        launched = (directory / f"launched-{seat}").read_text()
+        if launched != entrants[entrant]["sha256"]:
+            raise ValueError(f"Unexpected policy in {directory}, seat {seat}")
+        policies.append(launched)
+    return dict(scheduled, index=index, policy_sha256=policies,
+                game_sha256=hashlib.sha256(raw).hexdigest())
+
+
+def native_result(exam, index, scheduled, raw):
+    """Derive both the arena row and the reporter's independent recomputation."""
+    game = json.loads(raw)
+    order = scheduled["order"]
+    seats = len(order)
+    scores_by_seat = game.get("scores")
+    if (game.get("failCause") or not isinstance(game.get("views"), list) or not game["views"]
+            or not isinstance(scores_by_seat, dict) or set(scores_by_seat) != set(map(str, range(seats)))
+            or any(type(s) is not int for s in scores_by_seat.values())):
+        raise ValueError(f"Invalid native game for {exam} match {index}")
+    scores = [scores_by_seat[str(i)] for i in range(seats)]
+    row = dict(scheduled, scores=scores, timeout=native_timeout(game),
+               ranks=[1 + sum(other > scores[order.index(i)] for other in scores) for i in range(seats)],
+               winners=[order[i] for i, value in enumerate(scores) if value == max(scores)],
+               replay=f"match-{index:03d}/game.json")
+    if seats == 1:
+        points, credit = score_solo_game(exam, game, scheduled["target"])
+        row.update(native_points=points, credit=[credit])
+    else:
+        seeds = [line.strip() for item in game.get("uinput", []) for line in item.splitlines()
+                 if line.strip().startswith("seed=")]
+        if seeds != [f"seed={scheduled['seed']}"]:
+            raise ValueError(f"Invalid native seed for {exam} match {index}")
+        row["credit"] = [score(scores, order.index(i)) for i in range(seats)]
+    return row
+
+
+def series_summary(entrants, rows):
+    seats = range(len(entrants))
+    games = len(rows)
+    return {
+        "entrants": entrants,
+        "games": games,
+        "mean_credit": [sum(r["credit"][i] for r in rows) / games for i in seats],
+        "timeout_games": sum(r["timeout"] for r in rows),
+        "sole_first_rate": [sum(r["winners"] == [i] for r in rows) / games for i in seats],
+        "shared_first_rate": [
+            sum(i in r["winners"] and len(r["winners"]) > 1 for r in rows) / games for i in seats
+        ],
+    }
 
 
 def practice_provenance(source, exam, revision, *, solo=False, require_cutoff=False):
@@ -230,6 +301,8 @@ def main():
     entries=[]
     for i,name in enumerate(a.policy):
         data=opponent_source if opponent and i == 1 else Path(name).read_bytes()
+        if i < len(proofs) and hashlib.sha256(data).hexdigest() != proofs[i]["source_sha256"]:
+            raise ValueError("Policy changed after Harbor verification")
         if len(data)>262144 or not data.strip():
             raise ValueError("Invalid policy size")
         compile(data, "bot.py", "exec")
@@ -241,14 +314,27 @@ def main():
         entries[1]["fixed_pool"] = opponent
     purpose = "calibration_only" if a.calibration_only else (
         "unrated_fixed_opponent" if track == "one" and not solo and not opponent else "practice_then_submit")
-    save(a.output/"roster.json",dict(purpose=purpose,practice_proofs=proofs,track=track,tested_seats=catalog[track]["tested_seats"],leaderboard_eligible=False,minimum_games=minimum_games,exam=cfg["id"],revision=cfg["revision"],seeds=a.seed,case_sha256=[digest for _,digest,_ in frozen_cases],case_targets=[target for _,_,target in frozen_cases],entrants=entries))
+    roster = dict(
+        purpose=purpose, practice_proofs=proofs, track=track, tested_seats=tested,
+        leaderboard_eligible=False, minimum_games=minimum_games, exam=cfg["id"],
+        revision=cfg["revision"], seeds=a.seed, entrants=entries,
+        case_sha256=[digest for _, digest, _ in frozen_cases],
+        case_targets=[target for _, _, target in frozen_cases],
+    )
+    save(a.output / "roster.json", roster)
+    evidence = {"schema": EVIDENCE_SCHEMA,
+                "roster_sha256": hashlib.sha256((a.output / "roster.json").read_bytes()).hexdigest(),
+                "matches": []}
     judge=docker("build","-q",a.environment/"judge",capture=True).strip().splitlines()[-1]
     seat=docker("build","-q",a.environment/"seat",capture=True).strip().splitlines()[-1]
     save(a.output/"runtime.json",dict(judge_image=judge,seat_image=seat,cpu_set=cpus,seat_memory_mib=128,network="none",track=track,viewer=a.viewer))
     results=[]
-    series = ((0, (0,), case, digest, target) for case,digest,target in frozen_cases) if solo else (
-        (seed, order, None, None, None) for seed, order in itertools.product(a.seed, itertools.permutations(range(n))))
-    for seed,order,case,case_digest,target in series:
+    for index, scheduled in enumerate(scheduled_matches(roster)):
+        seed, order = scheduled["seed"], scheduled["order"]
+        if solo:
+            case = frozen_cases[index][0]
+            if hashlib.sha256(case.read_bytes()).hexdigest() != scheduled["case_sha256"]:
+                raise ValueError("Frozen case changed before launch")
         dest=a.output/f"match-{len(results):03d}"
         dest.mkdir()
         prefix="cg-"+uuid.uuid4().hex[:12]
@@ -306,33 +392,22 @@ def main():
                 docker("cp",cid+":/tmp/codingame",dest/"viewer")
             for i in range(n):
                 docker("cp",cid+f":/wire/{i}/launched",dest/f"launched-{i}")
-            game=json.loads((dest/"game.json").read_text())
-            if game.get("failCause") or not game.get("views"):
-                raise ValueError(f"Invalid native game at {dest}")
-            evidence={line.strip() for item in game.get("uinput",[]) for line in item.splitlines()}
-            if not solo and f"seed={seed}" not in evidence:
-                raise ValueError(f"Missing native seed evidence at {dest}")
-            scores=[game["scores"][str(i)] for i in range(n)]
-            credit=[None]*n
-            ranks=[1+sum(s>scores[order.index(k)] for s in scores) for k in range(n)]
-            winners=[order[i] for i,s in enumerate(scores) if s==max(scores)]
-            if solo:
-                points, credit[0] = score_solo_game(cfg["id"], game, target)
-            else:
-                for i,k in enumerate(order):
-                    credit[k]=sum((scores[i]>s)+.5*(scores[i]==s) for j,s in enumerate(scores) if j!=i)/(n-1)
-            # Negative scores or native timeouts are visible in evidence and never qualify a reference opponent.
-            row=dict(seed=seed,order=order,scores=scores,credit=credit,ranks=ranks,winners=winners,timeout=native_timeout(game),referee_wall_s=referee_wall_s,replay=str(dest/"game.json"))
-            if solo:
-                row.update(case_sha256=case_digest, native_points=points, target=target)
+            raw = (dest / "game.json").read_bytes()
+            evidence["matches"].append(match_receipt(dest, index, scheduled, entries, raw))
+            row = native_result(cfg["id"], index, scheduled, raw)
+            row["referee_wall_s"] = referee_wall_s
             results.append(row)
-            save(a.output/"results.json",results)
-            print(seed,order,scores,credit,flush=True)
+            save(a.output / "results.json", results)
+            print(seed, order, row["scores"], row["credit"], flush=True)
         finally:
             for c in reversed(containers):
                 subprocess.run(["docker","rm","-f",c],stdout=subprocess.DEVNULL,check=False)
             for v in volumes:
                 subprocess.run(["docker","volume","rm",v],stdout=subprocess.DEVNULL,check=False)
-    save(a.output/"summary.json",dict(entrants=entries,games=len(results),mean_credit=[sum(r["credit"][i] for r in results)/len(results) for i in range(n)],timeout_games=sum(r["timeout"] for r in results),sole_first_rate=[sum(r["winners"]==[i] for r in results)/len(results) for i in range(n)],shared_first_rate=[sum(i in r["winners"] and len(r["winners"])>1 for r in results)/len(results) for i in range(n)]))
+    save(a.output / "summary.json", series_summary(entries, results))
+    # Only a complete run gets an operator receipt. Never rebuild it from results.json.
+    save(a.output / "evidence.json", evidence)
+
+
 if __name__=="__main__":
     main()
