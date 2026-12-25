@@ -10,7 +10,7 @@
     "kit/game_client.py": "5d7f62194f8e829bf1c05b48e6c9e9874cd4786f4e6ce8f2cebafbffeee34d2b",
     "kit/manual.md": "c25aebf13e6b0ede8f8304baeef48e6c9fd213cacbc2cdc55604b30fe624a8d4",
     "kit/tools.json": "80beb86319fbcce2033c6f07db76a32bc3d09515e4be5e4ea7f4476818957dc5",
-    "metric_rules.py": "73552a91b1d18c9db1fecb36db49307a9f0dd4ee1a9678bad72c7b1faf3b5c47",
+    "metric_rules.py": "cf151a42b23a8ef2f9c68945f588481624f904249822ada3866aa0698cd1e3b7",
     "native/CREDITS.md": "114a1101019df6c13112306e2f5826c89e8e0fd4154748d1f4211dfc5b2afe8b",
     "native/LICENSE": "05a9ffd9eb1e7152ea2fcaa9898bf17f02ac1def9b22ebaf7b7c1d283895b64b",
     "native/agents/llm/validate.mjs": "4116a3b2073e6916d50ad34d5ec5ce000939d458c83193442efb6637555475bf",
@@ -54,11 +54,11 @@
     "native/tools/solo/meta.mjs": "8415c7c57657f00e9620c08cce1ab8d672017c494cddd497846e467ff076cbb5",
     "native/tools/solo/scenario.mjs": "ba0352ce4aeaa6fd39dcae53839ee2dd90fa689eb4c1406c0619ad3766fb6d15",
     "practice.json": "3d4a5668c9be9a98a2b2117620d14a56802914986c19a72b99f101cb91301f7a",
-    "practice.py": "faa7dec421ff48b9693d48545cfc321f917b2f3a9be4f3e60e9ea435d6b77e79",
+    "practice.py": "ccd3aa0be18ea6ec9f4ac07a75cd253835adc44247db00995d9701d6989349c0",
     "render.py": "d9735f2223224d14a95d288b34fffedc74e7850c33a38c6a39332b24c63c885e",
     "sandbox.py": "531918b8bee2af3ac35e2866833ae51a005fac949503c808a9c61acf7d204b89",
     "tournament.py": "ad72032c3cffe86da48d4fa3226e083f0334549f77ce66ec36402ac7b4eed18d",
     "viewer.html": "3e767384f1519010faeaa7857d93e8a7e1414c454c74cebc03b7c71fe08f9581"
   },
-  "image": "ghcr.io/mll-lab-nu/efe:rts-arena-files-1.2.0@sha256:db871593bac888c97bdc718e70a709ce3157af417e8358a8126fb783ac993f01"
+  "image": "ghcr.io/mll-lab-nu/efe:rts-arena-files-1.2.1@sha256:510d987ddbc6f9bf77f4ef59163b639b72a24a0164da0b10abb47dadeb9dd945"
 }

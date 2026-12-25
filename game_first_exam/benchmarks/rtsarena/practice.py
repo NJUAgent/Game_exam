@@ -23,11 +23,12 @@ class Practice:
         self.entry = None
         self.cache = {}
 
-    def remaining(self):
+    def remaining(self, now=None):
         start = self.data / "start.json"
         if self.sealed or (self.data / "end.json").exists() or not start.exists():
             return 0
-        return max(0, json.loads(start.read_text())["utc"] + 1800 - time.time())
+        deadline = json.loads(start.read_text())["utc"] + 1800
+        return max(0, deadline - (time.time() if now is None else now))
 
     def status(self):
         return dict(
@@ -56,9 +57,10 @@ class Practice:
             raise ValueError("invalid module")
         sha = digest(source.encode())
         if op == "submit":
-            if not self.remaining():
+            accepted = time.time()
+            if not self.remaining(accepted):
                 raise ValueError("closed")
-            self.entry = dict(source=source, sha256=sha, accepted=time.time())
+            self.entry = dict(source=source, sha256=sha, accepted=accepted)
             reply = {"sha256": sha}
         elif op == "practice":
             seed, seat, bot, limit, paired = (

@@ -1,23 +1,26 @@
 """Native parity, information boundaries, competition and evidence checks."""
 
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 GAME = Path(__file__).resolve().parents[1]
 ROOT = GAME / "benchmarks/rtsarena"
 TASK = GAME / "tasks/rtsarena/rts-arena-duel-i01-standard"
 sys.path.insert(0, str(ROOT))
+import instance_schema
 from adapter import TUNE, play, valid
+from grader import grade
+from metric_rules import PAIRS, SOLO, score
 from practice import Practice
-from metric_rules import SOLO, PAIRS, score
 from render import render
 from tournament import load
-from grader import grade
-import instance_schema
 
 EMPTY = "export function decide(){return []}"
 
@@ -81,19 +84,117 @@ class Rts(unittest.TestCase):
 
     def test_pair(self):
         data = rows(PAIRS)
-        self.assertEqual(len(set((r["seed"], r["seat"]) for r in data)), 16)
+        self.assertEqual(len({(r["seed"], r["seat"]) for r in data}), 16)
+        # Both games on each map have the same P1 winner, except three drawn maps.
         for i, r in enumerate(data):
-            r["winner"] = 1
-        self.assertEqual(score(data, True)["winner"], "tie")
-        data[0].update(end="mutual", winner=None)
-        data[1].update(end="technical", winner=None, faults=[1, 2])
+            if i < 6:
+                r.update(end="cutoff", outcome="cutoff", ticks=15000, winner=None)
+            else:
+                r.update(winner=1, outcome="win" if r["seat"] == 1 else "loss")
         self.assertEqual(
             score(data, True),
-            dict(a_wins=7, b_wins=7, draws=1, double_faults=1, winner="tie"),
+            dict(a_wins=5, b_wins=5, draws=6, double_faults=0, winner="tie"),
         )
-        data[2].update(end="cutoff", winner=None)
+        for bad in (data[:-1], data[::-1], data[:-1] + [data[-2]]):
+            with self.assertRaises(ValueError):
+                score(bad, True)
+        for winner in (3, -1, 0, True, False, 1.0, 2.0, "1", "", [], {}, 1, 2):
+            with self.subTest(winner=winner), self.assertRaises(ValueError):
+                score([dict(data[0], winner=winner), *data[1:]], True)
+        del data[0]["winner"]
         with self.assertRaises(ValueError):
             score(data, True)
+
+    def test_winner_by_reason(self):
+        for paired, schedule in ((False, SOLO), (True, PAIRS)):
+            data = rows(schedule)
+            for end, winner, outcome in (
+                ("destroyed", 1, "win"),
+                ("resign", 2 if paired else None, "loss"),
+                ("mutual", None, "loss"),
+                ("cutoff", None, "cutoff"),
+            ):
+                data[0].update(end=end, ticks=15000, winner=winner, outcome=outcome)
+                score(data, paired)
+                invalid = [3, -1, 0, True, False, 1.0, 2.0, "1"]
+                invalid.extend([1, 2] if winner is None else [None])
+                for value in invalid:
+                    with (
+                        self.subTest(paired=paired, end=end, value=value),
+                        self.assertRaises(ValueError),
+                    ):
+                        score([dict(data[0], winner=value), *data[1:]], paired)
+            for field, value in (("seat", True), ("seat", 1.0), ("outcome", "win")):
+                with self.assertRaises(ValueError):
+                    score([dict(data[0], **{field: value}), *data[1:]], paired)
+
+    def test_tick_limit(self):
+        for paired, schedule in ((False, SOLO), (True, PAIRS)):
+            data = rows(schedule)
+            data[0].update(end="cutoff", winner=None, outcome="cutoff", ticks=15000)
+            score(data, paired)
+            for ticks in (14999, 15001):
+                with self.assertRaises(ValueError):
+                    score([dict(data[0], ticks=ticks), *data[1:]], paired)
+            data[0].update(end="destroyed", winner=1, outcome="win")
+            score(data, paired)
+            with self.assertRaises(ValueError):
+                score([dict(data[0], winner=2), *data[1:]], paired)
+
+    def test_paired_forfeits(self):
+        fail = "export function decide(){throw Error()}"
+        data = rows(PAIRS)
+        for i, sources in enumerate(
+            ([fail, EMPTY], [fail, EMPTY], [EMPTY, fail], [fail, fail])
+        ):
+            seed, seat, bot = PAIRS[i]
+            dst = self.out / str(i)
+            dst.mkdir()
+            data[i] = play(
+                sources, seed=seed, seat=seat, bot=bot, paired=True, out=str(dst)
+            )
+            self.assertEqual(data[i]["end"], "technical")
+        self.assertEqual(
+            score(data, True),
+            dict(a_wins=13, b_wins=2, draws=0, double_faults=1, winner="A"),
+        )
+        for faults, winner in (
+            ([1], 1),
+            ([1], None),
+            ([1], 2.0),
+            ([2], True),
+            ([False], 1),
+            ([True], 2),
+            ([1.0], 2),
+            ([1, 1], 2),
+            ([1, 2], 1),
+            ([3], 2),
+        ):
+            with (
+                self.subTest(faults=faults, winner=winner),
+                self.assertRaises(ValueError),
+            ):
+                score([dict(data[0], faults=faults, winner=winner), *data[1:]], True)
+
+    def test_submit_deadline(self):
+        (self.out / "start.json").write_text(json.dumps(dict(utc=1000)))
+        p = Practice(self.out, self.instance)
+        with patch("practice.time.time", return_value=2799.999):
+            p.run("submit", dict(request_id="before", source=EMPTY))
+        self.assertEqual(p.entry["accepted"], 2799.999)
+        for key, now in (("at", 2800), ("after", 2800.001)):
+            with (
+                patch("practice.time.time", return_value=now),
+                self.assertRaisesRegex(ValueError, "closed"),
+            ):
+                p.run("submit", dict(request_id=key, source=EMPTY + " "))
+        # A request arriving on time can cross the deadline during validation.
+        with (
+            patch("practice.time.time", side_effect=[2799.999, 2800]),
+            self.assertRaisesRegex(ValueError, "closed"),
+        ):
+            p.run("submit", dict(request_id="late", source=EMPTY + " "))
+        self.assertEqual(p.entry["source"], EMPTY)
 
     def test_seal(self):
         start = time.time()
@@ -225,6 +326,52 @@ class Rts(unittest.TestCase):
                     log = map(json.loads, (dst / "log.jsonl").read_text().splitlines())
                     checkpoints = [r["t"] for r in log if r["type"] == "state"]
                     self.assertEqual(checkpoints, list(range(100, sec * 10 + 1, 100)))
+
+    def test_post_terminal_commands(self):
+        src = """export function decide() {
+          return [{cmd:"resign"}, {cmd:"note",text:"late"}, {cmd:"resign"}]
+        }"""
+        row = play(
+            [src, EMPTY], seed=TUNE[0], seat=1, paired=True, bot=None, out=str(self.out)
+        )
+        self.assertEqual((row["ticks"], row["winner"], row["end"]), (0, 2, "resign"))
+        log = map(json.loads, (self.out / "log.jsonl").read_text().splitlines())
+        commands = [r for r in log if r["type"] == "cmd"]
+        self.assertEqual(
+            [c.get("err") for c in commands], [None, "game_over", "game_over"]
+        )
+
+    def test_replay_init_failure(self):
+        # Break only the independent replay constructor in a private copy.
+        tmp = shutil.copytree(ROOT, self.out / "fault")
+        replay = tmp / "native/tools/lib/replay.mjs"
+        original = "return newGameOf(rep.sim, rep.start);"
+        code = replay.read_text()
+        self.assertEqual(code.count(original), 1)
+        replay.write_text(code.replace(original, 'throw Error("replay init failed");'))
+        src = 'export function decide(){return [{cmd:"resign"}]}'
+        proc = subprocess.run(
+            ["node", "engine.mjs"],
+            cwd=tmp,
+            check=False,
+            input=json.dumps(
+                dict(
+                    sources=[src],
+                    python=sys.executable,
+                    seed=TUNE[0],
+                    seat=1,
+                    bot="idle",
+                    out=str(self.out),
+                )
+            ),
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertTrue((self.out / "result.json").exists())
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("Error: replay init failed", proc.stderr)
+        self.assertEqual(proc.stdout, "")
 
     def test_resignation_score(self):
         for paired, schedule in ((False, SOLO), (True, PAIRS)):

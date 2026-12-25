@@ -8,48 +8,69 @@ SOLO = [(s, p, "idle") for s in BOARD[:2] for p in (1, 2)] + [
 PAIRS = [(s, p, None) for s in BOARD for p in (1, 2)]
 
 
+def _is_seat(value):
+    # JSON booleans and floats compare equal to integers in Python.
+    return type(value) is int and value in (1, 2)
+
+
+def _result(row, paired):
+    if "winner" not in row:
+        raise ValueError("missing winner")
+    seat, winner, faults = row["seat"], row["winner"], row["faults"]
+    if not _is_seat(seat) or (winner is not None and not _is_seat(winner)):
+        raise ValueError("invalid seat or winner")
+    if (
+        type(faults) is not list
+        or not all(_is_seat(p) for p in faults)
+        or len(set(faults)) != len(faults)
+    ):
+        raise ValueError("invalid fault seats")
+
+    end, ticks = row["end"], row["ticks"]
+    if type(ticks) is not int or not 0 <= ticks <= 15000:
+        raise ValueError("invalid tick count")
+    if faults:
+        if end != "technical" or (not paired and faults != [seat]):
+            raise ValueError("bad fault")
+        if len(faults) == 2:
+            if winner is not None:
+                raise ValueError("double fault cannot have a winner")
+            return "double_fault"
+        if winner != 3 - faults[0]:
+            raise ValueError("bad forfeit")
+    else:
+        if (
+            row["source"] != "resim"
+            or type(row["hash"]) is not int
+            or (ticks == 0 and end != "resign")
+            or end not in ("destroyed", "resign", "mutual", "cutoff")
+        ):
+            raise ValueError("bad replay")
+        if end == "cutoff" and ticks != 15000:
+            raise ValueError("early stop")
+        decisive = end == "destroyed" or (paired and end == "resign")
+        if (winner is not None) != decisive:
+            raise ValueError("inconsistent winner for terminal reason")
+        # Native Solo judge reports loss for resign/mutual even in paired games.
+        expected = "cutoff" if end == "cutoff" else "loss"
+        if end == "destroyed" and winner == seat:
+            expected = "win"
+        if row["outcome"] != expected:
+            raise ValueError("inconsistent outcome")
+        if winner is None:
+            return "draw" if paired else "loss"
+
+    if winner == seat:
+        return "A"
+    if winner == 3 - seat:
+        return "B"
+    raise ValueError("unrecognized winner")
+
+
 def score(rows, paired=False):
     if [(r["seed"], r["seat"], r["bot"]) for r in rows] != (PAIRS if paired else SOLO):
         raise ValueError("schedule incomplete, reordered or duplicated")
-    wins = []
-    for r in rows:
-        faults = set(r["faults"])
-        if faults:
-            if (
-                not faults <= ({1, 2} if paired else {r["seat"]})
-                or r["end"] != "technical"
-            ):
-                raise ValueError("bad fault")
-            winner = next(iter({1, 2} - faults), None)
-        else:
-            if (
-                r["source"] != "resim"
-                or type(r["hash"]) is not int
-                or type(r["ticks"]) is not int
-                or not 0 <= r["ticks"] <= 15000
-                or (r["ticks"] == 0 and r["end"] != "resign")
-                or r["end"] not in {"destroyed", "resign", "mutual", "cutoff"}
-            ):
-                raise ValueError("bad replay")
-            if r["end"] == "cutoff" and r["ticks"] != 15000:
-                raise ValueError("early stop")
-            winner = r["winner"]
-            decisive = r["end"] == "destroyed" or (paired and r["end"] == "resign")
-            if (winner in (1, 2)) != decisive or (
-                not paired and (r["outcome"] == "win") != (winner == r["seat"])
-            ):
-                raise ValueError("inconsistent outcome")
-        if winner != r["winner"]:
-            raise ValueError("bad forfeit")
-        wins.append(
-            "double_fault"
-            if len(faults) == 2
-            else "draw"
-            if not winner
-            else "A"
-            if winner == r["seat"]
-            else "B"
-        )
+    wins = [_result(r, paired) for r in rows]
     if paired:
         a, b = wins.count("A"), wins.count("B")
         return dict(
