@@ -11,6 +11,8 @@
 
 每图的 i01 对应种子 0，i10 对应种子 9。40 局均使用显式种子，便于逐局比较。该选择与上游训练脚本按随机流抽取评估局的流程不同。实例及参考动作随仓库公开，适合固定面板比较。正式发布时应注明公开种子及网络条件，防范按实例记忆答案。评测独立泛化能力时需另设未公布的留出集。
 
+[第一阶段自检与最小运行记录](VALIDATION.md) 包含逐步原生对照、Harbor 隔离、录像、计时和计分验证。
+
 ## 入口与隔离
 
 [注册项](../../../configs/game_benchmarks.toml) 将 Mini Metro 绑定到[实例校验](../../benchmarks/minimetro/instance_schema.py)和[通用客户端契约](../../../scripts/benchmark_tools/client_exam.py)。交互、服务计时、请求去重、录像、采集和评分入口沿用框架。游戏侧只负责原生环境的输入转换、像素、终局和计数器校验。未增加专用网络协议或模型网关。
@@ -26,7 +28,7 @@
 
 正式排名仅接收 `restricted` 作业。仓库原题保留框架的公共网络模板。启动器在独立副本中安装所选题面、改写外网说明和容器网络，原题及运行副本各有摘要。直接检查原题无法确认实发网络说明，可运行下文的预览命令。受限模式的环境与验分器默认断网，主容器去掉 `NET_RAW`，只在操作阶段通过 Harbor 代理放行 `sim`。模型配置还可放行一个获准的模型服务域名。无模型对照不需要该额外权限。
 
-资源监控器独立运行且无网络，借助父级 PID 和 cgroup 视图监测主容器。主容器只读挂载限额目录。结束时先封存监控记录，再停止主容器进程、封存模拟器数据，最后由独立禁网的 verifier 读取可信终局。其[游戏校验](../../benchmarks/minimetro/metric_rules.py)检查送达、回报、成功标记、决策上限，以及暂停、倍速和末步提前终止下的时钟可达性。验分器不执行选手程序，也不依据选手自报分数计分。按步重放属于独立的原生回归。
+资源监控器独立运行且无网络，借助父级 PID 和 cgroup 视图监测主容器。主容器只读挂载限额目录。Harbor 0.31.0 在本任务的独立验分模式下先结束选手进程、收集主容器产物并停止主容器，再按顺序封存监控记录与模拟器数据，最后由独立禁网的 verifier 读取可信终局。其[游戏校验](../../benchmarks/minimetro/metric_rules.py)检查送达、回报、成功标记、决策上限，以及暂停、倍速和末步提前终止下的时钟可达性。验分器不执行选手程序，也不依据选手自报分数计分。按步重放属于独立的原生回归。
 
 ## 共享玩家手册
 
@@ -52,14 +54,17 @@ v1.1.0 为四张地图的 40 个任务增加同一份[英文玩家手册](../../
 
 ## 复跑
 
-在仓库根目录按[安装说明](../../../README.md)安装项目及 Harbor 0.31.0，使用启用 containerd 镜像存储的 Docker。构建时需可访问依赖源。录像核对使用 `ffmpeg`，可通过 `FFMPEG` 指定可执行文件。以下命令只预览题面和运行无模型对照。请使用新的作业名。
+在仓库根目录按[安装说明](../../../README.md)安装项目及 Harbor 0.31.0，使用启用 containerd 镜像存储的 Docker。构建时需可访问依赖源。录像核对使用 `ffmpeg`，可通过 `FFMPEG` 指定可执行文件。以下命令只预览题面和运行无模型对照。请使用新的作业名。内置 nop 立即返回。为确保监控器有机会采集主容器，复跑命令和 CI 仅给 nop 附加一个[测试钩子](../../../ci_checks/nop_sampling.py)，在 Agent 结束后、封存前等待 10 秒。该钩子不操作游戏，不读取监控数据，也不改变任务或正式作业的时限。
 
 ```bash
 harbor run --game-suite minimetro --standard --for-agent-type coding --list
 harbor run --game-suite minimetro --standard --game-network restricted \
   -i minimetro-classic-i01-standard -c configs/harbor/codex-deepseek.json --show-instruction
 for agent in oracle nop; do
-  RCB_LIMITS_ENFORCE=1 harbor run --game-suite minimetro --standard \
+  hooks=()
+  if [ "$agent" = nop ]; then hooks=(--plugin nop_sampling:NopSampling); fi
+  PYTHONPATH="$PWD/ci_checks" RCB_LIMITS_ENFORCE=1 harbor run "${hooks[@]}" \
+    --game-suite minimetro --standard \
     --game-network restricted --game-agent-type coding -i minimetro-delta-i05-standard \
     -c "configs/harbor/$agent.json" --plugin game_harbor:GameRecords \
     --jobs-dir "$PWD/jobs" --job-name "metro-$agent" -y

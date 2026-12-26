@@ -83,7 +83,10 @@ jobs:
       - name: Check Mini Metro through Harbor with reference inputs and no actions
         run: |
           for agent in oracle nop; do
-            RCB_LIMITS_ENFORCE=1 harbor run --game-suite minimetro --standard \
+            hooks=()
+            if [ "$agent" = nop ]; then hooks=(--plugin nop_sampling:NopSampling); fi
+            PYTHONPATH="$PWD/ci_checks" RCB_LIMITS_ENFORCE=1 harbor run "${hooks[@]}" \
+              --game-suite minimetro --standard \
               --game-network restricted --game-agent-type coding -i minimetro-delta-i05-standard \
               -c "configs/harbor/$agent.json" --plugin game_harbor:GameRecords \
               --jobs-dir "$PWD/jobs" --job-name "metro-$agent" -y

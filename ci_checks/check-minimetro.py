@@ -46,15 +46,23 @@ def check(job, agent, steps, deliveries, clock, reason):
         raise ValueError(f"incomplete {agent} job")
     report = write_harbor_report(job)
     row, = report["trials"]
-    if (not report_complete(report) or report["harbor_version"] != "0.31.0" or not report["require_isolation"]
+    if (not report_complete(report) or not report["images_complete"] or not report["instructions_complete"]
+            or report["harbor_version"] != "0.31.0" or not report["require_isolation"]
             or report["agent"] != agent or report["model"] or row["task"] != TASK or row["agent_type"] != "coding"
-            or not row["valid"] or row["exception"] or row["resource_monitor_missing"] != 0 or row["resource_enforced"] != 1
+            or not row["valid"] or row["exception"] or row["invalid_actions"]
+            or row["resource_monitor_missing"] != 0 or row["resource_enforced"] != 1
             or row["network"]["agent"] != {"network_mode": "allowlist", "allowed_hosts": ["sim"]}
             or row["network"]["verifier"] != {"network_mode": "no-network", "allowed_hosts": []}):
         raise ValueError(f"unexpected {agent} run conditions in {job}")
     task = task_dir(TASK)
     verify_task(report, row, (task / "DIGEST").read_text().strip())
     trial = job / row["trial"]
+    isolation = row["network"]["isolation"]
+    if (read(trial / "result.json")["verifier_environment_mode"] != "separate"
+            or set(isolation) != {"agent", "verifier"}
+            or isolation["agent"]["services"]["rcb_monitor"]["networks"]
+            or row["harbor_instruction_sha256"] != row["instruction_sha256"]):
+        raise ValueError(f"inconsistent isolation or instruction for {agent}")
     data = trial / "artifacts/data"
     final = read(data / "final.json")
     evidence = grade(final, read(task / "tests/instance.json"), validate_metrics)
@@ -67,8 +75,17 @@ def check(job, agent, steps, deliveries, clock, reason):
         raise ValueError(f"unexpected {agent} grade in {job}")
     check_trace(data, final)
     samples = (trial / "artifacts/var/rcb-monitor/samples.jsonl").read_text().splitlines()
-    if not any(c["role"] == "main" for line in samples for c in json.loads(line)["containers"]):
-        raise ValueError("main container not observed")
+    limits = read(trial / "verifier/resource_limits.json")
+    expected = read(task / "environment/rcb_monitor/limits.json")
+    if (limits["limits"] != expected or limits["monitor"]["n_samples"] != len(samples)
+            or limits["record_problems"] or limits["over_caps"]):
+        raise ValueError("inconsistent resource evidence")
+    containers = [c for line in samples for c in json.loads(line)["containers"]]
+    for role, service in (("main", "main"), ("sidecar", "sim")):
+        observed = [c["runtime"] for c in containers if c["role"] == role]
+        caps = expected["caps"][service]
+        if not observed or any(c.get(k) != caps[k] for c in observed for k in ("cpus", "memory_gb", "pids")):
+            raise ValueError(f"missing or unexpected {service} runtime limits")
     print(f"{agent} steps={steps} deliveries={deliveries} simulation_ms={clock} {reason} "
           f"frames={steps + 1} samples={len(samples)} enforced={row['resource_enforced']}")
 
