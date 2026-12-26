@@ -51,20 +51,70 @@ def policy(task):
     return {"network_mode": "no-network", "allowed_hosts": None}
 
 
+# Isolated bridge mode also removes the gateway address on the host.
+_GATEWAY = "com.docker.network.bridge.gateway_mode_ipv4"
+PRIVATE = {"internal": True, "driver_opts": {_GATEWAY: "isolated"}}
+OFFLINE = {"network_mode": "no-network", "allowed_hosts": None}
+
+
+def validate_compose(compose):
+    """Check actual YAML, including flow syntax and merged keys, before any build."""
+    import yaml
+
+    try:
+        doc = yaml.safe_load(compose)
+    except yaml.YAMLError:
+        raise ValueError("malformed restricted Compose configuration") from None
+    if not isinstance(doc, dict) or not isinstance(doc.get("services"), dict):
+        raise ValueError("missing restricted Compose services")
+    services = doc["services"]
+    backend = services.keys() - {"main", "sim", "rcb_monitor"}
+    networks = {"default": PRIVATE, **({"backend": PRIVATE} if backend else {})}
+    if (doc.keys() - {"services", "networks", "volumes"} or doc.get("networks") != networks
+            or any((doc.get("volumes") or {}).values()) or (backend and "sim" not in services)):
+        raise ValueError("restricted tasks require trial-local isolated networks and volumes")
+    if not {"main", "rcb_monitor"} <= services.keys():
+        raise ValueError("missing main or resource monitor")
+    # The monitor's host PID access and caps are checked by the generated
+    # resource contract. No other service may claim that privilege.
+    for name, spec in services.items():
+        if (not isinstance(spec, dict) or not re.fullmatch("[a-zA-Z0-9_-]+", str(name))
+                or name == "harbor-docker-egress-control-sidecar"):
+            raise ValueError("invalid or reserved game service")
+        monitor = name == "rcb_monitor"
+        expected = None if monitor or name == "main" else (
+            ["default", "backend"] if name == "sim" and backend else
+            ["default"] if name == "sim" else ["backend"])
+        forbidden = {"privileged", "ports", "extends", "external_links", "links", "extra_hosts",
+                     "dns", "dns_search", "dns_opt", "devices", "volumes_from", "ipc", "sysctls",
+                     "container_name", "profiles", "post_start", "pre_stop", "use_api_socket"}
+        if not monitor:
+            forbidden.update(("pid", "cap_add", "cgroup"))
+        if (monitor and (spec.get("cap_add") != ["SYS_PTRACE"] or spec.get("build")
+                         or not re.fullmatch(r".+:monitor-[^@]+@sha256:[a-f0-9]{64}", str(spec.get("image"))))):
+            raise ValueError("use a pinned generated resource monitor")
+        if (forbidden.intersection(spec) or spec.get("networks") != expected
+                or spec.get("network_mode") != ("none" if monitor else None)
+                or name == "main" and not {"ALL", "NET_RAW"}.intersection(spec.get("cap_drop", []))):
+            raise ValueError(f"{name}: invalid restricted service network or privileges")
+        for mount in spec.get("volumes", []):
+            if monitor and mount == "./rcb_monitor/limits.json:/opt/rcb_monitor/limits.json:ro":
+                continue
+            if not isinstance(mount, str) or mount.split(":")[0] not in doc["volumes"]:
+                raise ValueError(f"{name}: unexpected host mount")
+    return services
+
+
 def validate(task, config):
-    agent = config.get("agent", {})
-    expected = policy(task)
-    if config.get("steps") or any(agent.get(k) != v for k, v in expected.items()):
+    agent, env, verifier = (config.get(k, {}) for k in ("agent", "environment", "verifier"))
+    if config.get("steps") or any(agent.get(k) != v for k, v in policy(task).items()):
         raise ValueError(f"{task.name}: invalid agent network policy")
-    compose = (task / "environment/docker-compose.yaml").read_text()
-    # Explicit networking on main would exempt it from Harbor's egress sidecar.
-    main = re.search(r"(?ms)^  main: *\n(.*?)(?=^  \S|^\S|\Z)", compose)
-    if (not main or "    cap_drop: [NET_RAW]\n" not in main[1]
-            or re.search(r"(?m)^\s*(network_mode|networks|cap_add|privileged|extends|<<)\s*:", main[1])):
-        raise ValueError(f"{task.name}: main must use Harbor egress control")
-    sim = re.search(r"(?ms)^  sim:\n(.*?)(?=^  \S|^\S|\Z)", compose)
-    if expected["allowed_hosts"] and (not sim or "    networks: [default" not in sim[1]):
-        raise ValueError(f"{task.name}: simulator must have its own network namespace")
+    if (verifier.get("environment_mode") != "separate" or verifier.get("environment")
+            or any(row.get(k) != v for row in (env, verifier) for k, v in OFFLINE.items())):
+        raise ValueError(f"{task.name}: restricted setup and separate verifier must be offline")
+    if (task / "tests/docker-compose.yaml").exists():
+        raise ValueError("restricted verifier requires a single offline image")
+    return validate_compose((task / "environment/docker-compose.yaml").read_text())
 
 
 def check_agent_hosts(hosts):
@@ -94,11 +144,27 @@ def validate_run(config, *, resolve_connections=False):
     from harbor.agents.agent_auth_resolution import resolve_agent_model_connection
     from harbor.trial.network_policy import inference_endpoint_host
 
+    env = config.environment
+    if (game_environment(config) != DOCKER_ENV or env.extra_docker_compose
+            or env.kwargs.get("extra_docker_compose_paths") or env.kwargs.get("enable_ssh")):
+        raise ValueError("restricted games require GameDocker without external Compose overrides or SSH")
+    if env.force_build:
+        raise ValueError("restricted games use prebuilt images, remove --force-build")
+    for m in env.mounts or ():
+        if (m.get("type") != "image" or not m.get("read_only")
+                or not re.fullmatch(r"/[a-zA-Z0-9._/-]+", m["target"]) or ".." in m["target"].split("/")
+                or not re.fullmatch(r"[a-zA-Z0-9._/-]*", m.get("image", {}).get("subpath", ""))
+                or not re.fullmatch(r"sha256:[a-f0-9]{64}", m.get("source", ""))):
+            raise ValueError("restricted games accept only immutable read-only tool image mounts")
+    if config.user_agent is not None:
+        raise ValueError("restricted games require one model endpoint without an auxiliary user agent")
     if config.environment.extra_allowed_hosts or config.verifier.extra_allowed_hosts:
         raise ValueError("Environment and verifier host overrides are not allowed for restricted evaluations")
     for agent in config.agents:
         hosts = agent.extra_allowed_hosts
         check_agent_hosts(hosts)
+        if hosts and (agent.name in ("oracle", "nop") or not agent.model_name):
+            raise ValueError("Only model agents can request a model endpoint")
         if not hosts:
             continue  # Harbor infers installed-agent hosts. GameDocker checks the effective policy.
         # Explicit grants disable native inference. A provider slug does not
@@ -118,14 +184,27 @@ class AgentNetwork:
     """Check the merged Harbor config before any restricted trial runs."""
 
     async def on_job_start(self, job):
+        from harbor.agents.factory import AgentFactory
+        from harbor.agents.installed.base import BaseInstalledAgent
+        from game_offline import prepare_job, prepared
+
         validate_run(job.config, resolve_connections=True)
+        prepared.set(None)
+        if job.config.environment.import_path != DOCKER_ENV:
+            raise ValueError("restricted games require the GameDocker environment")
+        for agent in job.config.agents:
+            if agent.model_name and not issubclass(AgentFactory.get_agent_class_from_config(agent), BaseInstalledAgent):
+                raise ValueError("restricted model calls require an installed agent running in the sandbox")
         for entry in job.config.tasks:
             if not entry.path:
                 raise ValueError("Restricted evaluations require staged local tasks")
             validate(entry.path, tomllib.loads((entry.path / "task.toml").read_text()))
 
+        prepared.set(await prepare_job(job))
+
     async def on_job_end(self, job_result):
-        pass
+        from game_offline import prepared
+        prepared.set(None)
 
 
 def stage(source, root, mode=None, *, tamper=False, instruction_target=None):
@@ -167,7 +246,8 @@ def stage(source, root, mode=None, *, tamper=False, instruction_target=None):
 
 def _restrict(task, tc):
     path = task / "task.toml"
-    path.write_text(tc.set_table_keys(path.read_text(), "agent", policy(task), task.name))
+    data = tc.set_table_keys(path.read_text(), "agent", policy(task), task.name)
+    path.write_text(tc.set_table_keys(data, "environment", OFFLINE, task.name))
     path = task / "environment/docker-compose.yaml"
     compose = path.read_text()
     if tc.rcb_monitor_inject.is_generated(compose):
@@ -178,8 +258,9 @@ def _restrict(task, tc):
     # services (e.g. a game executor and server) see only an internal backend.
     services = re.findall(r"^  ([\w-]+): *$", compose.split("\nvolumes:", 1)[0], re.M)
     backend = set(services) - {"main", "sim", "rcb_monitor"}
-    if backend:
-        compose += "\nnetworks:\n  backend:\n    internal: true\n"
+    compose += "\nnetworks:\n"
+    for network in (["default", "backend"] if backend else ["default"]):
+        compose += f"  {network}:\n    internal: true\n    driver_opts:\n      {_GATEWAY}: isolated\n"
     for name in sorted(backend | {"sim"}):
         networks = "backend" if name != "sim" else ("default, backend" if backend else "default")
         compose = compose.replace(f"\n  {name}:\n", f"\n  {name}:\n    networks: [{networks}]\n", 1)

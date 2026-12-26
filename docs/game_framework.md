@@ -6,7 +6,7 @@
 
 1. [efe.py](../scripts/efe.py) 为 `harbor run` 加载游戏入口。`game_selection.py` 根据套件或任务路径筛选，`game_exams.py` 读取冻结的任务信息。普通 Harbor 任务沿用原生流程。
 2. [game_registry.py](../scripts/game_registry.py) 从[可信注册表](../configs/game_benchmarks.toml)获取每个 Benchmark 的配置校验和任务装配模块。`game_preflight.py` 检查实例、评分、文件绑定和跨任务一致性。
-3. [prepare_games.py](../scripts/prepare_games.py) 准备镜像和独立任务副本，选择题面和网络策略。`game_docker.py` 在 Harbor Docker 后端处理游戏隔离和输出封存。
+3. [prepare_games.py](../scripts/prepare_games.py) 准备镜像和独立任务副本，选择题面和网络策略。[game_offline.py](../scripts/game_offline.py) 复用 Harbor 构建缓存，在首局前固定镜像并校验工具。[game_docker.py](../scripts/game_docker.py) 复用 Harbor 的出站控制，校验本局的容器和网桥并封存输出。
 4. Harbor 启动 Agent、收集记录，再由独立 verifier 评分。Harbor 保留 `config.json`、`lock.json`、`result.json` 和试次日志。可选的 [GameRecords](../scripts/game_harbor.py) 增加来源记录和派生报告。汇总时核对试次完整性、运行条件、异常分类及评分代码指纹。
 
 ## 数据流和信任边界

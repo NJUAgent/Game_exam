@@ -395,7 +395,8 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
         if network_policies is not None:
             from game_evidence import network_record
             row["network"] = network_record(lock, network_policies.get(path.parent.name),
-                                            inference_host=snapshot.get("harbor_inference_host"))
+                                            inference_host=snapshot.get("harbor_inference_host"),
+                                            require_isolation=snapshot.get("require_isolation", False))
             if row["network"] is None:
                 row["evidence_gaps"].append("network_policy_missing_or_inconsistent")
                 row["evidence_complete"] = False
@@ -550,13 +551,13 @@ def write_harbor_report(job):
     job = Path(job).resolve()
     provenance = json.loads((job / "game-provenance.json").read_text())
     schema = provenance.get("schema")
-    if schema not in (None, "game-provenance/1.0", "game-provenance/1.1", "game-provenance/1.2", PROVENANCE_SCHEMA):
+    if schema not in (None, "game-provenance/1.0", "game-provenance/1.1", "game-provenance/1.2", "game-provenance/1.3", PROVENANCE_SCHEMA):
         raise ValueError("unknown game provenance schema")
-    current = schema in ("game-provenance/1.1", "game-provenance/1.2", PROVENANCE_SCHEMA)
+    current = schema in ("game-provenance/1.1", "game-provenance/1.2", "game-provenance/1.3", PROVENANCE_SCHEMA)
     config, lock, planned = read_job(job)
     native = finished_job(job, len(lock.trials))
     instances = {p.task.name: json.loads((p.task.path / "tests/instance.json").read_bytes()) for p in lock.trials}
-    if schema == PROVENANCE_SCHEMA or "report_scope" in provenance:
+    if schema in ("game-provenance/1.3", PROVENANCE_SCHEMA) or "report_scope" in provenance:
         expected = report_scope((v["benchmark"] for v in instances.values()), agent_identity(config.agents[0]))
         if provenance.get("report_scope") != expected:
             raise ValueError("report scope differs from the locked Harbor selection")
@@ -606,8 +607,16 @@ def write_harbor_report(job):
         context["operator"] = agent.kwargs.get("operator", "external")
     runtime = provenance.get("runtime", {})
     policies = None
-    if schema in ("game-provenance/1.2", PROVENANCE_SCHEMA):
+    if schema in ("game-provenance/1.2", "game-provenance/1.3", PROVENANCE_SCHEMA):
         policies = runtime.get("network_policies") or {}
+        if schema == PROVENANCE_SCHEMA:
+            # Derive the requirement from the verified task locks. An absent
+            # or edited runtime label must not turn off evidence checking.
+            modes = {"public" if task_toml(p.task.path)["agent"].get("network_mode") == "public"
+                     else "restricted" for p in lock.trials}
+            if modes != {runtime.get("game_network")}:
+                policies = {}
+            context["require_isolation"] = "restricted" in modes
         context["agent_extra_allowed_hosts"] = list(agent.extra_allowed_hosts)
         context["harbor_inference_host"] = runtime.get("harbor_inference_host")
         if runtime.get("agent_extra_allowed_hosts") != context["agent_extra_allowed_hosts"]:

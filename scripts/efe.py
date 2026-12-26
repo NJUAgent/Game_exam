@@ -429,7 +429,12 @@ def _run_selected(selection, instructions, network, app):
         game_network.validate_run(config)
     backend = game_network.game_environment(config)
     if not preview:
-        prepull({game_network.DOCKER_ENV: "docker", "podman": "podman"}.get(backend))
+        if network == "restricted":
+            from game_offline import agent_flags
+            args = [*args, *agent_flags(config)]
+        missing = prepull({game_network.DOCKER_ENV: "docker", "podman": "podman"}.get(backend))
+        if network == "restricted" and missing:
+            raise ValueError("Cannot prepare Harbor egress probe images")
     # Real jobs retain their copies for lock.json. Preview paths are deliberately ephemeral.
     directory = tempfile.TemporaryDirectory() if preview else nullcontext(find_root() / "jobs/prepared")
     with directory as parent:
@@ -442,6 +447,24 @@ def _run_selected(selection, instructions, network, app):
         if preview:
             return _preview_run(args, app)
         return _launch(args, app, expected=expected)
+
+
+def _prepared_game(args):
+    """Recognize prepare_games.py JSON without invoking the CLI on unrelated jobs."""
+    import game_network
+    for idx, flag in enumerate(args):
+        path = (args[idx + 1] if flag in ("-c", "--config") and idx + 1 < len(args)
+                else flag.partition("=")[2] if flag.startswith(("-c=", "--config=")) else "")
+        if not path or not path.endswith(".json") or not Path(path).is_file():
+            continue
+        try:
+            data = json.loads(Path(path).read_bytes())
+        except (ValueError, OSError):
+            continue
+        if (isinstance(data, dict) and data.get("tasks") and isinstance(data.get("environment"), dict)
+                and data["environment"].get("import_path") == game_network.DOCKER_ENV):
+            return True
+    return False
 
 
 def run(argv: list[str], app=None) -> int:
@@ -474,7 +497,27 @@ def run(argv: list[str], app=None) -> int:
             _validate_game_agent_flags(argv)
         if {"--print-config", "--dry-run"} & set(argv):
             return _preview_run(argv, app)
-        prepull(engine_of(argv))
+        # Also cover a previously prepared Game Exam job. Do not reinterpret
+        # unrelated native Harbor configurations or re-stage their sources.
+        restricted_prepared = False
+        if _prepared_game(argv):
+            import game_network
+            from game_agent_config import local_config
+            from game_offline import agent_flags
+            from task_conventions import task_toml
+            with local_config(argv) as config:
+                if any(t.path and task_toml(t.path)["agent"].get("network_mode") != "public"
+                       for t in config.tasks):
+                    game_network.validate_run(config)
+                    if config.environment.import_path != game_network.DOCKER_ENV:
+                        raise ValueError("restricted prepared games cannot override GameDocker")
+                    restricted_prepared = True
+                    argv = [*argv, *agent_flags(config)]
+                    if "game_network:AgentNetwork" not in argv and "--plugin=game_network:AgentNetwork" not in argv:
+                        argv.extend(["--plugin", "game_network:AgentNetwork"])
+        missing = prepull("docker" if restricted_prepared else engine_of(argv))
+        if restricted_prepared and missing:
+            raise ValueError("Cannot prepare Harbor egress probe images")
         return _launch(argv, app)
     except (ValueError, OSError) as exc:
         print(str(exc), file=sys.stderr)

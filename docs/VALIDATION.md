@@ -9,7 +9,7 @@ python ci_checks/check-games.py
 python -m pip check
 harbor --version
 harbor run --game-suite minihack-balrog --standard --list
-for name in agent_config selection parent_selection instructions harbor; do
+for name in agent_config selection parent_selection instructions harbor offline; do
   python "game_first_exam/tests/test_game_$name.py" || exit 1
 done
 python -m unittest discover -s game_first_exam/tests -p 'test_direct_*.py'

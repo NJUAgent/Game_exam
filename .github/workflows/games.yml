@@ -50,6 +50,7 @@ jobs:
       - run: python -m unittest discover -s game_first_exam/tests -p 'test_direct_*.py'
       - run: python -m unittest discover -s game_first_exam/tests -p 'test_cua_*.py'
       - run: python game_first_exam/tests/test_game_harbor.py
+      - run: python game_first_exam/tests/test_game_offline.py
   fresh-clone-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 30

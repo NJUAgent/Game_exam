@@ -36,6 +36,12 @@ def check(job: Path):
     report = read(job / "game-report/summary.json")
     require(report["instructions_complete"] is True, "instruction audit incomplete")
     row, = report["trials"]
+    network = row["network"]
+    require(network["agent"] == {"network_mode": "allowlist", "allowed_hosts": ["sim"]},
+            "Room oracle should have only the local simulator route")
+    require(network["verifier"] == {"network_mode": "no-network", "allowed_hosts": []},
+            "verifier should be offline")
+    require(set(network["isolation"]) == {"agent", "verifier"}, "missing Docker isolation evidence")
     from hashlib import sha256
     from harbor.models.job.config import JobConfig
     from harbor.models.task.task import Task
