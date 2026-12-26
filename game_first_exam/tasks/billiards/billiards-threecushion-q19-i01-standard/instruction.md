@@ -12,7 +12,7 @@
 - Count all cue-ball cushion hits from the start, including repeats and hits before the first object ball. The three hits must register before contact with the target. An early target hit rules out proximity points for this stroke.
 - Once qualified, a target hit earns 3 points. For a near miss use the closest recorded center distance in ball radii: up to 2 earns 3, over 2 through 3 earns 2, over 3 but strictly below 4 earns 1. No qualifying approach earns 0.
 - Independently, earn 1 point if ball 2 finishes with its center inside or on its ellipse.
-- Your score is `min(raw_points / 4, 1)`. A score of 1 means full success.
+- Add the earned points to get `raw_points`. Your score is `min(raw_points / 4, 1)`. A score of 1 means full success.
 
 ## Client (`/app/game_client.py`)
 ```python
@@ -36,7 +36,7 @@ Distances are in meters from table center. `geometry` gives `ball_radius`, ball-
 `observation` is a dictionary, with no image. It includes `paper`, `safety_task`, the `cue_ball` ID and `balls` with `id`, center `x`, `y` and `on_table`. Ball 0 is white, 1 yellow and the rest red. Each ellipse in `target_zones` has center (`x`, `y`), horizontal and vertical radii `rx`, `ry` and eligible ball `ids`.
 
 ### Actions and feedback
-Use single spaces and zero padding as above. All ranges are inclusive.
+Send `shoot ANGLE POWER SIDE VERTICAL ELEVATION` as one string. Use single spaces and zero padding as above. All ranges are inclusive.
 
 | Integer | Range | Effect |
 | --- | --- | --- |
@@ -49,10 +49,10 @@ If the offset vector length exceeds 450001, it is scaled to 450000. **This still
 
 `observe()` and `step()` return one snapshot with `time_left_s`, `step`, `steps_remaining`, `done` and `observation`. Before shooting, `step=0`, `steps_remaining=1` and `score` is `None`. After the balls settle, `step=1`, `steps_remaining=0` and `done=True` even on failure. Read `observation["score"]` for the point breakdown, `raw_points`, `max_points`, `exam_fraction` and `full_points`.
 
-Invalid format, out-of-range fields or a stale step raise `ValueError` without spending a shot. After rejection or a lost reply, call `observe()`. Submit only if still at step 0 and not done.
+Invalid format, out-of-range fields or a stale step raise `ValueError` without spending a shot. After rejection or a lost reply, call `observe()`. To retry the exact same request, pass the same nonempty `request_id` (up to 80 characters) with the same action and step. Submit only if still at step 0 and not done.
 
 ## External material
-You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
+Use installed tools and the public client. Do not obtain ready-made solutions, hints, demonstrations or policies for this task.
 
 Additional rules for this task (stricter than the above): Use the public game client and visible observations for interaction. You may model or search shots offline using visible information. Do not probe hidden endpoints or try to read protected simulator state, task assets, reference strokes, scoring evidence, or credentials. Do not modify the evaluation environment, its records, or its time and resource limits.
 
@@ -62,4 +62,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-The wall-clock budget starts with your session and includes service startup, waiting and tool execution. At the cutoff, the episode is graded as it stands. Use `deadline_utc` and `time_left_s` in `/run/rcb-limits/usage.json` to plan around the agent deadline. The client's `time_left_s` counts from the first `observe()` or accepted action, whichever comes first. `spec()` does not start that clock.
+The wall-clock budget starts with your session and includes service startup, waiting and tool execution. At the cutoff, the episode is graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`.

@@ -27,6 +27,7 @@ class Transition:
     reward: float
     terminated: bool = False
     truncated: bool = False
+    policy_stop: bool = False  # Evaluation policy, independent of native flags.
 
 
 class Adapter(Protocol):

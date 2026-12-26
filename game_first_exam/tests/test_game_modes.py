@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[2]
-sys.path[:0]=[str(ROOT/'game_first_exam/tests'),str(ROOT/'game_first_exam/runtime/modes')]
+sys.path[:0]=[str(ROOT/'game_first_exam/tests'),str(ROOT/'game_first_exam/runtime/modes'),str(ROOT/'images/monitor')]
 from test_game_service import Backend, instance, Game
 from mode_config import validate_mode
 from mode_grade import replay
@@ -120,8 +120,20 @@ class Modes(unittest.TestCase):
             result=replay(instance(),{'mode':'privileged','version':'1.0.0','max_actions':4},src,Path(tmp)/'run',factory,lambda *_:None)
             self.assertEqual(result['infra_error'],1);self.assertFalse(result['result_valid'])
 
+    def test_monitor_artifact_is_unique_after_repeated_normalization(self):
+        import tomllib
+        from rcb_monitor.inject import ARTIFACT, check_artifact, render_toml
+        for mode in ("standard", "privileged"):
+            task = ROOT / f"game_first_exam/tasks/minihack/minihack-room-i01-{mode}/task.toml"
+            original = task.read_text()
+            duplicate = original.replace(ARTIFACT, f"{ARTIFACT}, {ARTIFACT}", 1)
+            with self.assertRaisesRegex(ValueError, "exactly one"):
+                check_artifact(tomllib.loads(duplicate))
+            normalized = render_toml(duplicate)
+            self.assertEqual(tomllib.loads(normalized), tomllib.loads(original))
+            self.assertEqual(render_toml(normalized), normalized)
+
     def test_realtime_collection_freezes_sim_before_slow_monitor(self):
-        sys.path.insert(0, str(ROOT/'images/monitor'))
         from rcb_monitor.inject import render_toml
         task=ROOT/'game_first_exam/tasks/crafter/crafter-survival-i01-realtime/task.toml'
         import tomllib
@@ -138,7 +150,7 @@ class Modes(unittest.TestCase):
             result=replay(instance(),{'mode':'privileged','version':'1.0.0','max_actions':4},src,Path(tmp)/'run',lambda *_:Backend(),lambda *_:None)
             self.assertEqual(result['reason'],'bad_trajectory')
             self.assertEqual(result['primary_score'],0)
-            self.assertEqual(result['native_metrics']['completion_score'],0)
+            self.assertEqual(result['native_metrics'], {'success': 0})
             self.assertEqual(result['success'],0)
 
     def test_mode_config_is_versioned_and_unknown_fields_rejected(self):

@@ -6,9 +6,15 @@ Room and River instantiate their native environments with `gym.make(env_id)`. Th
 
 MiniHack 1.0.2 source commit 95b11cc8db68d72a7fe6e7540e75b568b7a811d8 is installed from a hashed archive, unmodified, with NLE 1.1.0 and Gymnasium 1.0.0. NLE core and display seeds both use the frozen instance seed, reseed=False; Gymnasium reset receives the same seed. NetHack also reads the real calendar (moon phase and Friday the 13th). Since suite 0.1.1, the simulator's calendar starts at 2026-11-13 12:00:00 UTC, using hash-pinned upstream libfaketime 0.9.12. This preserves the original frozen initial states, including Friday-the-13th behavior, without patching the engine. Only simulator calendar time is virtualized; monotonic deadlines, the agent, verifier and host retain real time. The complete clock profile is in each frozen instance. Cross-platform identity is not claimed beyond tested platforms.
 
-Room exposes the `player-crop-9x9-v1` observation profile from suite 0.1.28. The public client returns `glyphs_crop`, `chars_crop`, `colors_crop`, `specials_crop`, `blstats` and `message` as JSON lists. River uses `native-observation-v1`, which also includes the four 21×79 display arrays. The native display supplies the audit replay and the full engine observations enter the state fingerprint along with exposed seeds and counters. The primary metric `completion_score` is 100 for native success and 0 for a valid unsuccessful episode. The existing family_macro reducer summarizes these two task families. The native cumulative reward is available in audit records.
+Standard Room exposes the `player-crop-9x9-v1` observation profile from suite 0.1.28. The public client returns `glyphs_crop`, `chars_crop`, `colors_crop`, `specials_crop`, `blstats` and `message` as JSON lists. River uses `native-observation-v1`, which also includes the four 21×79 display arrays. The native display supplies the audit replay and the full engine observations enter the state fingerprint along with exposed seeds and counters. The primary metric `completion_score` is 100 for native success and 0 for a valid unsuccessful episode. The existing family_macro reducer summarizes these two task families. The native cumulative reward is available in audit records.
 
 Run `harbor run --game-suite minihack --standard -a oracle` for Room and River, or use `--suite minihack-balrog` for the eight-task selection. Use `--agent nop` to verify grading for a session with no actions. Reference actions are frozen in `solution/` and stay on the verifier side. The task images carry the required engine assets.
+
+## Room privileged
+
+Run `harbor run --game-suite minihack --privileged -a oracle`. The agent can inspect the installed code, native arrays and local environment, including under restricted networking. Only external access changes with network policy. Local trials share the 600-second deadline. The initial room, native actions, episode limit and completion score match standard Room.
+
+In suite 0.2.6, `Session.status()` and `Session.replay(actions)` follow the [EFE session convention](../../../docs/game_execution_modes.md). The independent verifier uses the saved directions in `/app/output/actions.json` and its own fresh instance. A local success alone earns no credit.
 
 ## BALROG MiniHack task selection
 
@@ -27,7 +33,7 @@ Quest exposes the native inventory labels and descriptions. Each native action i
 
 Each Boxoban task ships one official board as its simulator dataset. Medium uses puzzle 0 from [medium/train/000.txt](https://github.com/google-deepmind/boxoban-levels/blob/78011d8c86ad423bfb2e1005012393b4c3c24409/medium/train/000.txt), and Hard uses puzzle 0 from [hard/000.txt](https://github.com/google-deepmind/boxoban-levels/blob/78011d8c86ad423bfb2e1005012393b4c3c24409/hard/000.txt). The task digests cover these Apache-2.0 assets. The adapter points the native loader at the frozen board, bypasses Gymnasium's seed-forwarding reset check and initializes the goal set before NLE's first terminal check. Native Boxoban then records the real fountain positions during reset. The native four-way controls and shaped rewards remain active. Scoring uses the native outcome and records shaped return separately.
 
-## Coding-agent interface audit for Room and River (suite 0.1.2)
+## Standard coding-agent interface audit for Room and River (suite 0.1.2)
 
 The execution path remains Harbor's native Codex agent -> GameClient -> isolated game service -> MiniHack Adapter. The task's fixed instruction.md is the task prompt; no additional prompt wrapper or model-action parser is added. Agent programs may submit multiple actions, but each service call still advances one native action. There is no direct-LLM or RL entry point.
 
@@ -35,7 +41,7 @@ The execution path remains Harbor's native Codex agent -> GameClient -> isolated
 |---|---|
 | Environment | gym.make(env_id) with no constructor overrides; Room is the native fixed-start/fixed-goal variant, River retains native generation |
 | Initialization | NLE core/display seeds, no reseeding, and simulator calendar are frozen evaluation conditions, not native defaults |
-| Observation | The default ten native arrays become JSON lists; no additional state descriptions or native pixel observation |
+| Observation | Standard Room exposes six fields with a 9×9 crop. River exposes all ten native arrays. Both use JSON lists |
 | Action | Direction names map to the indices of native.actions; no new action or action chunk is added to the engine |
 | Feedback | Public observe/step returns observation, step, done, steps_remaining and time_left_s; status returns step/done. Native reward, info and individual ending flags remain internal |
 | Score | Current suites use 100 points for native success and 0 for valid failure. The public done flag indicates that the session closed |
@@ -45,13 +51,13 @@ The execution path remains Harbor's native Codex agent -> GameClient -> isolated
 
 Source checks use the pinned MiniHack minihack/envs/room.py, envs/river.py, navigation.py and base.py, plus NLE 1.1.0 env/base.py and env/tasks.py. Suite 0.1.2 clarifies the prompt and adds boundary regression coverage; it retains the 0.1.1 runtime images, native settings, initial hashes and public feedback. Earlier model runs remain attached to their original task digests and prompts.
 
-## Task instructions (suite 0.1.28)
+## Standard task instructions (suite 0.1.28)
 
 The Room and River instruction.md files follow the upstream coding-agent layout: goal, rules, client example, observation/action reference, external-material policy, resources and time limit. Compatibility and audit explanations live in this README rather than in the agent prompt. The simulator calendar is documented here and in the frozen configuration; it is not needed in the agent task instructions.
 
 The client generates a request ID when `step(action, expected_step)` is called. An explicit `request_id` supports recovering a lost response. Resending the same ID, action and step number returns the cached original response without advancing the game again. `observe()` reads the current state.
 
-The frozen seed/calendar, one-episode no-reset policy and outer resource/time budgets are evaluation conditions, not MiniHack defaults. Native constructor settings, action mapping and internal reward/end-state handling are described above. The audit video is a rendered character transcript, not the native pixel observation or extra model input. Timeout or agent exit seals the current episode without fabricating native ending flags. The final chat reply has no required format, and agent-written output files do not supply the score.
+In standard mode the frozen seed/calendar, one-episode no-reset policy and outer resource/time budgets are evaluation conditions, not MiniHack defaults. Native constructor settings, action mapping and internal reward/end-state handling are described above. The audit video is a rendered character transcript, not the native pixel observation or extra model input. Timeout or agent exit seals the current episode without fabricating native ending flags. The final chat reply has no required format, and agent-written output files do not supply the score.
 
 Suites 0.1.2 through 0.1.22 used native return as the main score. Each run retains the task instructions and digest recorded at launch, including the 0.1.2 DeepSeek Room run.
 

@@ -1,10 +1,10 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:billiards-files-0.2.0@sha256:ee1cabc3b0e3f93f5c73a960519a79c120353a4834e1687747076db68a8617b1",
+  "image": "ghcr.io/mll-lab-nu/efe:billiards-files-0.3.0@sha256:96692baee50e31e9481133a3085d07ec31dc0fb3d23dce8fe5a77a55bce2195f",
   "source": "game_first_exam/benchmarks/billiards",
   "files": {
-    "adapter.py": "0faa8fab2c396d99d48274a2636b0c51ddc7434e11dad9ebc8a628eb4b15e7e8",
-    "instance_schema.py": "d0f78c1676898699a55ea0549c1c3de38acf385234faf92c706b05db30b7f534",
-    "metric_rules.py": "5dc22709f0f3325c16bcdaf94acfece61f1addd61529ebe66b92c0a52d279cee",
+    "adapter.py": "9e825cde74f7d22e7802d5dd8cb8ead3a070750848a402bdbfd9f6217875a651",
+    "instance_schema.py": "1ade0f1709e4e5b0ec2a49f1564b6236097746db8125f55d8511ce9869d11467",
+    "metric_rules.py": "f8f85cefbc0e6a1f8f2e452b9cc21defed279596bb49e2be359f7d00bad81e88",
     "native/engine.ts": "57a8d3204eb610718b157631747bc466fbf5258a1a4207b0116dc396703f0192",
     "native/LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
     "native/package.json": "ff1543651a91546578c0bbde41c3a5f8ba9a5a32126e040736c7e50c63c9ccc9",

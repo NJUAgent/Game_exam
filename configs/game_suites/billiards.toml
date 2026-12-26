@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "0.2.1"
+version = "0.3.0"
 tier = "development"
-name = "billiards-v0.2.1"
+name = "billiards-v0.3.0"
 files_images = ["connection-files", "game-files", "billiards-files"]
 
 [[tasks]]

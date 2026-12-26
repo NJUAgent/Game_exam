@@ -11,6 +11,7 @@ from contracts import Transition
 from instance_schema import CAPABILITIES, COMMIT
 from metric_rules import score
 
+
 def whole_range(maximum, width):
     """Pattern for zero-padded integers no greater than maximum."""
     bound = str(maximum).zfill(width)
@@ -89,7 +90,7 @@ class Adapter:
         result = self._ask({'action': 'shoot', 'shot': shot})
         frames = result.pop('frames')
         if self.output is not None:
-            self.record(frames)
+            self.record(frames, result['ticks'])
         self.shot = result
         return Transition(score(self.layout, self.shot)['exam_fraction'], terminated=True)
 
@@ -108,7 +109,7 @@ class Adapter:
         # Render on our sampled native ticks, separately from the common two-step recorder.
         return None
 
-    def record(self, frames):
+    def record(self, frames, ticks=0):
         import imageio.v2 as imageio
         import numpy as np
         from PIL import Image, ImageDraw
@@ -122,6 +123,9 @@ class Adapter:
         def point(x, y):
             return (size[0] / 2 + x * scale, size[1] / 2 - y * scale)
 
+        # One public step spans many native frames. Keep its recording status
+        # separate from the framework recorder, which only sees public steps.
+        status = {'ticks': ticks, 'frames': 0, 'fps': 6, 'render_error': None}
         try:
             with imageio.get_writer(self.output / 'replay.mp4', fps=6, codec='libx264',
                                     macro_block_size=1) as writer:
@@ -148,9 +152,12 @@ class Adapter:
                         painter.ellipse((x-r, y-r, x+r, y+r), fill=color)
                     writer.append_data(np.asarray(canvas))
                 canvas.save(self.output / 'replay.last.png')
+            status['frames'] = len(frames)
         except Exception as exc:
-            (self.output / 'billiards-render-error.txt').write_text(str(exc))
-
+            status['render_error'] = f'{type(exc).__name__}: {exc}'
+            for name in ('replay.mp4', 'replay.last.png'):
+                (self.output / name).unlink(missing_ok=True)
+        (self.output / 'billiards-replay.json').write_text(json.dumps(status) + '\n')
 
     def close(self):
         self.engine.stdin.close()
