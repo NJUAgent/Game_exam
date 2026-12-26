@@ -1,0 +1,10 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-meowtank-submission-v1.0.0"
+files_images = ["game-files", "game-submission-files", "meowtank-files"]
+
+[[tasks]]
+name = "meowtank-bot-i01-standard"
+benchmark = "meowtank"
+family = "bot-development"

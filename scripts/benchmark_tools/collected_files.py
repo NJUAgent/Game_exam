@@ -24,12 +24,17 @@ def describe_interface(instance, mode):
 def validate_layout(exam, schema, *, images, schema_file):
     import files_image
     from game_registry import ROOT
+    from task_conventions import rcb_monitor_inject
 
     task, config, _ = exam
     if exam.mode != 'standard' or config['metadata'].get('protocol') != schema.PROTOCOL:
         raise ValueError('submission games require their explicit standard submission protocol')
-    if [x['service'] for x in config['verifier']['collect']] != ['rcb_monitor', 'main']:
-        raise ValueError('submission collection must seal monitor and stop agent')
+    # A private practice opponent closes after the submission is frozen.
+    compose = (task / "environment/docker-compose.yaml").read_text()
+    services = rcb_monitor_inject.service_names(compose)
+    expected_hooks = ["rcb_monitor", "main"] + (["sim"] if "sim" in services else [])
+    if [x["service"] for x in config["verifier"]["collect"]] != expected_hooks:
+        raise ValueError('submission collection must seal monitor, stop agent and close any practice sim')
     expected = {f'/tests/{name}.py': ROOT / 'game_first_exam/runtime/submissions' / f'{name}.py'
                 for name in ('submission_config', 'submission_grade', 'sandbox')}
     expected['/tests/instance_schema.py'] = schema_file
