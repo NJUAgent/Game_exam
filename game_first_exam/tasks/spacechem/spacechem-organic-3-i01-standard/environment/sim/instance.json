@@ -1,0 +1,99 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "I Told You So",
+  "family": "organic_3",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      185,
+      1,
+      88
+    ],
+    [
+      193,
+      1,
+      85
+    ],
+    [
+      203,
+      1,
+      84
+    ],
+    [
+      216,
+      1,
+      42
+    ],
+    [
+      325,
+      1,
+      37
+    ],
+    [
+      328,
+      1,
+      28
+    ],
+    [
+      418,
+      1,
+      27
+    ],
+    [
+      428,
+      1,
+      24
+    ],
+    [
+      435,
+      1,
+      23
+    ],
+    [
+      455,
+      1,
+      22
+    ],
+    [
+      495,
+      1,
+      21
+    ],
+    [
+      646,
+      1,
+      20
+    ],
+    [
+      944,
+      1,
+      17
+    ]
+  ],
+  "difficulty": "hard",
+  "kind": "research",
+  "seconds": 3600,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "14478fa858d1a13b5cda70d85a030d17fbb91fb96418f57d139e7022f693ef5c"
+}

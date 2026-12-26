@@ -1,0 +1,154 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Challenge: Going Green",
+  "family": "sensing_6",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      1219,
+      3,
+      85
+    ],
+    [
+      1221,
+      3,
+      78
+    ],
+    [
+      1229,
+      2,
+      73
+    ],
+    [
+      1233,
+      2,
+      63
+    ],
+    [
+      1252,
+      2,
+      59
+    ],
+    [
+      1784,
+      2,
+      41
+    ],
+    [
+      2100,
+      2,
+      40
+    ],
+    [
+      2296,
+      2,
+      35
+    ],
+    [
+      2476,
+      1,
+      111
+    ],
+    [
+      2807,
+      1,
+      99
+    ],
+    [
+      2919,
+      1,
+      98
+    ],
+    [
+      2945,
+      1,
+      94
+    ],
+    [
+      2954,
+      1,
+      93
+    ],
+    [
+      3044,
+      1,
+      92
+    ],
+    [
+      3047,
+      1,
+      91
+    ],
+    [
+      3074,
+      1,
+      89
+    ],
+    [
+      3128,
+      1,
+      88
+    ],
+    [
+      3349,
+      1,
+      86
+    ],
+    [
+      3669,
+      1,
+      85
+    ],
+    [
+      3721,
+      1,
+      84
+    ],
+    [
+      4041,
+      1,
+      83
+    ],
+    [
+      4174,
+      1,
+      80
+    ],
+    [
+      4558,
+      1,
+      78
+    ],
+    [
+      5581,
+      1,
+      76
+    ]
+  ],
+  "difficulty": "medium",
+  "kind": "production",
+  "seconds": 2400,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "c13031262b687cfc7abe9f9b207ddb99d17c5659a23801643e26b4edfede8eae"
+}

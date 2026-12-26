@@ -1,0 +1,99 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Challenge: In-Place Swap",
+  "family": "bonding_5",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      423,
+      3,
+      59
+    ],
+    [
+      431,
+      3,
+      58
+    ],
+    [
+      594,
+      3,
+      42
+    ],
+    [
+      663,
+      2,
+      47
+    ],
+    [
+      665,
+      3,
+      38
+    ],
+    [
+      824,
+      2,
+      37
+    ],
+    [
+      899,
+      1,
+      44
+    ],
+    [
+      900,
+      1,
+      39
+    ],
+    [
+      902,
+      1,
+      33
+    ],
+    [
+      903,
+      1,
+      31
+    ],
+    [
+      1069,
+      1,
+      30
+    ],
+    [
+      1697,
+      1,
+      27
+    ],
+    [
+      1710,
+      1,
+      25
+    ]
+  ],
+  "difficulty": "easy",
+  "kind": "production",
+  "seconds": 600,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "6ba3efa204de943c99b8106da6097c52d906c47aa11eb2470ae4c09eb1017061"
+}

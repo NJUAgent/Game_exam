@@ -1,0 +1,49 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Sleepless on Sernimir IV",
+  "family": "production_tutorial_3",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      805,
+      2,
+      48
+    ],
+    [
+      808,
+      2,
+      23
+    ],
+    [
+      810,
+      2,
+      21
+    ]
+  ],
+  "difficulty": "easy",
+  "kind": "production",
+  "seconds": 600,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "930dfc98fd829f17cc958eefab10d6c9630d9a1a0c22a1205bf19c539051f6a0"
+}

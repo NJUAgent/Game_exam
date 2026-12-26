@@ -1,0 +1,64 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Challenge: KOHCTPYKTOP",
+  "family": "mining_6",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      3351,
+      3,
+      103
+    ],
+    [
+      4294,
+      4,
+      87
+    ],
+    [
+      5471,
+      4,
+      73
+    ],
+    [
+      6874,
+      4,
+      67
+    ],
+    [
+      15017,
+      4,
+      54
+    ],
+    [
+      91714,
+      3,
+      51
+    ]
+  ],
+  "difficulty": "hard",
+  "kind": "production",
+  "seconds": 3600,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "a3aae0c275d64b93696e380735b88e0f18208e9b97570998cca0b505996cc970"
+}

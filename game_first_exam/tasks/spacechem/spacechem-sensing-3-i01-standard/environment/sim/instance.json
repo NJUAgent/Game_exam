@@ -1,0 +1,109 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Random Oxides",
+  "family": "sensing_3",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      176,
+      1,
+      49
+    ],
+    [
+      177,
+      1,
+      48
+    ],
+    [
+      179,
+      1,
+      47
+    ],
+    [
+      180,
+      1,
+      45
+    ],
+    [
+      193,
+      1,
+      43
+    ],
+    [
+      194,
+      1,
+      41
+    ],
+    [
+      222,
+      1,
+      32
+    ],
+    [
+      223,
+      1,
+      31
+    ],
+    [
+      277,
+      1,
+      24
+    ],
+    [
+      304,
+      1,
+      22
+    ],
+    [
+      345,
+      1,
+      18
+    ],
+    [
+      377,
+      1,
+      17
+    ],
+    [
+      383,
+      1,
+      16
+    ],
+    [
+      422,
+      1,
+      15
+    ],
+    [
+      671,
+      1,
+      14
+    ]
+  ],
+  "difficulty": "medium",
+  "kind": "research",
+  "seconds": 2400,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "8bf74812c30023a40174d05b07d9efc70c55d43c134e4f96da1ef9857e7e554c"
+}

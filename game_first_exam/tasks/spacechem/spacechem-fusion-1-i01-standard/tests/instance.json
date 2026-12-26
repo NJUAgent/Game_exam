@@ -1,0 +1,89 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Ice to Meet You",
+  "family": "fusion_1",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      44,
+      1,
+      48
+    ],
+    [
+      46,
+      1,
+      44
+    ],
+    [
+      50,
+      1,
+      38
+    ],
+    [
+      51,
+      1,
+      35
+    ],
+    [
+      54,
+      1,
+      22
+    ],
+    [
+      75,
+      1,
+      17
+    ],
+    [
+      76,
+      1,
+      16
+    ],
+    [
+      103,
+      1,
+      14
+    ],
+    [
+      105,
+      1,
+      12
+    ],
+    [
+      145,
+      1,
+      11
+    ],
+    [
+      176,
+      1,
+      10
+    ]
+  ],
+  "difficulty": "medium",
+  "kind": "research",
+  "seconds": 2400,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "e1c13725100a8f10c672f42256afc20eb685c2e7f1516aefbf6b5bfa63252fc8"
+}

@@ -1,0 +1,79 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "An Introduction to Sensing",
+  "family": "sensing_1",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      136,
+      1,
+      27
+    ],
+    [
+      137,
+      1,
+      24
+    ],
+    [
+      146,
+      1,
+      22
+    ],
+    [
+      159,
+      1,
+      18
+    ],
+    [
+      162,
+      1,
+      17
+    ],
+    [
+      163,
+      1,
+      16
+    ],
+    [
+      164,
+      1,
+      15
+    ],
+    [
+      197,
+      1,
+      14
+    ],
+    [
+      236,
+      1,
+      11
+    ]
+  ],
+  "difficulty": "medium",
+  "kind": "research",
+  "seconds": 2400,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "39419261ccc936c989a2b5ad70cae4a1a4680ee0c8154fb47805c332520dce3b"
+}

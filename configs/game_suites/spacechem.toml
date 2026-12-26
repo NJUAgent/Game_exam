@@ -1,0 +1,280 @@
+schema_version = "game-suite/2.1"
+version = "0.1.0"
+tier = "evaluation"
+name = "games-spacechem-v0.1.0"
+files_images = ["connection-files", "game-files", "spacechem-files"]
+
+[[tasks]]
+name = "spacechem-bonding-2-i01-standard"
+benchmark = "spacechem"
+family = "bonding_2"
+
+[[tasks]]
+name = "spacechem-bonding-3-i01-standard"
+benchmark = "spacechem"
+family = "bonding_3"
+
+[[tasks]]
+name = "spacechem-bonding-4-i01-standard"
+benchmark = "spacechem"
+family = "bonding_4"
+
+[[tasks]]
+name = "spacechem-bonding-5-i01-standard"
+benchmark = "spacechem"
+family = "bonding_5"
+
+[[tasks]]
+name = "spacechem-bonding-6-i01-standard"
+benchmark = "spacechem"
+family = "bonding_6"
+
+[[tasks]]
+name = "spacechem-bonding-7-i01-standard"
+benchmark = "spacechem"
+family = "bonding_7"
+
+[[tasks]]
+name = "spacechem-fusion-1-i01-standard"
+benchmark = "spacechem"
+family = "fusion_1"
+
+[[tasks]]
+name = "spacechem-fusion-2-i01-standard"
+benchmark = "spacechem"
+family = "fusion_2"
+
+[[tasks]]
+name = "spacechem-fusion-3-i01-standard"
+benchmark = "spacechem"
+family = "fusion_3"
+
+[[tasks]]
+name = "spacechem-fusion-5-i01-standard"
+benchmark = "spacechem"
+family = "fusion_5"
+
+[[tasks]]
+name = "spacechem-fusion-6-i01-standard"
+benchmark = "spacechem"
+family = "fusion_6"
+
+[[tasks]]
+name = "spacechem-mining-1-i01-standard"
+benchmark = "spacechem"
+family = "mining_1"
+
+[[tasks]]
+name = "spacechem-mining-2-i01-standard"
+benchmark = "spacechem"
+family = "mining_2"
+
+[[tasks]]
+name = "spacechem-mining-3-i01-standard"
+benchmark = "spacechem"
+family = "mining_3"
+
+[[tasks]]
+name = "spacechem-mining-4-i01-standard"
+benchmark = "spacechem"
+family = "mining_4"
+
+[[tasks]]
+name = "spacechem-mining-5-i01-standard"
+benchmark = "spacechem"
+family = "mining_5"
+
+[[tasks]]
+name = "spacechem-mining-6-i01-standard"
+benchmark = "spacechem"
+family = "mining_6"
+
+[[tasks]]
+name = "spacechem-mining-7-i01-standard"
+benchmark = "spacechem"
+family = "mining_7"
+
+[[tasks]]
+name = "spacechem-organic-1-i01-standard"
+benchmark = "spacechem"
+family = "organic_1"
+
+[[tasks]]
+name = "spacechem-organic-2-i01-standard"
+benchmark = "spacechem"
+family = "organic_2"
+
+[[tasks]]
+name = "spacechem-organic-3-i01-standard"
+benchmark = "spacechem"
+family = "organic_3"
+
+[[tasks]]
+name = "spacechem-organic-5-i01-standard"
+benchmark = "spacechem"
+family = "organic_5"
+
+[[tasks]]
+name = "spacechem-organic-6-i01-standard"
+benchmark = "spacechem"
+family = "organic_6"
+
+[[tasks]]
+name = "spacechem-production-tutorial-1-i01-standard"
+benchmark = "spacechem"
+family = "production_tutorial_1"
+
+[[tasks]]
+name = "spacechem-production-tutorial-2-i01-standard"
+benchmark = "spacechem"
+family = "production_tutorial_2"
+
+[[tasks]]
+name = "spacechem-production-tutorial-3-i01-standard"
+benchmark = "spacechem"
+family = "production_tutorial_3"
+
+[[tasks]]
+name = "spacechem-quantum-1-i01-standard"
+benchmark = "spacechem"
+family = "quantum_1"
+
+[[tasks]]
+name = "spacechem-quantum-2-i01-standard"
+benchmark = "spacechem"
+family = "quantum_2"
+
+[[tasks]]
+name = "spacechem-quantum-3-i01-standard"
+benchmark = "spacechem"
+family = "quantum_3"
+
+[[tasks]]
+name = "spacechem-quantum-4-i01-standard"
+benchmark = "spacechem"
+family = "quantum_4"
+
+[[tasks]]
+name = "spacechem-quantum-5-i01-standard"
+benchmark = "spacechem"
+family = "quantum_5"
+
+[[tasks]]
+name = "spacechem-quantum-6-i01-standard"
+benchmark = "spacechem"
+family = "quantum_6"
+
+[[tasks]]
+name = "spacechem-research-1-i01-standard"
+benchmark = "spacechem"
+family = "research_1"
+
+[[tasks]]
+name = "spacechem-research-2-i01-standard"
+benchmark = "spacechem"
+family = "research_2"
+
+[[tasks]]
+name = "spacechem-research-3-i01-standard"
+benchmark = "spacechem"
+family = "research_3"
+
+[[tasks]]
+name = "spacechem-research-5-i01-standard"
+benchmark = "spacechem"
+family = "research_5"
+
+[[tasks]]
+name = "spacechem-research-6-i01-standard"
+benchmark = "spacechem"
+family = "research_6"
+
+[[tasks]]
+name = "spacechem-research-example-1-i01-standard"
+benchmark = "spacechem"
+family = "research_example_1"
+
+[[tasks]]
+name = "spacechem-research-example-2-i01-standard"
+benchmark = "spacechem"
+family = "research_example_2"
+
+[[tasks]]
+name = "spacechem-research-tutorial-1-i01-standard"
+benchmark = "spacechem"
+family = "research_tutorial_1"
+
+[[tasks]]
+name = "spacechem-research-tutorial-1point5-i01-standard"
+benchmark = "spacechem"
+family = "research_tutorial_1point5"
+
+[[tasks]]
+name = "spacechem-research-tutorial-2-i01-standard"
+benchmark = "spacechem"
+family = "research_tutorial_2"
+
+[[tasks]]
+name = "spacechem-research-tutorial-3-i01-standard"
+benchmark = "spacechem"
+family = "research_tutorial_3"
+
+[[tasks]]
+name = "spacechem-research-tutorial-4-i01-standard"
+benchmark = "spacechem"
+family = "research_tutorial_4"
+
+[[tasks]]
+name = "spacechem-research-tutorial-5-i01-standard"
+benchmark = "spacechem"
+family = "research_tutorial_5"
+
+[[tasks]]
+name = "spacechem-research-tutorial-6-i01-standard"
+benchmark = "spacechem"
+family = "research_tutorial_6"
+
+[[tasks]]
+name = "spacechem-sensing-1-i01-standard"
+benchmark = "spacechem"
+family = "sensing_1"
+
+[[tasks]]
+name = "spacechem-sensing-2-i01-standard"
+benchmark = "spacechem"
+family = "sensing_2"
+
+[[tasks]]
+name = "spacechem-sensing-3-i01-standard"
+benchmark = "spacechem"
+family = "sensing_3"
+
+[[tasks]]
+name = "spacechem-sensing-4-i01-standard"
+benchmark = "spacechem"
+family = "sensing_4"
+
+[[tasks]]
+name = "spacechem-sensing-5-i01-standard"
+benchmark = "spacechem"
+family = "sensing_5"
+
+[[tasks]]
+name = "spacechem-sensing-6-i01-standard"
+benchmark = "spacechem"
+family = "sensing_6"
+
+[[tasks]]
+name = "spacechem-tf2-1-i01-standard"
+benchmark = "spacechem"
+family = "tf2_1"
+
+[[tasks]]
+name = "spacechem-tf2-2-i01-standard"
+benchmark = "spacechem"
+family = "tf2_2"
+
+[[tasks]]
+name = "spacechem-tf2-3-i01-standard"
+benchmark = "spacechem"
+family = "tf2_3"

@@ -1,0 +1,74 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "The Blue Danube",
+  "family": "research_1",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      154,
+      1,
+      24
+    ],
+    [
+      164,
+      1,
+      23
+    ],
+    [
+      166,
+      1,
+      22
+    ],
+    [
+      203,
+      1,
+      20
+    ],
+    [
+      219,
+      1,
+      19
+    ],
+    [
+      242,
+      1,
+      17
+    ],
+    [
+      291,
+      1,
+      14
+    ],
+    [
+      319,
+      1,
+      10
+    ]
+  ],
+  "difficulty": "hard",
+  "kind": "research",
+  "seconds": 3600,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "c884c109e28efd7bd64e4eaef4b8a4f3b182c6c09e7f53279248d11a2743780f"
+}

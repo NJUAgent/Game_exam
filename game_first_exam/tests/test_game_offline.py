@@ -32,6 +32,21 @@ class RestrictedTests(unittest.TestCase):
         self.config = tc.task_toml(self.task)
         self.compose = (self.task / "environment/docker-compose.yaml").read_text()
 
+    def test_source_allowlist_is_narrowed_only_in_the_staged_copy(self):
+        from set_agent_egress import HOSTS
+        source = tc.task_dir("spacechem-bonding-5-i01-standard")
+        before = tc.digest(source)
+        with tempfile.TemporaryDirectory() as tmp:
+            staged = network.stage(source, Path(tmp), "restricted")
+            config = tc.task_toml(staged)
+            network.validate(staged, config)
+            self.assertEqual(config["agent"]["allowed_hosts"], ["sim"])
+            self.assertIn("Work offline", (staged / "instruction.md").read_text())
+            with self.assertRaises(ValueError):
+                network.stage(source, Path(tmp) / "open", "public")
+        self.assertEqual(tc.task_toml(source)["agent"]["allowed_hosts"], HOSTS)
+        self.assertEqual(tc.digest(source), before)
+
     def test_offline_baselines_and_original_unchanged(self):
         for role in ("environment", "verifier"):
             self.assertEqual(self.config[role]["network_mode"], "no-network")

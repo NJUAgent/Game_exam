@@ -1,0 +1,124 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Molecular Foundry",
+  "family": "mining_5",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      1618,
+      3,
+      100
+    ],
+    [
+      1624,
+      3,
+      76
+    ],
+    [
+      1630,
+      3,
+      74
+    ],
+    [
+      1635,
+      2,
+      89
+    ],
+    [
+      1636,
+      3,
+      73
+    ],
+    [
+      2116,
+      3,
+      66
+    ],
+    [
+      2225,
+      2,
+      83
+    ],
+    [
+      2322,
+      2,
+      63
+    ],
+    [
+      2365,
+      2,
+      60
+    ],
+    [
+      2616,
+      3,
+      52
+    ],
+    [
+      2865,
+      3,
+      51
+    ],
+    [
+      2975,
+      2,
+      50
+    ],
+    [
+      3496,
+      1,
+      66
+    ],
+    [
+      3498,
+      1,
+      65
+    ],
+    [
+      3977,
+      1,
+      61
+    ],
+    [
+      4342,
+      3,
+      48
+    ],
+    [
+      9538,
+      2,
+      29
+    ],
+    [
+      25857,
+      1,
+      60
+    ]
+  ],
+  "difficulty": "medium",
+  "kind": "production",
+  "seconds": 2400,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "132999d2d03a95f08c45ce92788b68d166850837aaf1940a1ffeccc621e22c09"
+}

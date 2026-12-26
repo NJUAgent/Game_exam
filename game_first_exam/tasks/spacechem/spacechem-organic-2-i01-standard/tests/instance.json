@@ -1,0 +1,69 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Suspicious Behavior",
+  "family": "organic_2",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      1101,
+      1,
+      62
+    ],
+    [
+      1102,
+      1,
+      61
+    ],
+    [
+      1165,
+      1,
+      48
+    ],
+    [
+      1916,
+      1,
+      44
+    ],
+    [
+      2549,
+      1,
+      32
+    ],
+    [
+      2838,
+      1,
+      28
+    ],
+    [
+      2893,
+      1,
+      27
+    ]
+  ],
+  "difficulty": "hard",
+  "kind": "research",
+  "seconds": 3600,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "f4c843f568bcdd1d25d24607f422c7ed750c98fbd3f7715d5cbb00872ec19c31"
+}

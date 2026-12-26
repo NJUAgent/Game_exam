@@ -1,0 +1,277 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "spacechem-bonding-2-i01-standard"
+source_task = "bonding_2"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-bonding-3-i01-standard"
+source_task = "bonding_3"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-bonding-4-i01-standard"
+source_task = "bonding_4"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-bonding-5-i01-standard"
+source_task = "bonding_5"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-bonding-6-i01-standard"
+source_task = "bonding_6"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-bonding-7-i01-standard"
+source_task = "bonding_7"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-fusion-1-i01-standard"
+source_task = "fusion_1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-fusion-2-i01-standard"
+source_task = "fusion_2"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-fusion-3-i01-standard"
+source_task = "fusion_3"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-fusion-5-i01-standard"
+source_task = "fusion_5"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-fusion-6-i01-standard"
+source_task = "fusion_6"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-mining-1-i01-standard"
+source_task = "mining_1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-mining-2-i01-standard"
+source_task = "mining_2"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-mining-3-i01-standard"
+source_task = "mining_3"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-mining-4-i01-standard"
+source_task = "mining_4"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-mining-5-i01-standard"
+source_task = "mining_5"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-mining-6-i01-standard"
+source_task = "mining_6"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-mining-7-i01-standard"
+source_task = "mining_7"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-organic-1-i01-standard"
+source_task = "organic_1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-organic-2-i01-standard"
+source_task = "organic_2"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-organic-3-i01-standard"
+source_task = "organic_3"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-organic-5-i01-standard"
+source_task = "organic_5"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-organic-6-i01-standard"
+source_task = "organic_6"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-production-tutorial-1-i01-standard"
+source_task = "production_tutorial_1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-production-tutorial-2-i01-standard"
+source_task = "production_tutorial_2"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-production-tutorial-3-i01-standard"
+source_task = "production_tutorial_3"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-quantum-1-i01-standard"
+source_task = "quantum_1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-quantum-2-i01-standard"
+source_task = "quantum_2"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-quantum-3-i01-standard"
+source_task = "quantum_3"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-quantum-4-i01-standard"
+source_task = "quantum_4"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-quantum-5-i01-standard"
+source_task = "quantum_5"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-quantum-6-i01-standard"
+source_task = "quantum_6"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-1-i01-standard"
+source_task = "research_1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-2-i01-standard"
+source_task = "research_2"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-3-i01-standard"
+source_task = "research_3"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-5-i01-standard"
+source_task = "research_5"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-6-i01-standard"
+source_task = "research_6"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-example-1-i01-standard"
+source_task = "research_example_1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-example-2-i01-standard"
+source_task = "research_example_2"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-tutorial-1-i01-standard"
+source_task = "research_tutorial_1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-tutorial-1point5-i01-standard"
+source_task = "research_tutorial_1point5"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-tutorial-2-i01-standard"
+source_task = "research_tutorial_2"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-tutorial-3-i01-standard"
+source_task = "research_tutorial_3"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-tutorial-4-i01-standard"
+source_task = "research_tutorial_4"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-tutorial-5-i01-standard"
+source_task = "research_tutorial_5"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-research-tutorial-6-i01-standard"
+source_task = "research_tutorial_6"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-sensing-1-i01-standard"
+source_task = "sensing_1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-sensing-2-i01-standard"
+source_task = "sensing_2"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-sensing-3-i01-standard"
+source_task = "sensing_3"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-sensing-4-i01-standard"
+source_task = "sensing_4"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-sensing-5-i01-standard"
+source_task = "sensing_5"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-sensing-6-i01-standard"
+source_task = "sensing_6"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-tf2-1-i01-standard"
+source_task = "tf2_1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-tf2-2-i01-standard"
+source_task = "tf2_2"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "spacechem-tf2-3-i01-standard"
+source_task = "tf2_3"
+protocol = "game-standard/2.2"

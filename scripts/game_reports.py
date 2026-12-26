@@ -540,7 +540,7 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
     return summary
 
 
-def write_harbor_report(job):
+def write_harbor_report(job, *, output=None):
     """Read task identity and run settings from Harbor's lock, not a second run snapshot."""
     import hashlib
     from game_evidence import PROVENANCE_SCHEMA, agent_identity, delivery_record, finished_job, read_job
@@ -622,7 +622,7 @@ def write_harbor_report(job):
         if runtime.get("agent_extra_allowed_hosts") != context["agent_extra_allowed_hosts"]:
             policies = {}
     enforce = runtime.get("resource_enforcement_requested") == 1
-    return write_report(job, context, output=job / "game-report", configuration_link="../lock.json",
+    return write_report(job, context, output=output if output is not None else job / "game-report", configuration_link="../lock.json",
                         require_output=True, planned=planned, enforce=enforce, network_policies=policies)
 
 

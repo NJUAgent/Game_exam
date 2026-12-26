@@ -1,0 +1,109 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Gas Works Park",
+  "family": "mining_4",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      820,
+      4,
+      95
+    ],
+    [
+      821,
+      4,
+      94
+    ],
+    [
+      822,
+      4,
+      60
+    ],
+    [
+      823,
+      4,
+      57
+    ],
+    [
+      824,
+      3,
+      77
+    ],
+    [
+      827,
+      2,
+      58
+    ],
+    [
+      830,
+      4,
+      56
+    ],
+    [
+      868,
+      2,
+      57
+    ],
+    [
+      1306,
+      2,
+      49
+    ],
+    [
+      1360,
+      2,
+      45
+    ],
+    [
+      1952,
+      2,
+      44
+    ],
+    [
+      1954,
+      2,
+      35
+    ],
+    [
+      4036,
+      1,
+      87
+    ],
+    [
+      4452,
+      1,
+      84
+    ],
+    [
+      4855,
+      1,
+      78
+    ]
+  ],
+  "difficulty": "hard",
+  "kind": "production",
+  "seconds": 3600,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "11f697e97f1e9b9016dae05ec5c14dbc0016857148ccb9ec74e736a146ce82dd"
+}

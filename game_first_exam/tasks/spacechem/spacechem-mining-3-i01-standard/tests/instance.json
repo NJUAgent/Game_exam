@@ -1,0 +1,49 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "spacechem",
+  "env_id": "Sacré Bleu!",
+  "family": "mining_3",
+  "seed": 0,
+  "max_steps": null,
+  "archive": [
+    [
+      136,
+      1,
+      23
+    ],
+    [
+      146,
+      1,
+      19
+    ],
+    [
+      147,
+      1,
+      18
+    ]
+  ],
+  "difficulty": "medium",
+  "kind": "research",
+  "seconds": 2400,
+  "engine_versions": {
+    "schem": "0.35.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "observation_profile": "ce-text-v1",
+  "metric_spec": {
+    "primary": "record_proximity",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "solved"
+  },
+  "initial_state_sha256": "9e1af527039fceaec142927dbc8ad0fd5195bce21a0348d668fb10729b22e5c1"
+}
