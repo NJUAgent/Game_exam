@@ -2,9 +2,6 @@
 [agents.deepseek-harness]
 type = "coding"
 
-[agents."deepseek_harness:DeepSeekHarness"]
-type = "coding"
-
 [agents.codex]
 type = "coding"
 

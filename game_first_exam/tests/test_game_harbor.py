@@ -8,7 +8,6 @@ import json
 import os
 import shutil
 import shlex
-import subprocess
 import sys
 import tarfile
 import tempfile
@@ -79,7 +78,9 @@ class GameDockerTests(unittest.TestCase):
         from game_docker import GameDockerEnvironment
         agent = [{"type": "bind", "target": "/logs/agent", "source": "/unused"}]
         verifier = [{"type": "bind", "target": "/logs/verifier", "source": "/unused"}]
-        with patch.object(DockerEnvironment, "__init__", return_value=None) as parent:
+        from harbor.models.task.config import NetworkPolicy
+        with (patch.object(DockerEnvironment, "__init__", return_value=None) as parent,
+              patch.object(DockerEnvironment, "network_policy", NetworkPolicy())):
             GameDockerEnvironment(auto_mounts=agent)
             self.assertEqual(parent.call_args.kwargs["mounts"], [{"type": "volume", "target": "/logs/agent"}])
             GameDockerEnvironment(auto_mounts=verifier)
@@ -92,7 +93,10 @@ class GameDockerTests(unittest.TestCase):
     def test_start_requires_main_sample_and_skips_unmonitored_verifier(self):
         from harbor.environments.docker.docker import DockerEnvironment
         from game_docker import GameDockerEnvironment
+        from harbor.models.task.config import NetworkPolicy
         env = object.__new__(GameDockerEnvironment)
+        env._network_policy = NetworkPolicy()
+        env._offline_images = None
         with tempfile.TemporaryDirectory() as tmp, patch.object(DockerEnvironment, "start"):
             env.environment_dir = Path(tmp)
             env.exec = AsyncMock(return_value=SimpleNamespace(return_code=1))
@@ -187,6 +191,7 @@ class AgentNetworkTests(unittest.TestCase):
         env._game_role = "agent"
         env._game_phase = active
         env._network_policy = baseline
+        env._offline_images = None
         env.environment_dir = job / "empty"
         with patch.object(DockerEnvironment, "start"):
             asyncio.run(env.start(False))
@@ -227,10 +232,10 @@ class AgentNetworkTests(unittest.TestCase):
 
     def test_native_profiles_limit_model_hosts(self):
         import game_network
-        legacy = {"deepseek-harness", "codex-deepseek", "claude-deepseek"}
+        explicit_hosts = {"codex-deepseek", "claude-deepseek"}
         for path in (ROOT / "configs/harbor").glob("*.json"):
             cfg = JobConfig.model_validate_json(path.read_text())
-            expected = ["api.deepseek.com"] if path.stem in legacy else []
+            expected = ["api.deepseek.com"] if path.stem in explicit_hosts else []
             self.assertEqual(cfg.agents[0].extra_allowed_hosts, expected)
             game_network.validate_run(cfg)
 
@@ -396,41 +401,6 @@ class AgentNetworkTests(unittest.TestCase):
 
 
 class GameSelection(unittest.TestCase):
-    @patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'test-only-no-network'})
-    def test_prebuilt_dsh_uses_native_readonly_image_mount_and_local_acp(self):
-        from harbor.agents.factory import AgentFactory
-        from harbor.agents.installed.acp import AcpAgent
-        from deepseek_harness import PrebuiltDeepSeekHarness
-        from prepare_dsh_image import prebuilt_config
-
-        image_id = "sha256:" + "a" * 64
-        cfg = JobConfig.model_validate(prebuilt_config(image_id))
-        self.assertEqual(cfg.environment.mounts, [{
-            "type": "image", "source": image_id, "target": "/opt/game-exam-dsh",
-            "read_only": True, "image": {"subpath": "opt/game-exam-dsh"},
-        }])
-        self.assertEqual(cfg.agents[0].env["DEEPSEEK_API_KEY"], "${DEEPSEEK_API_KEY}")
-        with tempfile.TemporaryDirectory() as tmp:
-            agent = AgentFactory.create_agent_from_config(cfg.agents[0], logs_dir=Path(tmp))
-            self.assertIsInstance(agent, PrebuiltDeepSeekHarness)
-            self.assertEqual(agent.game_patch()[0]["config"]["maxTokens"], 40_000)
-            self.assertIs(PrebuiltDeepSeekHarness.run, AcpAgent.run)
-            kind, target = agent._select_distribution("linux-aarch64")
-            self.assertEqual(kind, "local")
-            launch = agent._build_launcher_script(kind, target)
-            self.assertIn("/opt/game-exam-dsh/bin/dsh", launch)
-            script = agent._build_dependencies_command(kind)
-            for content in (launch, script):
-                subprocess.run(["bash", "-n"], input=content, text=True, check=True)
-                for installer in ("npm install", "pip install", "apt-get", "curl", "npx"):
-                    self.assertNotIn(installer, content)
-            # No image mounted on the host: fail closed, without attempting downloads.
-            result = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("Missing or incompatible prebuilt DSH tools", result.stderr)
-            with self.assertRaises(ValueError):
-                agent._build_dependencies_command("npx")
-
     @patch.dict(os.environ, {"DEEPSEEK_API_KEY": "test-only-no-network"})
     def test_builtin_deepseek_uses_native_agent(self):
         from harbor.agents.factory import AgentFactory
@@ -447,7 +417,7 @@ class GameSelection(unittest.TestCase):
     def test_native_prebuilt_reuses_the_builtin_agent_and_readonly_image(self):
         from prepare_dsh_image import prebuilt_config
         image_id = "sha256:" + "c" * 64
-        cfg = JobConfig.model_validate(prebuilt_config(image_id, native=True))
+        cfg = JobConfig.model_validate(prebuilt_config(image_id))
         self.assertEqual(cfg.agents[0].name, "deepseek-harness")
         self.assertTrue(cfg.agents[0].kwargs["skip_install"])
         self.assertEqual(cfg.agents[0].kwargs["max_tokens"], 40000)
@@ -461,72 +431,15 @@ class GameSelection(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 prebuilt_config(value)
 
-    def test_dsh_sdk_imports_native_runner_and_resolves_advertised_model(self):
-        import runpy
-        import harbor.agents.installed.acp as native_acp
-        from acp.schema import SessionConfigOptionSelect
-
-        runner = runpy.run_path(str(Path(native_acp.__file__).with_name("acp_runner.py")))
-        value = '["deepseek-official","deepseek-flash"]'
-        option = SessionConfigOptionSelect.model_validate({
-            "id": "model", "name": "Model", "type": "select", "category": "model",
-            "currentValue": value,
-            "options": [{"value": value, "name": "deepseek-flash"}],
-        })
-        self.assertEqual(runner["_resolve_config_model_candidates"](value, option), [value])
-        self.assertEqual(runner["_resolve_config_model_candidates"]("deepseek-flash", option), [])
-
-    @patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'test-only-no-network'})
-    def test_official_dsh_keeps_native_acp_execution_and_model_selection(self):
-        from harbor.agents.factory import AgentFactory
-        from harbor.agents.installed.acp import AcpAgent
-        from deepseek_harness import DeepSeekHarness, GAME_PATCH
-
-        cfg = JobConfig.model_validate_json(
-            (ROOT / "configs/harbor/deepseek-harness.json").read_text()
-        )
-        with tempfile.TemporaryDirectory() as tmp:
-            agent = AgentFactory.create_agent_from_config(cfg.agents[0], logs_dir=Path(tmp))
-            self.assertIsInstance(agent, AcpAgent)
-            self.assertIs(DeepSeekHarness.run, AcpAgent.run)
-            self.assertIs(DeepSeekHarness.populate_context_post_run, AcpAgent.populate_context_post_run)
-            # DSH advertises this opaque ACP model value, not a bare model name.
-            self.assertEqual(json.loads(agent.model_name), ["deepseek-official", "deepseek-flash"])
-            self.assertEqual(cfg.agents[0].env["DEEPSEEK_API_KEY"], "${DEEPSEEK_API_KEY}")
-            kind, target = agent._select_distribution("linux-aarch64")
-            launch = agent._build_launcher_script(kind, target)
-            self.assertIn("@deepseek-ai/dsh@0.2.2-rc.1", launch)
-            self.assertIn("/installed-agent/dsh-game.patch.json", launch)
-            for script in (launch, agent._build_node_install_command(), agent._build_dependencies_command(kind)):
-                subprocess.run(["bash", "-n"], input=script, text=True, check=True)
-            # Ordinary provider errors must not silently trigger paid retries.
-            provider = next(row for row in GAME_PATCH if row["id"] == "llm-deepseek")
-            self.assertEqual(provider["config"]["retryPolicy"]["maxRetries"], 0)
-
-    @patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'test-only-no-network'})
-    def test_dsh_reply_budget_is_validated_and_per_agent(self):
-        from harbor.agents.factory import AgentFactory
-        from deepseek_harness import GAME_PATCH
+    def test_prepared_dsh_preserves_harbor_options(self):
         from prepare_dsh_image import prebuilt_config
-
-        standard = json.loads((ROOT / "configs/harbor/deepseek-harness.json").read_text())
-        for config in (standard, prebuilt_config("sha256:" + "a" * 64)):
-            agent = JobConfig.model_validate(config).agents[0]
-            with self.subTest(agent=agent.name), tempfile.TemporaryDirectory() as tmp:
-                default = AgentFactory.create_agent_from_config(agent, logs_dir=Path(tmp))
-                for limit in (1, 32768, 40000, 65536):
-                    agent.kwargs["max_output_tokens"] = limit
-                    AgentFactory.run_preflight(agent)
-                    custom = AgentFactory.create_agent_from_config(agent, logs_dir=Path(tmp))
-                    self.assertEqual(custom.game_patch()[0]["config"]["maxTokens"], limit)
-                self.assertEqual(default.game_patch()[0]["config"]["maxTokens"], 40_000)
-                self.assertEqual(GAME_PATCH[0]["config"]["maxTokens"], 40_000)
-                for invalid in (True, 0, -1, 65537, "40000", 32.5):
-                    agent.kwargs["max_output_tokens"] = invalid
-                    with self.assertRaises(ValueError):
-                        AgentFactory.run_preflight(agent)
-                    with self.assertRaises(ValueError):
-                        AgentFactory.create_agent_from_config(agent, logs_dir=Path(tmp))
+        profile = json.loads((ROOT / "configs/harbor/deepseek-harness-native.json").read_text())
+        agent = prebuilt_config("sha256:" + "a" * 64)["agents"][0]
+        original = profile["agents"][0]
+        self.assertEqual(agent["name"], original["name"])
+        self.assertEqual(agent["model_name"], original["model_name"])
+        self.assertEqual(agent["kwargs"], {**original["kwargs"], "skip_install": True})
+        self.assertNotIn("env", agent)
 
     def test_game_only_default_and_all_selection_never_launches(self):
         import task_conventions as tc
@@ -643,9 +556,8 @@ class GameSelection(unittest.TestCase):
         return JobConfig.model_validate_json(result.stdout)
 
     def test_unified_selection_passes_profiles_to_native_harbor(self):
-        # The ACP profile resolves its key during preflight, even for a CLI config check.
         env = {"DEEPSEEK_API_KEY": "test-only-no-network", "LITELLM_LOCAL_MODEL_COST_MAP": "True"}
-        for profile in ("oracle", "nop", "codex-deepseek", "deepseek-harness", "deepseek-harness-native"):
+        for profile in ("oracle", "nop", "codex-deepseek", "deepseek-harness-native"):
             profile_path = ROOT / "configs/harbor" / f"{profile}.json"
 
             def stage(suite, plans, selected, output, **kwargs):
@@ -656,7 +568,8 @@ class GameSelection(unittest.TestCase):
                 tempfile.TemporaryDirectory() as tmp,
                 patch.dict(os.environ, env, clear=True),
                 patch("socket.socket.connect", side_effect=AssertionError("offline")),
-                patch("efe.prepull"),
+                patch("efe.prepull", return_value=[]),
+                patch("game_offline.image_id", return_value="sha256:" + "a" * 64),
                 patch("prepare_games.files_image.build"),
                 patch("prepare_games.prepare", side_effect=stage),
                 patch("efe.harbor", side_effect=lambda argv, app: self.native_config(argv[1:])),
@@ -664,6 +577,8 @@ class GameSelection(unittest.TestCase):
                 resolved = efe.run(["--game-suite", "minihack", "--standard", "--family", "room", "-c", str(profile_path)])
                 self.assertIsInstance(resolved, JobConfig)
                 expected = JobConfig.model_validate_json(profile_path.read_text())
+                if profile in ("codex-deepseek", "deepseek-harness-native"):
+                    expected.agents[0].kwargs["skip_install"] = True
                 self.assertEqual(resolved.agents, expected.agents)
                 self.assertEqual([t.path.name for t in resolved.tasks], ["minihack-room-i01-standard"])
                 self.assertEqual(resolved.n_concurrent_trials, 1)
@@ -763,13 +678,24 @@ class HarborIntegration(unittest.TestCase):
         from task_conventions import task_toml
         config = JobConfig.model_validate_json((self.job / "config.json").read_text())
         task = config.tasks[0].path
+        from game_offline import topology
+        offline = {"network_mode": "no-network", "allowed_hosts": []}
+        phase = {"network_mode": "allowlist", "allowed_hosts": ["sim"]}
+
+        def evidence(names, uid, sequence):
+            return {"bridges": {"default": uid * 64}, "policy_sequence": sequence, "baseline": "no-network",
+                    "services": {k: {"image_id": "sha256:" + uid * 64, "networks": v}
+                                 for k, v in topology(names, False).items()}}
+
         scope = report_scope(["minihack"], agent_identity(config.agents[0]))
         (self.job / "game-provenance.json").write_text(json.dumps({
             "schema": PROVENANCE_SCHEMA,
-            "runtime": {"agent_extra_allowed_hosts": [], "network_policies": {"room__trial": {
-                "agent": {"network_mode": "allowlist", "allowed_hosts": ["sim"]},
-                "verifier": {"network_mode": "no-network", "allowed_hosts": []},
-            }}},
+            "runtime": {"game_network": "restricted", "agent_extra_allowed_hosts": [],
+                        "network_policies": {"room__trial": {
+                            "agent": phase, "verifier": offline,
+                            "isolation": {"agent": evidence(["sim", "rcb_monitor"], "a", [offline, phase, offline]),
+                                          "verifier": evidence([], "b", [offline])},
+                        }}},
             "report_scope": scope,
             "report_code_sha256": report_code_metadata(scope),
             "instructions": {task.name: delivery_record(task, task_toml(task), config)},
@@ -968,6 +894,21 @@ class HarborIntegration(unittest.TestCase):
             self.assertIs(row["trajectory_complete"], complete)
             self.assertEqual("agent_trajectory_incomplete" in row["evidence_gaps"], not complete)
 
+    def test_network_label_cannot_waive_isolation_evidence(self):
+        trial = self.add_trial()
+        path = self.job / "game-provenance.json"
+        data = json.loads(path.read_text())
+        del data["runtime"]["network_policies"][trial.name]["isolation"]
+        for label in ("restricted", "public", None):
+            if label is None:
+                del data["runtime"]["game_network"]
+            else:
+                data["runtime"]["game_network"] = label
+            path.write_text(json.dumps(data))
+            row = write_harbor_report(self.job)["trials"][0]
+            self.assertIn("network_policy_missing_or_inconsistent", row["evidence_gaps"])
+            self.assertEqual(row["primary_score"], 100)
+
     def test_network_evidence_does_not_change_native_score(self):
         from game_evidence import network_record
         from game_evidence import read_job
@@ -976,6 +917,13 @@ class HarborIntegration(unittest.TestCase):
         meta = json.loads(file.read_text())
         roles = meta["runtime"]["network_policies"][trial.name]
         roles["agent"]["allowed_hosts"].append("api.openai.com")
+        # Model access requires the corresponding phase transition and sidecar
+        # bridge. Test the attribution of a complete but unexplained grant.
+        from game_offline import SIDECAR
+        topology = roles["isolation"]["agent"]
+        topology["policy_sequence"][1] = roles["agent"]
+        topology["bridges"]["model"] = "c" * 64
+        topology["services"][SIDECAR]["networks"].append("model")
         file.write_text(json.dumps(meta))
         row = write_harbor_report(self.job)["trials"][0]
         self.assertEqual(row["network"]["inferred_model_hosts"], [])

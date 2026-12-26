@@ -12,7 +12,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNNER_VERSION = 'game-harbor/1.9.0'
+RUNNER_VERSION = 'game-harbor/1.10.0'
 
 
 def command(argv):
@@ -127,7 +127,7 @@ def runner_metadata():
     if enforce not in {'0', '1'}:
         raise ValueError('RCB_LIMITS_ENFORCE must be 0 or 1')
     sources = [ROOT / 'scripts' / f for f in
-               ('game_harbor.py', 'game_reports.py', 'prepare_games.py', 'game_preflight.py', 'game_network.py', 'game_docker.py', 'game_runtime.py')]
+               ('game_harbor.py', 'game_reports.py', 'prepare_games.py', 'game_preflight.py', 'game_network.py', 'game_offline.py', 'game_docker.py', 'game_runtime.py')]
     sources += sorted((ROOT / 'game_first_exam/runtime').glob('*.py'))
     return {'version': RUNNER_VERSION, 'harbor_version': importlib.metadata.version('harbor'),
             'python_version': platform.python_version(), 'host_platform': platform.platform(),

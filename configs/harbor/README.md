@@ -6,10 +6,13 @@
 | --- | --- |
 | [oracle.json](oracle.json) 和 [nop.json](nop.json) | 参考程序与空操作对照，无需模型密钥 |
 | [deepseek-harness-native.json](deepseek-harness-native.json) | Harbor 内置的 DeepSeek Harness，使用 `DEEPSEEK_API_KEY` |
-| [deepseek-harness.json](deepseek-harness.json) | 兼容已有 ACP 配置的本地适配器。可选[预装依赖](../../images/agents/deepseek-harness/README.md) |
 | [codex-deepseek.json](codex-deepseek.json) 和 [claude-deepseek.json](claude-deepseek.json) | 两种编码 Agent 的配置示例，需分别核对所用 CLI 的认证与提供商设置 |
 | [direct-llm.json](direct-llm.json) | 固定控制程序将标准 Room 的公开文字观测交给模型，每次返回一个动作 |
 | [direct-vlm.json](direct-vlm.json)、[cua.json](cua.json) 和 [cua-viewer.json](cua-viewer.json) | 视觉、画布输入及外部窗口模板。当前任务没有声明这些专属题面 |
+
+## 准备工具
+
+默认受限评测会在开局前检查工具版本。使用 [Harbor 内置的 DeepSeek Harness](../../docs/deepseek_harness.md) 前，先运行 `python scripts/prepare_dsh_image.py`。Claude Code 使用 `bash images/agents/claude-code/prepare.sh` 准备工具镜像。Codex 直接使用主镜像中的预装版本。预装工具通过 Harbor 的 `skip_install` 跳过试次内安装。
 
 ## 配置与凭据
 

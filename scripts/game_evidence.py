@@ -15,7 +15,7 @@ from harbor.models.trial.result import TrialResult
 from game_agent_config import effective_agent_id as agent_identity
 from game_instructions import agent_instruction_record
 
-PROVENANCE_SCHEMA = "game-provenance/1.3"
+PROVENANCE_SCHEMA = "game-provenance/1.4"
 
 
 def finished_job(job, expected):
@@ -36,13 +36,13 @@ def require_finished_trial(result, job_id):
         raise ValueError(f"{result.trial_name}: trial belongs to a different Harbor job")
 
 
-def network_record(plan, observed, *, inference_host=None):
+def network_record(plan, observed, *, inference_host=None, require_isolation=False):
     """Verify Docker grants against the native lock without loading the Agent or its credentials."""
     from harbor.models.task.config import NetworkMode, NetworkPolicy
     from harbor.trial.network_policy import add_inference_hosts, resolve_trial_network_plan
     from game_network import check_agent_hosts
 
-    if not isinstance(observed, dict) or set(observed) != {"agent", "verifier"}:
+    if not isinstance(observed, dict) or set(observed) - {"isolation"} != {"agent", "verifier"}:
         return None
     expected = resolve_trial_network_plan(
         Task(plan.task.path).config, plan.agent, plan.environment, plan.verifier, None,
@@ -64,6 +64,13 @@ def network_record(plan, observed, *, inference_host=None):
     if (agent.model_dump(mode="json") != observed["agent"]
             or expected.verifier_phase.model_dump(mode="json") != observed["verifier"]):
         return None
+    if require_isolation or "isolation" in observed:
+        from game_offline import verify_isolation
+        if (expected.agent_env_baseline.network_mode != NetworkMode.NO_NETWORK
+                or expected.verifier_env_baseline is None
+                or expected.verifier_env_baseline.network_mode != NetworkMode.NO_NETWORK
+                or not verify_isolation(plan.task.path, observed.get("isolation"), observed["agent"])):
+            return None
     inferred = additional if plan.agent.model_name and additional == [inference_host] else []
     return {**observed, "explicit_model_hosts": list(explicit), "inferred_model_hosts": inferred,
             "unknown_model_hosts": [] if inferred else additional}
