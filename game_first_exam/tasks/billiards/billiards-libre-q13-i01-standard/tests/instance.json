@@ -1,0 +1,59 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "billiards",
+  "env_id": "libre-q13",
+  "family": "libre",
+  "seed": 0,
+  "max_steps": 1,
+  "initial_state_sha256": "1172664ba14c7b26a172e2c8773b558118b6da51c00b056ba52c0f6f94524080",
+  "observation_profile": "billiards-table-v1",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "metric_spec": {
+    "primary": "exam_fraction",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "full_points"
+  },
+  "engine_commit": "cd1a9ce98bef06f94bd6921e5aae059e50724ba3",
+  "layout": {
+    "paper": "libre",
+    "table_ft": 10,
+    "balls": [
+      [
+        -1.305026,
+        -0.634005
+      ],
+      [
+        -1.327925,
+        -0.547403
+      ],
+      [
+        -1.382055,
+        -0.40025
+      ]
+    ],
+    "cue_ball": 0,
+    "zones": [
+      {
+        "ids": [
+          0,
+          1,
+          2
+        ],
+        "x": -1.3174183368682861,
+        "y": -0.4628627561032772,
+        "rx": 0.3065396547317505,
+        "ry": 0.40013954415917397
+      }
+    ],
+    "no_pot": false,
+    "carom_ids": []
+  }
+}

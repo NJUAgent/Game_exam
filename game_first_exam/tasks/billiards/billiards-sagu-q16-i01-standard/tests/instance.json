@@ -1,0 +1,66 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "billiards",
+  "env_id": "sagu-q16",
+  "family": "sagu",
+  "seed": 0,
+  "max_steps": 1,
+  "initial_state_sha256": "1cc92782e07fb5a83ca62716f639b0a9416187f877cf5b20907b4c10d1545e12",
+  "observation_profile": "billiards-table-v1",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "metric_spec": {
+    "primary": "exam_fraction",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "full_points"
+  },
+  "engine_commit": "cd1a9ce98bef06f94bd6921e5aae059e50724ba3",
+  "layout": {
+    "paper": "sagu",
+    "table_ft": 10,
+    "balls": [
+      [
+        -1.315895,
+        -0.606894
+      ],
+      [
+        1.270495,
+        -0.488528
+      ],
+      [
+        -1.31857,
+        0.177589
+      ],
+      [
+        -1.39175,
+        -0.325168
+      ]
+    ],
+    "cue_ball": 0,
+    "zones": [
+      {
+        "ids": [
+          0,
+          2,
+          3
+        ],
+        "x": -1.3384783267974854,
+        "y": 0.19935648143291473,
+        "rx": 0.2901597023010254,
+        "ry": 0.24803970754146576
+      }
+    ],
+    "no_pot": false,
+    "carom_ids": [
+      2,
+      3
+    ]
+  }
+}

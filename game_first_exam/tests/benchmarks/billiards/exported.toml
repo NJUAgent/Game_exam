@@ -1,0 +1,266 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "billiards-libre-q01-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q02-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q03-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q04-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q05-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q06-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q07-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q08-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q09-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q10-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q11-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q12-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q13-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q14-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q15-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q16-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-libre-q17-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q01-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q02-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q03-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q04-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q05-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q06-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q07-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q08-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q09-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q10-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q11-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q12-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q13-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q14-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q15-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q16-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-sagu-q17-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-snooker-q01-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-snooker-q02-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-snooker-q03-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-snooker-q04-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-snooker-q05-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-snooker-q06-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-snooker-q07-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-snooker-q08-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-snooker-q09-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-snooker-q10-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-snooker-q11-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-snooker-q12-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q01-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q02-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q03-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q04-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q05-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q06-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q07-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q08-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q09-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q10-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q11-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q12-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q13-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q14-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q15-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q16-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q17-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q18-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q19-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "billiards-threecushion-q20-i01-standard"
+protocol = "game-standard/2.2"

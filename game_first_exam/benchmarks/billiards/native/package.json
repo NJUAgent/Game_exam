@@ -1,0 +1,17 @@
+{
+  "name": "game-exam-billiards-engine",
+  "version": "0.1.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "dependencies": {
+    "@tailuge/messaging": "1.51.0",
+    "fflate": "0.8.3",
+    "interactjs": "1.10.29",
+    "jsoncrush": "1.1.8",
+    "three": "0.187.0",
+    "undici": "6.27.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

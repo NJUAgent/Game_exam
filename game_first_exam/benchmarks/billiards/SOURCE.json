@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/tailuge/billiards",
+  "commit": "cd1a9ce98bef06f94bd6921e5aae059e50724ba3",
+  "archive": "https://codeload.github.com/tailuge/billiards/tar.gz/cd1a9ce98bef06f94bd6921e5aae059e50724ba3",
+  "archive_sha256": "b0933c38ea9c9a14eff64525e455c441f5f326d9cb2d1482e665031e7db9216f",
+  "license": "GPL-3.0-only",
+  "pinned_step_s": 0.001953125,
+  "cushion_model": "mathavan"
+}

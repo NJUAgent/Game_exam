@@ -1,0 +1,47 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "billiards",
+  "env_id": "threecushion-q02",
+  "family": "threecushion",
+  "seed": 0,
+  "max_steps": 1,
+  "initial_state_sha256": "841c353ad4bfa59b2feacc057898b833dcad237632219d6b6e2d28c76937e3e9",
+  "observation_profile": "billiards-table-v1",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "metric_spec": {
+    "primary": "exam_fraction",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "full_points"
+  },
+  "engine_commit": "cd1a9ce98bef06f94bd6921e5aae059e50724ba3",
+  "layout": {
+    "paper": "threecushion",
+    "table_ft": 10,
+    "balls": [
+      [
+        0.031245,
+        0.616555
+      ],
+      [
+        -1.362744,
+        0.503098
+      ],
+      [
+        -0.858024,
+        0.644919
+      ]
+    ],
+    "cue_ball": 0,
+    "zones": [],
+    "no_pot": false,
+    "carom_ids": []
+  }
+}
