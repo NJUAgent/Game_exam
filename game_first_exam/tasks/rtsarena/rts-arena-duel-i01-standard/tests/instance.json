@@ -30,5 +30,8 @@
     1,
     2
   ],
-  "briefing_version": "1.1.0"
+  "briefing_version": "1.2.0",
+  "engine_commit": "2f496923664e2127f398747c60b80b804a30889a",
+  "decision_ticks": 20,
+  "match_ticks": 15000
 }

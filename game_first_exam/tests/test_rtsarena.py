@@ -1,5 +1,6 @@
 """Native parity, information boundaries, competition and evidence checks."""
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -13,6 +14,7 @@ from unittest.mock import patch
 GAME = Path(__file__).resolve().parents[1]
 ROOT = GAME / "benchmarks/rtsarena"
 TASK = GAME / "tasks/rtsarena/rts-arena-duel-i01-standard"
+sys.path.insert(0, str(GAME.parent / "scripts"))
 sys.path.insert(0, str(ROOT))
 import instance_schema
 from adapter import TUNE, play, valid
@@ -21,6 +23,7 @@ from metric_rules import PAIRS, SOLO, score
 from practice import Practice
 from render import render
 from tournament import load
+from rts_contest import verified_event
 
 EMPTY = "export function decide(){return []}"
 
@@ -81,6 +84,38 @@ class Rts(unittest.TestCase):
         for bad in (data[:-1], data + [data[0]], data[::-1]):
             with self.assertRaises(ValueError):
                 score(bad)
+
+    def test_contest_requires_complete_evidence(self):
+        data = rows(SOLO)
+        entries = [dict(trial="A", instance_sha256="instance", sha256="submission")]
+        for i, row in enumerate(data, 1):
+            folder = self.out / f"game-{i:02}"
+            folder.mkdir()
+            result = dict(tick=row["ticks"], hash=row["hash"], winnerTeam=row["winner"])
+            (folder / "result.json").write_text(json.dumps(result))
+            (folder / "log.jsonl").write_text("log")
+            (folder / "replay.html").write_text("replay")
+            row["artifacts"] = {
+                path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in folder.iterdir()
+            }
+            (folder / "match.json").write_text(json.dumps(dict(row, entries=entries)))
+        event = dict(protocol="rts-arena-program/1.0", games=data, entries=entries, scores=score(data))
+        (self.out / "event.json").write_text(json.dumps(event))
+        self.assertEqual(verified_event(self.out, entries)["weighted_win_rate"], 1)
+        with self.assertRaises(ValueError):
+            verified_event(self.out, [dict(entries[0], trial="B")])
+        for name in ("log.jsonl", "result.json", "replay.html", "match.json"):
+            path = self.out / "game-01" / name
+            original = path.read_bytes()
+            path.write_text("{}")
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                verified_event(self.out, entries)
+            path.write_bytes(original)
+        event["scores"]["weighted_win_rate"] = 0
+        (self.out / "event.json").write_text(json.dumps(event))
+        with self.assertRaises(ValueError):
+            verified_event(self.out, entries)
 
     def test_pair(self):
         data = rows(PAIRS)
@@ -224,9 +259,16 @@ class Rts(unittest.TestCase):
             json.dumps(dict(trial="mock", started=start, ended=time.time()))
         )
         p.seal()
-        path = self.out / "final.json"
+        path = self.out / "entry.json"
         entry = load(path)
         self.assertEqual(entry["sha256"], sha)
+        clock = dict(entry["clock"], started=1000, ended=2801)
+        for accepted in (999.999, 2800, 2800.001, True, None, "1001"):
+            path.write_text(json.dumps(dict(entry, clock=clock, accepted=accepted)))
+            with self.subTest(accepted=accepted), self.assertRaises(ValueError):
+                load(path)
+        path.write_text(json.dumps(dict(entry, clock=clock, accepted=2799.999)))
+        self.assertEqual(load(path)["sha256"], sha)
         with self.assertRaises(ValueError):
             p.run("submit", dict(body, request_id="four"))
         path.write_text(json.dumps(dict(entry, source=EMPTY + " ")))

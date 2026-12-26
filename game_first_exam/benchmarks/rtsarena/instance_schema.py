@@ -5,6 +5,9 @@ FIELDS = {
     "program_protocol",
     "briefing_version",
     "development_s",
+    "decision_ticks",
+    "match_ticks",
+    "engine_commit",
     "practice_ticks",
     "l0_games",
     "l3_games",
@@ -20,7 +23,21 @@ def validate(instance):
         instance["family"] != "duel"
         or instance["env_id"] != "duel-ladder-v1"
         or instance["program_protocol"] != PROGRAM
-        or instance["briefing_version"] != "1.1.0"
+        or instance["briefing_version"] != "1.2.0"
+        or instance["engine_commit"] != "2f496923664e2127f398747c60b80b804a30889a"
+        or instance["capabilities"] != {
+            "action_mode": "text", "timing": "action-stepped",
+            "images": False, "native_truncation": True,
+        }
+        or instance["metric_spec"]["success_label"] != "all_games_executed"
+        or any(type(instance[key]) is not int for key in (
+            "development_s", "decision_ticks", "match_ticks", "practice_ticks",
+            "l0_games", "l3_games",
+        ))
+        or instance["decision_ticks"] != 20
+        or instance["match_ticks"] != 15000
+        or not isinstance(instance["score_weights"], list)
+        or not all(type(w) is int for w in instance["score_weights"])
         or instance["seed"] != 2026
         or instance["development_s"] != 1800
         or instance["practice_ticks"] != 450000

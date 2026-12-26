@@ -6,9 +6,6 @@ import sys
 from pathlib import Path
 
 
-PLUGIN = "program_clock:ProgramClock"
-
-
 async def publish(event, name, record):
     task = Path(event.config.task.path)
     if not (task / "tests/instance.json").is_file():
@@ -62,7 +59,7 @@ class ProgramClock:
         timing = event.result.agent_execution
         if timing is None or timing.finished_at is None:
             return
-        # Harbor 0.23 emits AGENT_END inline from the agent phase's finally block,
+        # Harbor 0.31 emits AGENT_END inline from the agent phase's finally block,
         # before it records AgentTimeoutError / NonZeroAgentExitCodeError on the result.
         fault = sys.exc_info()[0]
         await publish(

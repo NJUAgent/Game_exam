@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "3.0.1"
+version = "3.0.4"
 tier = "development"
-name = "games-textworld-v3.0.1"
+name = "games-textworld-v3.0.4"
 files_images = ["connection-files", "game-files", "textworld-files"]
 
 [[tasks]]

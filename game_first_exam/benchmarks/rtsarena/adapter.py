@@ -17,6 +17,11 @@ def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+def instance_digest(path):
+    obj = json.loads(path.read_bytes())
+    return digest(json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode())
+
+
 def play(sources, **settings):
     request = dict(settings, sources=sources, python=sys.executable)
     env = {k: v for k, v in os.environ.items() if k in ("PATH", "LANG")}

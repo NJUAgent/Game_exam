@@ -9,7 +9,7 @@ import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-from adapter import PROTOCOL, STYLES, TUNE, digest, play, valid
+from adapter import PROTOCOL, STYLES, TUNE, digest, instance_digest, play, valid
 
 DATA = Path("/data")
 INSTANCE = Path("/srv/instance.json")
@@ -80,6 +80,8 @@ class Practice:
             reply = play(
                 [source], seed=seed, seat=seat, bot=bot, limit=limit, paired=paired
             )
+            if self.sealed:
+                raise ValueError("closed")
             self.used += max(1, reply["ticks"])
         else:
             raise ValueError("unknown operation")
@@ -100,12 +102,12 @@ class Practice:
             trial=end["trial"],
             clock=end,
             practice_ticks=self.used,
-            instance_sha256=digest(self.instance.read_bytes()),
+            instance_sha256=instance_digest(self.instance),
             **(self.entry or {"source": "", "sha256": None}),
         )
         tmp = self.data / "final.tmp"
         tmp.write_text(json.dumps(record))
-        tmp.replace(self.data / "final.json")
+        tmp.replace(self.data / "entry.json")
         (self.data / "collection.ready").touch()
 
 

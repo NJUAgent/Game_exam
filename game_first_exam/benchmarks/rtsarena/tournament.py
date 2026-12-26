@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 from pathlib import Path
 from adapter import ROOT, PROTOCOL, digest, play, valid
 from metric_rules import PAIRS, SOLO, score
@@ -13,16 +14,18 @@ def load(record):
     obj = json.loads(raw)
     if (
         obj["protocol"] != PROTOCOL
-        or not obj["sealed"]
+        or obj["sealed"] is not True
         or obj["sha256"] != digest(obj["source"].encode())
     ):
         raise ValueError("invalid seal")
     clock = obj["clock"]
     if (
         obj["trial"] != clock["trial"]
-        or not clock["started"] - 1
-        <= obj["accepted"]
-        <= min(clock["started"] + 1801, clock["ended"] + 1)
+        or not all(type(t) in (int, float) and math.isfinite(t)
+                   for t in (clock["started"], clock["ended"], obj["accepted"]))
+        or not clock["started"] <= obj["accepted"] <= clock["ended"]
+        or obj["accepted"] >= clock["started"] + 1800
+        or type(obj["practice_ticks"]) is not int
         or not 0 <= obj["practice_ticks"] <= 450000
     ):
         raise ValueError("bad clock or practice evidence")

@@ -20,43 +20,86 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
+def verified_event(folder, entries, *, paired=False):
+    """Bind every scored row to its recorded game, including the offline viewer."""
+    event = read(folder / "event.json")
+    manifest = [{k: e[k] for k in ("trial", "sha256", "instance_sha256")} for e in entries]
+    if event["protocol"] != "rts-arena-program/1.0" or event["entries"] != manifest:
+        raise ValueError("entry mismatch")
+    summary = score(event["games"], paired=paired)
+    if summary != event["scores"]:
+        raise ValueError("event score mismatch")
+    for i, row in enumerate(event["games"], start=1):
+        game = folder / f"game-{i:02}"
+        if read(game / "match.json") != dict(row, entries=manifest):
+            raise ValueError(f"{game.name}: inconsistent match")
+        expected = {
+            name: hashlib.sha256((game / name).read_bytes()).hexdigest()
+            for name in ("log.jsonl", "result.json", "replay.html")
+        }
+        if row["artifacts"] != expected:
+            raise ValueError(f"{game.name}: altered match artifacts")
+        result = read(game / "result.json")
+        if (result["tick"] != row["ticks"] or
+                (not row["faults"] and result["hash"] != row["hash"]) or
+                (row["end"] in ("destroyed", "resign") and row["winner"] is not None
+                 and result["winnerTeam"] != row["winner"])):
+            raise ValueError(f"{game.name}: inconsistent native result")
+    return summary
+
+
 def entry(trial):
-    result = read(trial / "result.json")
-    record = trial / "artifacts/data/final.json"
-    data = read(record)
-    if (
-        result["trial_name"] != data["trial"]
-        or result["source"] != "rtsarena"
-        or result["task_name"].split("/")[-1] != TASK.name
-        or data["instance_sha256"]
-        != hashlib.sha256((TASK / "tests/instance.json").read_bytes()).hexdigest()
-        or data["protocol"] != "rts-arena-program/1.0"
-        or data["sealed"] is not True
-    ):
+    from game_conditions import report_record
+    from game_evidence import delivery_record, finished_job, read_job
+    from game_network import validate
+    from game_preflight import validate_task
+    from game_reports import summarize_trial
+    from game_runtime import frozen_instance_metadata
+
+    trial = trial.resolve()
+    config, lock, attempts = read_job(trial.parent)
+    job = finished_job(trial.parent, len(lock.trials))
+    plan = attempts.get(trial.name)
+    if plan is None or plan.task.name != TASK.name:
+        raise ValueError("expected a completed RTS Arena trial")
+    exam = validate_task(None, plan.task.path, prepared=True)
+    validate(exam.path, exam.config)
+    delivery = delivery_record(exam.path, exam.config, config)
+    if (delivery.get("exam_digest") != (TASK / "DIGEST").read_text().strip()
+            or delivery["source_sha256"] != hashlib.sha256((TASK / "instruction.md").read_bytes()).hexdigest()
+            or exam.instance != read(TASK / "tests/instance.json")):
+        raise ValueError("different frozen RTS exam")
+    record = report_record(exam.instance, exam.mode, plan.task.digest)
+    record.update(frozen_instance_metadata(exam.instance))
+    row = summarize_trial(trial / "result.json", require_output=True, planned=plan,
+                          record=record, job_id=str(job.id))
+    if not row["score_valid"]:
+        raise ValueError(f"invalid trial: {row['invalid_reason']}")
+    data = read(trial / "artifacts/data/entry.json")
+    final = read(trial / "verifier/final.json")
+    if (data["trial"] != trial.name or data["clock"]["trial"] != trial.name
+            or data["instance_sha256"] != record["instance_sha256"]
+            or data["protocol"] != exam.instance["program_protocol"]
+            or data["sealed"] is not True
+            or final["submission_sha256"] != data["sha256"]):
         raise ValueError("wrong task or trial")
-    if (
-        data["sha256"] is not None
-        and data["sha256"] != hashlib.sha256(data["source"].encode()).hexdigest()
-    ):
+    if data["sha256"] is not None and data["sha256"] != hashlib.sha256(data["source"].encode()).hexdigest():
         raise ValueError("controller changed")
-    return data
+    return data, (delivery["harbor_instruction_sha256"], delivery["agent_prompt_template"])
 
 
-def require_same_task(trials):
-    checksums = {read(trial / "result.json").get("task_checksum") for trial in trials}
-    if len(checksums) != 1 or not all(checksums):
-        raise ValueError("require a single Harbor task checksum")
+def checked_entries(trials):
+    checked = [entry(trial) for trial in trials]
+    if not checked or any(key != checked[0][1] for _, key in checked):
+        raise ValueError("require a single delivered RTS instruction")
+    if len({data["trial"] for data, _ in checked}) != len(checked):
+        raise ValueError("duplicate trial")
+    return [data for data, _ in checked]
 
 
 def ranking(trials):
-    require_same_task(trials)
     rows = []
-    seen = set()
-    for trial in trials:
-        data = entry(trial)
-        if data["trial"] in seen:
-            raise ValueError("duplicate trial")
-        seen.add(data["trial"])
+    for trial, data in zip(trials, checked_entries(trials)):
         metrics = read(trial / "verifier/metrics.json")
         if not metrics["result_valid"] or metrics["infra_error"]:
             raise ValueError("invalid trial")
@@ -76,14 +119,11 @@ def ranking(trials):
                 )
             )
             continue
-        event = read(trial / "verifier/solo/event.json")
-        if event["entries"] != [
-            {k: data[k] for k in ("trial", "sha256", "instance_sha256")}
-        ]:
-            raise ValueError("entry mismatch")
-        summary = score(event["games"])
+        summary = verified_event(trial / "verifier/solo", [data])
         if (
-            summary != event["scores"]
+            metrics["status"] != "GRADED"
+            or metrics["steps"] != 12
+            or metrics["success"] != int(not summary["technical_losses"])
             or summary != metrics["native_metrics"]
             or metrics["primary_score"] != summary["weighted_win_rate"]
         ):
@@ -105,8 +145,7 @@ def ranking(trials):
 def pair(trials, out, image):
     if len(trials) != 2:
         raise ValueError("supply exactly two independent trials")
-    require_same_task(trials)
-    entries = [entry(p) for p in trials]
+    entries = checked_entries(trials)
     if entries[0]["trial"] == entries[1]["trial"] or not all(
         e["sha256"] for e in entries
     ):
@@ -153,8 +192,7 @@ def pair(trials, out, image):
             "/results/paired",
         ]
         subprocess.run(cmd, check=True, timeout=1200)
-    event = read(out / "paired/event.json")
-    return score(event["games"], paired=True)
+    return verified_event(out / "paired", entries, paired=True)
 
 
 def main():
