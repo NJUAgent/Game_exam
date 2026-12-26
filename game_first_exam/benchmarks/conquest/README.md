@@ -39,7 +39,7 @@ Practice shares the session clock. There is no practice quota. Use any integer s
 
 Harbor's submission_present and bot_frozen indicate file collection only. Never interpret this as a competitive score. The official score is in match/report/report.json. Each player's win rate is wins divided by scheduled games. Most wins takes the match. Equal wins tie. Draws and double forfeits award neither side a win. If a file is missing, the report records missing_submission and there is no match or replay.
 
-For separate sessions use the coding route and GameRecords on each invocation. Use a fresh job name for each seat. Retain the staged tasks, job directories and verifier image on the same Docker daemon. Both trials must use the same source task and budget. The launcher validates the staged digest for each Agent separately.
+For separate sessions use the coding route and GameRecords on each invocation. Use a fresh job name for each seat. Retain the staged tasks, job directories and verifier image on the same Docker daemon. Both trials must use the same source task and budget. The launcher validates the staged digest for each Agent separately. Keep each host-side `trial.log`. Harbor 0.31.0 can grade a file even if a collection hook failed. Pairing requires the main cleanup hook, main shutdown, monitor seal and practice seal to succeed in that order. A failed or incomplete collection requires a fresh trial for that seat.
 
     python scripts/efe.py run --game-suite conquest --standard --for-agent-type coding --game-agent-type coding --game-network restricted -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --job-name conquest-a -y
 

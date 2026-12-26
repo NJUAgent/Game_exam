@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from conquest_match import PROGRAM, TASKS, schedule, sha, stage, score, verify
+from conquest_match import PROGRAM, TASKS, schedule, sha, stage, score, validate_collection, verify
 
 TASK = TASKS / "conquest-championship-i01-standard"
 SEEDS = json.loads((TASK / "tests/instance.json").read_bytes())["official_seeds"]
@@ -53,6 +53,29 @@ class Match(unittest.TestCase):
                  status="complete" if source else "no_entry", source_sha256=source,
                  instance_sha256=sha(TASK / "tests/instance.json"), submission_present=1))
         self.entries = self.base / "entries"
+
+    def test_collection_order(self):
+        log = self.base / "trial.log"
+        main, monitor, sim = [f"Collect hook in service '{name}' completed"
+                              for name in ("main", "rcb_monitor", "sim")]
+        stop = "Main service stopped"
+        log.write_text("\n".join([main, stop, monitor, sim, "Verifier teardown warning"]))
+        validate_collection(self.base)
+        for lines in ([main, monitor, sim], [main, monitor, stop, sim], [main, stop, monitor],
+                      [main, stop, sim], [main, "Failed to stop main service", monitor, sim]):
+            with self.subTest(events=lines), self.assertRaisesRegex(ValueError, "incomplete Harbor"):
+                log.write_text("\n".join(lines))
+                validate_collection(self.base)
+
+    def test_failed_kill_hook(self):
+        with self.assertRaisesRegex(ValueError, "missing Harbor collection"):
+            validate_collection(self.base)
+        (self.base / "trial.log").write_text(
+            "Collect hook in service 'main' failed ('kill -9 -1'): Command timed out after 30 seconds\n"
+            "Main service stopped\nCollect hook in service 'rcb_monitor' completed\n"
+            "Collect hook in service 'sim' completed\n")
+        with self.assertRaisesRegex(ValueError, "incomplete Harbor"):
+            validate_collection(self.base)
 
     def test_tampered_submission(self):
         (self.trials["A"] / "verifier/frozen-bot.js").write_text("replacement")

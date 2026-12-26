@@ -30,6 +30,18 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def validate_collection(trial):
+    """Harbor 0.31.0 logs hook failures and can still download artifacts and grade."""
+    log = trial / "trial.log"
+    require(log.is_file(), "missing Harbor collection log")
+    events = [line for line in log.read_text(errors="replace").splitlines()
+              if line.startswith(("Collect hook in service '", "Failed to stop main service"))
+              or line == "Main service stopped"]
+    require(events == ["Collect hook in service 'main' completed", "Main service stopped",
+                       "Collect hook in service 'rcb_monitor' completed", "Collect hook in service 'sim' completed"],
+            "incomplete Harbor collection or main shutdown")
+
+
 def validated_run(trial, task_dir):
     """Bind the collected file to Harbor's job, sealed trial, instruction and Docker evidence."""
     from game_evidence import delivery_record, network_record, read_job, read_result
@@ -43,6 +55,7 @@ def validated_run(trial, task_dir):
     require(check_report([job]) == 0, "incomplete Harbor report")
     config, lock, plans = read_job(job)
     require(lock.harbor.version == "0.31.0" and trial.name in plans, "wrong Harbor version or trial")
+    validate_collection(trial)
     plan = plans[trial.name]
     path = trial / "result.json"
     result, issue = read_result(path, read(path), plan)
