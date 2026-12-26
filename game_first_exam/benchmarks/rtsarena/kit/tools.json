@@ -1,0 +1,484 @@
+[
+  {
+    "name": "train",
+    "description": "Queue units at a production building you own. Cost is paid immediately; population is reserved. Some units need a tech first (mortar: blackpowder).",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "building_id": {
+          "type": "integer"
+        },
+        "unit_type": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 1
+        }
+      },
+      "required": [
+        "building_id",
+        "unit_type"
+      ]
+    }
+  },
+  {
+    "name": "build",
+    "description": "Place a building near a tile or entity and send workers to build it. worker_ids: list of ids, an id range string like \"12-15,20\", a group name, or \"auto\" (nearest idle/gathering workers). For wall and gate, `to` [x,y] builds a line from `near` to `to`.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "building_type": {
+          "type": "string"
+        },
+        "near": {
+          "description": "[x, y] tile or an entity id",
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "worker_ids": {
+          "description": "ids, id range string, group name or \"auto\"",
+          "default": "auto"
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "building_type",
+        "near"
+      ]
+    }
+  },
+  {
+    "name": "gather",
+    "description": "Use resource and either worker_ids or count. With count, from filters current jobs. near is a tile pair. Workers already on the requested resource are skipped when using count.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "worker_ids": {},
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resource": {
+          "type": "string",
+          "enum": [
+            "food",
+            "wood",
+            "stone",
+            "gold"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "description": "with count: only take workers currently gathering this resource, or \"idle\""
+        },
+        "near": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "resource"
+      ]
+    }
+  },
+  {
+    "name": "attack_move",
+    "description": "Units walk to the target and fight everything on the way. units: ids, id range string \"101-112,130\", group name, \"army\", \"type:<unit_type>\". target: [x, y] tile or the id of a visible/known enemy entity (then they attack it).",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "units": {},
+        "target": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        }
+      },
+      "required": [
+        "units",
+        "target"
+      ]
+    }
+  },
+  {
+    "name": "move",
+    "description": "Units walk to [x, y] and do not stop to fight (they still defend when idle at the destination).",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "units": {},
+        "to": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "units",
+        "to"
+      ]
+    }
+  },
+  {
+    "name": "research",
+    "description": "Research a tech at a building that offers it. building_id is optional (a free fitting building is chosen).",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "tech": {
+          "type": "string"
+        },
+        "building_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "tech"
+      ]
+    }
+  },
+  {
+    "name": "advance_tier",
+    "description": "Advance to the next tech tier at a town center (cost and time in the rules).",
+    "parameters": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "set_rally",
+    "description": "Set where new units from a building go. A rally point on a resource makes new workers gather it. xy null clears it.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "building_id": {
+          "type": "integer"
+        },
+        "xy": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "building_id",
+        "xy"
+      ]
+    }
+  },
+  {
+    "name": "group",
+    "description": "Name a set of units so later commands can use the name. Re-using a name replaces it.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "units": {}
+      },
+      "required": [
+        "name",
+        "units"
+      ]
+    }
+  },
+  {
+    "name": "scout",
+    "description": "Send one unit (best a scout: town center, fast, sees far) to explore [x, y]. Without xy it walks to the nearest unexplored area.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "unit_id": {
+          "type": "integer"
+        },
+        "xy": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "unit_id"
+      ]
+    }
+  },
+  {
+    "name": "auto_train",
+    "description": "STANDING ORDER: keep producing a unit by itself. building_id (one building) or omit it to use ALL your finished buildings that train this unit. keep_queue=N refills the queue to N items whenever it drops (default 2); until_count=M stops once you own M of that unit (counting queued ones). Pays and queues automatically whenever resources and population allow. Replaces an earlier order for the same building and unit. cancel_standing removes it.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "unit_type": {
+          "type": "string"
+        },
+        "building_id": {
+          "type": "integer"
+        },
+        "keep_queue": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "until_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 150
+        }
+      },
+      "required": [
+        "unit_type"
+      ]
+    }
+  },
+  {
+    "name": "attack_wave",
+    "description": "Standing order. At most once per 10 seconds, send idle members of group together when min_army fighters are ready. Healers do not count. Target a tile pair or enemy_base (known town center, production building, other known building, then enemy start in priority order). A new wave order replaces the old one.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "min_army": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 150,
+          "default": 10
+        },
+        "target": {
+          "description": "[x, y] or \"enemy_base\"",
+          "default": "enemy_base"
+        },
+        "group": {
+          "type": "string",
+          "default": "army"
+        }
+      }
+    }
+  },
+  {
+    "name": "auto_build_houses",
+    "description": "STANDING ORDER: keep the population cap ahead. When free population room (including houses under construction) falls to margin or below, a worker builds a house next to your town center (needs wood). on=false switches it off.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "on": {
+          "type": "boolean",
+          "default": true
+        },
+        "margin": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "default": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "cancel_standing",
+    "description": "Cancel a standing order by its id (shown in the observation under standing_orders), or all of them with id \"all\".",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "order id or \"all\"",
+          "default": "all"
+        }
+      }
+    }
+  },
+  {
+    "name": "trade",
+    "description": "Swap resources at your market (needs a finished market, tier 2). You pay `amount` of `sell` and get as much `buy` as the current prices give, minus a fee of 15 % (tech trade_charter: 10 %). Selling a resource lowers its price for you, buying raises it (3 % per 100 units); the prices drift back to normal over a few minutes. The observation shows your `market` rates (units you get for selling 100). Max 1000 per trade; amount \"all\" sells everything up to that.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "sell": {
+          "type": "string",
+          "enum": [
+            "food",
+            "wood",
+            "stone",
+            "gold"
+          ]
+        },
+        "buy": {
+          "type": "string",
+          "enum": [
+            "food",
+            "wood",
+            "stone",
+            "gold"
+          ]
+        },
+        "amount": {
+          "description": "whole number 10-1000, or \"all\""
+        }
+      },
+      "required": [
+        "sell",
+        "buy",
+        "amount"
+      ]
+    }
+  },
+  {
+    "name": "tribute",
+    "description": "Unavailable in this two-player land match. Team games only: send resources to an ally (needs a finished market). The ally receives 80 % of the amount. `to` is the ally's player number.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "to": {
+          "type": "integer"
+        },
+        "resource": {
+          "type": "string",
+          "enum": [
+            "food",
+            "wood",
+            "stone",
+            "gold"
+          ]
+        },
+        "amount": {
+          "description": "whole number 10-1000, or \"all\""
+        }
+      },
+      "required": [
+        "to",
+        "resource",
+        "amount"
+      ]
+    }
+  },
+  {
+    "name": "resign",
+    "description": "Give up the match.",
+    "parameters": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "note",
+    "description": "Store up to 120 characters as your own obs.note. Optional. No effect on the game.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "text"
+      ]
+    }
+  },
+  {
+    "name": "say",
+    "description": "Accepted as a log message only in this controller format. No delivery to the other controller. Up to 100 characters once per 15 game seconds.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "text"
+      ]
+    }
+  },
+  {
+    "name": "board",
+    "description": "Unavailable in this two-player land match. Land units walk to a transport ship that lies at the shore (within 4 tiles of land) and climb aboard. A transport carries up to 6 land units (no siege). Boarded units count for your population and disappear from the map until unloaded.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "units": {},
+        "transport_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "units",
+        "transport_id"
+      ]
+    }
+  },
+  {
+    "name": "unload",
+    "description": "Unavailable in this two-player land match. A transport sails to the water tile nearest to the land tile `to` [x, y] and puts all its cargo ashore there. Without `to` it lands next to the nearest shore.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "transport_id": {
+          "type": "integer"
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "transport_id"
+      ]
+    }
+  }
+]

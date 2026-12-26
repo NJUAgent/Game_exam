@@ -231,7 +231,14 @@ def stage(source, root, mode=None, *, tamper=False, instruction_target=None):
         shutil.copyfile(tc.REPO_ROOT / "game_first_exam/tests/fixtures/game_tamper.sh", task / "solution/solve.sh")
         tc.normalize(task)
     if mode == "restricted":
-        if tc.task_toml(task)["agent"].get("network_mode") == "public":
+        cfg = tc.task_toml(task)
+        # A simulator-only source still needs the same isolated bridge as other
+        # sources. Already staged tasks must pass validation without being repaired.
+        sim_only = (cfg["agent"].get("allowed_hosts") == ["sim"]
+                  and cfg["agent"].get("network_mode") == "allowlist"
+                  and cfg["environment"].get("network_mode") == "no-network"
+                  and "instruction_selection" not in cfg["metadata"])
+        if cfg["agent"].get("network_mode") == "public" or sim_only:
             _restrict(task, tc)
         else:
             validate(task, tc.task_toml(task))

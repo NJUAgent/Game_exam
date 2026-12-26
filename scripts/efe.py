@@ -333,6 +333,17 @@ def _preview_instructions(exams, who, network, config):
             print(prompt)
 
 
+def _contract_plugins(benchmarks, args):
+    """Only a host-registered contract may request a lifecycle plugin."""
+    from game_schemas import load_contract
+
+    plugins = {getattr(load_contract(name), "JOB_PLUGIN", None) for name in benchmarks}
+    for plugin in sorted(plugins - {None}):
+        if plugin not in args and "--plugin=" + plugin not in args:
+            args = [*args, "--plugin", plugin]
+    return args
+
+
 def _guards(network, who):
     args = ["--plugin", "game_network:AgentNetwork"] if network == "restricted" else []
     if who is not None:
@@ -446,6 +457,7 @@ def _run_selected(selection, instructions, network, app):
         args = [*source, *_guards(network, who), *args, "--env", backend]
         if preview:
             return _preview_run(args, app)
+        args = _contract_plugins({exam.benchmark for exam in plans.values()}, args)
         return _launch(args, app, expected=expected)
 
 
@@ -512,6 +524,8 @@ def run(argv: list[str], app=None) -> int:
                     if config.environment.import_path != game_network.DOCKER_ENV:
                         raise ValueError("restricted prepared games cannot override GameDocker")
                     restricted_prepared = True
+                    from game_exams import load_exam
+                    argv = _contract_plugins({load_exam(t.path).benchmark for t in config.tasks}, argv)
                     argv = [*argv, *agent_flags(config)]
                     if "game_network:AgentNetwork" not in argv and "--plugin=game_network:AgentNetwork" not in argv:
                         argv.extend(["--plugin", "game_network:AgentNetwork"])

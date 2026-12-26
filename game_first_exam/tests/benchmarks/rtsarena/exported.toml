@@ -1,0 +1,7 @@
+[protocols]
+standard = ["rts-arena-program/1.0"]
+
+[[tasks]]
+name = "rts-arena-duel-i01-standard"
+source_task = "duel-ladder-v1"
+protocol = "rts-arena-program/1.0"

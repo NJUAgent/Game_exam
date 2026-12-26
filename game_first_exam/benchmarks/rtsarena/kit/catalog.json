@@ -1,0 +1,973 @@
+{
+  "time_limit_s": 1800,
+  "sudden_death_s": 0,
+  "rules": {
+    "preset": "fast",
+    "mapSize": 96,
+    "timeLimitS": 1800,
+    "startWorkers": 6,
+    "startResources": {
+      "food": 50,
+      "wood": 50
+    },
+    "startUnits": [
+      {
+        "type": "light_cavalry",
+        "n": 1
+      }
+    ],
+    "startHouse": true,
+    "treasure": {
+      "gold": 2000,
+      "stone": 1200
+    },
+    "buildingMods": {
+      "tower": {
+        "cost": {
+          "wood": 80,
+          "stone": 90
+        },
+        "time": 45,
+        "hp": 556,
+        "attack": {
+          "atk": 9.5,
+          "dmg": "pierce",
+          "cd": 1.9,
+          "range": 9,
+          "projectile": 14
+        }
+      },
+      "barracks": {
+        "hp": 540
+      },
+      "archery_range": {
+        "hp": 504
+      },
+      "stables": {
+        "hp": 540
+      },
+      "siege_workshop": {
+        "hp": 540
+      },
+      "blacksmith": {
+        "hp": 495
+      },
+      "house": {
+        "hp": 225
+      },
+      "town_center": {
+        "hp": 1260,
+        "attack": {
+          "atk": 24,
+          "dmg": "pierce",
+          "cd": 1.5,
+          "range": 9,
+          "projectile": 14
+        }
+      },
+      "market": {
+        "hp": 405
+      },
+      "castle": {
+        "hp": 1440,
+        "attack": {
+          "atk": 14,
+          "dmg": "pierce",
+          "cd": 1.8,
+          "range": 10,
+          "projectile": 14
+        }
+      },
+      "wonder": {
+        "hp": 2700
+      },
+      "outpost": {
+        "hp": 225
+      }
+    },
+    "gatherPct": {},
+    "unitMods": {
+      "ram": {
+        "time": 16,
+        "atk": 55
+      },
+      "catapult": {
+        "atk": 40
+      }
+    },
+    "towerCaps": [
+      3,
+      5,
+      7
+    ],
+    "towerSpacing": 6,
+    "tieBreak": "seed",
+    "suddenDeath": 0,
+    "separation": true,
+    "content": 2,
+    "wonder": false,
+    "wonderSecs": 360,
+    "shrines": false,
+    "shrineTarget": 1800,
+    "worldRev": 1,
+    "mapType": "meadow",
+    "weather": "auto",
+    "caravans": true,
+    "popMax": 150
+  },
+  "pop_max": 150,
+  "tiers": {
+    "2": {
+      "cost": {
+        "food": 400,
+        "gold": 150
+      },
+      "time": 45
+    },
+    "3": {
+      "cost": {
+        "food": 800,
+        "gold": 450,
+        "stone": 100
+      },
+      "time": 70
+    }
+  },
+  "gather_rate_per_s": {
+    "wood": 0.7,
+    "berries": 0.9,
+    "herd": 1.1,
+    "farm": 0.55,
+    "stone": 0.6,
+    "gold": 0.6
+  },
+  "carry": 10,
+  "units": {
+    "worker": {
+      "cls": "worker",
+      "at": "town_center",
+      "tier": 1,
+      "cost": {
+        "food": 50
+      },
+      "secs": 12,
+      "pop": 1,
+      "hp": 30,
+      "atk": 3,
+      "dmg": "melee",
+      "range": 1,
+      "speed": 1.6,
+      "armour": {
+        "melee": 0,
+        "pierce": 0,
+        "siege": 0
+      },
+      "sight": 6
+    },
+    "spearman": {
+      "cls": "infantry",
+      "at": "barracks",
+      "tier": 1,
+      "cost": {
+        "food": 45,
+        "wood": 25
+      },
+      "secs": 14,
+      "pop": 1,
+      "hp": 60,
+      "atk": 4,
+      "dmg": "melee",
+      "range": 1,
+      "speed": 1.8,
+      "armour": {
+        "melee": 1,
+        "pierce": 2,
+        "siege": 0
+      },
+      "bonus_pct_vs": {
+        "cavalry": 400
+      },
+      "sight": 7
+    },
+    "swordsman": {
+      "cls": "infantry",
+      "at": "barracks",
+      "tier": 2,
+      "cost": {
+        "food": 55,
+        "gold": 30
+      },
+      "secs": 16,
+      "pop": 1,
+      "hp": 85,
+      "atk": 9,
+      "dmg": "melee",
+      "range": 1,
+      "speed": 1.9,
+      "armour": {
+        "melee": 2,
+        "pierce": 1,
+        "siege": 0
+      },
+      "bonus_pct_vs": {
+        "siege": 150
+      },
+      "sight": 7
+    },
+    "archer": {
+      "cls": "ranged",
+      "at": "archery_range",
+      "tier": 1,
+      "cost": {
+        "wood": 45,
+        "gold": 30
+      },
+      "secs": 16,
+      "pop": 1,
+      "hp": 38,
+      "atk": 5,
+      "dmg": "pierce",
+      "range": 7,
+      "speed": 1.8,
+      "armour": {
+        "melee": 0,
+        "pierce": 0,
+        "siege": 0
+      },
+      "bonus_pct_vs": {
+        "infantry": 130
+      },
+      "sight": 9
+    },
+    "skirmisher": {
+      "cls": "ranged",
+      "at": "archery_range",
+      "tier": 2,
+      "cost": {
+        "food": 30,
+        "wood": 35
+      },
+      "secs": 14,
+      "pop": 1,
+      "hp": 42,
+      "atk": 3,
+      "dmg": "pierce",
+      "range": 5.5,
+      "speed": 1.9,
+      "armour": {
+        "melee": 0,
+        "pierce": 3,
+        "siege": 0
+      },
+      "bonus_pct_vs": {
+        "ranged": 300
+      },
+      "sight": 8
+    },
+    "light_cavalry": {
+      "cls": "cavalry",
+      "at": "stables",
+      "tier": 2,
+      "cost": {
+        "food": 80,
+        "gold": 30
+      },
+      "secs": 20,
+      "pop": 1,
+      "hp": 90,
+      "atk": 8,
+      "dmg": "melee",
+      "range": 1,
+      "speed": 3.3,
+      "armour": {
+        "melee": 1,
+        "pierce": 2,
+        "siege": 0
+      },
+      "bonus_pct_vs": {
+        "ranged": 200,
+        "siege": 200
+      },
+      "sight": 10
+    },
+    "heavy_cavalry": {
+      "cls": "cavalry",
+      "at": "stables",
+      "tier": 3,
+      "cost": {
+        "food": 70,
+        "gold": 80
+      },
+      "secs": 26,
+      "pop": 2,
+      "hp": 150,
+      "atk": 12,
+      "dmg": "melee",
+      "range": 1,
+      "speed": 2.8,
+      "armour": {
+        "melee": 3,
+        "pierce": 2,
+        "siege": 0
+      },
+      "sight": 8
+    },
+    "ram": {
+      "cls": "siege",
+      "at": "siege_workshop",
+      "tier": 2,
+      "cost": {
+        "wood": 170,
+        "gold": 60
+      },
+      "secs": 16,
+      "pop": 2,
+      "hp": 220,
+      "atk": 55,
+      "dmg": "siege",
+      "range": 1,
+      "speed": 1.1,
+      "armour": {
+        "melee": 4,
+        "pierce": 12,
+        "siege": 0
+      },
+      "bonus_pct_vs": {
+        "building": 300
+      },
+      "only": "buildings",
+      "sight": 6
+    },
+    "catapult": {
+      "cls": "siege",
+      "at": "siege_workshop",
+      "tier": 3,
+      "cost": {
+        "wood": 200,
+        "gold": 140
+      },
+      "secs": 32,
+      "pop": 3,
+      "hp": 100,
+      "atk": 40,
+      "dmg": "siege",
+      "range": 10,
+      "speed": 1,
+      "armour": {
+        "melee": 1,
+        "pierce": 3,
+        "siege": 0
+      },
+      "bonus_pct_vs": {
+        "building": 150
+      },
+      "sight": 9,
+      "splash": 1.8
+    },
+    "scout": {
+      "cls": "cavalry",
+      "at": "town_center",
+      "tier": 1,
+      "cost": {
+        "food": 60,
+        "wood": 20
+      },
+      "secs": 15,
+      "pop": 1,
+      "hp": 45,
+      "atk": 3,
+      "dmg": "melee",
+      "range": 1,
+      "speed": 3.8,
+      "armour": {
+        "melee": 0,
+        "pierce": 1,
+        "siege": 0
+      },
+      "sight": 14,
+      "no_army": true
+    },
+    "healer": {
+      "cls": "support",
+      "at": "barracks",
+      "tier": 2,
+      "cost": {
+        "food": 50,
+        "gold": 50
+      },
+      "secs": 22,
+      "pop": 1,
+      "hp": 40,
+      "atk": 0,
+      "dmg": "melee",
+      "range": 1,
+      "speed": 1.7,
+      "armour": {
+        "melee": 0,
+        "pierce": 0,
+        "siege": 0
+      },
+      "sight": 8,
+      "heal": {
+        "hp_per_s": 4,
+        "range": 4
+      }
+    },
+    "mortar": {
+      "cls": "siege",
+      "at": "siege_workshop",
+      "tier": 3,
+      "cost": {
+        "wood": 220,
+        "gold": 150
+      },
+      "secs": 34,
+      "pop": 3,
+      "hp": 75,
+      "atk": 60,
+      "dmg": "siege",
+      "range": 13,
+      "speed": 1,
+      "armour": {
+        "melee": 1,
+        "pierce": 3,
+        "siege": 0
+      },
+      "bonus_pct_vs": {
+        "building": 250
+      },
+      "only": "buildings",
+      "sight": 13,
+      "splash": 2.2,
+      "min_range": 4,
+      "setup_s": 2,
+      "needs_tech": "blackpowder"
+    },
+    "sapper": {
+      "cls": "siege",
+      "at": "siege_workshop",
+      "tier": 3,
+      "cost": {
+        "wood": 70,
+        "gold": 50
+      },
+      "secs": 18,
+      "pop": 1,
+      "hp": 70,
+      "atk": 0,
+      "dmg": "siege",
+      "range": 1,
+      "speed": 2.5,
+      "armour": {
+        "melee": 1,
+        "pierce": 3,
+        "siege": 0
+      },
+      "bonus_pct_vs": {
+        "building": 100
+      },
+      "only": "buildings",
+      "sight": 7,
+      "charge": {
+        "fuse_s": 2,
+        "damage": 480,
+        "splash": 1.6
+      }
+    },
+    "bulwark": {
+      "cls": "infantry",
+      "at": "castle",
+      "tier": 3,
+      "cost": {
+        "food": 80,
+        "gold": 90
+      },
+      "secs": 28,
+      "pop": 2,
+      "hp": 135,
+      "atk": 10,
+      "dmg": "melee",
+      "range": 1,
+      "speed": 1.5,
+      "armour": {
+        "melee": 2,
+        "pierce": 7,
+        "siege": 0
+      },
+      "bonus_pct_vs": {
+        "ranged": 150
+      },
+      "sight": 7
+    }
+  },
+  "buildings": {
+    "town_center": {
+      "size": 4,
+      "tier": 2,
+      "cost": {
+        "wood": 300,
+        "stone": 150,
+        "gold": 100
+      },
+      "secs": 90,
+      "hp": 1260,
+      "pop": 15,
+      "trains": [
+        "worker",
+        "scout"
+      ],
+      "drop_off": [
+        "food",
+        "wood",
+        "stone",
+        "gold"
+      ],
+      "attack": {
+        "atk": 24,
+        "range": 9
+      }
+    },
+    "house": {
+      "size": 2,
+      "tier": 1,
+      "cost": {
+        "wood": 40
+      },
+      "secs": 18,
+      "hp": 225,
+      "pop": 6
+    },
+    "lumber_camp": {
+      "size": 2,
+      "tier": 1,
+      "cost": {
+        "wood": 60
+      },
+      "secs": 20,
+      "hp": 405,
+      "drop_off": [
+        "wood"
+      ]
+    },
+    "mining_camp": {
+      "size": 2,
+      "tier": 1,
+      "cost": {
+        "wood": 60
+      },
+      "secs": 20,
+      "hp": 405,
+      "drop_off": [
+        "stone",
+        "gold"
+      ]
+    },
+    "mill": {
+      "size": 2,
+      "tier": 1,
+      "cost": {
+        "wood": 80
+      },
+      "secs": 24,
+      "hp": 405,
+      "drop_off": [
+        "food"
+      ]
+    },
+    "farm": {
+      "size": 2,
+      "tier": 1,
+      "cost": {
+        "wood": 50
+      },
+      "secs": 12,
+      "hp": 135
+    },
+    "barracks": {
+      "size": 3,
+      "tier": 1,
+      "cost": {
+        "wood": 140
+      },
+      "secs": 35,
+      "hp": 540,
+      "trains": [
+        "spearman",
+        "swordsman",
+        "healer"
+      ]
+    },
+    "archery_range": {
+      "size": 3,
+      "tier": 1,
+      "cost": {
+        "wood": 140
+      },
+      "secs": 35,
+      "hp": 504,
+      "trains": [
+        "archer",
+        "skirmisher"
+      ]
+    },
+    "stables": {
+      "size": 3,
+      "tier": 2,
+      "cost": {
+        "wood": 160
+      },
+      "secs": 40,
+      "hp": 540,
+      "trains": [
+        "light_cavalry",
+        "heavy_cavalry"
+      ]
+    },
+    "siege_workshop": {
+      "size": 3,
+      "tier": 2,
+      "cost": {
+        "wood": 180,
+        "stone": 60
+      },
+      "secs": 45,
+      "hp": 540,
+      "trains": [
+        "ram",
+        "catapult",
+        "mortar",
+        "sapper"
+      ]
+    },
+    "blacksmith": {
+      "size": 3,
+      "tier": 1,
+      "cost": {
+        "wood": 120
+      },
+      "secs": 35,
+      "hp": 495
+    },
+    "tower": {
+      "size": 2,
+      "tier": 1,
+      "cost": {
+        "wood": 80,
+        "stone": 90
+      },
+      "secs": 45,
+      "hp": 556,
+      "attack": {
+        "atk": 9.5,
+        "range": 9
+      }
+    },
+    "wall": {
+      "size": 1,
+      "tier": 2,
+      "cost": {
+        "stone": 6
+      },
+      "secs": 6,
+      "hp": 630
+    },
+    "gate": {
+      "size": 1,
+      "tier": 2,
+      "cost": {
+        "stone": 20,
+        "wood": 20
+      },
+      "secs": 10,
+      "hp": 405
+    },
+    "market": {
+      "size": 3,
+      "tier": 2,
+      "cost": {
+        "wood": 150,
+        "gold": 30
+      },
+      "secs": 40,
+      "hp": 405,
+      "market": true
+    },
+    "castle": {
+      "size": 4,
+      "tier": 3,
+      "cost": {
+        "stone": 350,
+        "wood": 200,
+        "gold": 150
+      },
+      "secs": 120,
+      "hp": 1440,
+      "trains": [
+        "bulwark"
+      ],
+      "attack": {
+        "atk": 14,
+        "range": 10
+      },
+      "max_per_player": 2
+    },
+    "outpost": {
+      "size": 2,
+      "tier": 1,
+      "cost": {
+        "wood": 50,
+        "stone": 20
+      },
+      "secs": 18,
+      "hp": 225
+    }
+  },
+  "techs": {
+    "wood_axe": {
+      "at": "lumber_camp",
+      "tier": 1,
+      "cost": {
+        "food": 80,
+        "wood": 40
+      },
+      "secs": 25
+    },
+    "wood_axe_2": {
+      "at": "lumber_camp",
+      "tier": 2,
+      "cost": {
+        "food": 200,
+        "wood": 100,
+        "gold": 50
+      },
+      "secs": 35,
+      "requires": "wood_axe"
+    },
+    "plough": {
+      "at": "mill",
+      "tier": 1,
+      "cost": {
+        "food": 50,
+        "wood": 80
+      },
+      "secs": 25
+    },
+    "plough_2": {
+      "at": "mill",
+      "tier": 2,
+      "cost": {
+        "food": 150,
+        "wood": 150,
+        "gold": 40
+      },
+      "secs": 35,
+      "requires": "plough"
+    },
+    "mining_1": {
+      "at": "mining_camp",
+      "tier": 1,
+      "cost": {
+        "food": 100,
+        "wood": 60
+      },
+      "secs": 25
+    },
+    "mining_2": {
+      "at": "mining_camp",
+      "tier": 2,
+      "cost": {
+        "food": 200,
+        "wood": 100,
+        "gold": 50
+      },
+      "secs": 35,
+      "requires": "mining_1"
+    },
+    "carry_1": {
+      "at": "town_center",
+      "tier": 1,
+      "cost": {
+        "food": 120,
+        "wood": 60
+      },
+      "secs": 25
+    },
+    "carry_2": {
+      "at": "town_center",
+      "tier": 2,
+      "cost": {
+        "food": 250,
+        "gold": 60
+      },
+      "secs": 35,
+      "requires": "carry_1"
+    },
+    "melee_attack_1": {
+      "at": "blacksmith",
+      "tier": 2,
+      "cost": {
+        "food": 120,
+        "gold": 80
+      },
+      "secs": 40
+    },
+    "melee_attack_2": {
+      "at": "blacksmith",
+      "tier": 3,
+      "cost": {
+        "food": 250,
+        "gold": 200
+      },
+      "secs": 55,
+      "requires": "melee_attack_1"
+    },
+    "ranged_attack_1": {
+      "at": "blacksmith",
+      "tier": 2,
+      "cost": {
+        "wood": 120,
+        "gold": 80
+      },
+      "secs": 40
+    },
+    "ranged_attack_2": {
+      "at": "blacksmith",
+      "tier": 3,
+      "cost": {
+        "wood": 250,
+        "gold": 200
+      },
+      "secs": 55,
+      "requires": "ranged_attack_1"
+    },
+    "melee_armour_1": {
+      "at": "blacksmith",
+      "tier": 2,
+      "cost": {
+        "food": 120,
+        "gold": 60
+      },
+      "secs": 40
+    },
+    "melee_armour_2": {
+      "at": "blacksmith",
+      "tier": 3,
+      "cost": {
+        "food": 250,
+        "gold": 150
+      },
+      "secs": 55,
+      "requires": "melee_armour_1"
+    },
+    "pierce_armour_1": {
+      "at": "blacksmith",
+      "tier": 2,
+      "cost": {
+        "wood": 100,
+        "gold": 60
+      },
+      "secs": 40
+    },
+    "pierce_armour_2": {
+      "at": "blacksmith",
+      "tier": 3,
+      "cost": {
+        "wood": 200,
+        "gold": 150
+      },
+      "secs": 55,
+      "requires": "pierce_armour_1"
+    },
+    "fletching": {
+      "at": "blacksmith",
+      "tier": 2,
+      "cost": {
+        "wood": 150,
+        "gold": 100
+      },
+      "secs": 45
+    },
+    "masonry": {
+      "at": "blacksmith",
+      "tier": 2,
+      "cost": {
+        "wood": 150,
+        "stone": 100
+      },
+      "secs": 50
+    },
+    "bloodlines": {
+      "at": "stables",
+      "tier": 2,
+      "cost": {
+        "food": 150,
+        "gold": 80
+      },
+      "secs": 40
+    },
+    "blackpowder": {
+      "at": "siege_workshop",
+      "tier": 3,
+      "cost": {
+        "wood": 200,
+        "gold": 120
+      },
+      "secs": 45
+    },
+    "field_medicine_1": {
+      "at": "barracks",
+      "tier": 2,
+      "cost": {
+        "food": 100,
+        "gold": 120
+      },
+      "secs": 40
+    },
+    "field_medicine_2": {
+      "at": "barracks",
+      "tier": 3,
+      "cost": {
+        "food": 200,
+        "gold": 250
+      },
+      "secs": 55,
+      "requires": "field_medicine_1"
+    },
+    "siege_craft": {
+      "at": "siege_workshop",
+      "tier": 3,
+      "cost": {
+        "wood": 200,
+        "gold": 150
+      },
+      "secs": 50
+    },
+    "trade_charter": {
+      "at": "market",
+      "tier": 2,
+      "cost": {
+        "wood": 100,
+        "gold": 100
+      },
+      "secs": 35
+    }
+  },
+  "market": {
+    "base_value": {
+      "food": 100,
+      "wood": 100,
+      "stone": 140,
+      "gold": 190
+    },
+    "fee_pct": 15,
+    "price_move_pct_per_100": 3,
+    "max_per_trade": 1000,
+    "tribute_fee_pct": 20
+  },
+  "victory": {
+    "conquest": true,
+    "wonder": false,
+    "shrines": false
+  },
+  "counters": "bulwark (castle) shrugs off arrows and tower fire and beats ranged units but is slow and loses to siege, swordsmen and sappers; spearman beats cavalry; archer beats infantry; skirmisher beats archer; light_cavalry beats archer and siege; swordsman beats ram; ram/catapult beat buildings; mortar (needs blackpowder) outranges towers and splashes buildings but cannot hit anything near it and must set up; sapper blows up on a building (archers must kill it within its fuse); healer heals nearby wounded units (not siege) and dies first to cavalry; scout is fast with a wide view and weak (not part of the army); melee and pierce armour reduce damage by 10% per point"
+}

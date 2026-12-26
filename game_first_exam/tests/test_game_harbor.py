@@ -33,6 +33,66 @@ import efe
 import run_games
 
 
+class RTSProgramTests(unittest.TestCase):
+    def test_coding_contract(self):
+        from game_instructions import declared_for
+
+        _, plans = load_suite("rts-arena")
+        self.assertEqual(list(plans), ["rts-arena-duel-i01-standard"])
+        exam = next(iter(plans.values()))
+        view = exam.interface
+        self.assertEqual(view["action_method"], "submit")
+        self.assertEqual(view["timing"], "practice-then-evaluate")
+        self.assertEqual((view["decision_ticks"], view["match_ticks"]), (20, 15000))
+        self.assertFalse(view["images"])
+        self.assertTrue(declared_for(exam.config, "coding"))
+        for kind in ("direct_llm", "direct_vlm", "cua", "cua_viewer"):
+            self.assertFalse(declared_for(exam.config, kind))
+
+    def test_rts_offline_stage(self):
+        from game_instructions import target
+        from game_network import stage, validate
+        from game_preflight import validate_task
+
+        _, plans = load_suite("rts-arena")
+        exam = next(iter(plans.values()))
+        with tempfile.TemporaryDirectory() as tmp:
+            task = stage(exam.path, Path(tmp), "restricted", instruction_target=target("oracle", "coding"))
+            actual = validate_task(None, task, prepared=True)
+            validate(task, actual.config)
+            self.assertEqual(actual.config["agent"]["allowed_hosts"], ["sim"])
+            self.assertEqual(actual.config["environment"]["network_mode"], "no-network")
+            self.assertEqual(actual.config["verifier"]["network_mode"], "no-network")
+            self.assertEqual(actual.config["verifier"]["environment_mode"], "separate")
+            self.assertIn("test -f /data/entry.json", actual.config["verifier"]["collect"][-1]["command"])
+            self.assertNotIn("program_clock", (task / "instruction.md").read_text())
+            with self.assertRaises(ValueError):
+                stage(exam.path, Path(tmp) / "public", "public")
+            for kind in ("direct_llm", "direct_vlm", "cua", "cua_viewer"):
+                with self.subTest(agent_type=kind), self.assertRaises(ValueError):
+                    other = stage(exam.path, Path(tmp) / kind, "restricted",
+                                  instruction_target=target("oracle", kind))
+                    validate_task(None, other, prepared=True)
+
+    def test_registered_clock_once(self):
+        clock = "program_clock:ProgramClock"
+        self.assertEqual(efe._contract_plugins({"rtsarena"}, []), ["--plugin", clock])
+        self.assertEqual(efe._contract_plugins({"rtsarena"}, ["--plugin=" + clock]), ["--plugin=" + clock])
+        self.assertEqual(efe._contract_plugins({"minihack"}, []), [])
+
+    def test_separate_sim_record(self):
+        from benchmark_tools.collection import validate_sim_hook
+
+        _, plans = load_suite("rts-arena")
+        exam = next(iter(plans.values()))
+        hook = exam.config["verifier"]["collect"][-1]
+        validate_sim_hook(exam.path, hook, record="entry.json")
+        with self.assertRaises(ValueError):
+            validate_sim_hook(exam.path, hook)
+        with self.assertRaises(ValueError):
+            validate_sim_hook(exam.path, hook, record="../entry.json")
+
+
 class SharedSimulatorTests(unittest.TestCase):
     def test_suite_and_individual_family_selection(self):
         suite, plans = load_suite("minihack-balrog")
@@ -741,6 +801,42 @@ class HarborIntegration(unittest.TestCase):
         (trial / "artifacts/data/final.json").write_text(json.dumps({
             "metrics": metrics, "instance_sha256": frozen_instance_metadata(instance)["instance_sha256"]}))
         return trial
+
+    def test_rts_ranking_checks_native_locks_and_missing_submission(self):
+        from game_instructions import target
+        from game_runtime import frozen_instance_metadata
+        from rts_contest import ranking
+        suite, plans = load_suite("rts-arena")
+        source = prepare(suite, plans, suite["tasks"], self.root / "rts.json",
+                         instruction_target=target("oracle", "coding"), build_images=False)
+        self.config = JobConfig.model_validate_json(source.read_text())
+        self.config.agents[0].name = "oracle"
+        self.task = self.config.tasks[0].path
+        self.task_lock.update(name=self.task.name, path=str(self.task),
+                              digest="sha256:" + Packager.compute_content_hash(self.task)[0])
+        self.save_job_lock()
+        (self.job / "config.json").write_text(self.config.model_dump_json())
+        trial = self.add_trial(success=0)
+        instance = json.loads((self.task / "tests/instance.json").read_bytes())
+        digest = frozen_instance_metadata(instance)["instance_sha256"]
+        entry = dict(trial=trial.name, clock={"trial": trial.name}, protocol=instance["program_protocol"],
+                     instance_sha256=digest, source="", sha256=None, sealed=True)
+        data = trial / "artifacts/data"
+        (data / "entry.json").write_text(json.dumps(entry))
+        (data / "final.json").unlink()
+        native = {"weighted_win_rate": 0}
+        verifier = trial / "verifier"
+        (verifier / "final.json").write_text(json.dumps(dict(
+            metrics=native, instance_sha256=digest, submission_sha256=None)))
+        (verifier / "metrics.json").write_text(json.dumps(dict(
+            native_metrics=native, status="NO_ENTRY", primary_score=0, result_valid=True, infra_error=0)))
+        self.assertEqual(ranking([trial]), [
+            dict(trial=trial.name, rank=None, status="NO_ENTRY", weighted_win_rate=0)])
+        with self.assertRaisesRegex(ValueError, "duplicate trial"):
+            ranking([trial, trial])
+        (self.task / "instruction.md").write_text("changed after lock")
+        with self.assertRaisesRegex(ValueError, "differ from Harbor lock"):
+            ranking([trial])
 
     def test_validity_is_independent_of_score(self):
         from harbor.models.trial.result import TrialResult, ExceptionInfo

@@ -843,6 +843,10 @@ def render_external(task: "Path | str" = "") -> str:
     text = EXTERNAL_TEXT
     if isinstance(task, Path) and network_of(task) == "open":
         text = external_paragraph(read_text(task / "instruction.md") or "") or EXTERNAL_TEXT_OPEN
+    elif isinstance(task, Path) and task_toml(task).get("agent", {}).get("allowed_hosts") == ["sim"]:
+        text = ("Work offline with the supplied materials and the simulator. "
+                "Browsing, package downloads, hidden state access and solution lookup are prohibited. "
+                "Only the harness may use its configured model API.")
     # the words above are the baseline every task carries; a task may add STRICTER requirements of
     # its own on top (never looser), as `[metadata.honour] stricter = "..."` in its task.toml, rendered after them
     stricter = ((metadata_of(task).get("honour") or {}).get("stricter", "")) if isinstance(task, Path) else ""
