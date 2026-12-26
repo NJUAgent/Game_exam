@@ -9,22 +9,30 @@ import statistics
 import subprocess
 import sys
 import uuid
+from hashlib import sha256
 from pathlib import Path
 
+from harbor.models.trial.config import AgentConfig
+
+from game_agent_config import effective_agent_id
+from game_instructions import target
 from prepare_games import load_suite, prepare
-from account_failure_check import check as check_account
+from soccer_harbor import harbor_env, trial_record
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "game_first_exam/benchmarks/soccer-arena"
 sys.path.insert(0, str(ENGINE))
 from metric_rules import TICKS_PER_SECOND, validate_leg
-from submission import sha
 from soccer_live import run_live_leg
 
 TASK_PREFIX = "soccer-arena-"
 DEFAULT_NODE = "node"
 BASELINE = ENGINE / "kit/fixed_opponent.js"
 STARTER = ENGINE / "native/shared/brains/baseline.js"
+
+
+def sha(data):
+    return sha256(data).hexdigest()
 
 
 def read_json(path):
@@ -37,43 +45,21 @@ def write_json(path, obj):
     pending.replace(path)
 
 
-def develop(slot, profile, directory, config, task, harbor, compose_overlay):
-    name = "soccer-" + directory.name + "-" + slot.lower()
+def develop(slot, profile, directory, config, task, harbor):
+    name = "soccer-dev-" + uuid.uuid4().hex
     command = [harbor, "run", "-c", str(config), "-c", str(profile),
-               "--plugin", "soccer_seal:SoccerSeal", "--jobs-dir", str(directory / "jobs"),
+               "--plugin", "soccer_harbor:SoccerRecords", "--jobs-dir", str(directory / "jobs"),
                "--job-name", name, "-y"]
-    if read_json(profile)["agents"][0].get("kwargs", {}).get("config", {}).get("model_provider") == "deepseek":
-        command += ["--allow-agent-host", "api.deepseek.com"]
-    if compose_overlay is not None:
-        command += ["--extra-docker-compose", str(compose_overlay)]
-    # The model key stays in the inherited environment; no profile or report includes it.
-    env = os.environ.copy()
-    paths = [str(ROOT / "scripts"), env.get("PYTHONPATH")]
-    env["PYTHONPATH"] = os.pathsep.join(value for value in paths if value)
-    result = subprocess.run(command, cwd=ROOT, env=env, check=False)
     job = directory / "jobs" / name
-    submissions = list((job / "soccer-sealed").glob("*/submission.json"))
-    if result.returncode or len(submissions) != 1:
-        return {"status": "infrastructure_error", "job": str(job)}
-    evidence = submissions[0]
-    record = read_json(evidence)
-    trial_dir = job / record["trial"]
-    result_path = trial_dir / "result.json"
-    if not result_path.is_file() or not (trial_dir / "config.json").is_file():
-        raise ValueError("missing native Harbor trial")
-    native = read_json(result_path)
-    error = (native.get("exception_info") or {}).get("exception_type")
-    if error not in (None, "AgentTimeoutError") or check_account(str(trial_dir)).get("stop"):
-        record["status"] = "infrastructure_error"
-    if native.get("trial_name", trial_dir.name) != record["trial"] or record["task"] != task.name:
-        raise ValueError("submission does not match native Harbor result")
-    record.update(job=str(job), slot=slot, evidence=str(evidence))
-    if record["status"] == "sealed":
-        source = evidence.with_name("brain.js")
-        if sha(source.read_bytes()) != record["source_sha256"]:
-            raise ValueError("sealed submission digest differs")
-        (directory / (slot + ".js")).write_bytes(source.read_bytes())
-    return record
+    try:
+        subprocess.run(command, cwd=ROOT, env=harbor_env(), check=True, timeout=3600)
+        record = trial_record(job, task.name, (task / "DIGEST").read_text().strip())
+        if record["status"] == "sealed":
+            source = Path(record["evidence"]).with_name("brain.js")
+            (directory / (slot + ".js")).write_bytes(source.read_bytes())
+        return dict(record, slot=slot)
+    except (OSError, KeyError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        return {"status": "infrastructure_error", "job": str(job), "error": str(exc)}
 
 
 def docker_image(env=None):
@@ -92,8 +78,10 @@ def docker_image(env=None):
     return subprocess.check_output(inspect, text=True, env=env).strip()
 
 
-def replay_terminal(stream):
-    """Decode just the clocks and top-level fields from native football-recording/1 frames."""
+def replay_terminal(stream, leg):
+    """Check the native recording without reconstructing private player state."""
+    swaps = [[], []]
+    last_sample = None
     top = {}
     millis = clock = 0
     result = None
@@ -104,6 +92,19 @@ def replay_terminal(stream):
         if result is not None:
             if row.get("k") != "end" or row.get("result") != result or next(stream, None) is not None:
                 raise ValueError("replay footer differs from the terminal event")
+            if (last_sample is None or last_sample["score"] != leg["score"] or last_sample["shots"] != leg["shots"]
+                    or len(last_sample["xg"]) != 2
+                    or any(not math.isclose(x, y, rel_tol=0, abs_tol=0.005000001)
+                           for x, y in zip(last_sample["xg"], leg["xg"]))):
+                raise ValueError("replay final statistics mismatch")
+            if leg["mode"] == "live":
+                for seat, history in enumerate(leg["version_history"]):
+                    expected = [(v["version"], v["source"], v["source_sha256"], v["live_at"])
+                                for v in history[1:]]
+                    if swaps[seat] != expected:
+                        raise ValueError("replay live version mismatch")
+            elif any(swaps):
+                raise ValueError("unexpected swap during sealed match")
             return millis, clock, top, result
         if row.get("k") == "f":
             # Keyframes are absolute. Subsequent frames store integer deltas
@@ -123,6 +124,14 @@ def replay_terminal(stream):
             event = row.get("event")
             if not isinstance(event, dict):
                 raise ValueError("invalid replay event")
+            if event.get("type") == "timeline":
+                last_sample = event["sample"]
+            if event.get("type") == "swap":
+                seat, version = event["team"], event["version"]
+                if seat not in (0, 1) or version["team"] != seat:
+                    raise ValueError("invalid swap seat")
+                swaps[seat].append((version["n"], version["source"], sha(version["code"].encode()),
+                                    version["liveAt"]))
             if event.get("type") != "end":
                 continue
             result = event.get("result")
@@ -133,7 +142,12 @@ def replay_terminal(stream):
     raise ValueError("missing replay end record")
 
 
-def verify_replay(path, leg):
+def verify_replay(path, leg, *, require_orders=False):
+    # The v1.2 archive predates private order files. New events always require both.
+    if require_orders or "orders_sha256" in leg:
+        orders = [sha(path.with_name(f"orders-{seat}.csv.gz").read_bytes()) for seat in (0, 1)]
+        if leg.get("orders_sha256") != orders:
+            raise ValueError("validated orders digest differs")
     if sha(path.read_bytes()) != leg["replay_sha256"]:
         raise ValueError("replay digest differs")
     with gzip.open(path, "rt", encoding="utf-8") as stream:
@@ -145,7 +159,7 @@ def verify_replay(path, leg):
                 or (leg.get("repeat") is not None and header.get("side") != leg["side"])
                 or header.get("source_sha256") != leg["source_sha256"]):
             raise ValueError("replay header mismatch")
-        millis, clock, frame, result = replay_terminal(stream)
+        millis, clock, frame, result = replay_terminal(stream, leg)
 
     # _end emits a final snapshot even on odd ticks or when the last tick was
     # already recorded. Frame count alone therefore cannot identify the last tick.
@@ -169,7 +183,7 @@ def verify_replay(path, leg):
 def check_entry(node, src, image, name, output, env=None):
     probe = subprocess.run(
         [node, str(ENGINE / "entry_check.js"), str(src), image, name],
-        capture_output=True, text=True, env=env, check=False, timeout=40)
+        capture_output=True, text=True, env=env, check=False, timeout=150)
     if probe.returncode:
         raise RuntimeError("formal worker preflight failed to execute")
     record = json.loads(probe.stdout)
@@ -191,10 +205,10 @@ def play_leg(node, directory, seed, side, repeat, hashes, image, env=None):
                                 "--opponent", str(directory / "B.js"), "--seed", str(seed), "--side", side,
                                 "--mode", "official", "--repeat", str(repeat), "--out", str(out), "--worker-image", image,
                                 "--worker-prefix", prefix], stdout=log, stderr=subprocess.STDOUT,
-                               env=env, check=True, timeout=900)
+                               env=env, check=True, timeout=1120)
             leg = read_json(out / "result.json")
             validate_leg(leg, seed, side, hashes, repeat=repeat)
-            verify_replay(out / "replay.arena.gz", leg)
+            verify_replay(out / "replay.arena.gz", leg, require_orders=True)
         except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
             write_json(out.with_suffix(".failure.json"), {"error": str(exc), "log": str(logfile)})
             if attempt == 2:
@@ -215,37 +229,49 @@ def play_leg(node, directory, seed, side, repeat, hashes, image, env=None):
                 write_json(out.with_suffix(".cleanup.json"), {"error": str(exc)})
 
 
-def play_series(node, directory, seeds, repeats_per_side, image, env=None, *, live_leg=None):
-    rows, completed_seeds = [], []
+def play_series(node, directory, seeds, repeats_per_side, image, env=None, *, live_leg=None, single_side=None):
+    rows = []
     if live_leg is None:
         hashes = [sha((directory / (slot + ".js")).read_bytes()) for slot in "AB"]
         seats = {"home": hashes, "away": hashes[::-1]}
     else:
         seats = dict.fromkeys(("home", "away"))
+    if single_side:
+        seats = {single_side: seats[single_side]}
     for seed in seeds:
-        legs = []
         for repeat in range(1, repeats_per_side + 1):
             for side, expected in seats.items():
                 leg = (play_leg(node, directory, seed, side, repeat, expected, image, env)
                        if live_leg is None else live_leg(seed, side, repeat))
-                legs.append(leg)
                 rows.append(leg)
                 write_json(directory / "legs.json", rows)
-        if all(leg["status"] == "fulltime" for leg in legs):
-            completed_seeds.append({"seed": seed, "a_xgd": statistics.mean(leg["a_xgd"] for leg in legs)})
-    return rows, completed_seeds
+    return rows
 
 
-def finish_series(summary, rows, completed_seeds, seeds):
+def finish_series(summary, rows):
+    """Compute the table directly from checked legs. A partial schedule has no winner."""
+    official = summary["scope"] == "official"
+    seeds = list(range(7003, 7010)) if official else summary["official_seeds"]
+    repeats = 2 if official else summary["repeats_per_side"]
+    sides = ("home", "away") if official or not summary["single_side"] else (summary["single_side"],)
+    expected = {(side, repeat) for side in sides for repeat in range(1, repeats + 1)}
     finished = [row for row in rows if row["status"] == "fulltime"]
+    completed_seeds = []
+    for seed in seeds:
+        legs = [leg for leg in finished if leg["seed"] == seed]
+        if len(legs) == len(expected) and {(r["side"], r["repeat"]) for r in legs} == expected:
+            completed_seeds.append({"seed": seed, "a_xgd": statistics.mean(leg["a_xgd"] for leg in legs)})
+    complete = len(completed_seeds) == len(seeds) and len(rows) == len(seeds) * len(expected)
     goal_outcomes = {
         "wins": sum(row["goals_a"] > row["goals_b"] for row in finished),
         "draws": sum(row["goals_a"] == row["goals_b"] for row in finished),
         "losses": sum(row["goals_a"] < row["goals_b"] for row in finished),
     }
+    for key in ("a_xgd", "b_xgd", "winner"):
+        summary.pop(key, None)
     summary.update(legs=rows, completed_seeds=completed_seeds, a_goal_outcomes=goal_outcomes,
-                   status="complete" if len(completed_seeds) == len(seeds) else "incomplete")
-    if summary["status"] == "complete":
+                   status="complete" if complete else "incomplete", rankable=complete and official)
+    if complete:
         xgd = statistics.mean(row["a_xgd"] for row in completed_seeds)
         summary.update(a_xgd=xgd, b_xgd=-xgd,
                        winner="A" if xgd > 0 else "B" if xgd < 0 else "draw")
@@ -259,20 +285,26 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--node", default=DEFAULT_NODE)
     parser.add_argument("--harbor", default="harbor")
-    parser.add_argument("--compose-overlay", type=Path, help="local Harbor transport configuration")
-    parser.add_argument("--smoke", action="store_true", help="run just the first full-length mirrored pair")
+    smoke = parser.add_mutually_exclusive_group()
+    smoke.add_argument("--smoke-leg", choices=("home", "away"), help="one full-length unranked control match")
+    smoke.add_argument("--smoke", action="store_true", help="run just the first full-length mirrored pair")
     parser.add_argument("--referee-docker-host", help="Docker socket dedicated to formal policy workers")
     args = parser.parse_args()
+    args.smoke = args.smoke or bool(args.smoke_leg)
     if bool(args.profile_b) != (args.task == "agent-duel"):
         parser.error("the duel requires profiles A and B; the fixed opponent uses only A")
     profiles = [p.resolve(strict=True) for p in (args.profile_a, args.profile_b) if p]
-    compose_overlay = args.compose_overlay.resolve(strict=True) if args.compose_overlay else None
     for profile in profiles:
         conf = read_json(profile)
-        if (set(conf) - {"agents", "n_attempts", "n_concurrent_trials", "retry"}
-                or len(conf["agents"]) != 1 or conf.get("n_attempts", 1) != 1
+        if (conf.get("schema_version") != 2
+                or set(conf) - {"schema_version", "agents", "n_samples", "n_concurrent_trials", "retry"}
+                or len(conf.get("agents", [])) != 1 or conf.get("n_samples", 1) != 1
                 or conf.get("n_concurrent_trials", 1) != 1 or conf.get("retry", {}).get("max_retries", 0)):
             parser.error("use a single-agent, no-retry Harbor profile")
+        agent = AgentConfig.model_validate(conf["agents"][0])
+        identity = effective_agent_id(agent)
+        if identity not in ("oracle", "nop") and target(identity, kwargs=agent.kwargs).agent_type != "coding":
+            parser.error("Soccer Arena accepts coding agents or oracle/nop controls")
     node_version = subprocess.check_output([args.node, "--version"], text=True).strip()
     if node_version != "v22.23.4":
         parser.error("official simulation requires Node 22.23.4")
@@ -283,7 +315,7 @@ def main():
     task_name = TASK_PREFIX + args.task + ("-i01-realtime" if live else "-i01-standard")
     task, _, instance = plans[task_name]
     config = prepare(suite, plans, [row for row in suite["tasks"] if row["name"] == task_name],
-                     directory / "prepared.json")
+                     directory / "prepared.json", network="restricted")
     referee_env = os.environ.copy()
     if args.referee_docker_host:
         referee_env.pop("DOCKER_CONTEXT", None)
@@ -294,11 +326,13 @@ def main():
     seeds = instance["official_seeds"][:1] if args.smoke else instance["official_seeds"]
     repeats = 1 if args.smoke else instance["official_repeats_per_side"]
     summary = {"schema": "soccer-arena-event/1.1", "task": task_name,
-               "instance_sha256": sha((task / "tests/instance.json").read_bytes()),
+               "rankable": False, "instance_sha256": sha((task / "tests/instance.json").read_bytes()),
                "task_digest": (task / "DIGEST").read_text().strip(), "node_version": node_version,
                "upstream": read_json(ENGINE / "SOURCE.json")["commit"], "worker_image": image,
                "official_seeds": seeds, "repeats_per_side": repeats,
-               "scheduled_matches": len(seeds) * repeats * 2,
+               "scheduled_matches": len(seeds) * repeats * (1 if args.smoke_leg else 2),
+               "single_side": args.smoke_leg,
+               "scope": "smoke" if args.smoke else "official",
                "mode": "live" if live else "sealed",
                "fixed_policy_sha256": instance["practice_opponent_sha256"], "development": {}}
     if live:
@@ -315,16 +349,17 @@ def main():
         def live_leg(seed, side, repeat):
             return run_live_leg(args.node, args.harbor, profiles[0], directory, config, ENGINE,
                                 seed, side, repeat, directory / "A.js", directory / "B.js", image,
-                                referee_env, compose_overlay, verify_replay)
+                                referee_env, verify_replay, summary["task_digest"])
 
-        rows, completed_seeds = play_series(args.node, directory, seeds, repeats, image, live_leg=live_leg)
-        finish_series(summary, rows, completed_seeds, seeds)
+        rows = play_series(args.node, directory, seeds, repeats, image,
+                           live_leg=live_leg, single_side=args.smoke_leg)
+        finish_series(summary, rows)
         write_json(directory / "event.json", summary)
         print(json.dumps({"status": summary["status"], "event": str(directory / "event.json")}))
         return int(summary["status"] != "complete")
     write_json(directory / "event.json", summary)
     for slot, profile in zip("AB", profiles):
-        record = develop(slot, profile, directory, config, task, args.harbor, compose_overlay)
+        record = develop(slot, profile, directory, config, task, args.harbor)
         if record.get("instance_sha256") != summary["instance_sha256"]:
             record["status"] = "infrastructure_error"
         summary["development"][slot] = record
@@ -345,8 +380,9 @@ def main():
         if args.task == "agent-duel" and list(statuses.values()).count("sealed") == 1:
             summary["forfeit_winner"] = next(slot for slot, status in statuses.items() if status == "sealed")
     else:
-        rows, completed_seeds = play_series(args.node, directory, seeds, repeats, image, referee_env)
-        finish_series(summary, rows, completed_seeds, seeds)
+        rows = play_series(args.node, directory, seeds, repeats, image, referee_env,
+                           single_side=args.smoke_leg)
+        finish_series(summary, rows)
     write_json(directory / "event.json", summary)
     print(json.dumps({"status": summary["status"], "event": str(directory / "event.json")}))
     return int(summary["status"] in {"infrastructure_error", "incomplete"})

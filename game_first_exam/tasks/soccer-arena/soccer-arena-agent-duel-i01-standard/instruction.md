@@ -11,7 +11,7 @@ For view fields, orders and failure handling, search `/app/soccer/kit/ARENA_BRAI
 
 ## Scoring
 
-Maximize **your expected goals (xG) minus theirs**. Each shot contributes its estimated scoring chance. Goals and wins are reported separately. The series averages four differences per seed (twice home, twice away), then averages seven seeds. All 28 matches must finish normally.
+Maximize **your expected goals (xG) minus theirs**. Each shot contributes its estimated scoring chance. Goals and wins are reported separately. The series averages four differences per seed (twice home, twice away), then averages seven seeds. All 28 matches must finish normally for a series score. A positive average wins, zero draws and a negative average loses.
 
 A missing, invalid or unloadable file cannot enter. A sole valid entrant wins by forfeit. A failure requiring rollback ends that formal match with a policy failure. Neither case produces a complete series score.
 
@@ -35,7 +35,7 @@ Your brain gets a read-only view of both teams, ball, possession, phase, restart
 - In `result.json`, check `reason` and `side`. Arrays `score`, `xg`, `shots`, `health` and `versions` are **home first**. `xgd` and `digest` use your perspective. A practice rollback can reload the original code. Check `digest.incidents` even after a finished game. Compare validated orders in `orders.csv` with positions in `tracking.csv` and events in `events.csv`.
 
 ## External material
-You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
+You may use installed tools and the supplied Brain API. Develop your own strategy. Do not look up or download a solution, a trained policy or reference gameplay.
 
 ## Resources
 Your container: **2 CPUs**, **2 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
@@ -43,4 +43,4 @@ Your container: **2 CPUs**, **2 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 1800 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-Your wall-clock budget includes writing, analysis and practice. Save your finished brain to `/app/output/submission/brain.js` before you finish. The submitted file is sealed at session end or timeout. Formal matches take place after development. Use `time_left_s` and `deadline_utc` in `/run/rcb-limits/usage.json` to check how much development time remains.
+Save `/app/output/submission/brain.js` before you finish. The file is sealed at session end or timeout. Formal matches follow development. Check `time_left_s` and `deadline_utc` in `/run/rcb-limits/usage.json` for your remaining development time.

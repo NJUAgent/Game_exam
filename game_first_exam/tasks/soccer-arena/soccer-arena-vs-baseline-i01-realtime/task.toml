@@ -3,7 +3,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/soccer-arena-vs-baseline-i01-realtime"
-description = "Coach a live Soccer Arena match from kickoff and update your brain while the game runs."
+description = "Coach the starting team in a live match against the fixed opponent. Use the shell and arena-live to inspect feedback and update a JavaScript brain during the 900-second coding session."
 keywords = ["game", "soccer", "javascript", "program-submission"]
 
 [metadata]
@@ -18,6 +18,9 @@ oracle_evidence = "The reference agent submits a live update and follows the off
 instance_seed = 7003
 expert_time_estimate_hours = 0.5
 
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
+
 [verifier]
 timeout_sec = 120.0
 environment_mode = "separate"
@@ -29,10 +32,14 @@ service = "rcb_monitor"
 command = "python3 /opt/rcb_monitor/monitor.py seal --wait 90"
 timeout_sec = 120
 
+[[verifier.collect]]
+service = "main"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 30
+
 [agent]
 timeout_sec = 900.0
-network_mode = "allowlist"
-allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com", "openrouter.ai", "*.openai.azure.com", "*.cognitiveservices.azure.com", "pypi.org", "files.pythonhosted.org", "deb.debian.org", "security.debian.org", "archive.ubuntu.com", "security.ubuntu.com", "snapshot.ubuntu.com"]
+network_mode = "public"
 
 [environment]
 build_timeout_sec = 1200.0

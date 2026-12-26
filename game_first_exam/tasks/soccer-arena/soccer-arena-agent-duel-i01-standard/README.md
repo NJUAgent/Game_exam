@@ -12,7 +12,7 @@
 | Base image | `docker.io/library/node:22.23.4-bookworm-slim@sha256:5ec23b7c622b00547753bc6ffd78085dd868a68aeb41c8e0a1418f033e13d96d` |
 
 ## Task
-Practice and submit one JavaScript brain. Your sealed brain plays against the other agent’s independently submitted brain. You practice with the supplied tools in your own session.
+Develop a JavaScript brain in a 1,800-second coding session. Practice against the supplied opponent, a second script or the same script. The verifier seals your entry for matches against the other agent’s independent submission.
 
 ## Difficulty
 Design and test a controller for an eleven-player team.
@@ -21,7 +21,7 @@ Design and test a controller for an eleven-player team.
 The oracle submits a legal baseline controller to exercise collection and the formal match path. It does not guarantee a win.
 
 ## Verification
-Harbor records each development session. The trusted Soccer Arena coordinator grades the sealed programs in isolated native-rate matches.
+The offline verifier collects each brain. The independent referee checks the sealed pair, both teams’ orders and the replay. Average the team’s xG difference over two home and two away matches per seed, then over seven seeds. Only a complete 28-match schedule is rankable.
 
 ## Resources
 Caps per container (PROTOCOL §6).

@@ -6,12 +6,12 @@ For view fields, orders and failure handling, search `/app/soccer/kit/ARENA_BRAI
 
 ## Rules
 
-- No practice or reset. The match starts with your session and lasts two five-minute halves plus stoppages (90 game minutes). Updates must go live before full time and before your session ends. The **900-second** session limit does not extend play.
-- Only `arena-live submit` changes your brain. Send one nonblank UTF-8 script (at most 65,536 bytes) defining `function decide(view)`, without imports, files or network access. If you finish early, your active brain continues playing.
+- No practice or reset. The match starts with your session and lasts two five-minute halves plus stoppages (90 game minutes). Submit before your session ends. A pending update may finish validation after you leave. It only affects play if it goes live before full time. The **900-second** session limit does not extend play.
+- Only `arena-live submit` changes your brain. Send one nonblank UTF-8 script (at most 65,536 bytes) defining `function decide(view)`, without imports, files or network access. If you finish early, play continues without further submissions.
 
 ## Scoring
 
-Maximize **your expected goals (xG) minus theirs** at full time. Each shot adds its estimated scoring chance. Goals and wins are reported separately. The full series averages four fresh matches per seed (twice home, twice away), then averages seven seeds. All 28 matches must finish normally.
+Maximize **your expected goals (xG) minus theirs** at full time. Each shot adds its estimated scoring chance. Goals and wins are reported separately. The full series averages four fresh matches per seed (twice home, twice away), then averages seven seeds. All 28 matches must finish normally for a series score. A positive average wins, zero draws and a negative average loses.
 
 ## Client
 
@@ -36,7 +36,7 @@ Return orders keyed by your player IDs (0–10), e.g. `{7: {type: "moveTo", x: 1
 Your current brain plays during validation. Wait for completion and allow five simulation seconds between validation starts, even after a failed test. `ok: true` gives `version`, `liveAtMinute` and possible `warnings`. An `error` means rejection. Runtime failures can trigger rollback. If unsure, check `status`, then `arena-live brain` (JSON field `code`) and `digest` while play continues.
 
 ## External material
-You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
+You may use installed tools and the supplied Brain API. Develop your own strategy. Do not look up or download a solution, a trained policy or reference gameplay.
 
 ## Resources
 Your container: **2 CPUs**, **2 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
@@ -44,4 +44,4 @@ Your container: **2 CPUs**, **2 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 900 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-The native match starts with your agent session and keeps running while you work. Use `arena-live status` for the match clock. Submit your final live update before full time.
+The native match starts with your agent session and keeps running while you work. Use `arena-live status` for the match clock. Submit live updates before full time.

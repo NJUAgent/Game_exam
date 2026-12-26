@@ -3,7 +3,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, "/app/ou
 
 [task]
 name = "embodied-first-exam/soccer-arena-agent-duel-i01-standard"
-description = "Practice, submit and seal a Soccer Arena brain. Your sealed brain plays against the other agent’s independently submitted brain. You practice with the supplied tools in your own session."
+description = "Develop a JavaScript brain in a 1,800-second coding session. Practice against the supplied opponent, a second script or the same script. The verifier seals your entry for matches against the other agent’s independent submission."
 keywords = ["game", "soccer", "javascript", "program-submission"]
 
 [metadata]
@@ -18,6 +18,9 @@ oracle_evidence = "The supplied fixed opponent verifies a valid submission and f
 instance_seed = 7003
 expert_time_estimate_hours = 0.5
 
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
+
 [verifier]
 timeout_sec = 120.0
 environment_mode = "separate"
@@ -29,10 +32,14 @@ service = "rcb_monitor"
 command = "python3 /opt/rcb_monitor/monitor.py seal --wait 90"
 timeout_sec = 120
 
+[[verifier.collect]]
+service = "main"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 30
+
 [agent]
 timeout_sec = 1800.0
-network_mode = "allowlist"
-allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com", "openrouter.ai", "*.openai.azure.com", "*.cognitiveservices.azure.com", "pypi.org", "files.pythonhosted.org", "deb.debian.org", "security.debian.org", "archive.ubuntu.com", "security.ubuntu.com", "snapshot.ubuntu.com"]
+network_mode = "public"
 
 [environment]
 build_timeout_sec = 1200.0

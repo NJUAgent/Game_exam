@@ -3,17 +3,14 @@
   "files": {
     "LICENSE": "66fa5387d0daf44366918224a562ef2e190e3ccb41b991e127ec2a51b81a02b0",
     "SOURCE.json": "9a53246ebe86ffb0a8387c1454c45125e83c88b06c8e882c60eba94993028843",
-    "adapter.js": "7b87cc6cd1bf28ca0f44e1815f3ad10f7630ecd175be4627c8c6d68e6820ae19",
-    "brain_process.js": "1dd64c26fa82007ea716446118e1d451a7d8a97e3e32b5f1bd10d70270d6a107",
-    "development_grader.py": "c3ac4265fe304ab29102c38981e2cf432ba18f4dc6255cc4bfb6c252d930fa14",
-    "entry_check.js": "be65f8c8611ab12ff5c867dda80a7609612009d65e622dd116265061316a5792",
-    "instance_schema.py": "22a11140127e463687d2ecc2a44f1980217fb84e97f3db0220e7d566acc20685",
+    "adapter.js": "df0543f0127d6c8ee7c60d8ab0b3275778f6e4a4ce9e7d12953bb573f5180886",
+    "development_grader.py": "4b5842d6b489c8bd1567623763a9d3eff3c01b1cb890a74b554247746134cfae",
+    "instance_schema.py": "7de5a2f4a8a335e0a979956c43b6f03066f741922cade547effda926edc2b7ac",
     "kit/ARENA_BRAIN_API.md": "3a2f6bf466f2377ca733749c8bdbf4bfc4e3e6db5a09fbd775861c8c2eaefc84",
     "kit/arena-live": "a0f678af8920d6f38e801f7b98d5af6dd9e5417ea986b4acaa6f168b73fa8499",
     "kit/fixed_opponent.js": "3b5eb7ecd03e4cefe68fc7b0e55ff7f4f2ad8fd48b004cb4f13eeebbcdc19eb9",
     "kit/practice": "eaa2ebf3c804bca101029194c19afb5a8ffaf051f929b9fff2345973ed8519ed",
     "live.js": "048f022df67167766b2d00f4c23d67bd315bbf4bc1fa356dca0cfea92d58a1fb",
-    "metric_rules.py": "ca55963a598361527e66c0df6072112c8f0aaff19c842c6560acd5fa89479030",
     "native/roster.json": "b9887ad28e1d88be24e85e30a2d445a9aeed798ae266d2cee96a73b7572f5b67",
     "native/server/arena/brain_worker.js": "2ee1bd6305400378ceedbf01d98d446eaef315d430e0822479040ea657d1710c",
     "native/server/arena/brainbox.js": "9704f31982c31f48364badd971b13aa1e731f8b4132136a047693983234c61e5",
@@ -46,8 +43,7 @@
     "native/shared/util.js": "8ebfc228b8a7d8d542243789a8e96e1ecb8faa5f8097eef4715935aeb1c7e10a",
     "native/shared/watch.js": "1e763d6d5b8253a813a1731ba95e72ca4db7c834d6cd67933538770aa06217f2",
     "package.json": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
-    "play.js": "eea0f365f203fc701e02e579011e6fb25e716d0b2db930bbbd579a2fc8399d60",
-    "submission.py": "a9de08efe156eba7cdfc1f218d3f12bd0643d99f2acf7a136c9e4130ef323fe6"
+    "play.js": "15c8291c0ecde0c7d93ac1824509b4e69412f9fafb21c78f117a7a2feb4c276a"
   },
-  "image": "ghcr.io/mll-lab-nu/efe:soccer-arena-files-1.2.1@sha256:080f11b715578b5b4d7d9e6477f41681cc4c677bee5a712e5f4e647dc9552e32"
+  "image": "ghcr.io/mll-lab-nu/efe:soccer-arena-files-1.3.0@sha256:72a48bd99f441be8510ab3a07404c39a94dc034913f10f5bc15953337e437f60"
 }

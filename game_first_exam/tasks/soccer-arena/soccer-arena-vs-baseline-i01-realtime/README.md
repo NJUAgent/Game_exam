@@ -12,7 +12,7 @@
 | Base image | `docker.io/library/node:22.23.4-bookworm-slim@sha256:5ec23b7c622b00547753bc6ffd78085dd868a68aeb41c8e0a1418f033e13d96d` |
 
 ## Task
-Coach the official match from kickoff and hot-swap JavaScript brains using match feedback.
+Coach the starting team in a live match against the fixed opponent. Use the shell and arena-live to inspect feedback and update a JavaScript brain during the 900-second coding session.
 
 ## Difficulty
 Improve a football strategy while the native match clock is running.
@@ -21,7 +21,7 @@ Improve a football strategy while the native match clock is running.
 The Oracle exercises a live update and waits for full time.
 
 ## Verification
-The coordinator binds the native Harbor trial, the referee's xG result, and the native replay for each leg.
+Each leg has a fresh Harbor session. The independent referee checks live updates, both teams’ orders and the replay. Average the team’s xG difference over two home and two away matches per seed, then over seven seeds. Only a complete 28-match schedule is rankable.
 
 ## Resources
 Caps per container (PROTOCOL §6).

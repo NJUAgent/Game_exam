@@ -72,7 +72,10 @@ export class BrainProcess {
   }
 
   async load(code, info, seed, oldState) {
-    const reply = await this.request({ type: 'load', code, info: JSON.stringify(info), seed, oldState }, 20000);
+    // First container startup includes cold Docker I/O. Native VM and decision
+    // budgets are unchanged. A live reload still runs against the match clock.
+    const timeout = this.seq === 0 ? 120000 : 20000;
+    const reply = await this.request({ type: 'load', code, info: JSON.stringify(info), seed, oldState }, timeout);
     if (reply.ok === true) this.ready = true;
     else if (reply.crashed || reply.watchdog) this.ready = false;
     return reply;

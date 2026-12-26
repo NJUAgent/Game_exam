@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { ArenaMatch } from './native/server/arena/match.js';
@@ -105,6 +106,13 @@ try {
     recorder.write({ k: 'end', result });
     await recorder.close();
     data.replay_sha256 = sha(fs.readFileSync(path.join(out, 'replay.arena.gz')));
+    // Keep validated orders for both seats with the trusted referee. No
+    // opponent data is returned by either the practice kit or live client.
+    data.orders_sha256 = arena.teamData.map((team, seat) => {
+      const bytes = gzipSync([ORDER_COLS.join(','), ...team.orders, ''].join('\n'));
+      fs.writeFileSync(path.join(out, `orders-${seat}.csv.gz`), bytes);
+      return sha(bytes);
+    });
   } else {
     const team = arena.teamData[me];
     for (const [name, cols] of [['tracking', TRACKING_COLS], ['orders', ORDER_COLS], ['events', EVENT_COLS]]) {

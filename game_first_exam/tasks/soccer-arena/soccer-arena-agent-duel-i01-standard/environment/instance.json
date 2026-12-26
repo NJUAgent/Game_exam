@@ -1,0 +1,42 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "soccer-arena-program/1.0",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "javascript",
+    "timing": "sealed-submission",
+    "native_truncation": false
+  },
+  "benchmark": "soccer-arena",
+  "env_id": "soccer-arena-agent-duel-v2",
+  "family": "agent-duel",
+  "seed": 7003,
+  "max_steps": null,
+  "initial_state_sha256": "9a53246ebe86ffb0a8387c1454c45125e83c88b06c8e882c60eba94993028843",
+  "observation_profile": "soccer-brain-kit-v1",
+  "metric_spec": {
+    "primary": "xgd",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "positive_xg_difference"
+  },
+  "development_s": 1800,
+  "practice_seeds": [
+    1,
+    2,
+    3
+  ],
+  "official_seeds": [
+    7003,
+    7004,
+    7005,
+    7006,
+    7007,
+    7008,
+    7009
+  ],
+  "half_seconds": 300,
+  "official_repeats_per_side": 2,
+  "practice_opponent_sha256": "3b5eb7ecd03e4cefe68fc7b0e55ff7f4f2ad8fd48b004cb4f13eeebbcdc19eb9"
+}
