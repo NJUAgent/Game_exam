@@ -50,3 +50,11 @@ Minesweeper 固定随机种子并沿用首击安全重采样，Potion Brewing �
 ## 最小运行记录
 
 按 [运行说明](README.md) 使用 Selenia City 和 GameRecords。4090 使用经典 Docker 镜像存储。实测构建时，本机辅助程序按仓库清单重建三个文件镜像，验证 OCI manifest 摘要和 Docker 镜像配置 ID 后，仅在临时构建文件中按本地标签引用这些文件层。提交的 Dockerfile 仍固定摘要。未发布镜像，未验证从远程仓库拉取新镜像。
+
+| 层级 | 最小记录 | 结论 |
+|---|---|---|
+| 选题与暂存 | `codingame-one-selenia-standard`，`coding`，600 秒，restricted，Agent 仅可达 sim，独立 verifier 禁网 | 16 项实际暂存件均通过检查 |
+| 参考程序与练习链路 | Selenia City 公开 test1，联赛 1，原生通关标记 1，27,400 点，401 帧，未超时，交付校验返回 1 | 原生 JSON 的 SHA-256 为 `d6506eee8a92424f4a76c45f752f36fae4c5dbde3ab0bab7335a49c4d8d60497` |
+| Harbor 0.31.0 | `harbor run --game-suite codingame-one --standard --family selenia -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --jobs-dir "$JOBS" --job-name ready-oracle -y` | 默认 restricted，1 项计划，0 项完成，未产生奖励。未调用模型 |
+
+首次预构建超过 1,200 秒，镜像导出完成后重启。Harbor 在启动作者前拒绝了无法确认支持的 allowlist。对系统 Docker 和 containerd 存储分别调用同版本的 `_egress_control_kernel_support`，在 30.032 秒和 30.031 秒返回 False。单独计时同一 Alpine 探测命令，240 秒仍未完成。未关闭网络限制或修改 Harbor。现有记录不能证明主机缺少 nftables 功能，也不能证明运行时隔离、资源采样和独立验分已在真实试次中通过。需在 Docker 可正常响应时复跑并检查完整记录，正式评测暂不开放。
