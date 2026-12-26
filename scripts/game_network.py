@@ -231,7 +231,15 @@ def stage(source, root, mode=None, *, tamper=False, instruction_target=None):
         shutil.copyfile(tc.REPO_ROOT / "game_first_exam/tests/fixtures/game_tamper.sh", task / "solution/solve.sh")
         tc.normalize(task)
     if mode == "restricted":
-        if tc.task_toml(task)["agent"].get("network_mode") == "public":
+        # LSY already denies egress in source. Apply the same isolated bridge
+        # recipe once, before freezing this task's instruction selection.
+        lsy_source = (task.name == "lsy-drone-racing-level2-i01-standard"
+                      and config["metadata"].get("protocol") == "lsy-drone-racing-program/1.0"
+                      and config["agent"].get("network_mode") == "allowlist"
+                      and config["agent"].get("allowed_hosts") == ["sim"]
+                      and config["environment"].get("network_mode") == "no-network"
+                      and "\nnetworks:" not in (task / "environment/docker-compose.yaml").read_text())
+        if tc.task_toml(task)["agent"].get("network_mode") == "public" or lsy_source:
             _restrict(task, tc)
         else:
             validate(task, tc.task_toml(task))

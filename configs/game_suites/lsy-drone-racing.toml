@@ -1,0 +1,10 @@
+schema_version = "game-suite/2.1"
+version = "1.1.1"
+tier = "evaluation"
+name = "lsy-drone-racing-v1.1.1"
+files_images = ["connection-files", "game-files", "lsy-drone-racing-files"]
+
+[[tasks]]
+name = "lsy-drone-racing-level2-i01-standard"
+benchmark = "lsy_drone_racing"
+family = "level2"

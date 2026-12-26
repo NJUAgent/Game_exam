@@ -1,0 +1,7 @@
+[protocols]
+standard = ["lsy-drone-racing-program/1.0"]
+
+[[tasks]]
+name = "lsy-drone-racing-level2-i01-standard"
+source_task = "DroneRacing-v0"
+protocol = "lsy-drone-racing-program/1.0"

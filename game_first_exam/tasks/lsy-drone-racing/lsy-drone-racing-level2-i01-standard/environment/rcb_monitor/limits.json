@@ -1,0 +1,26 @@
+{
+ "agent_timeout_sec": 1800,
+ "caps": {
+  "main": {
+   "cpus": 4.0,
+   "disk_gb": 4.0,
+   "memory_gb": 4.0,
+   "pids": 256
+  },
+  "sim": {
+   "cpus": 4.0,
+   "memory_gb": 4.0,
+   "pids": 256
+  }
+ },
+ "disk_gb": 4.0,
+ "disk_tick_sec": 60,
+ "format": "rcb-limits/2",
+ "gpu": false,
+ "mode": "standard",
+ "scope_services": [
+  "main"
+ ],
+ "task": "lsy-drone-racing-level2-i01-standard",
+ "tick_sec": 5
+}

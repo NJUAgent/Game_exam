@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/learnsyslab/lsy_drone_racing",
+  "commit": "13b69b176f52bf1c92f2830c6d4c133fe69c2797",
+  "license": "MIT",
+  "level0_sha256": "852ba1c9518b58724fa2d57bec28f2d4ba6ba18120894bb5f696f05f7e044a5a",
+  "level2_sha256": "ba2e8655549cf8a80d5972ed43fc4883dca7ce5bcb373482028d99807183fe82",
+  "runtime": "CPython 3.12 Linux amd64, CPU",
+  "scope": "Upstream simulation modules, assets and controller base. Registration restricted to DroneRacing-v0. Only sim and env sections retained in the TOMLs. Removed trailing whitespace from TOMLs and obstacle.xml.",
+  "upstream_level0_sha256": "58c9683bdb4ab2cfe7a15fad45e725683b62797f13a00ce403ac0187a13b065c",
+  "upstream_level2_sha256": "41e1d3fa92a5a3e0ef6e8571f7346c6ef92b2daa4bf8f269f7b21f3cab975bd6"
+}
