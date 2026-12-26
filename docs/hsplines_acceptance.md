@@ -68,4 +68,24 @@ python scripts/hsplines_rankings.py jobs/hs-oracle jobs/hs-nop
 
 已检查两关生成的受限任务副本。主容器和独立验分器的环境基线均为 `no-network`，固定策略执行期仅放行 `sim`。主容器移除 `NET_RAW`，只读挂载 `/run/rcb-limits`。模拟器位于隔离内网，独立 verifier 无外网。主容器配置为 1 CPU、1 GiB、256 个进程或线程和 2 GiB 新文件预算，模拟器为 1 CPU、1 GiB、128 个进程或线程。监控服务单独运行，无网络，按公共协议使用宿主 PID 和 `SYS_PTRACE`。监控默认每 5 秒采样，设置 `RCB_LIMITS_ENFORCE=0` 时只报告额外资源检查的结果。未采样不能当成零消耗。
 
-首个 Harbor 作业在镜像构建阶段超时，未产生计分局。上面的分进程检查不能替代受限容器中的运行证据。正式开放前需核对实跑的镜像、网络、监控采样及逐局账本。
+首个 Harbor 作业在构建主镜像时超时，未产生计分局。预构建期间也出现过主镜像、模拟器和 verifier 构建超时，重试后完成。未调整任务计时、命令上限、资源或评分规则。以下两组使用同一份 `7afb6a8` 运行代码，均通过 Harbor 原生入口选择 `coding` 和 `restricted`，各任务每个作业只尝试一次。
+
+- `oracle2`、`nop2` 使用 containerd 镜像存储，原样构建冻结 Dockerfile，作为本次验收依据。
+- `oracle3`、`nop3` 使用经典镜像存储作为独立对照。该存储不能按摘要直接引用本地生成的文件镜像，构建副本将引用解析为已核对 OCI 摘要和本地镜像 ID 的别名。任务源码及运行参数保持一致。两组单独验分，不合并为额外参赛者。
+
+| 作业 | Harbor trial | 步数 / 月份 | 人口 / 城市分 / 资金 | 奖励 | 监控样本 | 原片帧数 / 慢放秒数 | 轨迹 SHA-256 前 12 位 |
+|---|---|---:|---:|---:|---:|---:|---|
+| oracle2 | `hsplines-starter-i01-standard__XvZhLB7` | 5 / 12 | 200 / 785 / 16,558 | 1 | 3 | 6 / 27 | `2c79ddd4aed3` |
+| oracle2 | `hsplines-waterfront-i01-standard__7UFEgfu` | 14 / 120 | 800 / 773 / 16,694 | 1 | 3 | 15 / 54 | `42fe209d0822` |
+| nop2 | `hsplines-starter-i01-standard__B5QkhSm` | 0 / 0 | 0 / 500 / 20,000 | 0 | 4 | 1 / 6 | `d69f8704c542` |
+| nop2 | `hsplines-waterfront-i01-standard__mj6E85s` | 0 / 0 | 0 / 500 / 20,000 | 0 | 3 | 1 / 6 | `82f1d4526cdf` |
+| oracle3 | `hsplines-starter-i01-standard__eo3teBu` | 5 / 12 | 200 / 785 / 16,558 | 1 | 4 | 6 / 27 | `d7addfd178cc` |
+| oracle3 | `hsplines-waterfront-i01-standard__W4kf98h` | 14 / 120 | 800 / 773 / 16,694 | 1 | 4 | 15 / 54 | `84ad3a928f15` |
+| nop3 | `hsplines-starter-i01-standard__RQLoqrG` | 0 / 0 | 0 / 500 / 20,000 | 0 | 3 | 1 / 6 | `d69f8704c542` |
+| nop3 | `hsplines-waterfront-i01-standard__gkqxkta` | 0 / 0 | 0 / 500 / 20,000 | 0 | 3 | 1 / 6 | `82f1d4526cdf` |
+
+两种构建方式下，同图同策略的冻结任务摘要、初态、每条命令、状态摘要、人口增量、终局指标和奖励一致。每局核对 Harbor 的 lock、result、封存终局、verifier 的 metrics 与 reward，以及 GameRecords 镜像记录。逐步重放并完整解码 16 段录像，指令序列、时间线、资金、人口和城市分与轨迹一致。
+
+4 个作业均为 `complete`，8/8 局有效，8/8 局有主容器监控样本。主容器实际挂载仅有日志目录与只读资源信息，未挂载 Docker 套接字，无特权或宿主网络、宿主 PID。运行中的容器与受限网络证据一致，主容器网络按“禁止联网 → 仅 sim → 禁止联网”切换。独立 verifier 全程断网。采样中未观察到资源违规，未测试额外强制处罚或真实模型的长期负载。
+
+两组各自按图运行双榜。两关 Oracle 均到期且各榜第 1，NOP 均为零动作提前结束，只列入 `unfinished`。分别复制 Oracle 作业，仅改 Starter 的 `verifier/reward.json`，将 `primary_score` 从 200 改成 201。两次均报告 `inconsistent_evidence`，该局从两榜排除，Waterfront 不受影响。缺局标为 `missing_trial`，重复作业被拒绝。以上检查未修改原始作业。
