@@ -9,7 +9,7 @@ import sys
 
 import files_image
 import task_conventions as tc
-from set_agent_egress import HOSTS
+from prepare_stardojo_assets import ASSET_IMAGE
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "game_first_exam/runtime"))
@@ -82,6 +82,7 @@ def task_readme(name, goal, row, oracle, base):
 |---|---|
 | Benchmark | StarDojo-Lite |
 | Mode | standard (`game-standard/2.2`) |
+| Agent type | `coding` |
 | Twin | — (none: this suite uses an isolated game service) |
 | Simulator / robot | `stardojo` / `game-agent` |
 | Family / instance | `{row["family"]}` / Lite index {row["index"]} |
@@ -256,9 +257,9 @@ def instruction(row, description, limit):
 The offline [player manual](/app/game_manual.md) covers controls, menus, delayed effects and troubleshooting. Run `grep -n '^## ' /app/game_manual.md` or `grep -in '{query}' /app/game_manual.md`. Reading it costs wall time only.
 
 ## Rules
-- Control the player through the public Python client. You can submit commands one at a time or write a loop that checks each response.
-- One episode, no reset or undo. Stop on `done`. No file submission is required.
-- You have **{limit} accepted commands**. Each costs one step, even with no visible effect. Reads are free of action cost. The world pauses between commands. See Time limit for the two clocks.
+- Use Python and the public client to control the farmer. Your program receives each observation. Print fields or inspect the saved image to decide what to do next. You may call the client repeatedly in one program.
+- One episode, no reset or undo. Stop on `done`. Leave your main control script in `/app/output/gen.py` for review. The live episode determines the score.
+- You have **{limit} accepted commands**. Each costs one step, even with no visible effect. Reads are free of action cost. The world pauses between commands. The first observation or accepted action starts the service countdown. Calling `spec()` does not extend your session.
 
 ## Scoring
 Earn **1 point** when the game registers completion, including on the last allowed action. A valid episode ending without completion scores **0** even with partial progress. The client reports termination without a score.
@@ -282,12 +283,15 @@ if not obs["done"]:
 ```
 
 ### Observations
-Each snapshot includes one 1280 × 720 PNG, player state, `inventory`, `current_menu` and nearby `surroundings` within three tiles on each axis. Tile positions are absolute within the current area. Right increases x and down increases y. The open map reports `Map`. Inspect the screen for controls.
+Read `obs["observation"]` for the 1280 × 720 PNG (`image_png_base64`), location, position, facing, health, energy, money, game time, day, season, `inventory`, `chosen_item`, `current_menu` and `surroundings` within three tiles on each axis. Tile positions are absolute within the current area. Right increases x and down increases y. The open map reports `Map`. Inspect the screen for controls.
 
 ### Actions and feedback
-Use `move DX DY` with relative offsets from −35 to 35. Close menus with `exit_menu` first. Check the actual destination. Use `choose_item SLOT` with a zero-based inventory slot, then `use D` for a tool or `interact D` for a neighboring target. Directions are 0 up, 1 right, 2 down, 3 left. See the manual for menu and crafting commands.
+Use `move DX DY` with relative offsets from −35 to 35. Close menus with `exit_menu` first. Check the actual destination. Use `choose_item SLOT` with a zero-based inventory slot, then `use D` for a tool or `interact D` for a neighboring target. Directions are 0 up, 1 right, 2 down, 3 left. See the manual for menu and crafting commands and `game.spec()["action_schema"]` for the accepted syntax.
 
 `step()` returns the same fields as `observe()`. Reuse the latest step. A rejected command or stale step raises `ValueError` without spending an action. If a reply is lost, observe again before retrying. Check the new frame and relevant fields before assuming success.
+
+## External material
+Use the supplied client to inspect and control this episode. Consult the offline player manual. Do not obtain solutions, inspect hidden state or access other runs.
 """
 
 
@@ -311,9 +315,6 @@ def build_task(name, env_id, row, reference):
     agent += f"COPY --from={reference} /game_manual.md /app/game_manual.md\nRUN chmod 0444 /app/game_manual.md\n"
     put(folder, "environment/Dockerfile", agent)
     compose = (EXAMPLE / "environment/docker-compose.yaml").read_text()
-    compose = compose.replace("      - rcb_observe:/run/rcb-observe:ro   # rcb-monitor",
-        "      - rcb_observe:/run/rcb-observe:ro   # rcb-monitor\n"
-        "      - ${RCB_STARDOJO_ASSETS:?prepare licensed StarDojo assets}:/opt/stardew-assets:ro", 1)
     compose = compose.replace("    depends_on: [sim]",
                               "    depends_on:\n      sim:\n        condition: service_healthy")
     compose = compose.replace("    command: python3 /srv/server.py\n",
@@ -333,6 +334,11 @@ def build_task(name, env_id, row, reference):
                       "libx11-6 libxcursor1 libxi6 libxrandr2 libsdl2-2.0-0 libicu72")
     sim = sim.replace("COPY instance.json /srv/instance.json",
                       f"COPY --from={reference} /catalog.json /srv/catalog.json\nCOPY instance.json /srv/instance.json")
+    # The simulator alone receives the local, licensed installation. Restricted
+    # Harbor trials prohibit host binds. No assets enter the task build context.
+    sim = sim.replace("COPY instance.json /srv/instance.json",
+                      f"COPY --from={ASSET_IMAGE} /opt/stardew-assets/ /opt/stardew-assets/\n"
+                      "COPY instance.json /srv/instance.json")
     put(folder, "environment/sim/Dockerfile", sim)
     verifier = (EXAMPLE / "tests/Dockerfile").read_text().replace(OLD_IMAGE, reference).replace(BASE_INDEX, AMD64_BASE)
     verifier = verifier.replace("RUN chmod", f"COPY --from={reference} /catalog.json /tests/catalog.json\nRUN chmod")
@@ -351,12 +357,10 @@ def build_task(name, env_id, row, reference):
     cfg = cfg.replace('family = "goto-win"', f'family = "{row["family"]}"')
     oracle = "full" if row["name"] in ORACLES else "none"
     cfg = cfg.replace('oracle = "full"', f'oracle = "{oracle}"').replace("2117382936", "0").replace("600.0", "900.0")
-    cfg = cfg.replace('network_mode = "public"',
-                      'network_mode = "allowlist"\nallowed_hosts = ' + json.dumps(HOSTS))
-    cfg = cfg.replace("[environment]\n",
-                      '[environment]\nnetwork_mode = "allowlist"\nallowed_hosts = '
-                      + json.dumps(HOSTS) + "\n", 1)
+    # Harbor stages the source task with its restricted phase-specific policies.
+    cfg = cfg.replace('[metadata]\n', '[metadata]\nmonitor_start_after = "sim"\n', 1)
     cfg = cfg.replace("[verifier]\n",
+                      '[metadata.agent_instructions.by_type]\ncoding = "instruction.md"\n\n'
                       '[metadata.honour]\nstricter = "Use only the public game client to operate or inspect the session. '
                       'Do not access saves, native simulator controls, task setup, evaluator internals, reference traces, '
                       'prior runs or another agent’s episode."\n\n[verifier]\n', 1)
@@ -393,8 +397,8 @@ def main():
         build_task(name, env_id, row, reference)
         rows.append(f'[[tasks]]\nname = "{name}"\nbenchmark = "stardojo"\nfamily = "{row["family"]}"\n')
     path = ROOT / "configs/game_suites/stardojo-lite.toml"
-    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.5.1"\n'
-                    'version = "1.5.1"\ntier = "evaluation"\n'
+    path.write_text('schema_version = "game-suite/2.1"\nname = "stardojo-lite-v1.6.0"\n'
+                    'version = "1.6.0"\ntier = "evaluation"\n'
                     'files_images = ["connection-files", "game-files", "stardojo-files"]\n\n' + "\n".join(rows))
     exported = ROOT / "game_first_exam/tests/benchmarks/stardojo/exported.toml"
     exported.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "agents": [{
+    "import_path": "agents.cua.agent:CUAAgent",
+    "model_name": "deepseek/deepseek-flash",
+    "kwargs": {"interface": "canvas", "max_decisions": 40, "max_tokens": 128}
+  }],
+  "n_samples": 1,
+  "n_concurrent_trials": 1,
+  "retry": {"max_retries": 0}
+}

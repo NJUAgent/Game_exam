@@ -1,5 +1,6 @@
 """Fail-closed configuration and fault-policy regressions; no native game packages required."""
 import copy
+import json
 import os
 import shutil
 import subprocess
@@ -20,6 +21,7 @@ from config_schema import (
 from contracts import Transition
 from encoding import state_hash
 from game_preflight import preflight
+from game_registry import get_benchmark
 from game_schemas import schema_paths
 from grade import grade
 from run_games import aggregate
@@ -30,21 +32,48 @@ from test_games_runner import record, trial
 
 class ConfigTests(unittest.TestCase):
     def test_each_bundled_schema_works_without_repo_or_engine_packages(self):
+        from task_conventions import iter_tasks
+        representatives = {}
+        for candidate in iter_tasks():
+            if candidate.name.endswith(('-standard', '-realtime')) and '-i00-' not in candidate.name:
+                data = json.loads((candidate / 'tests/instance.json').read_text())
+                previous = representatives.get(data['benchmark'])
+                if previous is None or (candidate.name.endswith('-standard') and not previous.name.endswith('-standard')):
+                    representatives[data['benchmark']] = candidate
         for benchmark, schema in schema_paths().items():
-            task = next(p for p in sorted((ROOT / 'game_first_exam/tasks' / benchmark).glob('*-standard')) if '-i00-' not in p.name)
+            task = representatives.get(benchmark)
+            template = task is None
+            if template:
+                # BYO-asset integrations still require standalone schema coverage.
+                # Synthetic hashes test configuration only, never game execution.
+                task = next((schema.parent / 'task-template').glob('*-standard'))
             with self.subTest(benchmark=benchmark), tempfile.TemporaryDirectory() as tmp:
                 out = Path(tmp)
                 for name in ('config_schema.py', 'reducers.py'):
                     shutil.copyfile(ROOT / 'game_first_exam/runtime' / name, out / name)
+                (out / 'submissions').mkdir()
+                shutil.copyfile(ROOT / 'game_first_exam/runtime/submissions/submission_config.py',
+                                out / 'submissions/submission_config.py')
+                shutil.copyfile(get_benchmark(benchmark).checked_contract(), out / 'contract.py')
                 shutil.copyfile(schema, out / 'instance_schema.py')
-                catalog = schema.with_name('catalog.json')
-                if catalog.is_file():
-                    shutil.copyfile(catalog, out / catalog.name)
+                for asset in ('profile.json', 'catalog.json', 'initial_states.json'):
+                    if (schema.parent / asset).is_file():
+                        shutil.copyfile(schema.parent / asset, out / asset)
                 shutil.copyfile(task / 'tests/instance.json', out / 'instance.json')
+                if template:
+                    data = json.loads((out / 'instance.json').read_text())
+                    self.assertIsNone(data['initial_state_sha256'])
+                    self.assertTrue(all(v is None for v in data['asset_sha256'].values()))
+                    data['initial_state_sha256'] = '1' * 64
+                    data['asset_sha256'] = dict.fromkeys(data['asset_sha256'], '2' * 64)
+                    (out / 'instance.json').write_text(json.dumps(data))
                 program = '''import json, sys
 sys.path.insert(0, '.')
-from config_schema import validate_instance
+import contract
+from config_schema import instance_schema
 x = json.load(open('instance.json'))
+def validate_instance(value):
+    return contract.validate_instance(value, instance_schema(value['benchmark']))
 validate_instance(x)
 for bad in ({**x, 'benchmark': 'unregistered'}, {**x, 'schema_path': 'evil.py'},
             {**x, 'observation_profile': 'unknown'}, {**x, 'unexpected_native_field': 1}):
@@ -53,6 +82,19 @@ for bad in ({**x, 'benchmark': 'unregistered'}, {**x, 'schema_path': 'evil.py'},
     else: raise AssertionError('untrusted configuration accepted')
 '''
                 subprocess.run([sys.executable, '-S', '-c', program], cwd=out, check=True, capture_output=True, text=True)
+
+    def test_simulator_build_arguments_rejected(self):
+        source = ROOT / 'game_first_exam/tasks/minihack/minihack-room-i01-standard'
+        with tempfile.TemporaryDirectory() as tmp:
+            task = shutil.copytree(source, Path(tmp) / source.name)
+            path = task / 'environment/docker-compose.yaml'
+            original = path.read_text()
+            for args in ('', '      args: {SECRET: "${API_KEY}"}\n', '      args: {EXTRA: "1"}\n'):
+                with self.subTest(args=args):
+                    path.write_text(original.replace('      context: sim', args + '      context: sim'))
+                    result = subprocess.run(['bash', str(ROOT / 'ci_checks/check-verifier-isolation.sh'), str(task)],
+                                            capture_output=True, text=True)
+                    self.assertEqual(result.returncode == 0, not args, result.stdout + result.stderr)
 
     def test_set_state_hash_is_order_independent_across_processes(self):
         script = "from encoding import state_hash; print(state_hash({'colors': set(['blue', 'red', 'green'])}))"
@@ -125,8 +167,8 @@ for bad in ({**x, 'benchmark': 'unregistered'}, {**x, 'schema_path': 'evil.py'},
         suite = tomllib.loads((ROOT / 'configs/game_suites/babaisai.toml').read_text())
         original = game_preflight.validate_task
         for field, value in [('primary', 'native_return'), ('success_label', 'different')]:
-            def changed(row, field=field, value=value):
-                task, config, instance = original(row)
+            def changed(row, field=field, value=value, **kwargs):
+                task, config, instance = original(row, **kwargs)
                 if row == suite['tasks'][-1]:
                     instance['metric_spec'][field] = value
                 return task, config, instance

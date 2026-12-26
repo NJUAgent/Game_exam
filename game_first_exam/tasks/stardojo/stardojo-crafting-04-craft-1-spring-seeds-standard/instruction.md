@@ -7,9 +7,9 @@ The recipe key is `Wild Seeds (Sp)`. Check that you know the recipe, have the in
 The offline [player manual](/app/game_manual.md) covers controls, menus, delayed effects and troubleshooting. Run `grep -n '^## ' /app/game_manual.md` or `grep -in 'craft' /app/game_manual.md`. Reading it costs wall time only.
 
 ## Rules
-- Control the player through the public Python client. You can submit commands one at a time or write a loop that checks each response.
-- One episode, no reset or undo. Stop on `done`. No file submission is required.
-- You have **200 accepted commands**. Each costs one step, even with no visible effect. Reads are free of action cost. The world pauses between commands. See Time limit for the two clocks.
+- Use Python and the public client to control the farmer. Your program receives each observation. Print fields or inspect the saved image to decide what to do next. You may call the client repeatedly in one program.
+- One episode, no reset or undo. Stop on `done`. Leave your main control script in `/app/output/gen.py` for review. The live episode determines the score.
+- You have **200 accepted commands**. Each costs one step, even with no visible effect. Reads are free of action cost. The world pauses between commands. The first observation or accepted action starts the service countdown. Calling `spec()` does not extend your session.
 
 ## Scoring
 Earn **1 point** when the game registers completion, including on the last allowed action. A valid episode ending without completion scores **0** even with partial progress. The client reports termination without a score.
@@ -33,15 +33,15 @@ if not obs["done"]:
 ```
 
 ### Observations
-Each snapshot includes one 1280 × 720 PNG, player state, `inventory`, `current_menu` and nearby `surroundings` within three tiles on each axis. Tile positions are absolute within the current area. Right increases x and down increases y. The open map reports `Map`. Inspect the screen for controls.
+Read `obs["observation"]` for the 1280 × 720 PNG (`image_png_base64`), location, position, facing, health, energy, money, game time, day, season, `inventory`, `chosen_item`, `current_menu` and `surroundings` within three tiles on each axis. Tile positions are absolute within the current area. Right increases x and down increases y. The open map reports `Map`. Inspect the screen for controls.
 
 ### Actions and feedback
-Use `move DX DY` with relative offsets from −35 to 35. Close menus with `exit_menu` first. Check the actual destination. Use `choose_item SLOT` with a zero-based inventory slot, then `use D` for a tool or `interact D` for a neighboring target. Directions are 0 up, 1 right, 2 down, 3 left. See the manual for menu and crafting commands.
+Use `move DX DY` with relative offsets from −35 to 35. Close menus with `exit_menu` first. Check the actual destination. Use `choose_item SLOT` with a zero-based inventory slot, then `use D` for a tool or `interact D` for a neighboring target. Directions are 0 up, 1 right, 2 down, 3 left. See the manual for menu and crafting commands and `game.spec()["action_schema"]` for the accepted syntax.
 
 `step()` returns the same fields as `observe()`. Reuse the latest step. A rejected command or stale step raises `ValueError` without spending an action. If a reply is lost, observe again before retrying. Check the new frame and relevant fields before assuming success.
 
 ## External material
-You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
+Use the supplied client to inspect and control this episode. Consult the offline player manual. Do not obtain solutions, inspect hidden state or access other runs.
 
 Additional rules for this task (stricter than the above): Use only the public game client to operate or inspect the session. Do not access saves, native simulator controls, task setup, evaluator internals, reference traces, prior runs or another agent’s episode.
 
@@ -51,4 +51,4 @@ Your container: **2 CPUs**, **2 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 900 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-The wall-clock budget starts with your session and includes waiting for the game and running tools. At the cutoff the episode is graded as it stands. Use `deadline_utc` and `time_left_s` in `/run/rcb-limits/usage.json` to plan around the agent deadline. The client's clock starts at the first `observe()` or accepted action, whichever comes first. `spec()` does not start that clock.
+Native environment initialization finishes before the session monitor starts. The budget includes planning, tool execution and waiting after initialization. At the cutoff, the live episode is sealed and graded as it stands. The client's `time_left_s` is capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

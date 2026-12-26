@@ -33,3 +33,8 @@ Caps per container (PROTOCOL §6).
 | verifier (as `main`) | 2 | 2 GiB | no cap | no GPU | 3 GiB |
 
 - GPU: not needed.
+
+## Details
+| | |
+|---|---|
+| Agent type | `coding` |
