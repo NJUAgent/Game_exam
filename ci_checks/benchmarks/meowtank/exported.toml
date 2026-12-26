@@ -1,0 +1,5 @@
+[protocols]
+standard = "game-submission/1.0"
+
+[[tasks]]
+name = "meowtank-bot-i01-standard"

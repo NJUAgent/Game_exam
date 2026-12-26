@@ -1,0 +1,29 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:meowtank-files-1.0.0@sha256:0d1c55c5805a808f258fea7cbb64dcb0a9d5ac2e822ecfd3a2ccd478df28f172",
+  "source": "game_first_exam/benchmarks/meowtank",
+  "files": {
+    "adapter.py": "b6f4dd74f21cd74dd6d2dfe865e31324aa14a86e87f809265a051080556a9dfd",
+    "instance_schema.py": "22a8393e4efcc169c503babe0bfd58dadd344eb7649ac793435c4af9336d0334",
+    "kit/UPSTREAM.sha256": "936318c5e55ebb8db4a6855ff44dc4f145943a73324a05f291454ba94b8def68",
+    "kit/baseline_client.py": "b4ad85e7ce3cac7d7e2f2b6218596cdb1ac7ff449a1d4ce7ef15d4958bfe4d4e",
+    "kit/baseline_protocol.py": "956d6b7af2182361a35e3dc80a4cb4f0234228c774f5a9b1d8ec64b578de5337",
+    "kit/baseline_service.py": "cd2ee90fcb74ef366b0eb50b8eed3403f186095b13d50d6f1d0519894182348c",
+    "kit/practice.py": "73f3b7c5e8e95d920b8dfca37a3dbf75b773f873d5e0aaaec7f73979645f8068",
+    "kit/restrict_practice.py": "8ff531a890c7bfe5d3f1887b2b910e4b2098e89f934d9944e1e172936d85ba57",
+    "kit/starter.cpp": "08715287f91f232a1ca48594666c2253a032ac9c89cf08f8b97b3d92a9aa31e4",
+    "kit/vendor/.gitattributes": "a1174eac7812ef039156a3f04658366874331c7b2ad369b8c1ea7c7d91875438",
+    "kit/vendor/LICENSE": "7ffaac2d2e27576ee4d8417d8985999a0bcc5b76c9693b42f33f4319252a179a",
+    "kit/vendor/RULES_en.md": "785eea36f604e6de32ce4942d58765efd54d0044b68ea396cd5fcd4ec31ade8a",
+    "kit/vendor/arena.py": "7980cc97b5da32f5f1eacc90435c4a9559c7a1728c4bc53897814908fe4fdd1b",
+    "kit/vendor/baseline.cpp": "1e0803a541e875342aa2e4a598dd584e44b7382e0ca1d11679ab79b5b9ef04e9",
+    "kit/vendor/core.py": "608dced0e0a41bef7abb99802035e261f078767432c34a159f8dd4c848d83e16",
+    "kit/vendor/engine.py": "6a7e19f43531ce5404cbbc1452a803346aa51d92e6d8da4a969fe65ac389eb01",
+    "kit/vendor/judge/cycles.hpp": "a9afed9da5a30b662ed74ea431941a128779514db365f82f7e98037ffed2f74c",
+    "kit/vendor/judge/fast.cpp": "b9f61d598bdc52ae263e0813379abe4999970f3e05618904f66be0dbb41f5d3f",
+    "kit/vendor/judge/referee.cpp": "35462eb62d70f7a01556e527423e2ef63ed300398dd68cdee0b5db5ccad95d19",
+    "kit/vendor/judge/speed.cpp": "d7d18452b7dcdb593eceb2e6db69beab00318ef1c980dc6dbf6da1872f7acd11",
+    "kit/vendor/tank.hpp": "16ed8d0ef0189cb90b1785ed4633576eb42bdb259d138a98947937a68daa4cc1",
+    "kit/vendor/tank_main.cpp": "8e72056d3d3042731ba62eaaccbc095bf4b63cfe8acd810d43ac4f81440634e9",
+    "kit/vendor/viewer.html": "4d95392d2be31ce22d330ff5a77948039951798766e59a87aa07865997c11f85"
+  }
+}

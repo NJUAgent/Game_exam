@@ -19,11 +19,10 @@ import isolated
 import schedule
 
 ROOT = Path(__file__).resolve().parent
-TASK = ROOT / "task"
-VENDOR = TASK / "environment/vendor"
+REPO = ROOT.parents[2]
+TASK = REPO / "game_first_exam/tasks/meowtank/meowtank-bot-i01-standard"
+VENDOR = ROOT / "kit/vendor"
 SIDES = ("A", "B")
-IMAGE = "gameexam-meowtank:development"
-BASELINE_IMAGE = "gameexam-meowtank:baseline"
 ENGINE = "90d26ce8e710f27e0d7b200172630c8a41722c7b"
 MAX_SOURCE = 1 << 20
 
@@ -43,7 +42,7 @@ def read(path):
 
 
 def verify_upstream():
-    environment = TASK / "environment"
+    environment = ROOT / "kit"
     evidence = environment / "UPSTREAM.sha256"
     for line in evidence.read_text().splitlines():
         sha, name = line.split(maxsplit=1)
@@ -52,88 +51,35 @@ def verify_upstream():
     return digest(evidence.read_bytes())
 
 
-def dev_image(run, image):
-    identity = isolated.image_id(image)
-    pin = run / "images.json"
-    expected = {"development": identity, "runtime": isolated.image_id(isolated.RUNTIME),
-                "baseline": isolated.image_id(BASELINE_IMAGE)}
-    if pin.exists():
-        if read(pin) != expected:
-            raise ValueError("development or runtime image changed since it was pinned")
-    else:
-        dump(pin, expected)
-    return expected
-
-
-def stage_task(slot, image_tag, hosts, offline=False):
-    task = slot / "meowtank-bot-development"
-    shutil.copytree(TASK, task, ignore=shutil.ignore_patterns(
-        "vendor", "collect.py", "practice.py", "starter.cpp", "restrict_practice.py",
-        "baseline_client.py", "baseline_service.py", "baseline_protocol.py", "__pycache__",
-        "UPSTREAM.sha256",
-    ))
-    (task / "environment/Dockerfile").write_text(f"FROM {image_tag}\n")
-    task_config = task / "task.toml"
-    config_text = task_config.read_text()
-    compose = task / "environment/docker-compose.yaml"
-    if offline:
-        # The practice opponent is reachable by DNS on a Docker network without egress.
-        with compose.open("a") as stream:
-            stream.write("networks:\n  default:\n    internal: true\n")
-        config_text = config_text.replace('network_mode = "no-network"', 'network_mode = "public"')
-        network = 'network_mode = "public"'
-    else:
-        if not hosts:
-            raise ValueError("provide the agent setup and model host allowlist with --host")
-        # Harbor places both services in its egress sidecar's network namespace.
-        compose.write_text(compose.read_text().replace("TANK_BASELINE_HOST: baseline",
-                                                        "TANK_BASELINE_HOST: 127.0.0.1"))
-        network = 'network_mode = "allowlist"\nallowed_hosts = ' + json.dumps(hosts)
-    task_config.write_text(config_text.replace('network_mode = "allowlist"', network))
-    return task
-
-
-def develop_slot(run, side, profile, image_tag, harbor, hosts):
-    profile = read(profile)
-    agents = profile.get("agents", [])
+def develop_slot(run, side, profile, harbor):
+    agents = read(profile).get("agents", [])
     if len(agents) != 1 or not isinstance(agents[0], dict):
-        raise ValueError(f"{side}: supply a native Harbor profile with exactly one agent")
+        raise ValueError(f"{side}: supply a Harbor profile with exactly one agent")
     slot = run / side
     slot.mkdir()
-    task = stage_task(slot, image_tag, hosts, offline=agents[0].get("name") in ("oracle", "nop"))
-    config = {
-        "job_name": side,
-        "jobs_dir": str(slot / "jobs"),
-        "tasks": [{"path": str(task)}],
-        "agents": agents,
-        "n_attempts": 1,
-        "n_concurrent_trials": 1,
-        "retry": {"max_retries": 0},
-        "verifier": {"disable": True},
-    }
-    cfg = slot / "harbor.json"
-    dump(cfg, config)
+    command = [
+        harbor, "run", "--game-suite", "meowtank", "--standard", "--game-network", "restricted",
+        "--game-agent-type", "coding", "-c", str(profile.resolve()), "--plugin", "game_harbor:GameRecords",
+        "--jobs-dir", str(slot / "jobs"), "--job-name", side, "-y",
+    ]
     with (slot / "harbor.log").open("w") as log:
-        result = subprocess.run([harbor, "run", "-c", str(cfg), "-y"], cwd=slot,
+        result = subprocess.run(command, cwd=REPO, env=dict(os.environ, RCB_LIMITS_ENFORCE="1"),
                                 stdout=log, stderr=subprocess.STDOUT)
     return side, result.returncode
 
 
 def develop(run, args):
     schedule.load(run)
-    identity = dev_image(run, args.image)["development"]
-    image_tag = "gameexam-meowtank:dev-" + identity.split(":", 1)[-1]
-    isolated.docker("tag", identity, image_tag)
     entrants = tuple(zip(SIDES, (args.a, args.b)))
     if any((run / side).exists() for side in SIDES):
         raise ValueError("development already started for this run; choose a new run")
     if args.parallel:
         with ThreadPoolExecutor(2) as pool:
-            futures = [pool.submit(develop_slot, run, side, profile, image_tag, args.harbor, args.host)
+            futures = [pool.submit(develop_slot, run, side, profile, args.harbor)
                        for side, profile in entrants]
             results = [f.result() for f in futures]
     else:
-        results = [develop_slot(run, side, profile, image_tag, args.harbor, args.host)
+        results = [develop_slot(run, side, profile, args.harbor)
                    for side, profile in entrants]
     for side, code in results:
         print(f"{side}: Harbor exit {code}; log {run / side / 'harbor.log'}")
@@ -143,35 +89,60 @@ def develop(run, args):
     return 0
 
 
-def submission(run, side, target):
-    job = run / side / "jobs" / side
-    if not (job / "result.json").is_file() or not read(job / "result.json").get("finished_at"):
-        raise isolated.InfrastructureError(f"{side}: Harbor job has not finished")
-    trials = sorted(path for path in job.glob("*/result.json") if path.parent.is_dir())
-    if len(trials) != 1:
-        raise isolated.InfrastructureError(f"{side}: expected exactly one Harbor trial")
-    record = read(trials[0])
-    fault = (record.get("exception_info") or {}).get("exception_type")
-    development_failure = fault not in (None, "AgentTimeoutError", "NonZeroAgentExitCodeError")
-    if development_failure or record.get("agent_execution") is None:
-        raise isolated.InfrastructureError(f"{side}: Harbor development error: {fault}")
-    exported = trials[0].parent / "artifacts/tank-sealed"
-    seal = exported / "seal.json"
-    if seal.is_symlink() or not seal.is_file() or seal.stat().st_size > 4096:
-        raise isolated.InfrastructureError(f"{side}: trusted collection marker is missing")
-    status = read(seal)
-    status.update(trial=str(trials[0].relative_to(run)), agent_exception=fault)
-    if status["status"] in ("missing", "invalid"):
-        return status
-    source = exported / "bot.cpp"
-    if (status["status"] != "sealed" or source.is_symlink() or not source.is_file()
+def verified_source(trial, rewards, target):
+    """Use the separate verifier verdict and bind its exact input to the official build."""
+    final = read(trial / "verifier/final.json")
+    instance = read(TASK / "tests/instance.json")
+    instance_hash = digest(json.dumps(instance, sort_keys=True, separators=(",", ":")).encode())
+    valid = final["success"]
+    if (type(valid) is not bool or final["benchmark"] != "meowtank"
+            or final["instance_sha256"] != instance_hash or final["result_valid"] is not True
+            or final["error_category"] is not None or final["metrics"]["submission_valid"] is not valid
+            or final["metrics"]["buildable"] != int(valid)
+            or rewards.get("primary_score") != int(valid) or rewards.get("graded_by_submission") != 1
+            or rewards.get("infra_error") != 0 or rewards.get("resource_monitor_missing") != 0
+            or rewards.get("resource_enforced") != 1):
+        raise isolated.InfrastructureError("inconsistent submission verdict or missing monitor evidence")
+    if not valid:
+        return {"status": "invalid"}
+    source = trial / "artifacts/app/output/bot.cpp"
+    if (source.is_symlink() or not source.is_file() or source.stat().st_nlink != 1
             or not 1 <= source.stat().st_size <= MAX_SOURCE):
-        raise isolated.InfrastructureError(f"{side}: staged source is invalid")
+        raise isolated.InfrastructureError("verified source missing or invalid")
     data = source.read_bytes()
-    if len(data) != status["size"] or digest(data) != status["sha256"]:
-        raise isolated.InfrastructureError(f"{side}: sealed source hash does not match")
+    if final["submission_sha256"] != {"bot.cpp": digest(data)}:
+        raise isolated.InfrastructureError("verified source hash does not match")
     target.write_bytes(data)
     target.chmod(0o444)
+    return {"status": "sealed", "sha256": digest(data), "size": len(data)}
+
+
+def submission(run, side, target):
+    from game_run_status import check_report
+
+    job = run / side / "jobs" / side
+    trials = list(job.glob("*/result.json"))
+    if check_report([job]) or len(trials) != 1:
+        raise isolated.InfrastructureError(f"{side}: expected one complete GameRecords trial")
+    trial = trials[0].parent
+    provenance = read(job / "game-provenance.json")
+    images = job / "runtime-images.json"
+    if (provenance["runtime"]["game_network"] != "restricted"
+            or provenance["runtime_images"]["sha256"] != digest(images.read_bytes())):
+        raise isolated.InfrastructureError(f"{side}: wrong network or runtime evidence")
+    inventory = read(images)
+    if inventory["complete"] is not True:
+        raise isolated.InfrastructureError(f"{side}: incomplete runtime image coverage")
+    compilers = {row["image_id"] for row in inventory["containers"]
+                 if row["project"] == trial.name.lower() + "__verifier__trial" and row["service"] == "main"}
+    if len(compilers) != 1:
+        raise isolated.InfrastructureError(f"{side}: missing or ambiguous verifier image")
+    record = read(trials[0])
+    fault = (record.get("exception_info") or {}).get("exception_type")
+    if fault not in (None, "AgentTimeoutError", "NonZeroAgentExitCodeError") or not record.get("agent_execution"):
+        raise isolated.InfrastructureError(f"{side}: Harbor development error: {fault}")
+    status = verified_source(trial, record["verifier_result"]["rewards"], target)
+    status.update(trial=str(trials[0].relative_to(run)), agent_exception=fault, verifier=compilers.pop())
     return status
 
 
@@ -360,17 +331,17 @@ def official(run, args):
     maps = schedule.load(run)
     if isolated.docker("info", "--format", "{{.CgroupVersion}}") != "2":
         raise isolated.InfrastructureError("official play requires local cgroup v2")
-    if not (run / "images.json").is_file():
-        raise ValueError("development must pin both images before official play")
-    identities = dev_image(run, args.image)
-    compiler_version = isolated.docker(
-        "run", "--rm", *isolated.SANDBOX, "--entrypoint", "/usr/bin/g++",
-        identities["development"], "-dumpfullversion",
-    )
     match = run / "official"
     match.mkdir()
     submissions = {side: submission(run, side, match / f"{side}.cpp") for side in SIDES}
-    compiler = identities
+    if submissions["A"]["verifier"] != submissions["B"]["verifier"]:
+        raise isolated.InfrastructureError("different verifier toolchains for the two submissions")
+    compiler = {"verifier": isolated.image_id(submissions["A"]["verifier"]),
+                "runtime": isolated.image_id(isolated.RUNTIME)}
+    compiler_version = isolated.docker(
+        "run", "--rm", *isolated.SANDBOX, "--entrypoint", "/usr/bin/g++",
+        compiler["verifier"], "-dumpfullversion",
+    )
     match_record = {"engine_commit": ENGINE, "schedule_sha256": schedule.commitment(maps),
                     "images": compiler, "kernel": platform.release(), "architecture": platform.machine(),
                     "compile_flags": isolated.FLAGS, "compiler": compiler_version,
@@ -380,7 +351,7 @@ def official(run, args):
         if submissions[side]["status"] != "sealed":
             continue
         try:
-            binary = isolated.compile_bot(compiler["development"], match / f"{side}.cpp", match / side, VENDOR)
+            binary = isolated.compile_bot(compiler["verifier"], match / f"{side}.cpp", match / side, VENDOR)
         except isolated.CompileFailure as exc:
             submissions[side].update(status="compile_failure", reason=str(exc))
             continue
@@ -418,9 +389,6 @@ def main():
             command.add_argument("--b", type=Path, required=True)
             command.add_argument("--harbor", default="harbor")
             command.add_argument("--parallel", action="store_true")
-            command.add_argument("--host", action="append", default=[], help="Allowed setup/model endpoint hostname")
-        if stage != "prepare":
-            command.add_argument("--image", default=IMAGE)
         if stage == "official":
             command.add_argument("--cpus", nargs=2, type=int, metavar=("SEAT0", "SEAT1"))
     args = parser.parse_args()

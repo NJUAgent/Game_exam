@@ -11,7 +11,7 @@ import unittest
 import isolated
 import schedule
 import series
-from task.environment import baseline_protocol
+from kit import baseline_protocol
 
 
 class BotRepliesTests(unittest.TestCase):
@@ -47,26 +47,49 @@ class BaselineProtocolTests(unittest.TestCase):
 
 
 class StagedTaskTests(unittest.TestCase):
-    def test_real_development_keeps_the_baseline_out_of_the_task_context(self):
+    def test_restricted_task(self):
+        import game_network
         with tempfile.TemporaryDirectory() as tmp:
-            task = series.stage_task(Path(tmp), "tank:dev-pin", ["model.example"])
-            self.assertEqual({p.relative_to(task).as_posix() for p in task.rglob("*") if p.is_file()},
-                             {"instruction.md", "task.toml", "environment/docker-compose.yaml",
-                              "environment/Dockerfile", "solution/solve.sh"})
+            task = game_network.stage(series.TASK, Path(tmp), "restricted")
             config = tomllib.loads((task / "task.toml").read_text())
-            self.assertEqual(config["agent"]["allowed_hosts"], ["model.example"])
-            self.assertEqual((task / "environment/Dockerfile").read_text(), "FROM tank:dev-pin\n")
-            compose = (task / "environment/docker-compose.yaml").read_text()
-            self.assertIn("image: gameexam-meowtank:baseline", compose)
-            self.assertIn("TANK_BASELINE_HOST: 127.0.0.1", compose)
+            game_network.validate(task, config)
+            self.assertEqual(config["agent"]["allowed_hosts"], ["sim"])
+            self.assertEqual(config["verifier"]["network_mode"], "no-network")
+            self.assertEqual(config["metadata"]["agent_instructions"]["by_type"], {"coding": "instruction.md"})
+            dev = (task / "environment/Dockerfile").read_text()
+            self.assertNotIn("baseline.cpp", dev)
+            self.assertNotIn("baseline_service.py", dev)
+            self.assertIn("baseline.cpp", (task / "environment/sim/Dockerfile").read_text())
 
-    def test_offline_development_uses_internal_practice_network(self):
+    def test_only_verified_bytes_enter_the_series(self):
         with tempfile.TemporaryDirectory() as tmp:
-            task = series.stage_task(Path(tmp), "tank:dev-pin", [], offline=True)
-            self.assertTrue((task / "solution/solve.sh").is_file())
-            compose = (task / "environment/docker-compose.yaml").read_text()
-            self.assertIn("TANK_BASELINE_HOST: baseline", compose)
-            self.assertIn("internal: true", compose)
+            trial = Path(tmp)
+            source = trial / "artifacts/app/output/bot.cpp"
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b"cpp")
+            target = trial / "A.cpp"
+            path = trial / "verifier/final.json"
+            path.parent.mkdir()
+            instance = series.read(series.TASK / "tests/instance.json")
+            final = {"benchmark": "meowtank", "result_valid": True, "error_category": None,
+                     "success": True, "metrics": {"buildable": 1, "submission_valid": True},
+                     "instance_sha256": series.digest(json.dumps(instance, sort_keys=True, separators=(",", ":")).encode()),
+                     "submission_sha256": {"bot.cpp": series.digest(b"cpp")}}
+            series.dump(path, final)
+            rewards = dict(primary_score=1, graded_by_submission=1, infra_error=0,
+                           resource_monitor_missing=0, resource_enforced=1)
+            for field in ("resource_monitor_missing", "infra_error", "resource_enforced", "primary_score"):
+                with self.subTest(field=field), self.assertRaises(isolated.InfrastructureError):
+                    series.verified_source(trial, {**rewards, field: 1 - rewards[field]}, target)
+            self.assertEqual(series.verified_source(trial, rewards, target)["status"], "sealed")
+            source.write_bytes(b"changed")
+            with self.assertRaises(isolated.InfrastructureError):
+                series.verified_source(trial, rewards, target)
+            final.update(success=False, metrics={"buildable": 0, "submission_valid": False})
+            series.dump(path, final)
+            status = series.verified_source(trial, {**rewards, "primary_score": 0}, trial / "B.cpp")
+            self.assertEqual(status["status"], "invalid")
+            self.assertFalse((trial / "B.cpp").exists())
 
 
 class ScheduleTests(unittest.TestCase):

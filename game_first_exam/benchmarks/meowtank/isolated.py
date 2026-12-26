@@ -8,7 +8,7 @@ import subprocess
 import threading
 import time
 
-RUNTIME = "docker.io/library/python:3.12-slim@sha256:d764629ce0ddd8c71fd371e9901efb324a95789d2315a47db7e4d27e78f1b0e9"
+RUNTIME = "docker.io/library/python:3.12-slim@sha256:b43b9458e29ec22e8501296b519acd128e7b94377192e95501e7378577f710e9"
 SANDBOX = (
     "--network", "none", "--read-only", "--cap-drop", "ALL",
     "--security-opt", "no-new-privileges", "--log-driver", "none",

@@ -97,6 +97,9 @@ class PracticeServer(socketserver.ThreadingTCPServer):
     slots = threading.BoundedSemaphore(4)
 
     def process_request(self, request, address):
+        if Path("/tmp/practice-closed").exists():
+            self.shutdown_request(request)
+            return
         if not self.slots.acquire(blocking=False):
             self.shutdown_request(request)
             return
