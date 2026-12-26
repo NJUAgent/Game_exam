@@ -35,14 +35,13 @@ Harbor 0.31.0、Docker 29.1.3、Compose 2.39.4。使用独立的离线 Docker �
 |---|---:|---:|---:|---|---:|---:|
 | oracle | 1,148 | 22 | 114,750 | `native_terminated` | 1,149 | 7 / 5 |
 | nop | 0 | 0 | 0 | `agent_finished` | 1 | 3 / 2 |
+| nop 加采样等待 | 0 | 0 | 0 | `agent_finished` | 1 | 6 / 5 |
 
-正对照 `7R8dJBP` 和零操作对照 `f8MC9DD` 均通过 [Harbor 对照检查器](../../../ci_checks/check-minimetro.py)。两份 GameRecords 报告完整，均为独立验分、资源限制启用、监控无缺测、无超限。使用验分镜像内的评分及资源检查代码在独立进程重算，两局的 `reward.json` 和 `resource_limits.json` 均与 Harbor 产物相同。两个控制器的运行副本 DIGEST 前缀分别为 `2f45a856` 和 `505715c2`。
+正对照 `7R8dJBP`、零操作对照 `f8MC9DD` 和加采样等待的零操作复跑 `z9LXXdq` 均通过 [Harbor 对照检查器](../../../ci_checks/check-minimetro.py)。三份 GameRecords 报告完整，均为独立验分、资源限制启用、监控无缺测、无超限。使用验分镜像内的评分及资源检查代码在独立进程重算，三局的 `reward.json` 和 `resource_limits.json` 均与 Harbor 产物相同。两个控制器的运行副本 DIGEST 前缀分别为 `2f45a856` 和 `505715c2`。
 
 内置 nop 立即返回。为降低快速机器上主容器漏采的风险，CI 仅为 nop 附加[测试钩子](../../../ci_checks/nop_sampling.py)，在控制器返回后、收集前等待 10 秒，留出两个监控采样周期。该钩子不读取监控数据，不调用游戏，不改变正式任务。
 
 额外的采样测试 `9cNT5ba` 启动时 Docker 阻塞，监控器 120 秒内未发现主容器。即使后来采到数据，GameRecords 仍给出 `resource_monitor_missing=1`、`valid=false`、`infrastructure` 和 `score_incomplete`。该作业排除在有效对照之外。
-
-另用同样的 CI 采样设置启动 `z9LXXdq`，已封存 6 个监控样本，其中 5 个含主容器。复核动作、录像、终局和资源记录，结果与普通 nop 相同。此处只将上表两份完整报告作为最小验收记录。
 
 请求 ID 唯一，逐步奖励之和等于原生回报，轨迹末项与封存终局一致。解码全片后帧数等于决策数加一。Delta 正对照与独立 HTTP 对照的 1,148 个动作、奖励、状态哈希、录像和末帧均一致。对轨迹和录像的 9 份异常副本全部拒绝，覆盖互换不同帧数的 MP4、移除录制元数据、改动终局步数、复用请求 ID、改动增量奖励和改动参考动作。正对照 MP4 的 SHA-256 为 `cfc0bda1b8d82d2d9a10db3e04cf9580047a102b56d173634d06f88867be62f9`。
 
