@@ -24,6 +24,9 @@ oracle_evidence = "Offline demonstration replayed through GameClient reaches fir
 instance_seed = 7
 expert_time_estimate_hours = 0.5
 
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
+
 [verifier]
 timeout_sec = 120.0
 environment_mode = "separate"

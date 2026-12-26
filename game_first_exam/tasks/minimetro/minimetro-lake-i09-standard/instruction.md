@@ -44,7 +44,7 @@ Send `"k x y"` with single spaces and decimal integers without leading zeros. Fr
 
 Click with a press and release at the same point. Drag by moving while held. Each accepted input increments `step` and advances up to six ticks (100 ms at 1×, zero while paused). Reading and thinking consume wall time only. Check the image after an edit. A disabled button or rejected draft still costs a decision.
 
-Pass the latest `step` as `expected_step`. Malformed commands and stale steps raise `ValueError` without advancing. After a stale step or lost response, call `observe()` before acting again. `steps_remaining` is `None` because the service adds no extra cap. See below for `time_left_s`.
+Pass the latest `step` as `expected_step`. Malformed commands and stale steps raise `ValueError` without advancing. After a stale step or lost response, call `observe()` before acting again. `steps_remaining` is `None` because the service adds no extra cap. The service timer starts on the first observation or accepted action. `spec()` does not start it. The session deadline applies throughout.
 
 ## External material
 Network access is open. You may install packages, read installed code and use public tools and pretrained controllers. Note any external resources used. Do not look up or download a ready-made solution to this exact task, including reference solutions.
@@ -55,4 +55,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-The wall-clock budget starts with your session and includes service startup, waiting and tool execution. At the cutoff, the episode is graded as it stands. Use `deadline_utc` and `time_left_s` in `/run/rcb-limits/usage.json` to plan around the agent deadline. The client's `time_left_s` counts from the first `observe()` or accepted action, whichever comes first. `spec()` does not start that clock.
+The wall-clock budget starts with your session and includes service startup, waiting and tool execution. At the cutoff, the episode is graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`.

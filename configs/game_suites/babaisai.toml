@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "1.0.0"
+version = "1.0.3"
 tier = "smoke"
-name = "games-babaisai-minimal-v1.0.0"
+name = "games-babaisai-minimal-v1.0.3"
 files_images = ["connection-files", "game-files", "babaisai-files"]
 
 [[tasks]]

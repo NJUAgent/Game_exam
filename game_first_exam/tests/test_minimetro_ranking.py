@@ -2,6 +2,7 @@
 import json
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -15,17 +16,27 @@ class Ranking(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.plans = board.panel()
+        cls.copies = {}
+        with tempfile.TemporaryDirectory() as root:
+            for name in cls.plans:
+                task = board.stage(board.task_dir(name), Path(root), "restricted",
+                                   instruction_target=board.target("oracle", "coding"))
+                info = tomllib.loads((task / "task.toml").read_text())["metadata"]["instruction_selection"]
+                cls.copies[name] = (info, (task / "DIGEST").read_text().strip())
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.job = Path(tmp.name)
-        (self.job / "game-provenance.json").write_text('{"status":"complete"}')
-        self.config = dict(n_attempts=1, retry={"max_retries": 0}, agents=[dict(name="oracle")])
+        complete = dict(report_status="complete", score_complete=True, evidence_complete=True)
+        (self.job / "game-provenance.json").write_text(json.dumps(dict(complete, status="complete")))
+        self.config = dict(schema_version=2, n_samples=1, retry={"max_retries": 0}, agents=[dict(name="oracle")])
         (self.job / "config.json").write_text(json.dumps(self.config))
-        (self.job / "lock.json").write_text(json.dumps(dict(retry={"max_retries": 0})))
-        trials = []
-        for name, (pin, i) in self.plans.items():
+        trials, tasks = [], {}
+        for name, (source, i) in self.plans.items():
+            info, pin = self.copies[name]
+            self.assertNotEqual(source, pin)
+            tasks[name] = {"instruction": info.copy()}
             path = self.job / name
             (path / "artifacts/data").mkdir(parents=True)
             lock = dict(task=dict(name=name, digest=pin), agent=dict(name="oracle"))
@@ -46,7 +57,8 @@ class Ranking(unittest.TestCase):
             (path / "verifier/reward.json").write_text(json.dumps(dict(rewards, primary_score=score)))
             trials.append(dict(task=name, trial=name, valid=True, digest=pin,
                                primary_score=score, steps=400, success=float(bool(score)), **{"return": score}))
-        self.report = dict(complete=True, trials=trials, agent="oracle", model=None)
+        self.report = dict(complete, complete=True, trials=trials, tasks=tasks, agent="oracle", model=None,
+                           require_isolation=True, harbor_version="0.31.0")
         mock = patch.object(board, "write_harbor_report", return_value=self.report)
         mock.start()
         self.addCleanup(mock.stop)
@@ -61,12 +73,23 @@ class Ranking(unittest.TestCase):
         with self.assertRaises(ValueError):
             board.rank([row, row])
 
-    def test_native_harbor_omits_defaults_but_locks_retries(self):
-        (self.job / "config.json").write_text('{"job_name":"oracle-control"}')
+    def test_native_harbor_omits_default_oracle(self):
+        (self.job / "config.json").write_text('{"schema_version":2,"job_name":"oracle-control"}')
         self.assertEqual(board.score(self.job, self.plans)["mean_deliveries"], 6)
-        (self.job / "lock.json").write_text('{"retry":{"max_retries":1}}')
-        with self.assertRaises(ValueError):
+
+    def test_reject_edited_source_copies_and_extra_instructions(self):
+        trial = self.report["trials"][0]
+        name = trial["task"]
+        info = self.report["tasks"][name]["instruction"]
+        for change in (dict(exam_digest=trial["digest"]), dict(agent_type="direct_vlm"),
+                       dict(extra_instructions=[{"kind": "inline"}]), dict(agent_prompt_template={"sha256": "x"})):
+            with patch.dict(info, change), self.assertRaisesRegex(ValueError, "changed Exam"):
+                board.score(self.job, self.plans)
+        with patch.dict(trial, digest=self.plans[name][0]), self.assertRaisesRegex(ValueError, "prepared task"):
             board.score(self.job, self.plans)
+        for change in (dict(evidence_complete=False), dict(require_isolation=False), dict(harbor_version="0.23.0")):
+            with patch.dict(self.report, change), self.assertRaisesRegex(ValueError, "restricted Harbor"):
+                board.score(self.job, self.plans)
 
     def test_grade_rejects_impossible_classic_clock(self):
         name = "minimetro-classic-i01-standard"
@@ -98,8 +121,8 @@ class Ranking(unittest.TestCase):
                        dict(exception="AgentAuthenticationError")):
             with patch.dict(trials[0], change), self.assertRaises(ValueError):
                 board.score(self.job, self.plans)
-        for change in (dict(agent_timeout_multiplier=2), dict(n_attempts=2),
-                       dict(retry={"max_retries": 1}), dict(agents=[{"name": "nop"}])):
+        for change in (dict(agent_timeout_multiplier=2), dict(n_samples=2),
+                       dict(retry={"max_retries": 1}), dict(agents=[{"resume_trajectory": True}])):
             (self.job / "config.json").write_text(json.dumps(dict(self.config, **change)))
             with self.assertRaises(ValueError):
                 board.score(self.job, self.plans)
