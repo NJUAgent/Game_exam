@@ -1,7 +1,7 @@
 # Game execution modes
 
-The first mode integrations reuse Harbor task selection, agent/model configuration, Docker isolation,
-collection and native job records. They do not add direct-LLM or RL runners.
+Each task defines its execution conditions. Harbor handles selection, Agent configuration,
+Docker isolation, collection and job records. See the [Agent profiles](../configs/harbor/README.md).
 
 | Mode | Initial task | Environment access | Submission and grading |
 | --- | --- | --- | --- |
@@ -32,17 +32,14 @@ follows Harbor's native lifecycle.
 
 Controllers use the native agent's shell/Python tools. The Crafter instruction demonstrates
 standard `subprocess.Popen(start_new_session=True)` with stdin detached and output redirected,
-then checking both its PID and growing progress log from later tool calls. In a local real
-Codex 0.167.1 + DeepSeek diagnostic, plain `nohup ... &` stopped after its launching tool call,
-whereas the new-session process kept the same PID across two later calls (41 additional
-heartbeat records). This is evidence for that pinned harness, not a guarantee about every agent.
+then checking both its PID and growing progress log from later tool calls.
 There is no supervisor or automatic policy restart; Harbor still stops all task processes at
-the agent boundary. Process diagnostics are fixtures, excluded from game evaluation results.
+the agent boundary.
 
 ## Implementation
 
-`game_first_exam/runtime/modes/` contains a small separate files image. Existing standard images
-stay pinned. `privileged.Session` wraps the existing native adapter and exports actions;
+`game_first_exam/runtime/modes/` contains a small separate files image. All task images
+are pinned. `privileged.Session` provides local inspection, `status()`, `replay(actions)` and action export;
 `mode_grade.replay` opens a new instance inside the network-disabled verifier. It never trusts the
 agent's local score, engine state or arbitrary executable submission. Missing/invalid actions yield
 zero; engine or collection failures remain infrastructure errors.

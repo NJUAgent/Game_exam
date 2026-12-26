@@ -91,6 +91,35 @@ class CityTests(unittest.TestCase):
                 self.assertEqual(public, {"/app/city_tools.py": source / "city_tools.py",
                                           "/app/city_manual.md": book})
 
+    def test_coding_interface_and_collection(self):
+        from game_exams import load_exam
+        from game_instructions import select_instruction, target, validate_target
+        from game_schemas import load_contract, load_schema
+
+        for family in ("starter", "waterfront"):
+            exam = load_exam(task(family))
+            self.assertEqual(exam.agent_instructions, {"by_type": {"coding": "instruction.md"}})
+            self.assertEqual(select_instruction(exam.config, target("codex")), ("agent_type", "instruction.md"))
+            self.assertEqual(exam.interface, {**exam.instance["capabilities"], "mode": "standard",
+                                             "protocol": "game-standard/2.2", "action_method": "step",
+                                             "observation_profile": "public-city-v1"})
+            for module, option, value in (("direct.agent:DirectModelAgent", "input_mode", "text"),
+                                          ("direct.agent:DirectModelAgent", "input_mode", "image"),
+                                          ("cua.agent:CUAAgent", "interface", "canvas"),
+                                          ("cua.viewer:ViewerAgent", "interface", "canvas")):
+                with self.assertRaisesRegex(ValueError, "dedicated"):
+                    validate_target(exam, target("agents." + module, kwargs={option: value}))
+            contract = load_contract("hsplines")
+            schema = load_schema("hsplines")
+            options = dict(images=files_image.binding_index(), schema_file=Path(schema.__file__))
+            contract.validate_layout(exam, schema, **options)
+            sim = exam.config["verifier"]["collect"][-1]
+            command = sim["command"]
+            for field in ("collection.ready", "/srv/demo.py", "timeout -k 5 540"):
+                sim["command"] = command.replace(field, "unexpected")
+                with self.assertRaises(ValueError):
+                    contract.validate_layout(exam, schema, **options)
+
     def test_public_instructions(self):
         templates = []
         for family in ("starter", "waterfront"):
@@ -357,7 +386,7 @@ class CityTests(unittest.TestCase):
         self.assertTrue(x <= 108 < x + 60 and y <= 90 < y + 37)
         for family in ("starter", "waterfront"):
             config = tomllib.loads((task(family) / "task.toml").read_text())
-            self.assertIn({"source": "/data/demo/", "service": "sim"}, config["artifacts"])
+            self.assertIn({"source": str(Path("/data") / "demo") + "/", "service": "sim"}, config["artifacts"])
             hook = config["verifier"]["collect"][-1]
             self.assertEqual(hook["service"], "sim")
             self.assertLess(hook["command"].index("collection.ready"), hook["command"].index("demo.py"))

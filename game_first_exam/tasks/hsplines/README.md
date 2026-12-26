@@ -1,6 +1,6 @@
 # Hallucinating Splines
 
-This suite runs one offline city per standard episode. The two frozen tasks are independent planning problems. The same final city supplies both leaderboards for its task.
+The [v1.1.0 suite](../../../configs/game_suites/hsplines.toml) runs one offline city per standard episode. The two frozen tasks are independent planning problems. The same final city supplies both leaderboards for its task.
 
 | Family | Seed | Months | Command cap | Agent wall clock | Reference population | Reference score | Reference funds |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -8,6 +8,12 @@ This suite runs one offline city per standard episode. The two frozen tasks are 
 | waterfront | 123 | 120 | 1024 | 1200 s | 800 | 773 | 16694 |
 
 The reference policy is a deterministic integration test. The budgets are provisional until model calibration. A batch of up to 50 placements counts as one command, as does a line or rectangle. A failed placement costs a command. A syntax rejection costs no command. Each city starts with 20000 funds. No paid model or external game account is required for these tests.
+
+## Harbor 0.31.0 interface
+
+Both tasks declare `coding` in `metadata.agent_instructions.by_type`. A program decodes the 120×100 public tile array, reads structured stats and sends coordinate-bearing text through `GameClient.step`. Only `advance` moves simulated time. The current direct agents require enumerated actions and a player crop or RGB image. The CUA interfaces require a live RGB canvas. The replays are produced after play and are never an observation.
+
+The [registry](../../../configs/game_benchmarks.toml) loads the frozen instance schema and a [host-side contract](../../benchmarks/hsplines/contract.py). It delegates instance, interface, image and collection checks to the standard client contract. It additionally checks the bounded slow-replay command that follows the simulator seal and the demo artifact directory. The [acceptance notes](../../../docs/hsplines_acceptance.md) record the checks and run conditions.
 
 ## Agent reference
 
@@ -32,13 +38,13 @@ Run from the repository root after installing the Game Exam checkout. Use a Dock
 
 ~~~bash
 python scripts/prepare_games.py --suite hsplines --validate-only
-harbor run --game-suite hsplines --standard --list
-harbor run --game-suite hsplines --standard -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --job-name hs-oracle
-harbor run --game-suite hsplines --standard -c configs/harbor/nop.json --plugin game_harbor:GameRecords --job-name hs-nop
+harbor run --game-suite hsplines --standard --for-agent-type coding --list
+harbor run --game-suite hsplines --standard --game-agent-type coding --game-network restricted -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --job-name hs-oracle
+harbor run --game-suite hsplines --standard --game-agent-type coding --game-network restricted -c configs/harbor/nop.json --plugin game_harbor:GameRecords --job-name hs-nop
 python scripts/hsplines_rankings.py jobs/hs-oracle jobs/hs-nop > /tmp/hsplines-rankings.json
 ~~~
 
-Use one attempt per task and retain prepared tasks, locks and artifacts. The [ranking command](../../../scripts/hsplines_rankings.py) reads those files without modifying them. It checks task digests and run settings and validates final evidence against the verifier record. Each task has two descending tables, by_population and by_score. Ties share a rank. Both show funds, months, empty-city status and the other metric. Unfinished cities appear below the qualified tables in unfinished. Missing or invalid trials stay in expected and are listed in invalid. Different tasks never share a ranking. A mixed job can contain other benchmarks, which are ignored.
+Use one attempt per task and retain prepared tasks, locks and artifacts. The [ranking command](../../../scripts/hsplines_rankings.py) reads those files without modifying them. It checks the Harbor locks, prompt delivery, network records and run settings. It compares the packaged task across entrants excluding only the staged Agent identity. It regrades the sealed city and checks the verifier metrics and both copies of the numeric reward. An inconsistent trial is invalid on both boards. Check GameRecords audit coverage separately before publishing results. Each task has two descending tables, by_population and by_score. Ties share a rank and skip the next position (1, 1, 3). Both show funds, months, empty-city status and the other metric. Unfinished cities appear below the qualified tables in unfinished. Missing or invalid trials stay in expected and are listed in invalid. Different tasks never share a ranking. A mixed job can contain other benchmarks, which are ignored.
 
 Harbor success records horizon_completed only. The framework uses population as its compatibility primary metric. Use the two per-task rankings for comparisons. The generic family macro has no role in either ranking. For a negative control, run python scripts/run_games.py --suite hsplines --mode standard --agent tamper in a separate job. The tamper fixture changes the solution digest and must be audited separately.
 

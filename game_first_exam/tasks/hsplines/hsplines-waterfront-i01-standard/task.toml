@@ -25,6 +25,9 @@ oracle_evidence = "The public client builds a powered road-connected district an
 instance_seed = 123
 expert_time_estimate_hours = 0.5
 
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
+
 [verifier]
 timeout_sec = 120.0
 environment_mode = "separate"
@@ -43,7 +46,7 @@ timeout_sec = 30
 
 [[verifier.collect]]
 service = "sim"
-command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json || exit 1; mkdir -p /data/demo; timeout -k 5 540 python3 /srv/demo.py || { test -f /data/demo/demo.json || echo '{\"status\":\"error\",\"error\":\"render_timeout_or_failure\"}' > /data/demo/demo.json; true; }"
+command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json || exit 1; mkdir -p /data/demo && cd /data/demo && timeout -k 5 540 python3 /srv/demo.py || { test -f demo.json || echo '{\"status\":\"error\",\"error\":\"render_timeout_or_failure\"}' > demo.json; true; }"
 timeout_sec = 600
 
 [agent]

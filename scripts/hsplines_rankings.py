@@ -9,9 +9,9 @@ import sys
 
 from game_reports import summarize_trial
 from game_runtime import validate_report_code
-from game_schemas import register_schemas
+from game_conditions import report_record
+from game_instances import validate_instance
 from grade import grade
-from config_schema import validate_instance
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "game_first_exam/benchmarks/hsplines"))
@@ -32,7 +32,15 @@ def comparison_profile(plan, provenance, version, task_dir):
     settings.update(agent_limits=limits, options=options)
     data = json.dumps(settings, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     config = tomllib.loads((task_dir / "task.toml").read_text())
-    return {"digest": plan["task"]["digest"], "harbor": version,
+    # Staged task.toml includes the Agent identity. Keep every other setting,
+    # the effective instruction and every packaged file bound across entrants.
+    from harbor.publisher.packager import Packager
+    selection = config["metadata"].get("instruction_selection", {})
+    selection.pop("agent_id", None)
+    files = {f.relative_to(task_dir).as_posix(): Packager.compute_file_hash(f)
+             for f in Packager.collect_files(task_dir) if f != task_dir / "task.toml"}
+    comparable = json.dumps([config, files], sort_keys=True, allow_nan=False).encode()
+    return {"comparison_sha256": hashlib.sha256(comparable).hexdigest(), "harbor": version,
             "task_timeout_sec": config["agent"]["timeout_sec"],
             "timeout_multiplier": plan.get("timeout_multiplier", 1),
             "resource_enforcement": provenance["runtime"]["resource_enforcement_requested"],
@@ -68,13 +76,16 @@ def matches_grade(rewards, verdict):
     return True
 
 
-def trial_row(path, plan, instance):
+def trial_row(path, plan, instance, **context):
     if path is None:
         return {"error": "missing_trial"}
     try:
-        if read(path.parent / "lock.json") != plan:
+        if "planned" not in context and read(path.parent / "lock.json") != plan:
             return {"error": "trial_lock_mismatch"}
-        trial = summarize_trial(path)
+        trial = summarize_trial(path, record=report_record(instance, "standard", plan["task"].get("digest")),
+                                **context)
+        if trial["error_category"] == "evidence":
+            return {"error": "inconsistent_evidence"}
         if not trial["valid"] or trial["task"] != plan["task"]["name"]:
             return {"error": trial["invalid_reason"] or "invalid_trial"}
         final = read(path.parent / "artifacts/data/final.json")
@@ -88,6 +99,7 @@ def trial_row(path, plan, instance):
             return {"error": "inconsistent_evidence"}
         completed = metrics["horizon_completed"] and trial["status"] == "success"
         return {"trial": trial["trial"], "completed": completed,
+                "evidence_gaps": trial["evidence_gaps"],
                 "empty": metrics["population"] == 0,
                 "reason": "bankruptcy" if metrics["bankrupt"] else final["reason"],
                 **{key: metrics[key] for key in ("population", "city_score", "funds", "months")}}
@@ -96,45 +108,53 @@ def trial_row(path, plan, instance):
 
 
 def report(jobs):
-    from harbor.publisher.packager import Packager
-    register_schemas()
-    profiles, rows = {}, {}
-    if len(set(jobs)) != len(jobs):
-        raise ValueError("duplicate job")
+    from game_evidence import (PROVENANCE_SCHEMA, agent_identity, delivery_record, finished_job,
+                               network_record, read_job)
+    from game_runtime import report_scope
+    from task_conventions import task_toml
+
+    profiles, rows, seen = {}, {}, set()
     for job in jobs:
         provenance = read(job / "game-provenance.json")
+        config, lock, attempts = read_job(job)
+        job_id = str(finished_job(job, len(lock.trials)).id)
+        if job_id in seen:
+            raise ValueError("duplicate job")
+        seen.add(job_id)
+        agent = agent_identity(config.agents[0])
+        scope = report_scope((read(p.task.path / "tests/instance.json")["benchmark"] for p in lock.trials), agent)
+        if provenance.get("schema") != PROVENANCE_SCHEMA or provenance.get("report_scope") != scope:
+            raise ValueError("missing or mismatched GameRecords provenance")
         validate_report_code(provenance)
-        lock = read(job / "lock.json")
-        actual = {}
-        for result in job.glob("*/result.json"):
-            task = read(result.parent / "lock.json")["task"]["name"]
-            if task in actual:
-                raise ValueError(f"multiple results for {task} in {job}")
-            actual[task] = result
-        planned = set()
-        for plan in lock["trials"]:
-            task, agent = plan["task"], plan["agent"]
-            name = task["name"]
-            if name in planned or task["type"] != "local":
-                raise ValueError("expected unique local tasks")
-            planned.add(name)
+        runtime = provenance["runtime"]
+        actual = {p.task.name: job / trial / "result.json" for trial, p in attempts.items()}
+        for binding in lock.trials:
+            task = binding.task
+            name = task.name
             if not name.startswith("hsplines-"):
                 continue
-            directory = Path(task["path"])
-            if "sha256:" + Packager.compute_content_hash(directory)[0] != task["digest"]:
-                raise ValueError(f"{name} changed since launch")
-            instance = read(directory / "tests/instance.json")
+            instance = read(task.path / "tests/instance.json")
             validate_instance(instance)
-            if instance["benchmark"] != "hsplines" or directory.name != name:
+            if instance["benchmark"] != "hsplines":
                 raise ValueError("unexpected benchmark")
-            profile = comparison_profile(plan, provenance, lock["harbor"]["version"], directory)
+            settings = task_toml(task.path)
+            if delivery_record(task.path, settings, config) != provenance["instructions"][name]:
+                raise ValueError("instruction delivery differs from frozen task")
+            plan = binding.model_dump(mode="json")
+            profile = comparison_profile(plan, provenance, lock.harbor.version, task.path)
             if profiles.setdefault(name, profile) != profile:
                 raise ValueError(f"incomparable settings or task digest for {name}")
-            row = trial_row(actual.get(name), plan, instance)
-            rows.setdefault(name, []).append({"job": str(job), "agent": agent["name"],
-                                               "model": agent.get("model_name"), **row})
-        if actual.keys() - planned:
-            raise ValueError("unexpected trial outside job lock")
+            path = actual.get(name)
+            row = trial_row(path, plan, instance, planned=binding, job_id=job_id, require_output=True,
+                            enforce=bool(profile["resource_enforcement"]))
+            if "completed" in row:
+                restricted = settings["agent"]["network_mode"] != "public"
+                policy = runtime.get("network_policies", {}).get(path.parent.name)
+                if not network_record(binding, policy, inference_host=runtime.get("harbor_inference_host"),
+                                      require_isolation=restricted):
+                    row = {"error": "invalid_network_evidence"}
+            rows.setdefault(name, []).append({"job": str(job), "agent": agent, "model": binding.agent.model_name,
+                                               "digest": task.digest, **row})
     if not rows:
         raise ValueError("no hsplines tasks in job locks")
     return {key: {"profile": profiles[key], **rankings(group)} for key, group in sorted(rows.items())}
