@@ -6,13 +6,13 @@
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: this V-MAGE task exposes only the isolated standard client) |
 | Simulator / robot | `vmage` / `game-agent` |
-| Family / instance | `l07` / seed 0 |
+| Family / instance | `race-l07` / seed 0 |
 | Oracle | `partial` — A fixed legal-action trace checks native equivalence and trusted scoring; no positive-score, completion or optimal-policy guarantee. |
 | Agent time budget | 600 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.10.12-slim-bookworm@sha256:4d440b214e447deddc0a94de23a3d97d28dfafdf125a8b4bb8073381510c9ee2` |
 
 ## Task
-Drive the car to the trophy without crashing. Score is 100 for reaching the trophy and 0 otherwise. Collision or the native frame limit ends the episode. The native screenshot counter limit is 100; it includes initialization and is not a count of client requests. Frozen V-MAGE commit 95d5d4a445bb0b75cce765c93107d87f84613e4d, code level7, seed0. No reset. Internal score group: vmage_race.
+Drive the car to the trophy without crashing. Score is 100 for reaching the trophy and 0 otherwise. Collision or the native frame limit ends the episode. The native screenshot counter limit is 100; it includes initialization and is not a count of client requests. Frozen V-MAGE commit 95d5d4a445bb0b75cce765c93107d87f84613e4d, code level7, seed0. No reset.
 
 ## Difficulty
 Native code level 7; frozen integration configuration.

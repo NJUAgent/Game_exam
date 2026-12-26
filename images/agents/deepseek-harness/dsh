@@ -1,0 +1,4 @@
+#!/bin/sh
+# Keep Node 24 available to DSH's own tools without changing the game's Python.
+export PATH="/opt/game-exam-dsh/node/bin:$PATH"
+exec /opt/game-exam-dsh/node/bin/node /opt/game-exam-dsh/npm/node_modules/@deepseek-ai/dsh/lib/bin.js "$@"

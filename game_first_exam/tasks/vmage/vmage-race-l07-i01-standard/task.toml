@@ -9,20 +9,23 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/vmage-race-l07-i01-standard"
-description = "V-MAGE Race L7 native screenshot episode."
+description = "Drive the car to the trophy in the overhead view. Avoid barriers and boundary walls."
 keywords = ["game", "vmage", "navigation", "partial-observation", "standard-mode"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "vmage"
 robot = "game-agent"
-family = "l07"
+family = "race-l07"
 dynamics = "dynamic"
 protocol = "game-standard/2.2"
 oracle = "partial"
 oracle_evidence = "A fixed legal-action trace checks native equivalence and trusted scoring; no positive-score, completion or optimal-policy guarantee."
 instance_seed = 0
 expert_time_estimate_hours = 0.5
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
 
 [verifier]
 timeout_sec = 120.0

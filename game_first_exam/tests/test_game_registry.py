@@ -1,126 +1,194 @@
-"""Trusted host registry and extra native runtime binding regressions; no game engines required."""
+"""Exercise host metadata and discovery without starting Harbor or a game."""
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
-import sys
-sys.path[:0] = [str(ROOT / 'scripts'), str(ROOT / 'game_first_exam/runtime')]
-import files_image
-import game_schemas
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
+
+import game_registry as registry
 import task_conventions as tc
-from game_preflight import validate_task
+from game_schemas import load_contract, load_schema, schema_paths
 
 
-class RegistryTests(unittest.TestCase):
-    def registry(self, text, root):
-        registry = root / 'registry.toml'
-        registry.write_text(text)
-        with patch.object(game_schemas, 'ROOT', root), patch.object(game_schemas, 'REGISTRY', registry):
-            return game_schemas.registrations()
+class BenchmarkRegistryTests(unittest.TestCase):
+    def test_cutoff_notes_are_selected_by_exam_or_mode(self):
+        from dataclasses import replace
+        from unittest.mock import patch
+        selected = replace(registry.get_benchmark('minihack'), cutoff_notes={'standard': 'session'})
+        with patch.dict(registry._REGISTRY, {'minihack': selected}):
+            self.assertIn('service startup', tc.render_cutoff(600, 'standard', 'MiniHack'))
+        room = tc.render_cutoff(600, 'standard', 'MiniHack', 'minihack-room-i01-standard')
+        self.assertIn('service startup', room)
+        self.assertNotEqual(room, tc.render_cutoff(600, 'standard', 'MiniHack', 'minihack-river-i01-standard'))
+        live = tc.render_cutoff(600, 'realtime', 'Crafter', 'crafter-survival-i01-realtime')
+        self.assertIn('accepted action plan', live)
 
-    def test_schema_only_rows_keep_their_existing_runtime_bindings(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            rows = self.registry('[benchmarks.example]\nschema="game_first_exam/benchmarks/example/instance_schema.py"', root)
-            self.assertEqual(rows['example']['runtime_files'], {})
-            self.assertEqual(rows['example']['schema'], root / 'game_first_exam/benchmarks/example/instance_schema.py')
-            self.assertEqual(rows['example']['adapter'], root / 'game_first_exam/benchmarks/example/adapter.py')
-            self.assertEqual(rows['example']['metric_rules'], root / 'game_first_exam/benchmarks/example/metric_rules.py')
+    def parse(self, text):
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / "games.toml"
+            file.write_text(text)
+            return registry.load_registry(file)
 
-    def test_registry_rejects_unknown_fields_and_untrusted_paths(self):
-        schema = 'schema="game_first_exam/benchmarks/example/instance_schema.py"\n'
-        invalid = [
-            'unknown=true\n[benchmarks.example]\n' + schema,
-            '[benchmarks.example]\n' + schema + 'unexpected=true',
-            '[benchmarks.example]\nruntime_files={}',
-            '[benchmarks.example]\nschema=123',
-            '[benchmarks.example]\nschema="/tmp/instance_schema.py"',
-            '[benchmarks.example]\nschema="game_first_exam/benchmarks/../runtime/instance_schema.py"',
-            '[benchmarks.example]\n' + schema + 'runtime_files=[]',
-            '[benchmarks.example]\n' + schema + 'adapter="/tmp/adapter.py"',
-            '[benchmarks.example]\n' + schema + 'adapter="game_first_exam/benchmarks/example/not_adapter.py"',
-            '[benchmarks.example]\n' + schema + 'metric_rules="scripts/metric_rules.py"',
-            '[benchmarks.example]\n' + schema + 'metric_rules="game_first_exam/benchmarks/example/unknown.py"',
-        ]
-        for target, source in [
-            ('/app/helper.py', 'game_first_exam/benchmarks/common/helper.py'),
-            ('/srv', 'game_first_exam/benchmarks/common/helper.py'),
-            ('/srv/../app/helper.py', 'game_first_exam/benchmarks/common/helper.py'),
-            ('/srv//helper.py', 'game_first_exam/benchmarks/common/helper.py'),
-            ('/srv/helper.py', '/tmp/helper.py'),
-            ('/srv/helper.py', 'scripts/helper.py'),
-            ('/srv/helper.py', 'game_first_exam/benchmarks/../runtime/helper.py'),
-        ]:
-            invalid.append('[benchmarks.example]\n' + schema + f'runtime_files={{"{target}"="{source}"}}')
-        with tempfile.TemporaryDirectory() as tmp:
-            for text in invalid:
-                with self.subTest(registry=text), self.assertRaises(ValueError):
-                    self.registry(text, Path(tmp))
+    def test_lookup_keeps_native_id_label_directory_and_source_distinct(self):
+        item = registry.get_benchmark("babaisai")
+        self.assertEqual(tc.bench_of("babaisai-example-standard"), "Baba Is AI")
+        self.assertEqual(tc.BENCHMARK_IDS[item.label], item.id)
+        self.assertEqual(tc.bench_dir("babaisai-example-standard"), item.task_dir)
+        self.assertEqual(tc.bench_root(item.label), tc.TASKS_DIR / item.task_dir)
+        self.assertEqual(tc.bench_root(item.id), tc.bench_root(item.task_dir))
+        self.assertEqual(schema_paths()[item.id], item.schema)
+        self.assertEqual(registry.get_benchmark_dir(item.id), item.schema.parent)
+        room = "minihack-room-i01-standard"
+        self.assertEqual(tc.task_dir(room), tc.TASKS_DIR / "minihack" / room)
+        self.assertEqual(load_schema("minihack").BENCHMARK, "minihack")
+        with self.assertRaisesRegex(ValueError, "unregistered"):
+            load_schema("unknown")
 
-    def test_source_symlink_cannot_leave_trusted_benchmarks(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            benchmarks = root / 'game_first_exam/benchmarks'
-            benchmarks.mkdir(parents=True)
-            (root / 'untrusted').mkdir()
-            (benchmarks / 'example').symlink_to(root / 'untrusted', target_is_directory=True)
-            with self.assertRaises(ValueError):
-                self.registry('[benchmarks.example]\nschema="game_first_exam/benchmarks/example/instance_schema.py"', root)
+    def test_metadata_only_does_not_load_schema_or_agent_packages(self):
+        code = """import sys
+from game_registry import list_benchmarks
+assert list_benchmarks()
+assert not {'harbor', 'config_schema', 'game_schemas'} & sys.modules.keys()
+assert not any(name.startswith('_game_schema_') for name in sys.modules)
+"""
+        subprocess.run([sys.executable, "-S", "-B", "-c", code], cwd=ROOT / "scripts", check=True)
 
-    def test_vmage_has_five_separate_schemas_under_one_task_root(self):
-        rows = game_schemas.registrations()
-        for game in ('race', 'flappybird', 'pong', 'supermario', 'tempestrun'):
-            benchmark = 'vmage_' + game
-            with self.subTest(benchmark=benchmark):
-                self.assertEqual(rows[benchmark]['schema'], ROOT / f'game_first_exam/benchmarks/vmage/{game}/instance_schema.py')
-                self.assertEqual(rows[benchmark]['adapter'], ROOT / f'game_first_exam/benchmarks/vmage/{game}/adapter.py')
-                self.assertEqual(rows[benchmark]['metric_rules'], ROOT / 'game_first_exam/benchmarks/vmage/common/metric_rules.py')
-                self.assertEqual(rows[benchmark]['runtime_files'], {
-                    '/srv/' + filename: ROOT / 'game_first_exam/benchmarks/vmage/common' / filename
-                    for filename in ('vmage_bridge.py', 'source_loader.py', 'SOURCE.json')
-                })
-                name = f'vmage-{game}-l01-i01-standard'
-                self.assertEqual(tc.task_dir(name), ROOT / f'game_first_exam/tasks/vmage/{name}')
+    def test_listing_and_filtered_preflight_skip_broken_sibling_schema(self):
+        # Use a clean process so earlier tests cannot mask imports via load_schema's cache.
+        code = """
+from dataclasses import replace
+from pathlib import Path
+import sys
+from unittest.mock import patch
+import game_registry
+from game_selection import select
+from game_exams import MergedSuite
+from game_preflight import preflight
+from config_schema import _SCHEMAS
 
-    def test_native_test_lock_matches_the_runtime_baseline(self):
-        self.assertEqual((ROOT / 'game_first_exam/benchmarks/vmage/common/requirements.txt').read_text(),
-                         (ROOT / 'game_first_exam/tests/envs/locks/vmage.txt').read_text())
-
-    def test_preflight_rejects_missing_or_stale_extra_runtime_bindings(self):
-        # Reuse an existing frozen task so this exercises the complete Docker COPY inspection.
-        import tomllib
-        suite = tomllib.loads((ROOT / 'configs/game_suites/minigrid.toml').read_text())
-        row = suite['tasks'][0]
-        source = ROOT / 'game_first_exam/benchmarks/minigrid/adapter.py'
-        original = files_image.copied_from
-        registration = {**game_schemas.benchmark_registration(row['benchmark']),
-                        'runtime_files': {'/srv/native_helper.py': source}}
-        for copied_source in (None, ROOT / 'game_first_exam/benchmarks/crafter/adapter.py', source):
-            def copied(path):
-                bindings, errors = original(path)
-                if Path(path).parent.name == 'sim' and copied_source is not None:
-                    bindings['/srv/native_helper.py'] = copied_source
-                return bindings, errors
-            with self.subTest(source=copied_source), \
-                    patch('game_preflight.benchmark_registration', return_value=registration), \
-                    patch('files_image.copied_from', side_effect=copied):
-                if copied_source == source:
-                    validate_task(row)
+path = Path(sys.argv[1]) / 'instance_schema.py'
+bad = replace(game_registry.get_benchmark('crafter'), schema=path)
+with patch.dict(game_registry._REGISTRY, {'crafter': bad}):
+    for source in (None, 'def broken(:'):
+        if source:
+            path.write_text(source)
+        selection = select(['--core', '--benchmark', 'minigrid', '-l', '1', '--list'],
+                           game_registry.ROOT)
+        if source is None:
+            assert not _SCHEMAS, _SCHEMAS
+        assert len(selection.preflight()) == 1
+        assert len(preflight(MergedSuite([selection.suite]), selection.rows)) == 1
+        assert set(_SCHEMAS) == {'minigrid'}, _SCHEMAS
+        selected_bad = select(['--core', '--benchmark', 'crafter', '-l', '1'], game_registry.ROOT)
+        for check in (selected_bad.preflight, lambda: preflight(MergedSuite([selection.suite]))):
+            with patch.dict(game_registry._REGISTRY, {'crafter': bad}, clear=True):
+                try:
+                    check()
+                except ValueError as exc:
+                    assert 'crafter' in str(exc) and 'schema' in str(exc), exc
                 else:
-                    with self.assertRaisesRegex(ValueError, 'missing/stale public service binding'):
-                        validate_task(row)
+                    raise AssertionError('selected or full validation accepted broken schema')
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            subprocess.run([sys.executable, "-S", "-B", "-c", code, directory],
+                           cwd=ROOT / "scripts", check=True)
 
-    def test_extra_runtime_files_cannot_override_core_service_bindings(self):
-        import tomllib
-        row = tomllib.loads((ROOT / 'configs/game_suites/minigrid.toml').read_text())['tasks'][0]
-        registration = {**game_schemas.benchmark_registration(row['benchmark']),
-                        'runtime_files': {'/srv/server.py': Path('/tmp/evil.py')}}
-        with patch('game_preflight.benchmark_registration', return_value=registration), \
-                self.assertRaisesRegex(ValueError, 'runtime binding conflicts'):
-            validate_task(row)
+    def test_suite_metadata_rejects_malformed_rows_without_loading_code(self):
+        from config_schema import validate_suite
+        from game_preflight import validate_declaration
+        from prepare_games import load_suite_index
+        suite = load_suite_index("minihack")
+        load_schema("minihack")
+        for field, invalid in (("tier", "other"), ("version", ""), ("name", None),
+                               ("schema_version", "bad"), ("unexpected", True),
+                               ("files_images", ["game-files"] * 2), ("files_images", ["?"]),
+                               ("tasks", []), ("tasks", suite["tasks"] * 2),
+                               ("tasks", [dict(suite["tasks"][0], extra=True)]),
+                               ("tasks", [dict(suite["tasks"][0], name="../outside")]),
+                               ("tasks", [dict(suite["tasks"][0], benchmark="unknown")])):
+            bad = {**suite, field: invalid}
+            for check in (validate_declaration, validate_suite):
+                with self.subTest(field=field, check=check.__name__), self.assertRaises(ValueError):
+                    check(bad)
+
+    def test_defaults_explicit_paths_and_order(self):
+        entries = self.parse("""
+[benchmarks.room_grid]
+label = "Room Grid"
+contract = "scripts/benchmark_tools/client_exam.py"
+schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
+
+[benchmarks.alpha]
+label = "Alpha"
+task_dir = "native-folder"
+prefix = "example-"
+contract = "scripts/benchmark_tools/client_exam.py"
+schema = "game_first_exam/benchmarks/crafter/instance_schema.py"
+""")
+        self.assertEqual(list(entries), ["room_grid", "alpha"])
+        self.assertEqual(entries["room_grid"].task_dir, "room-grid")
+        self.assertEqual(entries["room_grid"].prefix, "room-grid-")
+        self.assertEqual(entries["alpha"].task_dir, "native-folder")
+        self.assertEqual(entries["alpha"].prefix, "example-")
+
+    def test_alias_prefix_and_schema_collisions_are_rejected(self):
+        text = """
+[benchmarks.abc]
+label = "First"
+contract = "scripts/benchmark_tools/client_exam.py"
+schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
+
+[benchmarks.def]
+label = "Second"
+contract = "scripts/benchmark_tools/client_exam.py"
+schema = "game_first_exam/benchmarks/crafter/instance_schema.py"
+"""
+        for change in ('task_dir = "abc"', 'prefix = "abc-"', 'prefix = "abc-sub-"',
+                       'task_dir = "first"'):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.parse(text + change)
+        for left, right in (("Second", "FIRST"), ("Second", "AbC"), ("crafter", "minihack")):
+            with self.subTest(change=right), self.assertRaises(ValueError):
+                self.parse(text.replace(left, right))
+
+    def test_reject_untrusted_or_malformed_registration(self):
+        source = "game_first_exam/benchmarks/minihack/instance_schema.py"
+        text = f'[benchmarks.minihack]\nlabel = "MiniHack"\nschema = "{source}"\ncontract = "scripts/benchmark_tools/client_exam.py"\n'
+        for change in ('module = "unexpected"', 'prefix = ""', 'task_dir = "a/b"',
+                       'task_dir = "../escape"', 'prefix = true', '[another_table]'):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.parse(text + change)
+        for bad in ("scripts/game_registry.py", "game_first_exam/benchmarks/minihack/adapter.py",
+                    source.replace("minihack/", "minihack/../minihack/"), str(ROOT / source),
+                    "game_first_exam/benchmarks/missing/instance_schema.py"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.parse(text.replace(source, bad))
+        helper = "scripts/benchmark_tools/client_exam.py"
+        with self.assertRaisesRegex(ValueError, "registration"):
+            self.parse(text.split("contract =")[0])
+        for bad in ("scripts/game_registry.py", "scripts/benchmark_tools/../game_registry.py",
+                    "game_first_exam/benchmarks/crafter/contract.py", str(ROOT / helper),
+                    "scripts/benchmark_tools/missing.py"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "contract"):
+                self.parse(text.replace(helper, bad))
+
+    def test_incomplete_or_symlinked_contract_cannot_fall_back_to_defaults(self):
+        from dataclasses import replace
+        from unittest.mock import patch
+        item = registry.get_benchmark("minihack")
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp).resolve() / "contract.py"
+            source.write_text("def validate_instance(value, schema): pass\n")
+            link = source.with_name("alias.py")
+            link.symlink_to(item.contract)
+            for path, error in ((source, "missing validate_layout"), (link, "invalid or missing")):
+                with self.subTest(path=path), patch.dict(registry._REGISTRY, {item.id: replace(item, contract=path)}):
+                    with self.assertRaisesRegex(ValueError, error):
+                        load_contract(item.id)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

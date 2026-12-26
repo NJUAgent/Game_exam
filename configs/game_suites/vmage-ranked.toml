@@ -1,100 +1,100 @@
 schema_version = "game-suite/2.1"
-version = "0.3.1"
+version = "0.3.2"
 tier = "development"
-name = "games-vmage-ranked-v0.3.1"
+name = "games-vmage-ranked-v0.3.2"
 files_images = ["connection-files", "game-files", "vmage-files"]
 
 [[tasks]]
 name = "vmage-race-l04-i01-standard"
-benchmark = "vmage_race"
-family = "l04"
+benchmark = "vmage"
+family = "race-l04"
 
 [[tasks]]
 name = "vmage-race-l07-i01-standard"
-benchmark = "vmage_race"
-family = "l07"
+benchmark = "vmage"
+family = "race-l07"
 
 [[tasks]]
 name = "vmage-race-l08-i01-standard"
-benchmark = "vmage_race"
-family = "l08"
+benchmark = "vmage"
+family = "race-l08"
 
 [[tasks]]
 name = "vmage-race-l09-i01-standard"
-benchmark = "vmage_race"
-family = "l09"
+benchmark = "vmage"
+family = "race-l09"
 
 [[tasks]]
 name = "vmage-flappybird-l02-i01-standard"
-benchmark = "vmage_flappybird"
-family = "l02"
+benchmark = "vmage"
+family = "flappybird-l02"
 
 [[tasks]]
 name = "vmage-flappybird-l03-i01-standard"
-benchmark = "vmage_flappybird"
-family = "l03"
+benchmark = "vmage"
+family = "flappybird-l03"
 
 [[tasks]]
 name = "vmage-flappybird-l05-i01-standard"
-benchmark = "vmage_flappybird"
-family = "l05"
+benchmark = "vmage"
+family = "flappybird-l05"
 
 [[tasks]]
 name = "vmage-flappybird-l07-i01-standard"
-benchmark = "vmage_flappybird"
-family = "l07"
+benchmark = "vmage"
+family = "flappybird-l07"
 
 [[tasks]]
 name = "vmage-pong-l01-i01-standard"
-benchmark = "vmage_pong"
-family = "l01"
+benchmark = "vmage"
+family = "pong-l01"
 
 [[tasks]]
 name = "vmage-pong-l02-i01-standard"
-benchmark = "vmage_pong"
-family = "l02"
+benchmark = "vmage"
+family = "pong-l02"
 
 [[tasks]]
 name = "vmage-pong-l03-i01-standard"
-benchmark = "vmage_pong"
-family = "l03"
+benchmark = "vmage"
+family = "pong-l03"
 
 [[tasks]]
 name = "vmage-supermario-l01-i01-standard"
-benchmark = "vmage_supermario"
-family = "l01"
+benchmark = "vmage"
+family = "supermario-l01"
 
 [[tasks]]
 name = "vmage-supermario-l04-i01-standard"
-benchmark = "vmage_supermario"
-family = "l04"
+benchmark = "vmage"
+family = "supermario-l04"
 
 [[tasks]]
 name = "vmage-supermario-l08-i01-standard"
-benchmark = "vmage_supermario"
-family = "l08"
+benchmark = "vmage"
+family = "supermario-l08"
 
 [[tasks]]
 name = "vmage-supermario-l09-i01-standard"
-benchmark = "vmage_supermario"
-family = "l09"
+benchmark = "vmage"
+family = "supermario-l09"
 
 [[tasks]]
 name = "vmage-tempestrun-l01-i01-standard"
-benchmark = "vmage_tempestrun"
-family = "l01"
+benchmark = "vmage"
+family = "tempestrun-l01"
 
 [[tasks]]
 name = "vmage-tempestrun-l03-i01-standard"
-benchmark = "vmage_tempestrun"
-family = "l03"
+benchmark = "vmage"
+family = "tempestrun-l03"
 
 [[tasks]]
 name = "vmage-tempestrun-l04-i01-standard"
-benchmark = "vmage_tempestrun"
-family = "l04"
+benchmark = "vmage"
+family = "tempestrun-l04"
 
 [[tasks]]
 name = "vmage-tempestrun-l05-i01-standard"
-benchmark = "vmage_tempestrun"
-family = "l05"
+benchmark = "vmage"
+family = "tempestrun-l05"

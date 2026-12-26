@@ -25,7 +25,7 @@ class VMageLevels(unittest.TestCase):
         limits={r['native_level']:r['native_frame_limit'] for r in rows if r['native_game']=='supermario'}
         self.assertEqual(limits,{0:5000,1:400,2:1000,3:1000,4:1000,5:300,6:300,7:300,8:1000,9:1000})
         for r in rows:
-            self.assertEqual(r['family'],f'l{r["native_level"]:02}')
+            self.assertEqual(r['family'],f'{r["native_game"]}-l{r["native_level"]:02}')
             self.assertIsNone(r['max_steps'])
 
     def test_stdlib_validation_rejects_mixed_level_bindings(self):

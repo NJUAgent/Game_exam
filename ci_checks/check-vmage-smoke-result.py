@@ -4,6 +4,9 @@ import argparse
 import json
 from pathlib import Path
 
+from game_reports import output_collected
+from game_run_status import check_report
+
 
 # Game, then expected (raw score, accepted decisions). Race reaches a goal;
 # the other four traces deliberately end after demonstrating positive scoring.
@@ -29,12 +32,15 @@ def require(condition, message):
 def check(job):
     paths = sorted(job.glob("*/result.json"))
     require(len(paths) == len(EXPECTED), "expected exactly five completed trials")
-    require(read(job / "game-provenance.json")["status"] == "complete", "provenance incomplete")
+    require(check_report([job]) == 0, "incomplete Harbor or GameRecords evidence")
     require(read(job / "runtime-images.json")["complete"] is True, "runtime image capture incomplete")
     summary = read(job / "game-report/summary.json")
     require(summary["complete"] and summary["expected_trials"] == summary["valid_trials"] == len(EXPECTED),
             "derived report incomplete")
 
+    require(summary["instructions_complete"], "missing instruction audit")
+    rows = {row["task"]: row for row in summary["trials"]}
+    require(rows.keys() == EXPECTED.keys(), "unexpected game report coverage")
     evidence = {}
     for path in paths:
         result = read(path)
@@ -47,6 +53,12 @@ def check(job):
                 f"{task}: smoke must run without a model")
 
         trial = path.parent
+        network = rows[task]["network"]
+        require(network["agent"] == {"network_mode": "allowlist", "allowed_hosts": ["sim"]}
+                and network["verifier"] == {"network_mode": "no-network", "allowed_hosts": []}
+                and set(network["isolation"]) == {"agent", "verifier"},
+                f"{task}: wrong network or missing isolation record")
+        require(output_collected(trial), f"{task}: agent output not collected")
         reward = read(trial / "verifier/reward.json")
         require(reward.get("result_valid") == 1, f"{task}: invalid result")
         for key in ("infra_error", "sim_error", "environment_error"):
@@ -76,7 +88,17 @@ def check(job):
         for name in ("episode.jsonl", "replay.mp4"):
             artifact = data / name
             require(artifact.is_file() and artifact.stat().st_size > 0, f"{task}: {name} missing")
-        # A short run can finish before resource sampling. Preserve those flags.
+        events = [json.loads(line) for line in (data / "episode.jsonl").read_text().splitlines()]
+        moves = events[1:-1]
+        require(events[0]["event"] == "start" and events[0]["instance_sha256"] == final["instance_sha256"]
+                and events[-1] == {"event": "final", **final}
+                and len(moves) == steps and all(m["event"] == "step" and m["step"] == i
+                                                for i, m in enumerate(moves, 1))
+                and sum(m["reward"] for m in moves) == score, f"{task}: inconsistent simulator trace")
+        samples = trial / "artifacts/var/rcb-monitor/samples.jsonl"
+        require(not reward.get("resource_monitor_missing")
+                and any(c["role"] == "main" for line in samples.read_text().splitlines()
+                        for c in json.loads(line)["containers"]), f"{task}: no main resource sample")
         evidence[task] = dict(score=score, steps=steps, end=final["reason"],
                               resource_monitor_missing=reward.get("resource_monitor_missing"),
                               resource_enforced=reward.get("resource_enforced"))

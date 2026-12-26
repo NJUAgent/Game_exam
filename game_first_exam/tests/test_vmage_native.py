@@ -38,10 +38,8 @@ def module(name, path):
 
 def register_schemas():
     from config_schema import register_instance_schema, _SCHEMAS
-    for game in GAMES:
-        name = 'vmage_' + game
-        if name not in _SCHEMAS:
-            register_instance_schema(module('_test_' + name + '_schema', ROOT / f'game_first_exam/benchmarks/vmage/{game}/instance_schema.py'))
+    if 'vmage' not in _SCHEMAS:
+        register_instance_schema(module('_test_vmage_schema', ROOT / 'game_first_exam/benchmarks/vmage/common/instance_schema.py'))
 
 
 def task_for(game):
@@ -210,7 +208,7 @@ def worker(mode, game, actions, destination):
         else:
             task = task_for(game)
             instance = json.loads((task / 'tests/instance.json').read_text())
-            adapter_module = module('tested_vmage_adapter', ROOT / f'game_first_exam/benchmarks/vmage/{game}/adapter.py')
+            adapter_module = module('tested_vmage_adapter', ROOT / 'game_first_exam/benchmarks/vmage/common/adapter.py')
             rules = module('tested_vmage_rules', ROOT / 'game_first_exam/benchmarks/vmage/common/metric_rules.py')
             if mode == 'construction-fault':
                 from server import Game
@@ -509,7 +507,7 @@ class VMageNative(unittest.TestCase):
             faults = [dict(instance, unknown_native_option=True), dict(instance, seed=True),
                       dict(instance, seed=1), dict(instance, max_steps=100),
                       dict(instance, observation_profile='native-rgb-v1'), dict(instance, env_id='arbitrary-module')]
-            schema = sys.modules['_test_vmage_' + game + '_schema']
+            schema = sys.modules['_test_vmage_schema']
             for field, expected in schema.FROZEN_FIELDS.items():
                 changed = copy.deepcopy(instance)
                 if type(expected) is str:

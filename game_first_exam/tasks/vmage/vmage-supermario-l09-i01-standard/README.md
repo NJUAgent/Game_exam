@@ -6,13 +6,13 @@
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: this V-MAGE task exposes only the isolated standard client) |
 | Simulator / robot | `vmage` / `game-agent` |
-| Family / instance | `l09` / seed 0 |
+| Family / instance | `supermario-l09` / seed 0 |
 | Oracle | `partial` — A fixed legal-action trace checks native equivalence and trusted scoring; no positive-score, completion or optimal-policy guarantee. |
 | Agent time budget | 600 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.10.12-slim-bookworm@sha256:4d440b214e447deddc0a94de23a3d97d28dfafdf125a8b4bb8073381510c9ee2` |
 
 ## Task
-Move and jump to collect coins and defeat enemies while avoiding death. Your score is the native on-screen point counter, including native item and enemy rewards. Death or the native frame limit ends the episode; accumulated points are retained. The native screenshot counter limit is 1000, including initialization. It is not a count of client requests. Frozen V-MAGE commit 95d5d4a445bb0b75cce765c93107d87f84613e4d, code level9, seed0. No reset. Internal score group: vmage_supermario.
+Move and jump to collect coins and defeat enemies while avoiding death. Your score is the native on-screen point counter, including native item and enemy rewards. Death or the native frame limit ends the episode; accumulated points are retained. The native screenshot counter limit is 1000, including initialization. It is not a count of client requests. Frozen V-MAGE commit 95d5d4a445bb0b75cce765c93107d87f84613e4d, code level9, seed0. No reset.
 
 ## Difficulty
 Native code level 9; frozen integration configuration.

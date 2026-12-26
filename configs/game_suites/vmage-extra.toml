@@ -1,10 +1,10 @@
 schema_version = "game-suite/2.1"
-version = "0.2.5"
+version = "0.2.6"
 tier = "development"
-name = "games-vmage-extra-v0.2.5"
+name = "games-vmage-extra-v0.2.6"
 files_images = ["connection-files", "game-files", "vmage-files"]
 
 [[tasks]]
 name = "vmage-tempestrun-l05-i01-standard"
-benchmark = "vmage_tempestrun"
-family = "l05"
+benchmark = "vmage"
+family = "tempestrun-l05"

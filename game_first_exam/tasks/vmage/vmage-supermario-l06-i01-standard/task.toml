@@ -9,20 +9,23 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/vmage-supermario-l06-i01-standard"
-description = "V-MAGE SuperMario L6 native screenshot episode."
+description = "Move and jump across the side-scrolling platforms to maximize Mario's points."
 keywords = ["game", "vmage", "navigation", "partial-observation", "standard-mode"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "vmage"
 robot = "game-agent"
-family = "l06"
+family = "supermario-l06"
 dynamics = "dynamic"
 protocol = "game-standard/2.2"
 oracle = "partial"
 oracle_evidence = "A fixed legal-action trace checks native equivalence and trusted scoring; no positive-score, completion or optimal-policy guarantee."
 instance_seed = 0
 expert_time_estimate_hours = 0.5
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
 
 [verifier]
 timeout_sec = 120.0

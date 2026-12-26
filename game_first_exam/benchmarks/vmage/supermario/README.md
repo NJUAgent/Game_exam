@@ -1,6 +1,6 @@
 # V-MAGE SuperMario adapter (internal research)
 
-This thin adapter runs the unchanged native game at commit `95d5d4a445bb0b75cce765c93107d87f84613e4d`.
+The shared V-MAGE adapter runs the unchanged native game at commit `95d5d4a445bb0b75cce765c93107d87f84613e4d`.
 `../common/SOURCE.json` binds externally fetched source and asset bytes.
 Upstream and third-party licensing remain unresolved; do not publish the
 native runtime payload or images without resolving those rights.

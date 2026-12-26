@@ -9,20 +9,23 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/vmage-flappybird-l01-i01-standard"
-description = "V-MAGE FlappyBird L1 native screenshot episode."
+description = "Guide the bird through as many gaps as possible as pipes scroll left."
 keywords = ["game", "vmage", "navigation", "partial-observation", "standard-mode"]
 
 [metadata]
 task_type = "trajectory"
 simulator = "vmage"
 robot = "game-agent"
-family = "l01"
+family = "flappybird-l01"
 dynamics = "dynamic"
 protocol = "game-standard/2.2"
 oracle = "partial"
 oracle_evidence = "Frozen actions verify a positive native score only; no full-score or optimal-policy claim."
 instance_seed = 0
 expert_time_estimate_hours = 0.5
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
 
 [verifier]
 timeout_sec = 120.0

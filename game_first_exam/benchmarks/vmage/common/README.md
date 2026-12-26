@@ -1,6 +1,6 @@
 # V-MAGE native bridge (internal research)
 
-The five thin adapters share this bridge. Native code and assets are fetched only
+One adapter dispatches to five native games using a frozen game and level. Native code and assets are fetched only
 at image build time with `source_loader.py --destination /opt/vmage`. The optional
 `--archive` argument accepts an already downloaded copy, but the same pinned
 archive SHA256 is always required. SOURCE.json records every selected native file
@@ -29,8 +29,8 @@ frame returns a copy of the cached full-resolution native surface after the fina
 update. Both methods are pure reads and never call render. The public recorder
 samples decisions; it is not a complete native 30 FPS video.
 
-The strict frozen Python, SDL and engine versions are declared independently in
-each stdlib-only schema. requirements.txt also includes imageio-ffmpeg for the
+The strict frozen Python, SDL and engine versions are declared in the
+shared stdlib-only schema. requirements.txt also includes imageio-ffmpeg for the
 common recorder. The research host resolves native Pong SysFont("Courier") to
 /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf with SHA256
 39c29931201f08dd89fdba4129c76288e6baeecf7c94fe4f6a757f2b50718b1b

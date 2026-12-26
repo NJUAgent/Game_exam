@@ -3,8 +3,8 @@
 **Task.** Run as far as possible through an eight-lane tunnel. Forward motion is automatic at the second slowest of five speeds.
 
 ## Rules
-- Use the public Python client below. Your program can act in a loop. Leave your main control script at `/app/output/gen.py`.
-- One scored episode. No reset, restart or undo. Stop when `done` is true.
+- Use only the public Python client below for game information. Do not access private files, hidden state, the simulator or verifier directly. Do not modify the game. Your program can act in a loop. Leave your main control script at `/app/output/gen.py`.
+- The game waits between accepted actions. Thinking and tool calls still consume your time budget. One scored episode. No reset, restart or undo. Stop when `done` is true.
 
 ## Scoring
 Your score is distance rounded down to a multiple of 10. A fatal collision ends play and preserves the distance score. There is no fixed action or frame cap.
@@ -35,7 +35,7 @@ Each accepted action applies once, followed by up to two `NONE` frames. `step` c
 Unknown actions and stale `expected_step` values raise `ValueError` without advancing play. After a stale step or lost reply, observe again before acting.
 
 ## External material
-Network access is open for general documentation and packages. Use only the public client for game information. Do not access private files, hidden state, the simulator or verifier directly, or obtain task-specific hints, solutions, reference actions or replays. Do not modify the game.
+In public-network runs you may use general documentation and packages. Do not obtain task-specific hints, solutions, reference actions or replays.
 
 ## Resources
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
@@ -43,4 +43,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-The wall-clock budget starts with your session and includes service startup, model thinking, waiting and tool execution. The game advances only when an accepted action is executed; waiting does not advance game physics or pause the wall-clock budget. At the cutoff the live episode is sealed and graded at its current native score. Use `deadline_utc` and `time_left_s` in `/run/rcb-limits/usage.json` for the agent deadline. The client's `time_left_s` counts from the first `observe()` or accepted action; `spec()` does not start that clock.
+The wall-clock budget starts with your session and includes service startup, waiting and tool execution. At the cutoff, the episode is graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`.

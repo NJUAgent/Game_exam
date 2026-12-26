@@ -2,9 +2,9 @@
   "schema_version": "game-instance/2.2",
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
-  "benchmark": "vmage_race",
+  "benchmark": "vmage",
   "env_id": "V-MAGE-Race-L3-v2",
-  "family": "l03",
+  "family": "race-l03",
   "seed": 0,
   "max_steps": null,
   "initial_state_sha256": "7eeafddad6fffd3c81eb2fe5fbc67fbf1fa6172ec5ab01af622bccd3ac0078f9",
@@ -19,7 +19,7 @@
     "primary": "native_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
-    "success_label": "native_goal_reached"
+    "success_label": "positive_score_auxiliary"
   },
   "archive_sha256": "1047daa50004003eb9848205e1c420679e51d54d9a38acd3155da4aa8680e919",
   "dt": 0.033,

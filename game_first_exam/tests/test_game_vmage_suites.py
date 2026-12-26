@@ -24,7 +24,7 @@ class VMageSuiteSelection(unittest.TestCase):
         self.assertEqual(names,expected)
         self.assertEqual(len(names),len(set(names)))
         self.assertFalse(any('no-history' in n or 'no_history' in n for n in names))
-        self.assertEqual({r['benchmark'] for r in suite['tasks']},{'vmage_race','vmage_flappybird','vmage_pong','vmage_supermario','vmage_tempestrun'})
+        self.assertEqual({r['benchmark'] for r in suite['tasks']},{'vmage'})
 
     def test_ranked_modes_have_frozen_levels_and_anchors(self):
         plan, suite, _ = evaluation_plan()
@@ -54,4 +54,40 @@ class VMageSuiteSelection(unittest.TestCase):
             score_summary(plan, rows["standard"][:-1], [])
 
 
-if __name__=='__main__':unittest.main()
+    def test_report_separates_native_units_and_binds_coding(self):
+        from game_conditions import group_keys, report_record
+        from game_instructions import declared_for
+        _, _, frozen = evaluation_plan()
+        groups = {}
+        for name, exam in frozen.items():
+            self.assertTrue(declared_for(exam.config, "coding"))
+            self.assertEqual(exam.agent_instructions["by_type"], {"coding": "instruction.md"})
+            self.assertEqual(exam.interface["timing"], "action-stepped")
+            self.assertEqual(exam.interface["action_mode"], "enum")
+            self.assertTrue(exam.interface["images"])
+            groups[name] = report_record(exam.instance, exam.mode, None)
+        self.assertEqual(len(set(dict(group_keys(groups)).values())), 5)
+
+    def test_ranked_scores_saturate_and_exclude_unmatched_results(self):
+        plan, suite, _ = evaluation_plan()
+        rows = [{"task": row["name"], "raw_score": 100 if row["family"].startswith("race-") else 10000}
+                for row in suite["tasks"]]
+        report = score_summary(plan, rows, [])
+        self.assertEqual(report["standard"]["score"], 1)
+        self.assertNotIn("overall", report)
+        with self.assertRaises(ValueError):
+            score_summary(plan, [], rows)
+
+    def test_ranked_scores_reject_duplicates_and_invalid_values(self):
+        plan, suite, _ = evaluation_plan()
+        rows = [{"task": row["name"], "raw_score": 0} for row in suite["tasks"]]
+        self.assertEqual(score_summary(plan, rows, [])["standard"]["score"], 0)
+        with self.assertRaises(ValueError):
+            score_summary(plan, rows + rows[:1], [])
+        for score in (float("nan"), float("inf"), -1, True):
+            with self.subTest(score=score), self.assertRaises(ValueError):
+                score_summary(plan, [*rows[:-1], dict(rows[-1], raw_score=score)], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

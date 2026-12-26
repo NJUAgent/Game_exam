@@ -1,46 +1,34 @@
 # Trusted host registration; never read from an Agent-controlled instance.
 
 [benchmarks.minigrid]
+label = "MiniGrid"
 schema = "game_first_exam/benchmarks/minigrid/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
 
 [benchmarks.crafter]
+cutoff_notes = { crafter-survival-i01-realtime = "live_plan" }
+label = "Crafter"
 schema = "game_first_exam/benchmarks/crafter/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
 
 [benchmarks.textworld]
+label = "TextWorld"
 schema = "game_first_exam/benchmarks/textworld/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
 
 [benchmarks.babaisai]
+label = "Baba Is AI"
 schema = "game_first_exam/benchmarks/babaisai/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
 
 [benchmarks.minihack]
+cutoff_notes = { minihack-room-i01-standard = "session" }
+label = "MiniHack"
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
 
-[benchmarks.vmage_race]
-schema = "game_first_exam/benchmarks/vmage/race/instance_schema.py"
-adapter = "game_first_exam/benchmarks/vmage/race/adapter.py"
-metric_rules = "game_first_exam/benchmarks/vmage/common/metric_rules.py"
-runtime_files = { "/srv/vmage_bridge.py" = "game_first_exam/benchmarks/vmage/common/vmage_bridge.py", "/srv/source_loader.py" = "game_first_exam/benchmarks/vmage/common/source_loader.py", "/srv/SOURCE.json" = "game_first_exam/benchmarks/vmage/common/SOURCE.json" }
-
-[benchmarks.vmage_flappybird]
-schema = "game_first_exam/benchmarks/vmage/flappybird/instance_schema.py"
-adapter = "game_first_exam/benchmarks/vmage/flappybird/adapter.py"
-metric_rules = "game_first_exam/benchmarks/vmage/common/metric_rules.py"
-runtime_files = { "/srv/vmage_bridge.py" = "game_first_exam/benchmarks/vmage/common/vmage_bridge.py", "/srv/source_loader.py" = "game_first_exam/benchmarks/vmage/common/source_loader.py", "/srv/SOURCE.json" = "game_first_exam/benchmarks/vmage/common/SOURCE.json" }
-
-[benchmarks.vmage_pong]
-schema = "game_first_exam/benchmarks/vmage/pong/instance_schema.py"
-adapter = "game_first_exam/benchmarks/vmage/pong/adapter.py"
-metric_rules = "game_first_exam/benchmarks/vmage/common/metric_rules.py"
-runtime_files = { "/srv/vmage_bridge.py" = "game_first_exam/benchmarks/vmage/common/vmage_bridge.py", "/srv/source_loader.py" = "game_first_exam/benchmarks/vmage/common/source_loader.py", "/srv/SOURCE.json" = "game_first_exam/benchmarks/vmage/common/SOURCE.json" }
-
-[benchmarks.vmage_supermario]
-schema = "game_first_exam/benchmarks/vmage/supermario/instance_schema.py"
-adapter = "game_first_exam/benchmarks/vmage/supermario/adapter.py"
-metric_rules = "game_first_exam/benchmarks/vmage/common/metric_rules.py"
-runtime_files = { "/srv/vmage_bridge.py" = "game_first_exam/benchmarks/vmage/common/vmage_bridge.py", "/srv/source_loader.py" = "game_first_exam/benchmarks/vmage/common/source_loader.py", "/srv/SOURCE.json" = "game_first_exam/benchmarks/vmage/common/SOURCE.json" }
-
-[benchmarks.vmage_tempestrun]
-schema = "game_first_exam/benchmarks/vmage/tempestrun/instance_schema.py"
-adapter = "game_first_exam/benchmarks/vmage/tempestrun/adapter.py"
-metric_rules = "game_first_exam/benchmarks/vmage/common/metric_rules.py"
-runtime_files = { "/srv/vmage_bridge.py" = "game_first_exam/benchmarks/vmage/common/vmage_bridge.py", "/srv/source_loader.py" = "game_first_exam/benchmarks/vmage/common/source_loader.py", "/srv/SOURCE.json" = "game_first_exam/benchmarks/vmage/common/SOURCE.json" }
+[benchmarks.vmage]
+label = "V-MAGE"
+schema = "game_first_exam/benchmarks/vmage/common/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
+cutoff_notes = { standard = "session" }
