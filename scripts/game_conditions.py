@@ -14,8 +14,10 @@ def reporting_rules():
     rules = tomllib.loads(RULES.read_text())
     registry = {item.id for item in list_benchmarks()}
     for game, rule in rules.items():
-        fields = rule.get("group_by") if isinstance(rule, dict) else None
-        objectives = rule.get("success_families", []) if isinstance(rule, dict) else []
+        if not isinstance(rule, dict):
+            raise ValueError(f"invalid reporting rules for {game}")
+        fields = rule.get("group_by")
+        objectives = rule.get("success_families")
         if "success_families" in rule and (
                 "success_available" in rule or not isinstance(objectives, list) or not objectives
                 or not all(isinstance(v, str) and v.strip() for v in objectives)

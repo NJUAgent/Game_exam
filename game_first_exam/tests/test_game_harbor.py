@@ -91,7 +91,15 @@ class ViZDoomIntegration(unittest.TestCase):
         self.assertEqual(group["success_rate"], 1)
         self.assertAlmostEqual(group["macro_primary_score"], (5 * 100 + 6 * 30) / 11)
         self.assertEqual(sum(row["success"] is None for row in trials), 6)
-        self.assertIsNone(summary(trials[:-1])["macro_primary_score"])
+        partial = summary([row for row in trials if row["family"] not in {"deathmatch", "basic"}])
+        self.assertIsNone(partial["macro_primary_score"])
+        self.assertEqual(partial["success_rate"], 1)
+        self.assertEqual(partial["completion_valid"], 4)
+        self.assertFalse(partial["families"]["deathmatch"]["success_available"])
+        self.assertTrue(partial["families"]["basic"]["success_available"])
+        for family in ("deathmatch", "basic"):
+            self.assertIsNone(partial["families"][family]["successes"])
+            self.assertIsNone(partial["families"][family]["mean_primary_score"])
         scored = [row for row in trials if not row["success_available"]]
         self.assertIsNone(summary(scored)["success_rate"])
         self.assertIsNone(summary([])["macro_primary_score"])

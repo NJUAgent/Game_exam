@@ -306,6 +306,10 @@ def aggregate(trials, records):
             raise ValueError("missing family success availability")
         group["expected"] += 1
         family = group["families"].setdefault(macro_family, {"expected": 0, "rows": []})
+        if group["success_by_family"]:
+            available = record["success_available"]
+            if family.setdefault("success_available", available) != available:
+                raise ValueError("inconsistent success availability within family")
         family["expected"] += 1
         row = by_task.get(name)
         if row is None:
@@ -369,7 +373,9 @@ def aggregate(trials, records):
         for family in group["families"].values():
             selected = family.pop("rows")
             family["valid"] = len(selected)
-            family_success = selected[0]["success_available"] if selected else group["success_available"]
+            family_success = family.get("success_available", group["success_available"])
+            if by_family and not selected:
+                family_success = False
             family["successes"] = sum(row["success"] == 1 for row in selected) if family_success else None
             family["mean_primary_score"] = mean(row["primary_score"] for row in selected) if selected else None
             if selected:
