@@ -4,3 +4,6 @@
 # [example]
 # group_by = ["split"]
 # macro_by = "family"
+
+[llm_racing]
+group_by = ["family"]

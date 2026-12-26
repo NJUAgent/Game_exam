@@ -1,6 +1,12 @@
 # Game task resource caps; shared rendering and monitor enforcement are inherited from upstream.
 
 [[cap]]
+match = "^llm-racing-.*-standard$"
+main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
+sim = { cpus = 1, memory_gb = 1, pids = 128 }
+measured = "CPU-only QuickJS driving with one active practice session"
+
+[[cap]]
 match = "^minigrid-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }

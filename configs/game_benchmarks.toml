@@ -1,5 +1,10 @@
 # Trusted host registration; never read from an Agent-controlled instance.
 
+[benchmarks.llm_racing]
+label = "LLM Racing"
+contract = "game_first_exam/benchmarks/llm_racing/contract.py"
+schema = "game_first_exam/benchmarks/llm_racing/instance_schema.py"
+
 [benchmarks.minigrid]
 label = "MiniGrid"
 schema = "game_first_exam/benchmarks/minigrid/instance_schema.py"

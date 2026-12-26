@@ -441,6 +441,13 @@ def _run_selected(selection, instructions, network, app):
         output = Path(parent) / f"games-{uuid.uuid4().hex}.json"
         source, expected = _stage(selection, plans, output, network, who, build_images=not preview)
         print(f"Game network: {network}", file=sys.stderr)
+        # Only trusted benchmark contracts can request native Harbor job plugins.
+        from game_schemas import load_contract
+        plugins = {plugin for exam in plans.values()
+                   for plugin in getattr(load_contract(exam.benchmark), "HARBOR_PLUGINS", ())}
+        for plugin in sorted(plugins):
+            if plugin not in args and f"--plugin={plugin}" not in args:
+                args = [*args, "--plugin", plugin]
         # Reapply Harbor's effective choice after the staging config and all
         # operator layers. A single final --env also clears a stale import_path.
         args = [*source, *_guards(network, who), *args, "--env", backend]

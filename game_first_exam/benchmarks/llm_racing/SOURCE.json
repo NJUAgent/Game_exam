@@ -1,0 +1,20 @@
+{
+  "upstream": "https://github.com/David-Crty/llm-racing",
+  "commit": "2dd11facbd194c16f2f9a7859be33b47f5c3678b",
+  "node": "22.23.4",
+  "engine": "0.2.0",
+  "quickjs-emscripten": "0.32.0",
+  "esbuild": "0.28.2",
+  "upstream_pnpm_lock_sha256": "71461f9b7e7128b112408c01484e15855ed28839fe1302458248baa1a6d1675c",
+  "runtime_npm_lock_sha256": "6a0a38b4f94098176e813cf9e8c97fdf42109000c4d64b342327d1cdbd67733d",
+  "track_sha256": {
+    "monaco": "61130488e4096bfac7b435fd01ced579dd5f6b8b5dd1da04ff0bcdab9897a65e",
+    "portimao": "4ea2e9b72a91f4f3c225073b216ce2b5d465090b91978812aa7cd4657885bc72",
+    "silverstone": "0792251d4e80f042bbd5be902effd5976c1fb39256653119de3853262d79b12f",
+    "proto-ring": "fd45a04a007793672a025fd68991153d7194d8636850df3229ff3d7eb73df8d9",
+    "barcelona": "e4bb27aa58241e838bd9f4933d20d3549160a3dfc4527459be135b375dfe61bb",
+    "spa": "bfb37a43e136f62efdf6ae2cac4bc67c32f363ad38c54336a3ac8815dd1c91b5"
+  },
+  "car_sha256": "c2574f450ad32f06df9ca360a7bae0dc86aa0e0fa489ad1187a23643ef790be3",
+  "license": "MIT; track database attributions in kit/TRACK_SOURCES.md"
+}

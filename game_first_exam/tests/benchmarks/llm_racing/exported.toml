@@ -1,0 +1,8 @@
+[protocols]
+standard = "game-submission/1.0"
+
+[[tasks]]
+name = "llm-racing-smoke-i01-standard"
+
+[[tasks]]
+name = "llm-racing-championship-i01-standard"
