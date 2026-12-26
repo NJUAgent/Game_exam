@@ -1,0 +1,13 @@
+[protocols]
+standard = ["soccer-arena-program/1.0"]
+realtime = ["soccer-arena-live/1.0"]
+
+[[tasks]]
+name = "soccer-arena-vs-baseline-i01-realtime"
+source_task = "soccer-arena-vs-baseline-i01-realtime"
+protocol = "soccer-arena-live/1.0"
+
+[[tasks]]
+name = "soccer-arena-agent-duel-i01-standard"
+source_task = "soccer-arena-agent-duel-i01-standard"
+protocol = "soccer-arena-program/1.0"

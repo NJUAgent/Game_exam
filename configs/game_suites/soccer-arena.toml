@@ -1,0 +1,15 @@
+schema_version = "game-suite/2.1"
+version = "1.3.0"
+tier = "development"
+name = "soccer-arena-v1.3.0"
+files_images = ["soccer-arena-files"]
+
+[[tasks]]
+name = "soccer-arena-vs-baseline-i01-realtime"
+benchmark = "soccer-arena"
+family = "vs-baseline"
+
+[[tasks]]
+name = "soccer-arena-agent-duel-i01-standard"
+benchmark = "soccer-arena"
+family = "agent-duel"

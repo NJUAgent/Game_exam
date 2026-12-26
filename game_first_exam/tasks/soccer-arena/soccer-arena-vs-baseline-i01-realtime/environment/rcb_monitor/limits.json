@@ -1,0 +1,21 @@
+{
+ "agent_timeout_sec": 900,
+ "caps": {
+  "main": {
+   "cpus": 2.0,
+   "disk_gb": 2.0,
+   "memory_gb": 2.0,
+   "pids": 256
+  }
+ },
+ "disk_gb": 2.0,
+ "disk_tick_sec": 60,
+ "format": "rcb-limits/2",
+ "gpu": false,
+ "mode": "realtime",
+ "scope_services": [
+  "main"
+ ],
+ "task": "soccer-arena-vs-baseline-i01-realtime",
+ "tick_sec": 5
+}
