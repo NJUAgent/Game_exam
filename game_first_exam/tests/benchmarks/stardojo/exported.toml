@@ -1,0 +1,302 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "stardojo-combat-00-kill-1-green-slime-with-rusty-sword-standard"
+
+[[tasks]]
+name = "stardojo-combat-01-kill-5-green-slime-with-rusty-sword-standard"
+
+[[tasks]]
+name = "stardojo-combat-02-kill-10-green-slime-with-rusty-sword-standard"
+
+[[tasks]]
+name = "stardojo-combat-03-kill-1-bug-with-rusty-sword-standard"
+
+[[tasks]]
+name = "stardojo-combat-04-kill-5-bug-with-rusty-sword-standard"
+
+[[tasks]]
+name = "stardojo-combat-05-kill-10-bug-with-rusty-sword-standard"
+
+[[tasks]]
+name = "stardojo-combat-06-kill-1-fly-with-rusty-sword-standard"
+
+[[tasks]]
+name = "stardojo-combat-07-kill-1-duggy-with-rusty-sword-standard"
+
+[[tasks]]
+name = "stardojo-combat-08-kill-1-grub-with-rusty-sword-standard"
+
+[[tasks]]
+name = "stardojo-combat-09-kill-5-grub-with-rusty-sword-standard"
+
+[[tasks]]
+name = "stardojo-combat-10-kill-10-grub-with-rusty-sword-standard"
+
+[[tasks]]
+name = "stardojo-combat-11-kill-1-rock-crab-with-rusty-sword-standard"
+
+[[tasks]]
+name = "stardojo-crafting-00-craft-1-cherry-bomb-standard"
+
+[[tasks]]
+name = "stardojo-crafting-01-craft-1-wood-fence-standard"
+
+[[tasks]]
+name = "stardojo-crafting-02-craft-1-sprinkler-standard"
+
+[[tasks]]
+name = "stardojo-crafting-03-craft-1-basic-retaining-soil-standard"
+
+[[tasks]]
+name = "stardojo-crafting-04-craft-1-spring-seeds-standard"
+
+[[tasks]]
+name = "stardojo-crafting-05-craft-1-field-snack-standard"
+
+[[tasks]]
+name = "stardojo-crafting-06-craft-1-torch-standard"
+
+[[tasks]]
+name = "stardojo-crafting-07-craft-1-furnace-standard"
+
+[[tasks]]
+name = "stardojo-crafting-08-craft-1-chest-standard"
+
+[[tasks]]
+name = "stardojo-crafting-09-craft-1-scarecrow-standard"
+
+[[tasks]]
+name = "stardojo-crafting-10-produce-1-copper-bar-with-furnace-standard"
+
+[[tasks]]
+name = "stardojo-crafting-11-produce-1-refined-quartz-with-furnace-standard"
+
+[[tasks]]
+name = "stardojo-crafting-12-cook-1-fried-egg-with-stove-standard"
+
+[[tasks]]
+name = "stardojo-crafting-13-cook-1-salad-with-cookout-kit-standard"
+
+[[tasks]]
+name = "stardojo-exploration-00-go-to-bed-standard"
+
+[[tasks]]
+name = "stardojo-exploration-01-go-to-coop-standard"
+
+[[tasks]]
+name = "stardojo-exploration-02-go-to-bus-stop-standard"
+
+[[tasks]]
+name = "stardojo-exploration-03-go-to-backwoods-standard"
+
+[[tasks]]
+name = "stardojo-exploration-04-go-to-pierre-s-general-store-standard"
+
+[[tasks]]
+name = "stardojo-exploration-05-go-to-marnie-s-ranch-standard"
+
+[[tasks]]
+name = "stardojo-exploration-06-go-to-fish-shop-standard"
+
+[[tasks]]
+name = "stardojo-exploration-07-go-to-carpenter-s-shop-standard"
+
+[[tasks]]
+name = "stardojo-exploration-08-go-to-the-mines-2nd-floor-standard"
+
+[[tasks]]
+name = "stardojo-exploration-09-go-to-the-mines-5th-floor-by-elevator-standard"
+
+[[tasks]]
+name = "stardojo-exploration-10-go-to-the-mines-10th-floor-standard"
+
+[[tasks]]
+name = "stardojo-exploration-11-chop-10-wood-with-axe-standard"
+
+[[tasks]]
+name = "stardojo-exploration-12-chop-20-wood-with-axe-standard"
+
+[[tasks]]
+name = "stardojo-exploration-13-forage-1-wild-horseradish-standard"
+
+[[tasks]]
+name = "stardojo-exploration-14-forage-1-daffodil-standard"
+
+[[tasks]]
+name = "stardojo-exploration-15-forage-1-leek-standard"
+
+[[tasks]]
+name = "stardojo-exploration-16-forage-1-clam-standard"
+
+[[tasks]]
+name = "stardojo-exploration-17-forage-10-hay-with-scythe-standard"
+
+[[tasks]]
+name = "stardojo-exploration-18-forage-1-quartz-standard"
+
+[[tasks]]
+name = "stardojo-exploration-19-dig-1-cave-carrot-with-hoe-standard"
+
+[[tasks]]
+name = "stardojo-exploration-20-mine-1-amethyst-with-pickaxe-standard"
+
+[[tasks]]
+name = "stardojo-exploration-21-mine-1-copper-ore-with-pickaxe-standard"
+
+[[tasks]]
+name = "stardojo-exploration-22-mine-1-coal-with-pickaxe-standard"
+
+[[tasks]]
+name = "stardojo-exploration-23-quit-1-quest-standard"
+
+[[tasks]]
+name = "stardojo-exploration-24-take-1-quest-reward-standard"
+
+[[tasks]]
+name = "stardojo-exploration-25-complete-1-help-wanted-quest-standard"
+
+[[tasks]]
+name = "stardojo-exploration-26-complete-the-story-quest-introductions-standard"
+
+[[tasks]]
+name = "stardojo-exploration-27-complete-the-story-quest-getting-started-standard"
+
+[[tasks]]
+name = "stardojo-farming-00-clear-10-weeds-with-scythe-standard"
+
+[[tasks]]
+name = "stardojo-farming-01-clear-5-stone-with-pickaxe-standard"
+
+[[tasks]]
+name = "stardojo-farming-02-clear-30-debris-with-scythe-and-pickaxe-and-axe-standard"
+
+[[tasks]]
+name = "stardojo-farming-03-till-5-tile-with-hoe-standard"
+
+[[tasks]]
+name = "stardojo-farming-04-fertilize-5-dirt-with-basic-retaining-soil-standard"
+
+[[tasks]]
+name = "stardojo-farming-05-fertilize-1-dirt-with-speed-gro-standard"
+
+[[tasks]]
+name = "stardojo-farming-06-sow-5-dirt-with-cauliflower-seeds-standard"
+
+[[tasks]]
+name = "stardojo-farming-07-sow-1-dirt-with-potato-seeds-standard"
+
+[[tasks]]
+name = "stardojo-farming-08-water-5-crop-with-watering-can-standard"
+
+[[tasks]]
+name = "stardojo-farming-09-harvest-5-parsnip-standard"
+
+[[tasks]]
+name = "stardojo-farming-10-cultivate-and-harvest-1-garlic-standard"
+
+[[tasks]]
+name = "stardojo-farming-11-pet-3-animal-standard"
+
+[[tasks]]
+name = "stardojo-farming-12-pet-8-animal-standard"
+
+[[tasks]]
+name = "stardojo-farming-13-open-1-deluxe-coop-standard"
+
+[[tasks]]
+name = "stardojo-farming-14-fill-1-pet-bowl-with-watering-can-standard"
+
+[[tasks]]
+name = "stardojo-farming-15-fill-1-feeding-bench-with-hay-standard"
+
+[[tasks]]
+name = "stardojo-farming-16-harvest-1-egg-standard"
+
+[[tasks]]
+name = "stardojo-farming-17-harvest-1-milk-with-milk-pail-standard"
+
+[[tasks]]
+name = "stardojo-farming-18-harvest-3-milk-with-milk-pail-standard"
+
+[[tasks]]
+name = "stardojo-farming-19-incubate-1-chicken-with-incubator-standard"
+
+[[tasks]]
+name = "stardojo-farming-20-earn-50-friendship-with-1-cat-standard"
+
+[[tasks]]
+name = "stardojo-social-00-ship-1-parsnip-with-shipping-bin-standard"
+
+[[tasks]]
+name = "stardojo-social-01-purchase-5-beer-standard"
+
+[[tasks]]
+name = "stardojo-social-02-purchase-1-muscle-remedy-standard"
+
+[[tasks]]
+name = "stardojo-social-03-sell-5-parsnip-to-pierre-standard"
+
+[[tasks]]
+name = "stardojo-social-04-sell-1-parsnip-to-pierre-standard"
+
+[[tasks]]
+name = "stardojo-social-05-upgrade-to-copper-pickaxe-standard"
+
+[[tasks]]
+name = "stardojo-social-06-break-5-geode-standard"
+
+[[tasks]]
+name = "stardojo-social-07-purchase-joja-membership-standard"
+
+[[tasks]]
+name = "stardojo-social-08-purchase-minecarts-development-project-standard"
+
+[[tasks]]
+name = "stardojo-social-09-upgrade-to-large-pack-standard"
+
+[[tasks]]
+name = "stardojo-social-10-purchase-1-chicken-standard"
+
+[[tasks]]
+name = "stardojo-social-11-sell-1-chicken-standard"
+
+[[tasks]]
+name = "stardojo-social-12-build-1-big-coop-standard"
+
+[[tasks]]
+name = "stardojo-social-13-move-1-coop-standard"
+
+[[tasks]]
+name = "stardojo-social-14-upgrade-farmhouse-standard"
+
+[[tasks]]
+name = "stardojo-social-15-demolish-1-shipping-bin-standard"
+
+[[tasks]]
+name = "stardojo-social-16-talk-to-alex-standard"
+
+[[tasks]]
+name = "stardojo-social-17-talk-to-sebastian-standard"
+
+[[tasks]]
+name = "stardojo-social-18-talk-to-vincent-standard"
+
+[[tasks]]
+name = "stardojo-social-19-give-abigail-1-amethyst-standard"
+
+[[tasks]]
+name = "stardojo-social-20-give-haley-1-coconut-standard"
+
+[[tasks]]
+name = "stardojo-social-21-give-jas-1-fairy-rose-standard"
+
+[[tasks]]
+name = "stardojo-social-22-give-jodi-1-pancakes-standard"
+
+[[tasks]]
+name = "stardojo-social-23-earn-100-friendship-with-elliott-standard"
+
+[[tasks]]
+name = "stardojo-social-24-earn-200-friendship-with-harvey-standard"

@@ -1,0 +1,18 @@
+[
+  "move 0 5",
+  "move -2 1",
+  "use 2",
+  "use 2",
+  "use 2",
+  "use 2",
+  "use 2",
+  "use 2",
+  "move -1 0",
+  "use 3",
+  "use 3",
+  "use 3",
+  "use 3",
+  "use 3",
+  "use 3",
+  "craft Wood Fence"
+]

@@ -1,0 +1,11 @@
+[
+  "move 0 5",
+  "move 0 -5",
+  "move 0 -1",
+  "interact 0",
+  "move 0 -2",
+  "move 6 0",
+  "move 1 0",
+  "wait",
+  "choose_option 1 0 0"
+]

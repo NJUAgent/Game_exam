@@ -1,0 +1,31 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "stardojo",
+  "env_id": "farming/open_1_deluxe_coop",
+  "family": "farming",
+  "seed": 0,
+  "initial_state_sha256": "5fb4cdf606840f44f7b6981d9e79e084f8e120952bb16cc7d49d4d4b9047e678",
+  "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
+  "engine_versions": {
+    "stardew-valley": "1.6.15.24356",
+    "smapi": "4.5.2",
+    "stardojomod": "1.0.1"
+  },
+  "max_steps": 30,
+  "difficulty": "easy",
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "local-rgb-v3",
+  "metric_spec": {
+    "primary": "success",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_task_completed"
+  }
+}

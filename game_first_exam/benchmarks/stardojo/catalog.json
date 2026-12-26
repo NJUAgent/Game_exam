@@ -1,0 +1,1848 @@
+{
+  "combat/kill_1_green_slime_with_rusty_sword": {
+    "family": "combat",
+    "index": 0,
+    "name": "kill_1_green_slime_with_rusty_sword",
+    "id": 0,
+    "object": "Green Slime",
+    "quantity": 1,
+    "tool": "Rusty Sword",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(2)"
+    ],
+    "evaluator": "kill",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "combat/kill_5_green_slime_with_rusty_sword": {
+    "family": "combat",
+    "index": 1,
+    "name": "kill_5_green_slime_with_rusty_sword",
+    "id": 1,
+    "object": "Green Slime",
+    "quantity": 5,
+    "tool": "Rusty Sword",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(2)"
+    ],
+    "evaluator": "kill",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "combat/kill_10_green_slime_with_rusty_sword": {
+    "family": "combat",
+    "index": 2,
+    "name": "kill_10_green_slime_with_rusty_sword",
+    "id": 2,
+    "object": "Green Slime",
+    "quantity": 10,
+    "tool": "Rusty Sword",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(2)"
+    ],
+    "evaluator": "kill",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "combat/kill_1_bug_with_rusty_sword": {
+    "family": "combat",
+    "index": 3,
+    "name": "kill_1_bug_with_rusty_sword",
+    "id": 3,
+    "object": "Bug",
+    "quantity": 1,
+    "tool": "Rusty Sword",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(2)"
+    ],
+    "evaluator": "kill",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "combat/kill_5_bug_with_rusty_sword": {
+    "family": "combat",
+    "index": 4,
+    "name": "kill_5_bug_with_rusty_sword",
+    "id": 4,
+    "object": "Bug",
+    "quantity": 5,
+    "tool": "Rusty Sword",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(2)"
+    ],
+    "evaluator": "kill",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "combat/kill_10_bug_with_rusty_sword": {
+    "family": "combat",
+    "index": 5,
+    "name": "kill_10_bug_with_rusty_sword",
+    "id": 5,
+    "object": "Bug",
+    "quantity": 10,
+    "tool": "Rusty Sword",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(2)"
+    ],
+    "evaluator": "kill",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "combat/kill_1_fly_with_rusty_sword": {
+    "family": "combat",
+    "index": 6,
+    "name": "kill_1_fly_with_rusty_sword",
+    "id": 6,
+    "object": "Fly",
+    "quantity": 1,
+    "tool": "Rusty Sword",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(2)"
+    ],
+    "evaluator": "kill",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "combat/kill_1_duggy_with_rusty_sword": {
+    "family": "combat",
+    "index": 7,
+    "name": "kill_1_duggy_with_rusty_sword",
+    "id": 7,
+    "object": "Duggy",
+    "quantity": 1,
+    "tool": "Rusty Sword",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(6)"
+    ],
+    "evaluator": "kill",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "combat/kill_1_grub_with_rusty_sword": {
+    "family": "combat",
+    "index": 8,
+    "name": "kill_1_grub_with_rusty_sword",
+    "id": 8,
+    "object": "Grub",
+    "quantity": 1,
+    "tool": "Rusty Sword",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(15)"
+    ],
+    "evaluator": "kill",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "combat/kill_5_grub_with_rusty_sword": {
+    "family": "combat",
+    "index": 9,
+    "name": "kill_5_grub_with_rusty_sword",
+    "id": 9,
+    "object": "Grub",
+    "quantity": 5,
+    "tool": "Rusty Sword",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(15)"
+    ],
+    "evaluator": "kill",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "combat/kill_10_grub_with_rusty_sword": {
+    "family": "combat",
+    "index": 10,
+    "name": "kill_10_grub_with_rusty_sword",
+    "id": 10,
+    "object": "Grub",
+    "quantity": 10,
+    "tool": "Rusty Sword",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(15)"
+    ],
+    "evaluator": "kill",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "combat/kill_1_rock_crab_with_rusty_sword": {
+    "family": "combat",
+    "index": 11,
+    "name": "kill_1_rock_crab_with_rusty_sword",
+    "id": 11,
+    "object": "Rock Crab",
+    "quantity": 1,
+    "tool": "Rusty Sword",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(2)"
+    ],
+    "evaluator": "kill",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/craft_1_cherry_bomb": {
+    "family": "crafting",
+    "index": 0,
+    "name": "craft_1_cherry_bomb",
+    "id": 0,
+    "object": "Cherry Bomb",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=900)"
+    ],
+    "evaluator": "craft",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/craft_1_wood_fence": {
+    "family": "crafting",
+    "index": 1,
+    "name": "craft_1_wood_fence",
+    "id": 1,
+    "object": "Wood Fence",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "craft",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/craft_1_sprinkler": {
+    "family": "crafting",
+    "index": 2,
+    "name": "craft_1_sprinkler",
+    "id": 2,
+    "object": "Sprinkler",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "add_item_by_name(\"Furnace\")",
+      "add_item_by_name(\"Copper Ore\", 5)",
+      "add_item_by_name(\"Iron Ore\", 5)",
+      "add_item_by_name(\"Coal\", 2)"
+    ],
+    "evaluator": "craft",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/craft_1_basic_retaining_soil": {
+    "family": "crafting",
+    "index": 3,
+    "name": "craft_1_basic_retaining_soil",
+    "id": 3,
+    "object": "Basic Retaining Soil",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "craft",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/craft_1_spring_seeds": {
+    "family": "crafting",
+    "index": 4,
+    "name": "craft_1_spring_seeds",
+    "id": 4,
+    "object": "Spring Seeds",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "craft",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/craft_1_field_snack": {
+    "family": "crafting",
+    "index": 5,
+    "name": "craft_1_field_snack",
+    "id": 5,
+    "object": "Field Snack",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "add_item_by_name(\"Acorn\")",
+      "add_item_by_name(\"Maple Seed\")",
+      "add_item_by_name(\"Pine Cone\")"
+    ],
+    "evaluator": "craft",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/craft_1_torch": {
+    "family": "crafting",
+    "index": 6,
+    "name": "craft_1_torch",
+    "id": 6,
+    "object": "Torch",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "craft",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/craft_1_furnace": {
+    "family": "crafting",
+    "index": 7,
+    "name": "craft_1_furnace",
+    "id": 7,
+    "object": "Furnace",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=900)"
+    ],
+    "evaluator": "craft",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/craft_1_chest": {
+    "family": "crafting",
+    "index": 8,
+    "name": "craft_1_chest",
+    "id": 8,
+    "object": "Chest",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=900)"
+    ],
+    "evaluator": "craft",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/craft_1_scarecrow": {
+    "family": "crafting",
+    "index": 9,
+    "name": "craft_1_scarecrow",
+    "id": 9,
+    "object": "Scarecrow",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "add_item_by_name(\"Wood\", 50)",
+      "add_item_by_name(\"Coal\")",
+      "add_item_by_name(\"Fiber\", 20)"
+    ],
+    "evaluator": "craft",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/produce_1_copper_bar_with_furnace": {
+    "family": "crafting",
+    "index": 10,
+    "name": "produce_1_copper_bar_with_furnace",
+    "id": 10,
+    "object": "Copper Bar",
+    "quantity": 1,
+    "tool": "Furnace",
+    "save": "save_new",
+    "init_commands": [
+      "add_item_by_name(\"Furnace\")",
+      "add_item_by_name(\"Copper Ore\", 5)",
+      "add_item_by_name(\"Coal\")"
+    ],
+    "evaluator": "craft",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/produce_1_refined_quartz_with_furnace": {
+    "family": "crafting",
+    "index": 11,
+    "name": "produce_1_refined_quartz_with_furnace",
+    "id": 11,
+    "object": "Refined Quartz",
+    "quantity": 1,
+    "tool": "Furnace",
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "craft",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/cook_1_fried_egg_with_stove": {
+    "family": "crafting",
+    "index": 12,
+    "name": "cook_1_fried_egg_with_stove",
+    "id": 12,
+    "object": "Fried Egg",
+    "quantity": 1,
+    "tool": "Stove",
+    "save": "save_new",
+    "init_commands": [
+      "upgrade_house(1)",
+      "add_item_by_name(\"Egg\")"
+    ],
+    "evaluator": "craft",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "crafting/cook_1_salad_with_cookout_kit": {
+    "family": "crafting",
+    "index": 13,
+    "name": "cook_1_salad_with_cookout_kit",
+    "id": 13,
+    "object": "Salad",
+    "quantity": 1,
+    "tool": "Cookout Kit",
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "craft",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/go_to_bed": {
+    "family": "exploration",
+    "index": 0,
+    "name": "go_to_bed",
+    "id": 0,
+    "object": "Bed",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "sleep",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/go_to_coop": {
+    "family": "exploration",
+    "index": 1,
+    "name": "go_to_coop",
+    "id": 1,
+    "object": "Coop",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "location",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/go_to_bus_stop": {
+    "family": "exploration",
+    "index": 2,
+    "name": "go_to_bus_stop",
+    "id": 2,
+    "object": "BusStop",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "location",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/go_to_backwoods": {
+    "family": "exploration",
+    "index": 3,
+    "name": "go_to_backwoods",
+    "id": 3,
+    "object": "Backwoods",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "location",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/go_to_pierre's_general_store": {
+    "family": "exploration",
+    "index": 4,
+    "name": "go_to_pierre's_general_store",
+    "id": 4,
+    "object": "SeedShop",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=900)"
+    ],
+    "evaluator": "location",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/go_to_marnie's_ranch": {
+    "family": "exploration",
+    "index": 5,
+    "name": "go_to_marnie's_ranch",
+    "id": 5,
+    "object": "AnimalShop",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=900)"
+    ],
+    "evaluator": "location",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/go_to_fish_shop": {
+    "family": "exploration",
+    "index": 6,
+    "name": "go_to_fish_shop",
+    "id": 6,
+    "object": "FishShop",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=900)"
+    ],
+    "evaluator": "location",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/go_to_carpenter's_shop": {
+    "family": "exploration",
+    "index": 7,
+    "name": "go_to_carpenter's_shop",
+    "id": 7,
+    "object": "ScienceHouse",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=900)"
+    ],
+    "evaluator": "location",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/go_to_the_mines_2nd_floor": {
+    "family": "exploration",
+    "index": 8,
+    "name": "go_to_the_mines_2nd_floor",
+    "id": 8,
+    "object": "UndergroundMine2",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "location",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/go_to_the_mines_5th_floor_by_elevator": {
+    "family": "exploration",
+    "index": 9,
+    "name": "go_to_the_mines_5th_floor_by_elevator",
+    "id": 9,
+    "object": "UndergroundMine5",
+    "quantity": 1,
+    "tool": "Elevator",
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "location",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/go_to_the_mines_10th_floor": {
+    "family": "exploration",
+    "index": 10,
+    "name": "go_to_the_mines_10th_floor",
+    "id": 10,
+    "object": "UndergroundMine10",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "location",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/chop_10_wood_with_axe": {
+    "family": "exploration",
+    "index": 11,
+    "name": "chop_10_wood_with_axe",
+    "id": 11,
+    "object": "Wood",
+    "quantity": 10,
+    "tool": "Axe",
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "harvest",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/chop_20_wood_with_axe": {
+    "family": "exploration",
+    "index": 12,
+    "name": "chop_20_wood_with_axe",
+    "id": 12,
+    "object": "Wood",
+    "quantity": 20,
+    "tool": "Axe",
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "harvest",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/forage_1_wild_horseradish": {
+    "family": "exploration",
+    "index": 13,
+    "name": "forage_1_wild_horseradish",
+    "id": 13,
+    "object": "Wild Horseradish",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "warp(\"forest\")"
+    ],
+    "evaluator": "harvest",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/forage_1_daffodil": {
+    "family": "exploration",
+    "index": 14,
+    "name": "forage_1_daffodil",
+    "id": 14,
+    "object": "Daffodil",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "warp(\"town\")"
+    ],
+    "evaluator": "harvest",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/forage_1_leek": {
+    "family": "exploration",
+    "index": 15,
+    "name": "forage_1_leek",
+    "id": 15,
+    "object": "Leek",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "warp(\"mountain\")"
+    ],
+    "evaluator": "harvest",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/forage_1_clam": {
+    "family": "exploration",
+    "index": 16,
+    "name": "forage_1_clam",
+    "id": 16,
+    "object": "Clam",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "warp(\"beach\")"
+    ],
+    "evaluator": "harvest",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/forage_10_hay_with_scythe": {
+    "family": "exploration",
+    "index": 17,
+    "name": "forage_10_hay_with_scythe",
+    "id": 17,
+    "object": "Hay",
+    "quantity": 10,
+    "tool": "Scythe",
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "silo",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/forage_1_quartz": {
+    "family": "exploration",
+    "index": 18,
+    "name": "forage_1_quartz",
+    "id": 18,
+    "object": "Quartz",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(1)"
+    ],
+    "evaluator": "harvest",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/dig_1_cave_carrot_with_hoe": {
+    "family": "exploration",
+    "index": 19,
+    "name": "dig_1_cave_carrot_with_hoe",
+    "id": 19,
+    "object": "Cave Carrot",
+    "quantity": 1,
+    "tool": "Hoe",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(13)"
+    ],
+    "evaluator": "harvest",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/mine_1_amethyst_with_pickaxe": {
+    "family": "exploration",
+    "index": 20,
+    "name": "mine_1_amethyst_with_pickaxe",
+    "id": 20,
+    "object": "Amethyst",
+    "quantity": 1,
+    "tool": "Pickaxe",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(1)"
+    ],
+    "evaluator": "harvest",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/mine_1_copper_ore_with_pickaxe": {
+    "family": "exploration",
+    "index": 21,
+    "name": "mine_1_copper_ore_with_pickaxe",
+    "id": 21,
+    "object": "Copper Ore",
+    "quantity": 1,
+    "tool": "Pickaxe",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(2)"
+    ],
+    "evaluator": "harvest",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/mine_1_coal_with_pickaxe": {
+    "family": "exploration",
+    "index": 22,
+    "name": "mine_1_coal_with_pickaxe",
+    "id": 22,
+    "object": "Coal",
+    "quantity": 1,
+    "tool": "Pickaxe",
+    "save": "save_new",
+    "init_commands": [
+      "warp_mine(1)"
+    ],
+    "evaluator": "harvest",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/quit_1_quest": {
+    "family": "exploration",
+    "index": 23,
+    "name": "quit_1_quest",
+    "id": 23,
+    "object": "Quest",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "quit",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/take_1_quest_reward": {
+    "family": "exploration",
+    "index": 24,
+    "name": "take_1_quest_reward",
+    "id": 24,
+    "object": "Quest Reward",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_quests",
+    "init_commands": null,
+    "evaluator": "reward",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "fe86c5de204ccfb6ad3b999f206b558f32f515c0fb25ce791417932974e40298",
+      "StarDojo_398533889": "24669a71964e879c08a142953647eb13ef5a0d8ee0a7ff3952d4d9c0f9440b19"
+    }
+  },
+  "exploration/complete_1_help_wanted_quest": {
+    "family": "exploration",
+    "index": 25,
+    "name": "complete_1_help_wanted_quest",
+    "id": 25,
+    "object": "Help Wanted Quest",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "complete_help",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/complete_the_story_quest_\"introductions\"": {
+    "family": "exploration",
+    "index": 26,
+    "name": "complete_the_story_quest_\"introductions\"",
+    "id": 26,
+    "object": "9",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "complete_story",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "exploration/complete_the_story_quest_\"getting_started\"": {
+    "family": "exploration",
+    "index": 27,
+    "name": "complete_the_story_quest_\"getting_started\"",
+    "id": 27,
+    "object": "6",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_quests",
+    "init_commands": null,
+    "evaluator": "complete_story",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "fe86c5de204ccfb6ad3b999f206b558f32f515c0fb25ce791417932974e40298",
+      "StarDojo_398533889": "24669a71964e879c08a142953647eb13ef5a0d8ee0a7ff3952d4d9c0f9440b19"
+    }
+  },
+  "farming/clear_10_weeds_with_scythe": {
+    "family": "farming",
+    "index": 0,
+    "name": "clear_10_weeds_with_scythe",
+    "id": 0,
+    "object": "Weeds",
+    "quantity": 10,
+    "tool": "Scythe",
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "clear",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "farming/clear_5_stone_with_pickaxe": {
+    "family": "farming",
+    "index": 1,
+    "name": "clear_5_stone_with_pickaxe",
+    "id": 1,
+    "object": "Stone",
+    "quantity": 5,
+    "tool": "Pickaxe",
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "clear",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "farming/clear_30_debris_with_scythe_and_pickaxe_and_axe": {
+    "family": "farming",
+    "index": 2,
+    "name": "clear_30_debris_with_scythe_and_pickaxe_and_axe",
+    "id": 2,
+    "object": "Debris",
+    "quantity": 30,
+    "tool": "Scythe, Pickaxe, Axe",
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "clear",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "farming/till_5_tile_with_hoe": {
+    "family": "farming",
+    "index": 3,
+    "name": "till_5_tile_with_hoe",
+    "id": 3,
+    "object": "Tile",
+    "quantity": 5,
+    "tool": "Hoe",
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "till",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "farming/fertilize_5_dirt_with_basic_retaining_soil": {
+    "family": "farming",
+    "index": 4,
+    "name": "fertilize_5_dirt_with_basic_retaining_soil",
+    "id": 4,
+    "object": "Dirt",
+    "quantity": 5,
+    "tool": "Basic Retaining Soil",
+    "save": "save_farming",
+    "init_commands": [
+      "add_item_by_name(\"Basic Retaining Soil\", 5)"
+    ],
+    "evaluator": "fertilize",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "1cbc907aa7520b2cdea257c11067ca1582a6b85e6a64b818b857b6549bbd01b0",
+      "StarDojo_396780002": "f3ae327f36d3c0985b22c9ccebea41a46398208625558896e3e44a38ec436317"
+    }
+  },
+  "farming/fertilize_1_dirt_with_speed_gro": {
+    "family": "farming",
+    "index": 5,
+    "name": "fertilize_1_dirt_with_speed_gro",
+    "id": 5,
+    "object": "Dirt",
+    "quantity": 1,
+    "tool": "Speed-Gro",
+    "save": "save_farming",
+    "init_commands": null,
+    "evaluator": "fertilize",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "1cbc907aa7520b2cdea257c11067ca1582a6b85e6a64b818b857b6549bbd01b0",
+      "StarDojo_396780002": "f3ae327f36d3c0985b22c9ccebea41a46398208625558896e3e44a38ec436317"
+    }
+  },
+  "farming/sow_5_dirt_with_cauliflower_seeds": {
+    "family": "farming",
+    "index": 6,
+    "name": "sow_5_dirt_with_cauliflower_seeds",
+    "id": 6,
+    "object": "Dirt",
+    "quantity": 5,
+    "tool": "Cauliflower Seeds",
+    "save": "save_farming",
+    "init_commands": [
+      "add_item_by_name(\"Cauliflower Seeds\", 5)"
+    ],
+    "evaluator": "sow",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "1cbc907aa7520b2cdea257c11067ca1582a6b85e6a64b818b857b6549bbd01b0",
+      "StarDojo_396780002": "f3ae327f36d3c0985b22c9ccebea41a46398208625558896e3e44a38ec436317"
+    }
+  },
+  "farming/sow_1_dirt_with_potato_seeds": {
+    "family": "farming",
+    "index": 7,
+    "name": "sow_1_dirt_with_potato_seeds",
+    "id": 7,
+    "object": "Dirt",
+    "quantity": 1,
+    "tool": "Potato Seeds",
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=900)"
+    ],
+    "evaluator": "sow",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "farming/water_5_crop_with_watering_can": {
+    "family": "farming",
+    "index": 8,
+    "name": "water_5_crop_with_watering_can",
+    "id": 8,
+    "object": "Crop",
+    "quantity": 5,
+    "tool": "Watering Can",
+    "save": "save_farming",
+    "init_commands": null,
+    "evaluator": "water",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "1cbc907aa7520b2cdea257c11067ca1582a6b85e6a64b818b857b6549bbd01b0",
+      "StarDojo_396780002": "f3ae327f36d3c0985b22c9ccebea41a46398208625558896e3e44a38ec436317"
+    }
+  },
+  "farming/harvest_5_parsnip": {
+    "family": "farming",
+    "index": 9,
+    "name": "harvest_5_parsnip",
+    "id": 9,
+    "object": "Parsnip",
+    "quantity": 5,
+    "tool": null,
+    "save": "save_farming",
+    "init_commands": null,
+    "evaluator": "harvest",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "1cbc907aa7520b2cdea257c11067ca1582a6b85e6a64b818b857b6549bbd01b0",
+      "StarDojo_396780002": "f3ae327f36d3c0985b22c9ccebea41a46398208625558896e3e44a38ec436317"
+    }
+  },
+  "farming/cultivate_and_harvest_1_garlic": {
+    "family": "farming",
+    "index": 10,
+    "name": "cultivate_and_harvest_1_garlic",
+    "id": 10,
+    "object": "Garlic",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "add_item_by_name(\"Garlic Seeds\")"
+    ],
+    "evaluator": "harvest",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "farming/pet_3_animal": {
+    "family": "farming",
+    "index": 11,
+    "name": "pet_3_animal",
+    "id": 11,
+    "object": "Animal",
+    "quantity": 3,
+    "tool": null,
+    "save": "save_farming",
+    "init_commands": null,
+    "evaluator": "pet",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "1cbc907aa7520b2cdea257c11067ca1582a6b85e6a64b818b857b6549bbd01b0",
+      "StarDojo_396780002": "f3ae327f36d3c0985b22c9ccebea41a46398208625558896e3e44a38ec436317"
+    }
+  },
+  "farming/pet_8_animal": {
+    "family": "farming",
+    "index": 12,
+    "name": "pet_8_animal",
+    "id": 12,
+    "object": "Animal",
+    "quantity": 8,
+    "tool": null,
+    "save": "save_farming",
+    "init_commands": null,
+    "evaluator": "pet",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "1cbc907aa7520b2cdea257c11067ca1582a6b85e6a64b818b857b6549bbd01b0",
+      "StarDojo_396780002": "f3ae327f36d3c0985b22c9ccebea41a46398208625558896e3e44a38ec436317"
+    }
+  },
+  "farming/open_1_deluxe_coop": {
+    "family": "farming",
+    "index": 13,
+    "name": "open_1_deluxe_coop",
+    "id": 13,
+    "object": "Deluxe Coop",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_farming",
+    "init_commands": null,
+    "evaluator": "open",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "1cbc907aa7520b2cdea257c11067ca1582a6b85e6a64b818b857b6549bbd01b0",
+      "StarDojo_396780002": "f3ae327f36d3c0985b22c9ccebea41a46398208625558896e3e44a38ec436317"
+    }
+  },
+  "farming/fill_1_pet_bowl_with_watering_can": {
+    "family": "farming",
+    "index": 14,
+    "name": "fill_1_pet_bowl_with_watering_can",
+    "id": 14,
+    "object": "Pet Bowl",
+    "quantity": 1,
+    "tool": "Watering Can",
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "fill",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "farming/fill_1_feeding_bench_with_hay": {
+    "family": "farming",
+    "index": 15,
+    "name": "fill_1_feeding_bench_with_hay",
+    "id": 15,
+    "object": "Feeding Bench",
+    "quantity": 1,
+    "tool": "Hay",
+    "save": "save_farming",
+    "init_commands": [
+      "add_item_by_name(\"Hay\", 12)"
+    ],
+    "evaluator": "fill",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "1cbc907aa7520b2cdea257c11067ca1582a6b85e6a64b818b857b6549bbd01b0",
+      "StarDojo_396780002": "f3ae327f36d3c0985b22c9ccebea41a46398208625558896e3e44a38ec436317"
+    }
+  },
+  "farming/harvest_1_egg": {
+    "family": "farming",
+    "index": 16,
+    "name": "harvest_1_egg",
+    "id": 16,
+    "object": "Egg",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_farming",
+    "init_commands": null,
+    "evaluator": "harvest",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "1cbc907aa7520b2cdea257c11067ca1582a6b85e6a64b818b857b6549bbd01b0",
+      "StarDojo_396780002": "f3ae327f36d3c0985b22c9ccebea41a46398208625558896e3e44a38ec436317"
+    }
+  },
+  "farming/harvest_1_milk_with_milk_pail": {
+    "family": "farming",
+    "index": 17,
+    "name": "harvest_1_milk_with_milk_pail",
+    "id": 17,
+    "object": "Milk",
+    "quantity": 1,
+    "tool": "Milk Pail",
+    "save": "save_farming",
+    "init_commands": [
+      "add_item_by_name(\"Milk Pail\")"
+    ],
+    "evaluator": "harvest",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "1cbc907aa7520b2cdea257c11067ca1582a6b85e6a64b818b857b6549bbd01b0",
+      "StarDojo_396780002": "f3ae327f36d3c0985b22c9ccebea41a46398208625558896e3e44a38ec436317"
+    }
+  },
+  "farming/harvest_3_milk_with_milk_pail": {
+    "family": "farming",
+    "index": 18,
+    "name": "harvest_3_milk_with_milk_pail",
+    "id": 18,
+    "object": "Milk",
+    "quantity": 3,
+    "tool": "Milk Pail",
+    "save": "save_farming",
+    "init_commands": null,
+    "evaluator": "harvest",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "1cbc907aa7520b2cdea257c11067ca1582a6b85e6a64b818b857b6549bbd01b0",
+      "StarDojo_396780002": "f3ae327f36d3c0985b22c9ccebea41a46398208625558896e3e44a38ec436317"
+    }
+  },
+  "farming/incubate_1_chicken_with_incubator": {
+    "family": "farming",
+    "index": 19,
+    "name": "incubate_1_chicken_with_incubator",
+    "id": 19,
+    "object": "Chicken",
+    "quantity": 1,
+    "tool": "Incubator",
+    "save": "save_farming",
+    "init_commands": null,
+    "evaluator": "incubate",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "1cbc907aa7520b2cdea257c11067ca1582a6b85e6a64b818b857b6549bbd01b0",
+      "StarDojo_396780002": "f3ae327f36d3c0985b22c9ccebea41a46398208625558896e3e44a38ec436317"
+    }
+  },
+  "farming/earn_50_friendship_with_1_cat": {
+    "family": "farming",
+    "index": 20,
+    "name": "earn_50_friendship_with_1_cat",
+    "id": 20,
+    "object": "Cat",
+    "quantity": 50,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "friendship",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/ship_1_parsnip_with_shipping_bin": {
+    "family": "social",
+    "index": 0,
+    "name": "ship_1_parsnip_with_shipping_bin",
+    "id": 0,
+    "object": "Parsnip",
+    "quantity": 1,
+    "tool": "Shipping Bin",
+    "save": "save_new",
+    "init_commands": [
+      "add_item_by_name(\"Parsnip\")"
+    ],
+    "evaluator": "sell",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/purchase_5_beer": {
+    "family": "social",
+    "index": 1,
+    "name": "purchase_5_beer",
+    "id": 1,
+    "object": "Beer",
+    "quantity": 5,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "warp_shop(\"gus\")"
+    ],
+    "evaluator": "purchase",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/purchase_1_muscle_remedy": {
+    "family": "social",
+    "index": 2,
+    "name": "purchase_1_muscle_remedy",
+    "id": 2,
+    "object": "Muscle Remedy",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=900)"
+    ],
+    "evaluator": "purchase",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/sell_5_parsnip_to_pierre": {
+    "family": "social",
+    "index": 3,
+    "name": "sell_5_parsnip_to_pierre",
+    "id": 2,
+    "object": "Parsnip",
+    "quantity": 5,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "warp_shop(\"pierre\")",
+      "add_item_by_name(\"Parsnip\", 5)"
+    ],
+    "evaluator": "sell",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/sell_1_parsnip_to_pierre": {
+    "family": "social",
+    "index": 4,
+    "name": "sell_1_parsnip_to_pierre",
+    "id": 4,
+    "object": "Parsnip",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "add_item_by_name(\"Parsnip\")",
+      "set_time(time=900)"
+    ],
+    "evaluator": "sell",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/upgrade_to_copper_pickaxe": {
+    "family": "social",
+    "index": 5,
+    "name": "upgrade_to_copper_pickaxe",
+    "id": 5,
+    "object": "Copper Pickaxe",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "add_item_by_name(\"Copper Bar\", 5)"
+    ],
+    "evaluator": "upgrade_tool",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/break_5_geode": {
+    "family": "social",
+    "index": 6,
+    "name": "break_5_geode",
+    "id": 6,
+    "object": "Geode",
+    "quantity": 5,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "warp_shop(\"clint\")",
+      "add_item_by_name(\"Geode\", 5)"
+    ],
+    "evaluator": "break",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/purchase_joja_membership": {
+    "family": "social",
+    "index": 7,
+    "name": "purchase_joja_membership",
+    "id": 7,
+    "object": "Joja Membership",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "warp(\"joja\", 21, 26)"
+    ],
+    "evaluator": "jojamart",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/purchase_minecarts_development_project": {
+    "family": "social",
+    "index": 8,
+    "name": "purchase_minecarts_development_project",
+    "id": 8,
+    "object": "Minecarts Repaired",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "joja_membership()",
+      "set_time(time=900)"
+    ],
+    "evaluator": "jojamart",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/upgrade_to_large_pack": {
+    "family": "social",
+    "index": 9,
+    "name": "upgrade_to_large_pack",
+    "id": 9,
+    "object": "Large Pack",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "warp_shop(\"pierre\")"
+    ],
+    "evaluator": "backpack",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/purchase_1_chicken": {
+    "family": "social",
+    "index": 10,
+    "name": "purchase_1_chicken",
+    "id": 10,
+    "object": "Chicken",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "warp_shop(\"marnie\")"
+    ],
+    "evaluator": "purchase_animal",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/sell_1_chicken": {
+    "family": "social",
+    "index": 11,
+    "name": "sell_1_chicken",
+    "id": 11,
+    "object": "Chicken",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "sell_animal",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/build_1_big_coop": {
+    "family": "social",
+    "index": 12,
+    "name": "build_1_big_coop",
+    "id": 12,
+    "object": "Big Coop",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "warp_shop(\"robin\")",
+      "add_item_by_name(\"Wood\", 400)",
+      "add_item_by_name(\"Stone\", 150)"
+    ],
+    "evaluator": "build",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/move_1_coop": {
+    "family": "social",
+    "index": 13,
+    "name": "move_1_coop",
+    "id": 13,
+    "object": "Coop",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=900)"
+    ],
+    "evaluator": "move",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/upgrade_farmhouse": {
+    "family": "social",
+    "index": 14,
+    "name": "upgrade_farmhouse",
+    "id": 3,
+    "object": "Farmhouse",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "warp_shop(\"robin\")",
+      "add_item_by_name(\"Wood\", 450)"
+    ],
+    "evaluator": "upgrade_farmhouse",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/demolish_1_shipping_bin": {
+    "family": "social",
+    "index": 15,
+    "name": "demolish_1_shipping_bin",
+    "id": 15,
+    "object": "Shipping Bin",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=900)"
+    ],
+    "evaluator": "demolish",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/talk_to_alex": {
+    "family": "social",
+    "index": 16,
+    "name": "talk_to_alex",
+    "id": 16,
+    "object": "Alex",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=800)"
+    ],
+    "evaluator": "talk",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/talk_to_sebastian": {
+    "family": "social",
+    "index": 17,
+    "name": "talk_to_sebastian",
+    "id": 17,
+    "object": "Sebastian",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=1500)"
+    ],
+    "evaluator": "talk",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/talk_to_vincent": {
+    "family": "social",
+    "index": 18,
+    "name": "talk_to_vincent",
+    "id": 18,
+    "object": "Vincent",
+    "quantity": 1,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "set_time(time=900)"
+    ],
+    "evaluator": "talk",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/give_abigail_1_amethyst": {
+    "family": "social",
+    "index": 19,
+    "name": "give_abigail_1_amethyst",
+    "id": 19,
+    "object": "Abigail",
+    "quantity": 1,
+    "tool": "Amethyst",
+    "save": "save_new",
+    "init_commands": [
+      "add_item_by_name(\"Amethyst\", 1, 4)",
+      "set_time(time=900)"
+    ],
+    "evaluator": "gift",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/give_haley_1_coconut": {
+    "family": "social",
+    "index": 20,
+    "name": "give_haley_1_coconut",
+    "id": 20,
+    "object": "Haley",
+    "quantity": 1,
+    "tool": "Coconut",
+    "save": "save_new",
+    "init_commands": [
+      "add_item_by_name(\"Coconut\", 1, 4)",
+      "set_time(time=1100)"
+    ],
+    "evaluator": "gift",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/give_jas_1_fairy_rose": {
+    "family": "social",
+    "index": 21,
+    "name": "give_jas_1_fairy_rose",
+    "id": 21,
+    "object": "Jas",
+    "quantity": 1,
+    "tool": "Fairy Rose",
+    "save": "save_new",
+    "init_commands": [
+      "add_item_by_name(\"Fairy Rose\", 1, 4)",
+      "set_time(time=900)"
+    ],
+    "evaluator": "gift",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/give_jodi_1_pancakes": {
+    "family": "social",
+    "index": 22,
+    "name": "give_jodi_1_pancakes",
+    "id": 22,
+    "object": "Jodi",
+    "quantity": 1,
+    "tool": "Pancakes",
+    "save": "save_new",
+    "init_commands": [
+      "add_item_by_name(\"Pancakes\", 1, 4)",
+      "set_time(time=900)"
+    ],
+    "evaluator": "gift",
+    "difficulty": "easy",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/earn_100_friendship_with_elliott": {
+    "family": "social",
+    "index": 23,
+    "name": "earn_100_friendship_with_elliott",
+    "id": 23,
+    "object": "Elliott",
+    "quantity": 100,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": [
+      "add_item_by_name(\"Pomegranate\", 1, 4)",
+      "set_time(time=1100)"
+    ],
+    "evaluator": "friendship",
+    "difficulty": "medium",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  },
+  "social/earn_200_friendship_with_harvey": {
+    "family": "social",
+    "index": 24,
+    "name": "earn_200_friendship_with_harvey",
+    "id": 24,
+    "object": "Harvey",
+    "quantity": 200,
+    "tool": null,
+    "save": "save_new",
+    "init_commands": null,
+    "evaluator": "friendship",
+    "difficulty": "hard",
+    "save_sha256": {
+      "SaveGameInfo": "6458900fc9be4506856a96483c6021ffcc023c1f11c9912e38e83af941dbffe3",
+      "StarDojo_406041616": "174550e47b1e6107d4ba71a42dacefc8596fd4aa5ea5b181eeacb3da2b88c15b"
+    }
+  }
+}

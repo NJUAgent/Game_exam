@@ -21,3 +21,9 @@ match = "^minihack-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
 measured = "Initial CPU-only integration caps; measure during validation"
+
+[[cap]]
+match = "^stardojo-.*-standard$"
+main = { cpus = 2, memory_gb = 2, pids = 256, disk_gb = 3 }
+sim = { cpus = 3, memory_gb = 3, pids = 256 }
+measured = "Initial CPU-only Xvfb integration cap"

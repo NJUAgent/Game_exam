@@ -1,0 +1,13 @@
+{
+  "stardojo": {
+    "repo": "https://github.com/StarDojo2025/stardojo",
+    "commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
+    "license": "MIT"
+  },
+  "test_utils": {
+    "repo": "https://github.com/wencanjiang/SPIKE",
+    "commit": "297996ee0ffb170e4754eaa0a6c5cf4ac3f61feb",
+    "file": "StardojoMod/testUtils/TestUtils.cs",
+    "license": "MIT"
+  }
+}
