@@ -65,6 +65,46 @@ class QQSpeedHarborTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         staged_digest(exam.path, dict(identity, exam_digest="sha256:" + "0" * 64))
 
+    def test_program_collection_order(self):
+        """Harbor separates main hooks from sidecar hooks before collection."""
+        from unittest.mock import Mock
+        from harbor.models.task.task import Task
+        from harbor.models.task.verifier_mode import VerifierEnvironmentMode, resolve_task_verifier_mode
+        from harbor.trial.single_step import SingleStepTrial
+
+        _, exams = load_suite("qqspeed")
+        for exam in exams.values():
+            with self.subTest(task=exam.name), tempfile.TemporaryDirectory() as tmp:
+                events = []
+
+                async def run_hook(command, *, service, **kwargs):
+                    events.append(("hook", service))
+                    return SimpleNamespace(return_code=0)
+
+                async def collect(*args, services, **kwargs):
+                    events.append(("download", sorted(services)))
+
+                async def stop(service):
+                    events.append(("stop", service))
+
+                # Exercise the pinned Harbor implementation with recording transports.
+                trial = SingleStepTrial.__new__(SingleStepTrial)
+                trial.task = Task(exam.path)
+                mode = resolve_task_verifier_mode(trial.task.config)
+                self.assertEqual(mode, VerifierEnvironmentMode.SEPARATE)
+                trial.agent_environment = SimpleNamespace(service_exec=run_hook, stop_service=stop)
+                trial.agent_env_paths = SimpleNamespace(artifacts_dir="/logs/artifacts")
+                trial.logger = Mock()
+                trial._artifact_handler = Mock(download_artifacts=collect)
+                trial._artifact_handler.sidecar_services.return_value = {"rcb_monitor", "sim"}
+                asyncio.run(trial._collect_artifacts_phased(
+                    artifacts_dir=Path(tmp), stop_main_before_sidecars=True,
+                ))
+                self.assertEqual(events, [
+                    ("hook", "main"), ("download", ["main"]), ("stop", "main"),
+                    ("hook", "rcb_monitor"), ("hook", "sim"), ("download", ["rcb_monitor", "sim"]),
+                ])
+
     def test_program_clock_and_budget(self):
         from game_instructions import target
         from game_network import DOCKER_ENV, stage
