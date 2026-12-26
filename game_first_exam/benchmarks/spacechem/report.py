@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from statistics import mean
 from tempfile import TemporaryDirectory
+import subprocess
 import sys
 import tomllib
 
@@ -88,7 +89,8 @@ def summarize(job, smoke=False):
 
 def check_recording(data):
     """Reject missing, unfinished or mismatched live evidence, even for NOP."""
-    import imageio.v2 as imageio
+    from imageio_ffmpeg import get_ffmpeg_exe
+    from PIL import Image
 
     final = read(data/'final.json')
     same(read(data/'recording.json'), dict(video_source='live', render_error=None), 'recording')
@@ -112,9 +114,17 @@ def check_recording(data):
             raise ValueError('Missing terminal event')
     same([steps, total, rejected], [final['steps'], final['return'], final['invalid_actions']], 'trajectory')
     # The shared live recorder writes one frame at initialization and one per accepted step.
-    with imageio.get_reader(data/'replay.mp4') as movie:
-        same(movie.count_frames(), steps + 1, 'replay frame count')
-    imageio.imread(data/'replay.last.png')
+    movie = subprocess.run(
+        [get_ffmpeg_exe(), '-nostdin', '-v', 'error', '-xerror', '-threads', '1',
+         '-i', str(data/'replay.mp4'), '-map', '0:v:0', '-progress', 'pipe:1', '-f', 'null', '-'],
+        capture_output=True, text=True)
+    if movie.returncode:
+        raise ValueError('Invalid replay video')
+    progress = dict(line.split('=', 1) for line in movie.stdout.splitlines() if '=' in line)
+    same(progress.get('progress'), 'end', 'replay decoding')
+    same(int(progress.get('frame', 0)), steps + 1, 'replay frame count')
+    with Image.open(data/'replay.last.png') as frame:
+        frame.verify()
 
 
 def reconcile(job, smoke, report):
