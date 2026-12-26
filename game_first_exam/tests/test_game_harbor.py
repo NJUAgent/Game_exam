@@ -643,29 +643,31 @@ class GameSelection(unittest.TestCase):
         return JobConfig.model_validate_json(result.stdout)
 
     def test_unified_selection_passes_profiles_to_native_harbor(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        # The ACP profile resolves its key during preflight, even for a CLI config check.
+        env = {"DEEPSEEK_API_KEY": "test-only-no-network", "LITELLM_LOCAL_MODEL_COST_MAP": "True"}
+        for profile in ("oracle", "nop", "codex-deepseek", "deepseek-harness", "deepseek-harness-native"):
+            profile_path = ROOT / "configs/harbor" / f"{profile}.json"
 
             def stage(suite, plans, selected, output, **kwargs):
                 return prepare(suite, plans, selected, Path(tmp) / "tasks.json", **kwargs)
 
-            for profile in ("oracle", "nop", "codex-deepseek", "deepseek-harness", "deepseek-harness-native"):
-                # The task set is prepared once; all profiles resolve through Harbor's real CLI.
-                profile_path = ROOT / "configs/harbor" / f"{profile}.json"
-                with (
-                    self.subTest(profile=profile),
-                    patch("efe.prepull"),
-                    patch("prepare_games.files_image.build"),
-                    patch("prepare_games.prepare", side_effect=stage),
-                    patch("efe.harbor", side_effect=lambda argv, app: self.native_config(argv[1:])),
-                ):
-                    resolved = efe.run(["--game-suite", "minihack", "--standard", "--family", "room", "-c", str(profile_path)])
+            with (
+                self.subTest(profile=profile),
+                tempfile.TemporaryDirectory() as tmp,
+                patch.dict(os.environ, env, clear=True),
+                patch("socket.socket.connect", side_effect=AssertionError("offline")),
+                patch("efe.prepull"),
+                patch("prepare_games.files_image.build"),
+                patch("prepare_games.prepare", side_effect=stage),
+                patch("efe.harbor", side_effect=lambda argv, app: self.native_config(argv[1:])),
+            ):
+                resolved = efe.run(["--game-suite", "minihack", "--standard", "--family", "room", "-c", str(profile_path)])
+                self.assertIsInstance(resolved, JobConfig)
                 expected = JobConfig.model_validate_json(profile_path.read_text())
                 self.assertEqual(resolved.agents, expected.agents)
                 self.assertEqual([t.path.name for t in resolved.tasks], ["minihack-room-i01-standard"])
                 self.assertEqual(resolved.n_concurrent_trials, 1)
                 self.assertEqual(resolved.retry.max_retries, 0)
-                shutil.rmtree(Path(tmp) / "tasks.tasks")
-                (Path(tmp) / "tasks.json").unlink()
 
     def test_native_agent_flag_replaces_policy_and_profiles_append(self):
         profile = str(ROOT / "configs/harbor/codex-deepseek.json")
