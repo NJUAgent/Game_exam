@@ -1,0 +1,4 @@
+pydantic-monty==1.7.0
+pydantic-monty-client==1.7.0
+pydantic-monty-runtime==1.7.0
+typing-extensions==4.16.0

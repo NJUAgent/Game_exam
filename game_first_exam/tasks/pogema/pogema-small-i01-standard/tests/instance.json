@@ -1,0 +1,28 @@
+{
+  "env_id": "Pogema-v0",
+  "family": "small",
+  "seed": 42,
+  "max_steps": null,
+  "initial_state_sha256": "93165e037ae9b86d0efa5e843719f632a2c5937415084c236b5e623c2b3c4e5b",
+  "benchmark": "pogema",
+  "observation_profile": "isolated-local-default-v1",
+  "metric_spec": {
+    "primary": "ISR",
+    "reducer": "family_macro",
+    "success_label": "all_arrived",
+    "reducer_version": "1.0.0"
+  },
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "native_max_steps": 64,
+  "size": 8,
+  "num_agents": 4,
+  "engine_commit": "91bbceea20ab5e7fbb44727abb00209bbc759147"
+}

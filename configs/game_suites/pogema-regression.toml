@@ -1,0 +1,10 @@
+schema_version = "game-suite/2.1"
+version = "1.1.0"
+tier = "development"
+name = "games-pogema-regression-v1.1.0"
+files_images = ["connection-files", "game-files", "pogema-files"]
+
+[[tasks]]
+name = "pogema-small-i01-standard"
+benchmark = "pogema"
+family = "small"

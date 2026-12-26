@@ -1,0 +1,13 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "pogema-small-i01-standard"
+source_task = "Pogema-v0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "pogema-practice16-i01-standard"
+
+[[tasks]]
+name = "pogema-practice32-i01-standard"
