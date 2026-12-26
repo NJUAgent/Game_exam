@@ -8,13 +8,13 @@ Read /app/manual.md for CE syntax, motion, molecule encoding, pipes and diagnost
 
 ## Rules
 
-- Write a Python generator for one automated production line. Use only the public client. Leave the generator at /app/output/gen.py.
+- Write a Python generator for one automated production line. Use only the public client. Leave the generator at /app/output/gen.py for review. Only designs tested through the client count.
 - One timed session, no reset. Each simulation starts a fresh design on this puzzle. Improve after success. All nondominated scores are saved automatically until done or cutoff. No final upload.
-- No step cap. Each design costs wall time and is limited to 65536 UTF-8 bytes, 20 seconds and 25 million cycles.
+- Each upload chunk and run request counts as a step. No step cap. Each design costs wall time and is limited to 65536 UTF-8 bytes, 20 seconds and 25 million cycles.
 
 ## Scoring
 
-Deliver every target and pass the random-input check where applicable. If no design passes, you score zero. Minimize [cycles, reactors, symbols]. Record Proximity is 100 times the mean of community minimum divided by your minimum per axis across all valid designs. Matching zero earns full credit on that axis. Ties keep the earliest design.
+Deliver every target and pass the random-input check where applicable. If no design passes, you score zero. Minimize [cycles, reactors, symbols]. Record Proximity is 100 times the mean of community minimum divided by your minimum per axis across all valid designs. If your minimum is zero, that ratio is 1. Scores can exceed 100. Ties keep the earliest design.
 
 ## Client
 
@@ -32,7 +32,7 @@ print(p, s["observation"], s["time_left_s"])
 
 ### Observations
 
-Inspect level for molecule graphs, targets for required counts, template for blank CE text, buildings for fixed origins, obstacles for blocked cells and reactor_templates for placeable reactors. Only printed information enters your context.
+Inspect level for molecule graphs, targets for required counts, template for blank CE text, buildings for fixed origins, obstacles for blocked cells and reactor_templates for placeable reactors. Read s["observation"]["last"] for feedback, s["observation"]["frontier"] for retained scores and s["time_left_s"] for budgeting.
 
 ### Actions and feedback
 
@@ -48,4 +48,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 2400 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
+The wall-clock budget includes service startup, planning, waiting and tool execution. At the cutoff, the live episode is sealed and graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

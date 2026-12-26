@@ -4,12 +4,13 @@ import hashlib
 import json
 from pathlib import Path
 from statistics import mean
+from tempfile import TemporaryDirectory
 import sys
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / 'scripts'), str(ROOT / 'game_first_exam/runtime')]
-from game_reports import aggregate, summarize_trial
+from game_reports import aggregate, summarize_trial, write_harbor_report
 from game_runtime import RUNNER_VERSION, validate_report_code
 from game_schemas import load_schema
 from grade import grade
@@ -17,11 +18,6 @@ from metric_rules import validate_metrics
 from task_conventions import digest
 
 TASKS = ROOT / 'game_first_exam/tasks/spacechem'
-# Exact task-name/digest sets from f41b000. Only the agent Dockerfile changed.
-PRE_CACHE_FIX = {
-    'spacechem': 'dc2bf6beaa6b4e7db07b823fbd30064101294ee4134816cbea57bae93ff3154f',
-    'spacechem-smoke': 'b9c753ff735ac4fec694984484092cbd1303fea88d685d575b665457aae16f46',
-}
 
 
 def read(path):
@@ -73,12 +69,60 @@ def check_trial(path, plan, job_id, config):
 
 
 def summarize(job, smoke=False):
+    """Rebuild the Harbor report without ever overwriting the supplied evidence."""
+    from game_evidence import PROVENANCE_SCHEMA
+    job = Path(job).resolve()
+    provenance = read(job/'game-provenance.json')
+    same(provenance['schema'], PROVENANCE_SCHEMA, 'provenance schema')
+    same(provenance['status'], 'complete', 'job provenance')
+    same(provenance['runtime']['game_network'], 'restricted', 'network')
+    with TemporaryDirectory() as tmp:
+        rebuilt = write_harbor_report(job, output=tmp)
+    same(rebuilt['harbor_version'], '0.31.0', 'Harbor version')
+    same(rebuilt['report_status'], 'complete', 'audit')
+    same(read(job/'game-report/summary.json'), rebuilt, 'saved report')
+    for row in rebuilt['trials']:
+        check_recording(job/row['trial']/'artifacts/data')
+    return reconcile(job, smoke, rebuilt)
+
+
+def check_recording(data):
+    """Reject missing, unfinished or mismatched live evidence, even for NOP."""
+    import imageio.v2 as imageio
+
+    final = read(data/'final.json')
+    same(read(data/'recording.json'), dict(video_source='live', render_error=None), 'recording')
+    with (data/'episode.jsonl').open() as stream:
+        events = map(json.loads, stream)
+        same(next(events, None), dict(event='start', instance_sha256=final['instance_sha256']), 'start')
+        steps, total, rejected = 0, 0., 0
+        for event in events:
+            if event['event'] == 'final':
+                same(event, dict(event='final', **final), 'terminal event')
+                if stream.read().strip():
+                    raise ValueError('Trailing actions after terminal event')
+                break
+            if event['event'] == 'request_rejected':
+                rejected += 1
+                continue
+            steps += 1
+            same([event['event'], event['step']], ['step', steps], 'action sequence')
+            total += event['reward']
+        else:
+            raise ValueError('Missing terminal event')
+    same([steps, total, rejected], [final['steps'], final['return'], final['invalid_actions']], 'trajectory')
+    # The shared live recorder writes one frame at initialization and one per accepted step.
+    with imageio.get_reader(data/'replay.mp4') as movie:
+        same(movie.count_frames(), steps + 1, 'replay frame count')
+    imageio.imread(data/'replay.last.png')
+
+
+def reconcile(job, smoke, report):
     load_schema('spacechem')
     key = 'spacechem-smoke' if smoke else 'spacechem'
     suite = tomllib.loads((ROOT/'configs/game_suites'/f'{key}.toml').read_text())
     tasks = {t['name']: t for t in suite['tasks']}
     job = Path(job)
-    report = read(job/'game-report/summary.json')
     provenance = read(job/'game-provenance.json')
     validate_report_code(provenance)
     same(provenance['status'], 'complete', 'job provenance')
@@ -95,15 +139,24 @@ def summarize(job, smoke=False):
     if len(plans) != len(tasks) or locked.keys() != tasks.keys():
         raise ValueError('Expected exactly one locked trial per selected task')
     for p in plans:
-        same(p['agent']['name'], report['agent'], 'agent')
+        same(p['agent'].get('import_path') or p['agent']['name'], report['agent'], 'agent')
         same(p['agent'].get('model_name'), report['model'], 'model')
     frozen = {k: v['task']['digest'] for k, v in locked.items()}
     current = {k: digest(TASKS/k) for k in tasks}
     for name, value in current.items():
         same((TASKS/name/'DIGEST').read_text().strip(), value, name + ' local digest')
-    fingerprint = task_set(frozen)
-    if frozen != current and fingerprint != PRE_CACHE_FIX[key]:
-        raise ValueError('Unknown or mixed task digests')
+    # Harbor locks the restricted copy. Bind it back to the source Exam.
+    fingerprint = task_set(current)
+    for name, plan in locked.items():
+        record = report['tasks'][name]
+        same(record['digest'], frozen[name], name + ' staged digest')
+        same(record['instruction']['source'], 'instruction.md', name + ' prompt source')
+        expected = hashlib.sha256((TASKS/name/'instruction.md').read_bytes()).hexdigest()
+        same(record['instruction']['source_sha256'], expected, name + ' prompt digest')
+        same(record['instruction']['exam_digest'], current[name], name + ' source digest')
+        staged = Path(plan['task']['path'])
+        same(digest(staged), frozen[name], name + ' staged contents')
+        same(read(staged/'tests/instance.json'), read(TASKS/name/'tests/instance.json'), name + ' instance')
 
     rows = report['trials']
     trials = {t['trial']: t for t in rows}
@@ -116,18 +169,16 @@ def summarize(job, smoke=False):
         name = trials[trial]['task']
         config = read(TASKS/name/'tests/instance.json')
         same(config['family'], tasks[name]['family'], name + ' family')
-        record = {k: config[k] for k in ('benchmark', 'family', 'seed', 'metric_spec')}
-        records[name] = dict(record, digest=frozen[name])
+        records[name] = report['tasks'][name]
         checked.append(check_trial(path, locked[name], result['id'], config))
 
-    same(report['tasks'], records, 'task manifest')
     # Run the common reducer on verified records, never on summary fields.
     for field, value in aggregate(checked, records).items():
         same(report[field], value, field)
     for row in checked:
         original = trials[row['trial']]
         for field, value in row.items():
-            if field != 'artifacts':  # job directories can be relocated
+            if field not in ('artifacts', 'evidence_complete', 'evidence_gaps'):  # checked by Harbor above
                 same(original[field], value, row['task'] + ' ' + field)
 
     metrics = [r['native_metrics'] for r in checked]
@@ -147,5 +198,5 @@ if __name__ == '__main__':
     args = parser.parse_args()
     try:
         print(json.dumps(summarize(args.job, args.smoke), indent=2, allow_nan=False))
-    except (OSError, ValueError, KeyError, TypeError, AssertionError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, AssertionError, RuntimeError) as exc:
         parser.error(str(exc))

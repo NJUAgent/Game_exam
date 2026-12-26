@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / p) for p in ('scripts', 'game_first_exam/runtime', 'game_first_exam/benchmarks/spacechem')]
@@ -79,6 +80,29 @@ class TestSpaceChem(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate_metrics(changed, cfg)
                 game.close()
+
+    def test_cutoff_retains_completed_design_and_rejects_late_requests(self):
+        task = next(TASKS.glob('spacechem-research-tutorial-1-*'))
+        cfg = json.loads((task/'tests/instance.json').read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            game = Game.open(Adapter, cfg, task, tmp, cfg['seconds'])
+            self.addCleanup(game.close)
+            submit(game, (task/'solution/design0.txt').read_text())
+            retained = game.adapter.metrics()
+            previous = game.reward
+            stop = game.started + cfg['seconds']
+            with patch('server.time.monotonic', return_value=stop - .001):
+                self.assertFalse(game.observe()['done'])
+            for timestamp in (stop, stop + .001):
+                with patch('server.time.monotonic', return_value=timestamp):
+                    self.assertTrue(game.observe()['done'])
+                    self.assertEqual(game.final['reason'], 'time_limit')
+                    self.assertEqual(game.final['metrics'], retained)
+                    verdict = grade(game.final, cfg, validate_metrics)
+                    self.assertGreater(previous, 0)
+                    self.assertEqual(verdict['primary_score'], previous)
+                    with self.assertRaises(ValueError):
+                        send(game, 'run:'+'0'*64)
 
     def test_bad_input_and_budget(self):
         task = next(TASKS.glob('spacechem-research-tutorial-1-*'))
