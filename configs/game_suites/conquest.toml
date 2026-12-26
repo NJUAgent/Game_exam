@@ -1,6 +1,6 @@
 schema_version = "game-suite/2.1"
-version = "2.0.1"
-# Revised bot instructions and practice example. Gameplay and scoring are unchanged.
+version = "2.1.0"
+# Harbor 0.31, coding route and independently verified submissions.
 tier = "evaluation"
 name = "conquest-championship-v2"
 files_images = ["connection-files", "conquest-files"]

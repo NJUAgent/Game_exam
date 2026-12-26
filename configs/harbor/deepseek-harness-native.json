@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "agents": [{
+    "name": "deepseek-harness",
+    "model_name": "deepseek/deepseek-flash",
+    "override_setup_timeout_sec": 1200,
+    "kwargs": {
+      "version": "0.3.0-rc.4",
+      "max_tokens": 40000,
+      "reasoning_effort": "high",
+      "disable_web_search": true
+    }
+  }],
+  "n_samples": 1,
+  "n_concurrent_trials": 1,
+  "retry": {"max_retries": 0}
+}

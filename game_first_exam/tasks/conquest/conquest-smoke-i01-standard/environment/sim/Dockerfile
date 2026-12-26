@@ -3,11 +3,11 @@ RUN python -c "import urllib.request, hashlib, tarfile; p='/tmp/node.tar.xz'; ur
 ENV PATH=/opt/node-v22.23.4-linux-x64/bin:$PATH
 RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jdk-headless && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv
-COPY --from=ghcr.io/mll-lab-nu/efe:conquest-files-2.0.0@sha256:04527c1708d29a76f375fb5ea2eef8dcf7f4a3fd78256729d8b5304beb789782 /package.json /package-lock.json /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:conquest-files-2.1.0@sha256:7742378e0bfba8a2321ecbc3b6886b4954593fee84104bd9970314c21c88f8b1 /package.json /package-lock.json /srv/
 RUN npm ci --ignore-scripts --no-audit --no-fund
-COPY --from=ghcr.io/mll-lab-nu/efe:conquest-files-2.0.0@sha256:04527c1708d29a76f375fb5ea2eef8dcf7f4a3fd78256729d8b5304beb789782 /native/ /srv/native/
+COPY --from=ghcr.io/mll-lab-nu/efe:conquest-files-2.1.0@sha256:7742378e0bfba8a2321ecbc3b6886b4954593fee84104bd9970314c21c88f8b1 /native/ /srv/native/
 RUN mkdir classes && javac -encoding UTF-8 -d classes $(find native -name '*.java')
-COPY --from=ghcr.io/mll-lab-nu/efe:conquest-files-2.0.0@sha256:04527c1708d29a76f375fb5ea2eef8dcf7f4a3fd78256729d8b5304beb789782 /kit/starter.js /srv/kit/
-COPY --from=ghcr.io/mll-lab-nu/efe:conquest-files-2.0.0@sha256:04527c1708d29a76f375fb5ea2eef8dcf7f4a3fd78256729d8b5304beb789782 /SOURCE.json /adapter.py /instance_schema.py /practice.py /practice_bot.js /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:conquest-files-2.1.0@sha256:7742378e0bfba8a2321ecbc3b6886b4954593fee84104bd9970314c21c88f8b1 /kit/starter.js /srv/kit/
+COPY --from=ghcr.io/mll-lab-nu/efe:conquest-files-2.1.0@sha256:7742378e0bfba8a2321ecbc3b6886b4954593fee84104bd9970314c21c88f8b1 /SOURCE.json /adapter.py /instance_schema.py /practice.py /practice_bot.js /srv/
 COPY instance.json /srv/instance.json
 RUN mkdir -p /data

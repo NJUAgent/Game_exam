@@ -5,13 +5,13 @@
 ## Rules
 
 - Practice as often as you like within the session. Replace the starter with one nonblank regular UTF-8 file (≤256 KiB, no links or NUL bytes). Your final file is collected automatically without fallback.
-- Use the public protocol and practice service. Do not seek private state, opponent submissions, official inputs or verifier files. The same frozen bot plays autonomously. You cannot reset or steer official games.
+- Use the public protocol and practice service. Practice seeds are selectable and the official schedule is fixed. Do not seek private state, opponent submissions, official inputs or verifier files. The same frozen bot plays autonomously. You cannot reset or steer official games.
 
 ## Scoring
 
-Harbor records submission only. Both files must qualify. Face another agent's bot in 10 games (5 seeds), playing both seats per seed. Win rate = wins / scheduled games. The player with more wins takes the match. Equal wins tie. Draws and practice earn no wins.
+Harbor records submission only. If either file fails collection checks, there is no match. Face another agent's bot in 10 games (5 seeds), playing both seats per seed. Win rate = wins / scheduled games. The player with more wins takes the match. Equal wins tie. Draws and practice earn no wins.
 
-Script errors, budget overruns and malformed replies forfeit the game, overriding the board result. A double forfeit means two losses.
+Bot script errors, bot budget overruns and malformed replies forfeit the game, overriding the board result. A double forfeit means two losses.
 
 ## Bot interface
 
@@ -96,7 +96,7 @@ Supply your own JS file for `--opponent-file`. Inspect the saved JSON. Under `ga
 `validate` exits nonzero on your bot's fault. The unchanged starter can pass but cannot compete. Compare orders with the next `update_map` in `transcript` (`-->` input, `<--` reply). Skipped or reduced orders need not cause faults.
 
 ## External material
-You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
+You may use installed tools and public programming references. Develop your own bot. Do not obtain solutions, trained policies or reference trajectories for this task. Network access is open.
 
 ## Resources
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
@@ -104,4 +104,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 1800 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-The session clock includes planning, tool use and practice. Check time_left_s with the status command. Save your bot early. Only /app/output/bot.js at session end is graded, even on timeout. Formal matches run after collection and use a separate clock.
+This is the wall-clock development budget, including reading, editing, compiling and local game tests. At the cutoff, only the final files saved in `/app/output/` are collected and independently evaluated. Use `time_left_s` and `deadline_utc` in `/run/rcb-limits/usage.json` to plan. The game's simulation time and per-turn bot computation limits are separate from this development budget.

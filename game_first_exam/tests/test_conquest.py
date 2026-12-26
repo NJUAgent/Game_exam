@@ -6,7 +6,6 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from unittest.mock import patch
 
@@ -43,7 +42,6 @@ class Conquest(unittest.TestCase):
         self.bot = self.path / "bot.js"
         self.replay = self.path / "game.gz"
         self.practice = Practice(TASK, self.path)
-        (self.path / "start.json").write_text(json.dumps({"utc": time.time()}))
 
     def test_seats_and_reproducibility(self):
         for bots, winner, rounds in [([LOW, HIGH], "PLR1", 32), ([HIGH, LOW], "PLR2", 42)]:
@@ -65,14 +63,16 @@ class Conquest(unittest.TestCase):
         for invalid in [dict(seed=-1), dict(seed=2147483648), dict(opponent="high"), dict(seat=True), dict(opponent="../other"), dict(path="bot.js")]:
             with self.assertRaises(ValueError):
                 self.practice.play({**body, **invalid})
-        (self.path / "end.json").write_text('{"trial":"test","started":1,"ended":2}')
         self.practice.seal()
         with self.assertRaises(ValueError):
             self.practice.play(body)
         self.bot.write_bytes(START)
-        result = grade(TASK, self.path / "final.json", self.bot, self.path)
+        output = self.path / "verifier"
+        output.mkdir()
+        result = grade(TASK, self.path / "final.json", self.bot, output)
+        self.assertEqual(json.loads((output / "final.json").read_bytes())["metrics"], {"submission_present": 0})
         self.assertEqual(result["steps"], 0)
-        self.assertFalse((self.path / "frozen-bot.js").exists())
+        self.assertFalse((output / "frozen-bot.js").exists())
         self.assertFalse((self.path / "replay.html").exists())
 
     def viewer(self):
@@ -87,7 +87,7 @@ class Conquest(unittest.TestCase):
         self.bot.write_bytes(LOW)
         evidence = self.path / "evidence.json"
         evidence.write_text(json.dumps(dict(protocol="conquest-bot/2.0", instance_sha256=digest(TASK.read_bytes()),
-                                            practice_used=0, clock=dict(trial="smoke", started=1, ended=2))))
+                                            practice_used=0)))
         score = grade(TASK, evidence, self.bot, self.path)
         self.assertNotIn("games", json.loads((self.path / "event.json").read_text()))
         self.assertEqual(score["steps"], 0)

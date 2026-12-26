@@ -10,7 +10,7 @@
   "program_protocol": "conquest-bot/2.0",
   "development_s": 1800,
   "observation_profile": "full-map-v1",
-  "initial_state_sha256": "e4c4b7ab8f00dbc8706adf392e3d8ff98b93fa546ae1d6849c99bd8a98968cd6",
+  "initial_state_sha256": "ab9428dd4071a10be0c9b0643104f4593ca4eecbfc63a30f841ded402ee07910",
   "capabilities": {
     "action_mode": "text",
     "timing": "action-stepped",

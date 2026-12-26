@@ -7,9 +7,7 @@ import stat
 
 from adapter import ROOT, LIMIT, check_source, digest
 from event import save
-from metric_rules import validate_clock
 from instance_schema import PROGRAM, validate
-
 
 
 def submission(path):
@@ -40,13 +38,13 @@ def grade(instance, evidence, path, out):
     ev = json.loads(evidence.read_bytes())
     if ev["protocol"] != PROGRAM or ev["instance_sha256"] != digest(instance.read_bytes()):
         raise ValueError("inconsistent evidence")
-    clock = ev["clock"]
-    validate_clock(clock, ev["practice_used"])
+    if type(ev["practice_used"]) is not int or ev["practice_used"] < 0:
+        raise ValueError("invalid practice count")
     release = json.loads((ROOT / "SOURCE.json").read_text())
     if digest((ROOT / "package-lock.json").read_bytes()) != release["npm_sha256"]:
         raise ValueError("inconsistent dependency lock")
     raw = submission(path)
-    record = dict(protocol=PROGRAM, family=cfg["family"], trial=clock["trial"], clock=clock,
+    record = dict(protocol=PROGRAM, family=cfg["family"],
                   practice_used=ev["practice_used"], instance_sha256=ev["instance_sha256"],
                   engine_commit=release["commit"], development_s=cfg["development_s"],
                   source_sha256=digest(raw) if raw else None, status="complete" if raw else "no_entry")
@@ -54,7 +52,12 @@ def grade(instance, evidence, path, out):
         (out / "frozen-bot.js").write_bytes(raw)
     save(out / "event.json", record)
     present = int(raw is not None)
-    return dict(success=present, steps=0, infra_error=0, result_valid=True,
+    canonical = json.dumps(cfg, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    save(out / "final.json", dict(schema=PROGRAM, benchmark=cfg["benchmark"], family=cfg["family"],
+         instance_sha256=digest(canonical), submission_sha256=record["source_sha256"],
+         reason=record["status"], success=present, result_valid=True, steps=0,
+         metrics=dict(submission_present=present)))
+    return dict(success=present, steps=0, infra_error=0, result_valid=1, sim_error=0, environment_error=0,
                 primary_score=present, primary_metric="submission_present",
                 native_metrics=dict(submission_present=present))
 

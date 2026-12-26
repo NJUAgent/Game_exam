@@ -8,7 +8,7 @@
 
 正式赛在 5 个种子下交换座位，共 10 局。加 --smoke 时共 2 局。将输出目录下的 match/report/replay.html 单独复制到电脑即可离线观看。replay.mp4 仅展示第一局。正式胜率和比赛胜方见 match/report/report.json。
 
-如果已有两份同版本同赛制的 Harbor 提交，可用下面的命令直接配对。
+如果已有两份同版本同赛制、通过受限网络和 coding 入口生成的 Harbor 0.31.0 提交，可以直接配对。请保留原始 Job、准备好的任务副本、GameRecords 报告和两次验分共用的本地镜像。
 
     python scripts/conquest_match.py /path/to/match /path/to/trial-A /path/to/trial-B
     python scripts/conquest_match.py --verify /path/to/match

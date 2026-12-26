@@ -13,6 +13,8 @@ def validate(instance):
     family = instance["family"]
     if (family not in EVENTS or EVENTS[family] != instance["official_seeds"]
             or any(type(i) is not int for i in instance["official_seeds"])
+            or instance["capabilities"] != {"images": False, "action_mode": "text",
+                                           "timing": "action-stepped", "native_truncation": True}
             or instance["program_protocol"] != PROGRAM or instance["development_s"] != 1800
             or type(instance["development_s"]) is not int or type(instance["entrants"]) is not int
             or instance["entrants"] != 2 or instance["seed"] != 426587 or instance["max_steps"] is not None

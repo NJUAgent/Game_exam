@@ -3,7 +3,7 @@ RUN python -c "import urllib.request, hashlib, tarfile; p='/tmp/node.tar.xz'; ur
 ENV PATH=/opt/node-v22.23.4-linux-x64/bin:$PATH
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
 RUN npm install -g @openai/codex@0.167.1 && npm cache clean --force
-COPY --from=ghcr.io/mll-lab-nu/efe:conquest-files-2.0.0@sha256:04527c1708d29a76f375fb5ea2eef8dcf7f4a3fd78256729d8b5304beb789782 /kit/ /app/kit/
+COPY --from=ghcr.io/mll-lab-nu/efe:conquest-files-2.1.0@sha256:7742378e0bfba8a2321ecbc3b6886b4954593fee84104bd9970314c21c88f8b1 /kit/ /app/kit/
 COPY --from=ghcr.io/mll-lab-nu/efe:connection-files-0.1.0@sha256:6d1002dea6ca507b4148d3196e233838e645b33bcfa9a27ae4a43027ae519999 /service_connection.py /app/kit/service_connection.py
 RUN mkdir -p /app/output && cp /app/kit/starter.js /app/output/bot.js
 WORKDIR /app

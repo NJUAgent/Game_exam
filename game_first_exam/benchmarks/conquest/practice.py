@@ -1,4 +1,4 @@
-"""Only practice games are exposed. A trusted Harbor callback supplies both clock records."""
+"""Harbor bounds access to the practice service and stops main before collection."""
 import gzip
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
@@ -7,7 +7,6 @@ from pathlib import Path
 import signal
 import subprocess
 import tempfile
-import time
 
 from adapter import ROOT, LIMIT, check_source, digest, duel
 from instance_schema import PROGRAM
@@ -24,20 +23,12 @@ class Practice:
         self.sealed = False
         (data / "practice.jsonl").touch()
 
-    def remaining(self):
-        start = self.data / "start.json"
-        if self.sealed or (self.data / "end.json").exists() or not start.exists():
-            return 0
-        return max(0, json.loads(start.read_text())["utc"] + self.config["development_s"] - time.time())
-
     def status(self):
         return dict(protocol=PROGRAM, seed_range=[0, 2147483647],
-                    opponents=["builtin", "self", "custom"], practice_used=self.used,
-                    time_left_s=self.remaining())
+                    opponents=["builtin", "self", "custom"], practice_used=self.used)
 
     def play(self, body):
-        left = self.remaining()
-        if left <= 0:
+        if self.sealed:
             raise ValueError("practice closed")
         seat, seed, opponent = body["seat"], body["seed"], body["opponent"]
         if (type(seat) is not int or seat not in (1, 2) or type(seed) is not int
@@ -53,8 +44,8 @@ class Practice:
             other = (ROOT / "practice_bot.js").read_bytes()
         with tempfile.TemporaryDirectory() as tmp:
             replay = Path(tmp) / "match.log.gz"
-            game = duel([source, other] if seat == 1 else [other, source], seed, replay, min(left, 30))
-            if self.remaining() <= 0:
+            game = duel([source, other] if seat == 1 else [other, source], seed, replay, 30)
+            if self.sealed:
                 raise ValueError("practice closed")
             self.used += 1
             del game["replay"]
@@ -66,8 +57,7 @@ class Practice:
 
     def seal(self):
         self.sealed = True
-        end = json.loads((self.data / "end.json").read_text())
-        evidence = dict(protocol=PROGRAM, instance_sha256=self.sha, practice_used=self.used, clock=end)
+        evidence = dict(protocol=PROGRAM, instance_sha256=self.sha, practice_used=self.used)
         (self.data / "final.json").write_text(json.dumps(evidence))
         (self.data / "collection.ready").touch()
 
@@ -115,8 +105,14 @@ if __name__ == "__main__":
     server = HTTPServer(("0.0.0.0", 8000), Handler)
     server.practice = Practice(ROOT / "instance.json", DATA)
     def collect(_sig, _frame):
-        if not (DATA / "service-error").exists():
-            server.practice.seal()
+        # Do not interrupt a log append or count a partially finished game.
+        server.practice.sealed = True
     signal.signal(signal.SIGUSR1, collect)
     (DATA / "server.pid").write_text(str(os.getpid()))
-    server.serve_forever()
+    server.timeout = 0.2
+    while not server.practice.sealed:
+        server.handle_request()
+    if not (DATA / "service-error").exists():
+        server.practice.seal()
+    # Keep the service alive while Harbor copies both sealed files.
+    signal.pause()

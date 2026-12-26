@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -24,6 +25,10 @@ class Match(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.base = Path(tmp.name)
         self.trials = {}
+        self.image = "sha256:" + "a" * 64
+        (self.base / "image.txt").write_text(self.image)
+        self.run = self.enterContext(patch("conquest_match.validated_run",
+            side_effect=lambda trial, task: (dict(trial=trial.name, started=1, ended=2), self.image)))
         for name in ("A", "B"):
             trial = self.base / ("trial-" + name)
             self.trials[name] = trial
@@ -36,7 +41,15 @@ class Match(unittest.TestCase):
             bot = verifier / "frozen-bot.js"
             bot.write_text("// " + name)
             source = sha(bot)
-            save(verifier / "event.json", dict(protocol=PROGRAM, family="championship", trial=trial.name, clock=dict(trial=trial.name, started=1, ended=2), practice_used=0, development_s=1800,
+            data = trial / "artifacts/data"
+            data.mkdir(parents=True)
+            (data / "practice.jsonl").touch()
+            save(data / "practice-final.json", dict(protocol=PROGRAM, practice_used=0,
+                                                    instance_sha256=sha(TASK / "tests/instance.json")))
+            collected = trial / "artifacts/app/output"
+            collected.mkdir(parents=True)
+            (collected / "bot.js").write_bytes(bot.read_bytes())
+            save(verifier / "event.json", dict(protocol=PROGRAM, family="championship", practice_used=0, development_s=1800,
                  status="complete" if source else "no_entry", source_sha256=source,
                  instance_sha256=sha(TASK / "tests/instance.json"), submission_present=1))
         self.entries = self.base / "entries"
@@ -49,6 +62,17 @@ class Match(unittest.TestCase):
     def test_repeated_trial(self):
         with self.assertRaisesRegex(ValueError, "duplicate trial"):
             stage({**self.trials, "A": self.trials["B"]}, self.entries, TASK)
+
+    def test_changed_practice(self):
+        (self.trials["A"] / "artifacts/data/practice.jsonl").write_text("{}\n")
+        with self.assertRaisesRegex(ValueError, "practice"):
+            stage(self.trials, self.entries, TASK)
+
+    def test_mixed_images(self):
+        self.run.side_effect = [(dict(trial=t.name, started=1, ended=2), "sha256:" + seat * 64)
+                                for seat, t in self.trials.items()]
+        with self.assertRaisesRegex(ValueError, "different verifier images"):
+            stage(self.trials, self.entries, TASK)
 
     def test_different_budget(self):
         path = self.trials["A"] / "lock.json"
@@ -73,6 +97,42 @@ class Match(unittest.TestCase):
         verify(self.base)
         self.assertFalse((self.entries / "B/frozen-bot.js").exists())
 
+    def test_tiebreaks_and_forfeits(self):
+        def terminal(regions, armies, winner, reason, faults=None):
+            return dict(players=["A", "B"], raw_winner="NONE", regions=regions, armies=armies,
+                        rounds=100, faults=faults or {}, reason=reason, winner=winner,
+                        tournament_winner="NONE" if faults else winner)
+
+        ordered = [terminal([19, 18], [42, 51], "PLR1", "regions"),
+                   terminal([17, 17], [32, 34], "PLR2", "armies"),
+                   terminal([10, 10], [22, 22], "NONE", "draw"),
+                   terminal([3, 3], [6, 6], "NONE", "double_forfeit",
+                            {"PLR1": "budget", "PLR2": "javascript"})]
+        result = score(["A", "B"], ordered)
+        self.assertIsNone(result["match_winner"])
+        for row in result["scores"].values():
+            self.assertEqual(row, dict(wins=1, losses=2, draws=1, forfeits=1, win_rate=0.25))
+        single = terminal([3, 3], [6, 6], "PLR2", "forfeit", {"PLR1": "budget"})
+        self.assertEqual(score(["A", "B"], [*ordered, single])["match_winner"], "B")
+        with self.assertRaisesRegex(ValueError, "premature"):
+            score(["A", "B"], [dict(ordered[2], rounds=99)])
+
+    def test_both_missing(self):
+        for trial in self.trials.values():
+            verifier = trial / "verifier"
+            info = json.loads((verifier / "event.json").read_bytes())
+            save(verifier / "event.json", dict(info, status="no_entry", source_sha256=None))
+            save(verifier / "metrics.json", dict(result_valid=True, infra_error=0,
+                                                  native_metrics=dict(submission_present=0)))
+        stage(self.trials, self.entries, TASK)
+        report = self.base / "report"
+        report.mkdir()
+        save(report / "report.json", dict(status="missing_submission", missing=["A", "B"]))
+        verify(self.base)
+        save(report / "report.json", dict(status="complete", games=[], match_winner="B"))
+        with self.assertRaisesRegex(ValueError, "unexpected result"):
+            verify(self.base)
+
     def test_evidence(self):
         stage(self.trials, self.entries, TASK)
         report = self.base / "report"
@@ -91,6 +151,12 @@ class Match(unittest.TestCase):
         result = dict(status="complete", games=games, **score(["A","B"],games))
         save(report/"report.json",result)
         verify(self.base)
+        self.assertIsNone(result["match_winner"])
+        self.assertEqual(result["scores"]["A"]["win_rate"], 0.5)
+        (self.base / "image.txt").write_text("sha256:" + "b" * 64)
+        with self.assertRaisesRegex(ValueError, "wrong verifier image"):
+            verify(self.base)
+        (self.base / "image.txt").write_text(self.image)
         games[0]["winner"]="PLR1"
         save(report/"game-0000.json",games[0])
         save(report/"report.json",result)

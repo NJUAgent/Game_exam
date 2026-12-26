@@ -14,7 +14,8 @@ def pair(directory, profiles, smoke=False):
     for seat, profile in zip(("A", "B"), profiles, strict=True):
         name = "conquest-agent-" + seat.lower()
         subprocess.run([sys.executable, str(ROOT / "scripts/efe.py"), "run", "--game-suite", suite,
-                        "--standard", "-c", str(profile), "--plugin", "game_harbor:GameRecords",
+                        "--standard", "--for-agent-type", "coding", "--game-agent-type", "coding",
+                        "--game-network", "restricted", "-c", str(profile), "--plugin", "game_harbor:GameRecords",
                         "--jobs-dir", str(directory), "--job-name", name, "-y"], cwd=ROOT, check=True)
         records = list((directory / name).glob("*/verifier/event.json"))
         if len(records) != 1:
