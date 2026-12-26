@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "1.6.1"
+version = "1.7.0"
 tier = "smoke"
-name = "games-vizdoom-smoke-v1.6.1"
+name = "games-vizdoom-smoke-v1.7.0"
 files_images = ["connection-files", "game-files", "vizdoom-files"]
 
 [[tasks]]

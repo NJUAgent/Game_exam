@@ -13,9 +13,9 @@
   "family": "basic-notifications",
   "seed": 2117382936,
   "max_steps": null,
-  "observation_profile": "rgb-notifications-native-player-v2",
+  "observation_profile": "vizdoom-native-player-v3",
   "metric_spec": {
-    "primary": "objective_success",
+    "primary": "score_0_100",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "scenario_objective_completed"

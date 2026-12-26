@@ -4,11 +4,13 @@
 
 ## Rules
 - One episode, no reset or undo. Stop when `done` is true. At most 2100 game tics. See Time limit for the separate wall clock.
-- Control the live game through the public Python client. You may loop over actions. Save the control scripts you run under `/app/output/`.
+- Control the live game through the public Python client. You may loop over actions. Save the control scripts you run under `/app/output/`. Do not access scenario assets, hidden state, other instances or task-specific solutions.
 - The game advances only on actions, at 35 tics per game second. Each action holds its inputs for `tics` (positive integer, default 1). You get only the last snapshot. An episode end or deadline can cut an action short.
 
 ## Scoring
 Each survival tic adds 1 to the native return. Death ends play and subtracts 100. The suite divides the native return by 2100 and clips the result to [0, 1].
+
+The report multiplies this 0–1 score by 100 (`score_0_100`) and keeps the native return separately.
 
 ## Client (`/app/game_client.py`)
 ```python
@@ -40,7 +42,7 @@ Choose a string from `spec["actions"]`. Buttons joined by `+` are held together 
 Pass the latest `step` as `expected_step`. An invalid command or stale step raises `ValueError` without advancing play. If a reply is lost, call `observe()` before acting again.
 
 ## External material
-You may read the public client and use general-purpose libraries. Network access follows the run's allowlist, including for package installation. Solve the task using the live episode. Do not access scenario assets or maps, hidden engine state, other game instances, or solutions, rollouts or trained policies specific to this task.
+You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
 
 ## Resources
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
@@ -48,4 +50,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-The wall-clock budget starts with your session and includes service startup, planning and tool execution. At the cutoff the episode is graded as it stands. Use the `deadline_utc` and `time_left_s` fields in `/run/rcb-limits/usage.json` to track the session deadline. The client's `time_left_s` counts from the first `observe()` or accepted action, whichever comes first. `spec()` and `status()` do not start that clock.
+The wall-clock budget includes service startup, planning, waiting and tool execution. At the cutoff, the live episode is sealed and graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

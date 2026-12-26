@@ -1,7 +1,7 @@
 """Check native score and tic evidence from the isolated live simulator."""
 import math
 
-from instance_schema import SCENARIOS
+from instance_schema import SCENARIOS, score_0_100
 
 
 def validate_action_tics(actions, decisions, total_tics, ended):
@@ -27,9 +27,12 @@ def validate_metrics(final, instance):
     fields |= stats
     if scene["goal"]:
         fields |= {"objective_success", "objective_progress"}
-    variable = instance["tics_per_decision"] == 1
-    if variable:
-        fields.add("action_tics")
+    fields.update(("action_tics", "score_0_100", "success_applicable"))
+    interrupted = "collection_interrupted" in metrics
+    if interrupted:
+        fields.add("collection_interrupted")
+        if metrics["collection_interrupted"] is not True or final["reason"] not in {"agent_finished", "time_limit"}:
+            raise ValueError("invalid ViZDoom collection evidence")
     if set(metrics) != fields:
         raise ValueError("invalid ViZDoom metric fields")
     if any(type(metrics[name]) is not int for name in stats):
@@ -40,7 +43,7 @@ def validate_metrics(final, instance):
     ):
         raise ValueError("inconsistent ViZDoom native return")
     decisions, tics = metrics["decisions"], metrics["native_tics"]
-    timeout, repeat = instance["timeout_tics"], instance["tics_per_decision"]
+    timeout = instance["timeout_tics"]
     if type(decisions) is not int or decisions != final["steps"] or type(tics) is not int or tics < 0 or (timeout and tics > timeout):
         raise ValueError("invalid ViZDoom decision or tic count")
     terminated, truncated, dead = (metrics[k] for k in ("native_terminated", "native_truncated", "player_dead"))
@@ -50,14 +53,15 @@ def validate_metrics(final, instance):
     if decisions == 0:
         if tics != 0 or score != 0 or terminated or truncated:
             raise ValueError("ViZDoom episode progressed without a decision")
-    if variable:
-        stopped = terminated or truncated or final["reason"] == "time_limit"
-        validate_action_tics(metrics["action_tics"], decisions, tics, stopped)
-    elif decisions > 0:
-        if not (decisions - 1) * repeat < tics <= decisions * repeat:
-            raise ValueError("invalid ViZDoom fixed action length")
-        if not (terminated or truncated) and tics != decisions * repeat:
-            raise ValueError("ViZDoom stopped inside a nonterminal action")
+    if metrics["success_applicable"] is not bool(scene["goal"]):
+        raise ValueError("inconsistent ViZDoom success availability")
+    points = metrics["score_0_100"]
+    if type(points) not in (int, float) or points != score_0_100(instance["family"], score, final["success"]):
+        raise ValueError("ViZDoom score differs from native evidence")
+    stopped = terminated or truncated or final["reason"] == "time_limit" or interrupted
+    validate_action_tics(metrics["action_tics"], decisions, tics, stopped)
+    if interrupted and (not decisions or metrics["action_tics"][-1][0] == metrics["action_tics"][-1][1]):
+        raise ValueError("ViZDoom collection did not interrupt a decision")
     if truncated and (not timeout or tics != timeout):
         raise ValueError("ViZDoom native timeout before the tic limit")
     if dead and not terminated:

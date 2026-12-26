@@ -1,0 +1,10 @@
+# Optional per-benchmark grouping. Omit a section to use family and native success.
+# Add a table under a registered benchmark ID only when the task needs it.
+# Example for a dataset split into train and test with multiple variants per family:
+# [example]
+# group_by = ["split"]
+# macro_by = "family"
+
+[vizdoom]
+group_by = []
+success_families = ["basic", "basic-notifications", "predict-position", "my-way-home", "deadly-corridor"]

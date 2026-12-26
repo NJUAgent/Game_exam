@@ -9,7 +9,7 @@ import vizdoom as vzd
 
 from contracts import Transition
 from encoding import png, state_hash
-from instance_schema import PLAYER_PROFILES, PUBLIC_GAME_VARIABLES, SCENARIOS
+from instance_schema import PUBLIC_GAME_VARIABLES, SCENARIOS, score_0_100
 from vizdoom_actions import DELTA_BUTTONS, DURATION, dense_pattern
 
 
@@ -17,8 +17,8 @@ class Adapter:
     def __init__(self, instance, assets):
         self.instance = instance
         self.default_tics = instance["tics_per_decision"]
-        self.variable_tics = self.default_tics == 1
         self.action_tics = []
+        self.collecting = False
         for package, expected in instance["engine_versions"].items():
             if importlib.metadata.version(package) != expected:
                 raise ValueError(f"ViZDoom dependency version mismatch: {package}")
@@ -44,9 +44,8 @@ class Adapter:
                               "green-vest": vzd.GameVariable.ARMOR}.get(self.goal)
         self.goal_value = 100 if self.goal in ("vest", "green-vest") else 1
         self.stats = scene.get("stats", ())
-        profile = instance["observation_profile"]
-        self.expose_notifications = profile in ("rgb-notifications-v1", PLAYER_PROFILES["rgb-notifications-v1"])
-        self.game_variable_names = PUBLIC_GAME_VARIABLES[family] if profile in PLAYER_PROFILES.values() else None
+        self.expose_notifications = scene.get("notifications", False)
+        self.game_variable_names = PUBLIC_GAME_VARIABLES[family]
         self.game_variables = {}
         self.notifications = ""
         self.action_deadline_reached = lambda: False
@@ -77,10 +76,9 @@ class Adapter:
             if not self.expose_notifications:
                 self.game.set_notifications_buffer_size(0)
             self.game.init()
-            if self.game_variable_names is not None:
-                native_names = tuple(var.name for var in self.game.get_available_game_variables())
-                if native_names != self.game_variable_names:
-                    raise ValueError("ViZDoom native player variables differ from the frozen profile")
+            native_names = tuple(var.name for var in self.game.get_available_game_variables())
+            if native_names != self.game_variable_names:
+                raise ValueError("ViZDoom native player variables differ from the frozen profile")
             if ([button.name for button in self.game.get_available_buttons()] != self.buttons or
                     self.game.get_episode_start_time() != instance["start_tic"] or
                     self.game.get_episode_timeout() != instance["timeout_tics"] or
@@ -115,37 +113,31 @@ class Adapter:
         spec = {"adapter_version": "1.0.0", "capabilities": self.instance["capabilities"],
                 "screen_width": 320, "screen_height": 240,
                 "episode_timeout_tics": self.instance["timeout_tics"]}
-        if self.game_variable_names is not None:
-            spec["game_variable_names"] = list(self.game_variable_names)
-        if self.variable_tics:
-            spec["default_tics"] = self.default_tics
-            if self.delta_buttons:
-                spec["action_schema"] = {"type": "string", "pattern": dense_pattern(self.binary_buttons),
-                                         "max_length": 512}
-                spec["binary_buttons"] = self.binary_buttons
-                spec["delta_buttons"] = self.delta_buttons
-            else:
-                alternatives = "|".join(re.escape(action) for action in self.actions)
-                spec["action_schema"] = {"type": "string", "pattern": rf"(?:{alternatives}){DURATION}"}
-                spec["actions"] = self.actions
+        spec["game_variable_names"] = list(self.game_variable_names)
+        spec["default_tics"] = self.default_tics
+        if self.delta_buttons:
+            spec["action_schema"] = {"type": "string", "pattern": dense_pattern(self.binary_buttons),
+                                     "max_length": 512}
+            spec["binary_buttons"] = self.binary_buttons
+            spec["delta_buttons"] = self.delta_buttons
         else:
-            spec["action_schema"] = {"type": "string", "enum": self.actions}
-            spec["tics_per_decision"] = self.default_tics
+            alternatives = "|".join(re.escape(action) for action in self.actions)
+            spec["action_schema"] = {"type": "string", "pattern": rf"(?:{alternatives}){DURATION}"}
+            spec["actions"] = self.actions
         return spec
 
     def observe(self):
         if self.image is None:
             return {"frame_available": False}
         response = {"frame_available": True, "image_png_base64": png(self.image)}
-        if self.game_variable_names is not None:
-            response["game_variables"] = self.game_variables.copy()
+        response["game_variables"] = self.game_variables.copy()
         if self.expose_notifications:
             response["notifications"] = self.notifications
         return response
 
     def step(self, action):
         controls, _, duration = action.partition("@")
-        requested = int(duration) if duration and self.variable_tics else self.default_tics
+        requested = int(duration) if duration else self.default_tics
         buttons, _, delta = controls.partition("~")
         pressed = set(buttons.split("+"))
         deltas = dict(zip(self.delta_buttons, map(float, delta.split(",")))) if delta else {}
@@ -183,8 +175,7 @@ class Adapter:
                 raise ValueError("ViZDoom tic accounting changed during an active episode")
             if self.action_deadline_reached():
                 break
-        if self.variable_tics:
-            self.action_tics.append([requested, self.advanced_tics - start])
+        self.action_tics.append([requested, self.advanced_tics - start])
         self.native_return = self.game.get_total_reward()
         self._capture()
         return Transition(reward, self.terminated, self.truncated)
@@ -194,8 +185,13 @@ class Adapter:
 
     def metrics(self):
         metrics = self._native_metrics()
-        if self.variable_tics:
-            metrics["action_tics"] = self.action_tics
+        metrics["action_tics"] = self.action_tics
+        if self.collecting and self.action_tics and not (self.terminated or self.truncated):
+            requested, actual = self.action_tics[-1]
+            if actual < requested:
+                metrics["collection_interrupted"] = True
+        metrics["score_0_100"] = score_0_100(self.instance["family"], self.native_return, self.success())
+        metrics["success_applicable"] = self.goal is not None
         return metrics
 
     def _native_metrics(self):
@@ -213,7 +209,7 @@ class Adapter:
         state = {"screen_sha256": frame, "seed": self.instance["seed"], "metrics": self._native_metrics()}
         if self.expose_notifications:
             state["notifications"] = self.notifications
-        if self.game_variable_names is not None and self.image is not None:
+        if self.image is not None:
             state["game_variables"] = self.game_variables
         return state_hash(state)
 

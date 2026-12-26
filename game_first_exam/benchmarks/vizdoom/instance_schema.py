@@ -1,19 +1,19 @@
 """Frozen ViZDoom scenario profiles shared by the host, simulator and verifier."""
+import math
+
 from config_schema import validate_engine_versions
 
 SCHEMA_VERSION = "1.0.0"
 BENCHMARK = "vizdoom"
 STANDARD_CLIENT = "vizdoom_client.py"
+STANDARD_HELPERS = {"/app": ("vizdoom_actions.py",), "/srv": ("vizdoom_actions.py", "vizdoom_server.py")}
 FIELDS = {"engine_versions", "engine_commit", "scenario_hashes", "start_tic",
           "timeout_tics", "tics_per_decision", "buttons"}
-METRICS = {"objective_success", "native_return"}
-PER_SCENARIO_METRICS = {"native_return"}
-LEGACY_PROFILES = {"rgb-first-person-v1", "rgb-notifications-v1"}
-PLAYER_PROFILES = {
-    "rgb-first-person-v1": "rgb-native-player-v2",
-    "rgb-notifications-v1": "rgb-notifications-native-player-v2",
-}
-PROFILES = LEGACY_PROFILES | set(PLAYER_PROFILES.values())
+METRICS = {"score_0_100"}
+METRIC_SPEC = {"primary": "score_0_100", "reducer": "family_macro", "reducer_version": "1.0.0",
+               "success_label": "scenario_objective_completed"}
+# One player interface across the suite. Each scene supplies its own native fields.
+PROFILES = {"vizdoom-native-player-v3"}
 PUBLIC_GAME_VARIABLES = {
     "basic": ("AMMO2",),
     "basic-notifications": ("AMMO2",),
@@ -54,7 +54,7 @@ SCENARIOS = {
      'buttons': ['MOVE_LEFT', 'MOVE_RIGHT', 'ATTACK'],
      'cfg': '172233cb048bcd67a5c112378ced33e270d4b0ad6455be7fac29276dee5a36a6',
      'wad': 'c4b4bdc9c32c1244c080dac9381363f9b70e9bcb87edab3e4feed109b8f7f4ca',
-     'observation_profile': 'rgb-notifications-v1'},
+     'notifications': True},
     'predict-position': {'stem': 'predict_position',
      'goal': 'kill',
      'start_tic': 16,
@@ -149,7 +149,6 @@ NATIVE_SCORE_CAPS = {
     "health-gathering": 2100,
     "health-gathering-supreme": 2100,
 }
-ASYMPTOTIC_ANCHOR_SCORE = 0.3
 NATIVE_RETURN_BASELINES = {
     "take-cover": 650.35,
     "deathmatch": 6.4,
@@ -158,22 +157,18 @@ NATIVE_RETURN_BASELINES = {
 }
 
 
-def normalized_score_spec(instance):
-    if instance["observation_profile"] in LEGACY_PROFILES:
-        return None
-    metric = instance["metric_spec"]["primary"]
-    family = instance["family"]
-    if metric == "objective_success":
-        transform, scale = "bounded", 1
-    elif family in NATIVE_SCORE_CAPS:
-        transform, scale = "bounded", NATIVE_SCORE_CAPS[family]
-    else:
-        transform, scale = "asymptotic", NATIVE_RETURN_BASELINES.get(family)
-    policy = {"version": "2.1.0", "metric": metric, "transform": transform,
-              "scale": scale, "suite_families": len(SCENARIOS)}
-    if transform == "asymptotic":
-        policy["anchor_score"] = ASYMPTOTIC_ANCHOR_SCORE
-    return policy
+def score_0_100(family, native_return, success):
+    """Keep the engine return separate from the comparable per-scene score."""
+    if type(native_return) not in (float, int) or not math.isfinite(native_return):
+        raise ValueError("invalid native return")
+    if SCENARIOS[family]["goal"]:
+        return 100.0 if success else 0.0
+    positive = max(0.0, native_return)
+    if family in NATIVE_SCORE_CAPS:
+        return 100.0 * min(1.0, positive / NATIVE_SCORE_CAPS[family])
+    # At the reference mean this ratio is 0.30. Preserve the open upper bound.
+    weight = (7 / 3) * NATIVE_RETURN_BASELINES[family]
+    return min(math.nextafter(100.0, 0.0), 100.0 * (positive / (positive + weight)))
 
 
 def scenario_hashes(family):
@@ -191,23 +186,14 @@ def validate(instance):
             instance["scenario_hashes"] != scenario_hashes(family)):
         raise ValueError("unsupported ViZDoom engine or scenario assets")
     default_tics = instance["tics_per_decision"]
-    if type(default_tics) is not int or default_tics not in (1, 4):
+    if type(default_tics) is not int or default_tics != 1:
         raise ValueError("unsupported ViZDoom tic profile")
     if (instance["env_id"] != f"ViZDoom/{scene['stem']}" or
             instance["buttons"] != scene["buttons"] or instance["max_steps"] is not None or
             any(type(instance[k]) is not int or instance[k] != scene[k] for k in ("start_tic", "timeout_tics"))):
         raise ValueError("unsupported ViZDoom buttons or native timing")
-    if default_tics == 4 and family not in {"basic", "my-way-home"}:
-        raise ValueError("only the two historical ViZDoom tasks support fixed tics")
-    legacy_profile = scene.get("observation_profile", "rgb-first-person-v1")
-    if instance["observation_profile"] not in {legacy_profile, PLAYER_PROFILES[legacy_profile]}:
-        raise ValueError("unsupported ViZDoom observation profile for this scenario")
-    if instance["observation_profile"] == PLAYER_PROFILES[legacy_profile] and default_tics != 1:
-        raise ValueError("native player variables require the variable-tic profile")
-    expected_metric = "objective_success" if scene["goal"] else "native_return"
-    if instance["metric_spec"]["primary"] != expected_metric:
-        raise ValueError("unsupported ViZDoom metric for this scenario")
-    action_mode = "text" if default_tics == 1 else "enum"
-    if instance["capabilities"] != {"images": True, "action_mode": action_mode, "timing": "action-stepped",
+    if instance["metric_spec"] != METRIC_SPEC:
+        raise ValueError("unsupported ViZDoom scoring policy")
+    if instance["capabilities"] != {"images": True, "action_mode": "text", "timing": "action-stepped",
                                     "native_truncation": True}:
         raise ValueError("unsupported ViZDoom player profile")

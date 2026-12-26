@@ -2,6 +2,7 @@
 import io
 import json
 import math
+import signal
 from pathlib import Path
 import sys
 import tempfile
@@ -201,10 +202,16 @@ class ViZDoomTests(unittest.TestCase):
                 self.assertTrue(verdict["result_valid"])
                 if spec["goal"]:
                     self.assertTrue(game.final["success"])
-                    self.assertEqual(verdict["primary_score"], 1)
+                    self.assertEqual(verdict["primary_score"], 100)
                 else:
-                    self.assertEqual(verdict["primary_metric"], "native_return")
-                    self.assertEqual(verdict["primary_score"], game.adapter.native_return)
+                    self.assertEqual(verdict["primary_metric"], "score_0_100")
+                    self.assertEqual(verdict["return"], game.adapter.native_return)
+                    self.assertEqual(verdict["primary_score"], instance_schema.score_0_100(
+                        family, game.adapter.native_return, False))
+                for key, value in (("score_0_100", -1), ("success_applicable", not spec["goal"])):
+                    changed = dict(game.final, metrics={**game.final["metrics"], key: value})
+                    with self.assertRaises(ValueError):
+                        grade(changed, instance, validate_metrics)
                 game.close()
                 native.close()
 
@@ -252,6 +259,46 @@ class ViZDoomTests(unittest.TestCase):
                 self.assertEqual(game.final["reason"], "time_limit")
                 self.assertEqual(game.final["metrics"]["action_tics"], [[999999999,3]])
                 self.assertTrue(grade(game.final, instance, validate_metrics)["result_valid"])
+
+    def test_collection_can_interrupt_a_long_action_before_service_timeout(self):
+        instance, _ = self.extended_instance("take-cover")
+        with tempfile.TemporaryDirectory() as directory:
+            game = ViZDoomSession.open(Adapter, instance, None, Path(directory))
+            calls = []
+            old = signal.signal(signal.SIGUSR1, lambda *_: calls.append("collect"))
+            try:
+                def tick():
+                    if game.adapter.advanced_tics == 3:
+                        signal.raise_signal(signal.SIGUSR1)
+                    return game.action_deadline_reached()
+
+                game.adapter.action_deadline_reached = tick
+                game.submit({"action": "noop@1000", "expected_step": 0, "request_id": "collect"})
+                self.assertEqual(calls, ["collect"])
+                game.finalize("agent_finished")
+                self.assertEqual(game.final["metrics"]["action_tics"], [[1000, 3]])
+                self.assertIs(game.final["metrics"]["collection_interrupted"], True)
+                self.assertTrue(grade(game.final, instance, validate_metrics)["result_valid"])
+            finally:
+                signal.signal(signal.SIGUSR1, old)
+                game.close()
+
+    def test_score_boundaries_and_invalid_evidence(self):
+        score = instance_schema.score_0_100
+        for family, ref in instance_schema.NATIVE_RETURN_BASELINES.items():
+            self.assertEqual(score(family, -1, False), 0)
+            self.assertAlmostEqual(score(family, ref, False), 30)
+            self.assertAlmostEqual(score(family, 2 * ref, False), 600 / 13)
+            self.assertLess(score(family, 1e300, False), 100)
+        for family in instance_schema.NATIVE_SCORE_CAPS:
+            self.assertEqual(score(family, -1, False), 0)
+            self.assertEqual(score(family, 1050, False), 50)
+            self.assertEqual(score(family, 2101, False), 100)
+        for value in (True, float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                score("take-cover", value, False)
+        self.assertEqual(score("deadly-corridor", 700, False), 0)
+        self.assertEqual(score("basic", -1, True), 100)
 
     def test_deathmatch_spec_supports_valid_axis_values_and_rejects_bad_actions(self):
         instance, _ = self.extended_instance("deathmatch")
