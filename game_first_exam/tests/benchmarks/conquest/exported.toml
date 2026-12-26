@@ -1,0 +1,8 @@
+[protocols]
+standard = "conquest-bot/2.0"
+
+[[tasks]]
+name = "conquest-smoke-i01-standard"
+
+[[tasks]]
+name = "conquest-championship-i01-standard"

@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Conquest · 对战回放</title>
+<style>
+:root{color-scheme:dark;--base:#141718;--panel:#222629;--line:#393e40;--gold:#edce90;--muted:#acb2b3;--red:#ff8274;--blue:#81b8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 30%,#32322c,#141718 80%);color:#f6f3e9;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums;min-height:100svh;display:grid;place-items:center}
+[hidden]{display:none!important}button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0;border-radius:6px;white-space:nowrap;padding:0 9px;min-width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;gap:6px}button:hover,select:hover{background:#ffffff13;color:white}button:disabled{opacity:.3;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold)}
+svg{display:block}button svg{width:18px;height:18px;flex:none}main{container-type:inline-size;width:min(1540px,96vw,max(850px,calc((100svh - 250px)*1.987)));padding:8px 0 12px}
+header,.row,.squad,.group,.stats,.identity,.controls,nav,.event,.eventText,.score{display:flex;align-items:center}
+header,.score,.controls,.event,.row{justify-content:space-between}header{height:52px;gap:16px}.group{gap:8px}.brand{display:flex;align-items:center;gap:10px;color:var(--gold)}
+h1{font:600 24px Georgia,serif;letter-spacing:1.8px;margin:0;text-transform:uppercase}header small{font-size:13px;letter-spacing:1px;color:#c3c1b9;border-left:1px solid #ffffff30;padding-left:15px;margin-left:5px}
+nav{gap:4px}nav span{color:var(--muted);font-size:12px;margin-right:9px}nav button{border:1px solid #ffffff14;font:500 13px ui-monospace,monospace;color:#c2c4c4;padding:0;height:29px;min-width:30px}nav button[aria-current=true],#play{background:var(--gold);color:#262119;border-color:transparent}
+.stage{border-radius:12px;box-shadow:0 12px 32px #0003,0 0 0 1px #ffffff15;background:var(--panel);overflow:hidden}
+.score{height:62px;padding:0 2.1%;gap:3%}.squad{flex:1;gap:clamp(20px,3vw,60px)}.squad:last-child,.squad:last-child .identity,.squad:last-child .stats{flex-direction:row-reverse}.identity{gap:10px}.identity b{letter-spacing:.8px;font-size:19px}.identity span{font-size:11px;letter-spacing:1px}.flag{width:19px;height:24px;background:currentColor;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}.stats{gap:18px}.stats span{color:var(--muted);font-size:12px;white-space:nowrap}.stats b{display:inline-block;font-size:17px;color:#fff;margin-left:6px;font-weight:500}
+#balance{flex:0 0 20%;text-align:center;color:#d0ceca;font-size:12px}.bar{margin-top:8px;height:5px;display:flex;background:#686d6f;justify-content:space-between;border-radius:5px;overflow:hidden}.bar i{transition:width .2s}
+#map{position:relative;background:#101c21}#board{width:100%;height:auto;user-select:none}
+#board text{font-variant-numeric:tabular-nums}
+#round{fill:#f8eacd;font-size:18px;font-weight:600}
+#phase{fill:#e9c685;font-size:14px}
+.legend{font-size:14px;fill:#becacb}
+.zone{font-size:14px;font-weight:600;letter-spacing:1px}
+.route{fill:none;stroke:#809496;stroke-width:2.5;stroke-linejoin:round}
+.bridge{stroke:#dcbd83;stroke-dasharray:6 4;stroke-width:2.8}
+.coin{cursor:help}
+.coin text{pointer-events:none}
+.place{font:600 13px ui-monospace,Menlo,monospace;letter-spacing:.5px}
+.counter{font:700 22px Arial,sans-serif;fill:white}
+.coin[data-owner="0"] .counter{fill:#e2e8e6}
+.coin[data-owner="0"] .place{fill:#c4cfce}
+.coin[data-owner="1"] .place{fill:#ffe2d5}
+.coin[data-owner="2"] .place{fill:#dceeff}
+.coin[data-owner="0"] .disk{stroke:#79898c}
+.coin[data-owner="1"] .disk{stroke:#ff9281}
+.coin[data-owner="2"] .disk{stroke:#81baff}
+#pieces.focused .coin:not(.near){opacity:.4}
+#routes.focused .route:not(.near){opacity:.23}
+#routes.focused .near{stroke:#ffe1a1;stroke-width:4}
+.coin.near .disk{stroke:#ffe2a4;stroke-width:2.4}
+.coin:hover .disk{stroke:white;stroke-width:3}
+#labels[aria-pressed=true]{color:var(--gold);background:#ffffff0c}
+#board.minimal .route{opacity:0}
+#board.minimal .route.near{opacity:1}
+.event{height:46px;padding:0 1.7%;gap:8px;background:#282c2e}.eventText{gap:13px;min-width:0}.eventText b{font-weight:600}.eventText .hint{color:#c9c7bc;font-size:13px}.event button{font-size:13px;color:var(--gold)}#status{letter-spacing:.4px;font-size:12px;color:var(--gold);padding-right:14px;border-right:1px solid #ffffff25}
+#timeline{position:relative;height:16px;margin:0 2%;display:flex;align-items:center;cursor:pointer}input[type=range]{margin:0;width:100%;appearance:none;height:4px;border-radius:3px;background:linear-gradient(to right,var(--gold) var(--pc),#565b5b var(--pc));cursor:pointer}
+input::-webkit-slider-thumb{appearance:none;height:13px;width:13px;border-radius:50%;background:#f5d696;box-shadow:0 0 0 2px #292c2f}input::-moz-range-thumb{border:0;background:var(--gold);border-radius:50%}#preview{position:absolute;bottom:22px;transform:translateX(-50%);font-size:12px;white-space:nowrap;background:#131516f2;box-shadow:0 2px 10px #0003;padding:6px 10px;border-radius:5px;pointer-events:none}
+.controls{height:54px;padding:0 1.5% 5px;position:relative}.controls .group{gap:4px}.transport{position:absolute;left:50%;transform:translateX(-50%)}.transport button{padding:0 10px}.transport button svg{width:20px;height:20px}#play{height:38px;width:38px;border-radius:50%;margin:0 7px}#play:hover{background:#ffe2a8}
+.readout{font-size:13px;color:var(--muted)}#step{margin-left:8px}.readout strong{color:#f3e1bd;font-weight:500}select{padding:0 4px 0 8px;background:#303538;font-size:13px}#labels{font-size:13px;color:#ccc}
+aside{position:absolute;inset:0 0 0 auto;width:min(400px,90%);background:#1c2022fa;box-shadow:-8px 0 30px #0003;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+aside .row{padding:10px 15px;background:#292d2f;position:sticky;top:0;color:var(--gold)}aside h3{font-size:12px;color:var(--muted);font-weight:500;margin:15px 14px 4px}aside .log{padding:0 14px;justify-content:start;width:100%;height:34px;font-size:13px;gap:10px;border-radius:0}.log[aria-current=true]{background:#ebce9024;border-left:3px solid var(--gold)}.log small{color:#aaa;min-width:22px;text-align:left}.log b{width:39px;text-align:left}
+dialog{color:#f2efe5;background:#23282a;border:1px solid #595851;border-radius:14px;padding:20px 25px;width:min(94vw,610px);line-height:1.75}dialog::backdrop{background:#090b0caa}h2{margin:0;font-size:19px;color:var(--gold)}dialog p{color:#ccd0ce;margin:10px 0}dialog table{width:100%;text-align:center;font-size:13px;border-collapse:collapse}td,th{padding:3px 5px;border-bottom:1px solid #ffffff10}th{color:var(--gold)}td button{height:24px;color:var(--gold);font-size:12px}.picks{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.picks button{font-size:12px;background:#423b30;color:var(--gold)}dialog small{display:block;margin-top:12px;color:var(--muted)}
+@container(max-width:1050px){header small{display:none}.score{gap:2%}.stats{gap:12px}.squad{gap:14px}.identity{gap:6px}.identity span{display:none}.eventText{gap:9px}}
+@media(max-width:850px){body{display:block}main{margin:auto;width:98vw}}@container(max-width:840px){header{flex-wrap:wrap;height:auto;gap:6px;margin-bottom:10px}nav{order:3;width:100%;justify-content:center;gap:3px}nav button{min-width:8%;flex:1}nav span,.hint,#balance{display:none}.score{height:56px}.squad{flex-direction:column!important;gap:2px;align-items:start}.squad:last-child{align-items:end}.flag{height:17px;width:13px}.identity b{font-size:15px}.stats span,.stats b{font-size:11px}.stats{gap:6px}.eventText{font-size:12px;flex-wrap:wrap;gap:4px 8px}#status{padding-right:5px;font-size:11px}.event{height:auto;min-height:46px}.controls{height:95px;align-items:start;padding-top:4px}.transport{bottom:10px}#step{font-size:11px}.event button{padding:0 4px}#board{min-width:720px}.viewport{overflow:auto}.readout{font-size:11px}.controls .group{gap:0}#labels{padding:0 4px}#map:has(aside:not([hidden])) .viewport{overflow:hidden}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+nav{min-width:0;overflow:auto;scrollbar-width:thin}nav button{flex-shrink:0}
+nav select{max-width:min(320px,45vw)}
+dialog{width:min(96vw,780px);max-height:90vh;overflow:auto}
+td{max-width:118px;overflow-wrap:anywhere}
+#info .row{position:sticky;top:-20px;background:#23282a;padding:8px 0;z-index:1}
+.squad,.identity{min-width:0}.identity b,.eventText b,.log b{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log b{flex:none;width:72px}.readout{white-space:nowrap}
+.eventText .hint{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.eventText b:last-of-type{max-width:45vw}
+@container(max-width:1200px){.identity span{display:none}.squad{gap:15px}.stats{gap:9px}.identity b{font-size:15px}}
+@container(max-width:840px){nav select{max-width:95%}.identity b{max-width:135px}.eventText b:last-of-type{max-width:55vw}}
+</style>
+<main>
+<header><div class="brand"><svg width="32" height="32" viewBox="-18 -18 36 36" fill="none" stroke="currentColor"><circle r="13"/><path d="M-9-9 9 9M-9 9 9-9"/><path d="M0-17 3-3 17 0 3 3 0 17-3 3-17 0-3-3Z" fill="#262724"/><path d="M0-17 0 0 3-3ZM17 0H0L3 3ZM0 17V0L-3 3ZM-17 0H0L-3-3Z" fill="currentColor"/></svg><h1>Conquest</h1><small>对战回放</small></div>
+<nav id="games" aria-label="选择对局"><span>对局</span></nav>
+<button id="summary" title="查看赛果及回放说明">赛果与说明</button></header>
+<section class="stage">
+<div class="score">
+<div class="squad" id="team1"></div>
+<div id="balance"><span id="neutral"></span><div class="bar"><i id="bar1" style="background:var(--red)"></i><i id="bar2" style="background:var(--blue)"></i></div></div>
+<div class="squad" id="team2"></div>
+</div>
+<div id="map"><div class="viewport">
+<svg id="board" viewBox="0 0 1240 624" role="group" aria-label="42 个编号区域及 82 条双向连接。上方编号，下方驻军。">
+<defs>
+ <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#badbd4" opacity=".11"/></pattern>
+ <linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#17262b"/><stop offset="1" stop-color="#10191e"/></linearGradient>
+ <linearGradient id="shine" x2="0" y2="1"><stop stop-color="white" stop-opacity=".1"/><stop offset=".46" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="black" stop-opacity=".13"/></linearGradient>
+ <path id="tile" d="M-20-27H20L29-18V18L20 27H-20L-29 18V-18Z"/>
+ <path id="rim" d="M-22-32H22L34-20V20L22 32H-22L-34 20V-20Z"/>
+ <marker id="tip" orient="auto" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="16" refX="14" refY="8"><path d="M0 0L15 8 0 16 3 8Z" fill="#ffe19f"/></marker>
+</defs>
+<rect width="1240" height="624" fill="url(#ocean)"/>
+<rect width="1240" height="624" fill="url(#grid)"/>
+<g transform="translate(28 31)">
+ <text id="round" x="0" y="5"></text><path d="M160 -10V8" stroke="#607276"/><text id="phase" x="179" y="4"></text>
+ <g class="legend" text-anchor="end">
+  <text x="667" y="4"># 编号　下方数字为驻军</text>
+  <path d="M704 -1h37" stroke="#93a7a8" stroke-width="3"/><text x="811" y="4">区内相邻</text>
+  <path d="M843 -1h37" stroke="#dcbd83" stroke-width="3" stroke-dasharray="6 4"/><text x="952" y="4">跨区相邻</text>
+  <text x="1184" y="4" fill="#edce90">+N　占领整个分区的增援</text>
+ </g>
+</g>
+<g id="zones"></g><g id="routes"></g><g id="arrows" pointer-events="none"></g><g id="pieces" text-anchor="middle"></g>
+</svg></div>
+<aside id="journal" hidden><div class="row"><b>逐步战报</b><button id="closeLog" aria-label="关闭战报">✕</button></div><div id="logs"></div></aside>
+</div>
+<div class="event"><div class="eventText" id="event"></div><button id="openLog">逐步战报 ☰</button></div>
+<div id="timeline"><input id="seek" type="range" value="0" min="0" step="1" aria-label="动作进度"><span id="preview" hidden></span></div>
+<div class="controls"><div class="group readout"><button id="restart" title="从开局重播"></button><strong id="counter"></strong><span id="step"></span></div>
+<div class="group transport"><button id="backRound" title="上一回合 (↑)"></button><button id="back" title="上一步 (←)"></button><button id="play" title="播放或暂停 (空格)"></button><button id="next" title="下一步 (→)"></button><button id="nextRound" title="下一回合 (↓)"></button></div>
+<div class="group"><button id="labels" aria-pressed="true" title="显示或隐藏邻接线">邻接线</button><select id="speed" title="播放速度" aria-label="播放速度"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select><button id="full" title="全屏"></button></div>
+</div></section>
+</main>
+<dialog id="info"><div class="row"><h2>对局结果</h2><button id="dismiss" aria-label="关闭">✕</button></div>
+<p>红色代表 PLR1，蓝色代表 PLR2，灰色为中立。上方 # 编号对应原始区域 ID，下方数字为驻军。实线连接同一分区，虚线连接不同分区，所有连线均为双向。悬停查看相邻区域。增援按当前完整控制的分区奖励和基础 5 兵计算。</p>
+<table><thead><tr><th>局</th><th>种子</th><th>红方</th><th>蓝方</th><th>回合</th><th>胜方</th><th>终局领地</th><th>判定</th></tr></thead><tbody id="results"></tbody></table>
+<div class="picks" id="picks"></div>
+<p>点局号切换对局，点回合数查看最后一回合。达到回合上限时先比较领地数，再比较兵力。弃权以赛事裁决为准，画面保留引擎执行的完整过程。</p>
+<p>空格播放或暂停，← → 逐步，↑ ↓ 跳回合，Home / End 跳至开局或终局。点击地图可暂停，打开战报可定位具体动作。</p>
+<small>Warlight AI Challenge · kefik/conquest-engine-gui · 46fa6e5 · Apache 2.0<br>抽象编号地图 · 原生引擎回放数据 · <span id="totals"></span></small></dialog>
+<script>
+'use strict';
+const {games,edges,groups}=@@PAYLOAD@@;
+const $=id=>document.getElementById(id);
+const ar=['中立','PLR1','PLR2'],colors=['#374449','#b8463d','#2a629f'],light=['#bbc2c4','var(--red)','var(--blue)'];
+const fmt=x=>String(x).padStart(2,'0'),who=p=>p?g.players[p-1]:'中立',name=i=>'#'+fmt(i);
+const icon=d=>'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"><path d="'+d+'"/></svg>';
+const flip=s=>'<span style="transform:scaleX(-1)">'+s+'</span>';
+const go=icon('M6 5L16 12 6 19Z M19 5V19'),skip=icon('M3 5L11 12 3 19Z M13 5L21 12 13 19Z');
+$('next').innerHTML=go;$('back').innerHTML=flip(go);$('nextRound').innerHTML=skip;$('backRound').innerHTML=flip(skip);
+$('restart').innerHTML=icon('M4 4V10H10 M4 10a8 8 0 1 1 1 7');
+$('full').innerHTML=icon('M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15');
+for(const e of document.querySelectorAll('button[title]'))e.setAttribute('aria-label',e.title);
+let g,idx=0,ranges,playing=false,timer,lastRow;
+const reasons={elimination:'淘汰',regions:'领地判胜',armies:'兵力判胜',draw:'平局',forfeit:'对手弃权',double_forfeit:'双方弃权'};
+const victor=m=>m.winner==='NONE'?reasons[m.reason]:m.players[m.winner==='PLR1'?0:1];
+const illegal=[
+ ['was taken','出发地本回合已被占领'],['only has','出发地仅剩 1 兵'],['not a neighbor','区域不相邻'],
+ ['not owned','未控制该区域'],['no armies left','增援已用完'],['less than','兵力不足'],
+ ['already attacked','重复行动'],['all available','可调兵力已用完']
+];
+function unpack(m){
+ const state=Array.from({length:42},(_,i)=>m.initial.slice(i*2,i*2+2));
+ const frames=[[0,0,0,0,0,'',state]];
+ let actions=0;
+ for(const [r,p,a,b,n,error,delta] of m.steps){
+  const board=frames[frames.length-1][6].slice();
+  for(let i=0;i<delta.length;i+=3)board[delta[i]-1]=[delta[i+1],delta[i+2]];
+  frames.push([r,p,a,b,n,error,board]);
+  if(p)actions++;
+ }
+ return {...m,frames,moves:m.steps.length,actions};
+}
+const playIcon='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3L21 12 6 21Z"/></svg>',pauseIcon='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg>';
+// Display coordinates only. Connections and rewards come from setup_map.
+const coords=[null,
+ [79,153],[188,153],[298,153],[125,237],[217,237],[307,237],[78,315],[290,315],[183,371],
+ [167,478],[114,563],[291,478],[257,563],
+ [424,152],[452,227],[540,152],[660,152],[420,306],[580,232],[660,306],
+ [435,420],[567,409],[655,479],[473,495],[553,565],[659,565],
+ [788,154],[887,154],[999,146],[1170,146],[1047,222],[788,248],[900,253],[1047,305],[1170,301],[788,363],[886,363],[970,367],
+ [950,478],[1113,478],[866,562],[1049,562]
+];
+const areas=[
+ [24,88,330,325,'#8bc9ac'],[24,429,330,177,'#deba84'],
+ [373,88,336,254,'#aebce4'],[373,354,336,252,'#d8a8bf'],
+ [730,88,486,319,'#89c8cf'],[730,429,486,177,'#c1c98c']
+];
+const groupOf=[],adj=Array.from({length:43},()=>[]);
+$('zones').innerHTML=areas.map(([x,y,w,h,color],i)=>{
+ groups[i].ids.forEach(k=>groupOf[k]=i);
+ const d='M16 0H'+(w-16)+'l16 16V'+(h-16)+'l-16 16H16L0 '+(h-16)+'V16Z';
+ return '<g transform="translate('+x+' '+y+')" color="'+color+'"><path d="'+d+'" fill="currentColor" fill-opacity=".065" stroke="currentColor" stroke-opacity=".42"/><path d="M1 21V16L16 1H23" stroke-width="2" stroke="currentColor" fill="none"/><text class="zone" x="'+[130,20,20,22,20,20][i]+'" y="'+(i===3?228:24)+'"  fill="currentColor">分区 '+fmt(i+1)+'　+'+groups[i].bonus+'</text></g>';
+}).join('');
+// Both movement and static edges use exactly the same routes.
+const bends={'1-30':[[79,66],[1170,66]]};
+function route(a,b){
+ const mid=bends[[a,b].sort((x,y)=>x-y).join('-')]||[];
+ return [coords[a],...(a<b?mid:mid.slice().reverse()),coords[b]];
+}
+function path(points){
+ let d='M'+points[0].join(' ');
+ for(let i=1;i<points.length-1;i++){
+  const [x,y]=points[i];
+  const toward=([u,v])=>{const t=Math.min(.35,17/Math.hypot(u-x,v-y));return (x+t*(u-x))+' '+(y+t*(v-y))};
+  d+='L'+toward(points[i-1])+'Q'+x+' '+y+' '+toward(points[i+1]);
+ }
+ return d+'L'+points[points.length-1].join(' ');
+}
+$('routes').innerHTML=edges.map(([a,b])=>{
+ adj[a].push(b);adj[b].push(a);
+ return '<path class="route'+(groupOf[a]===groupOf[b]?'':' bridge')+'" data-a="'+a+'" data-b="'+b+'" d="'+path(route(a,b))+'"/>';
+}).join('');
+$('pieces').innerHTML=coords.slice(1).map(([x,y],j)=>'<g class="coin" transform="translate('+x+' '+y+')" data-id="'+(j+1)+'"><title></title><use href="#rim" fill="none" stroke-width="3"/><use href="#tile" y="3" fill="#091012" opacity=".75"/><use href="#tile" class="disk" stroke-width="1.6"/><use href="#tile" fill="url(#shine)"/><text class="place" y="-8">'+name(j+1)+'</text><text class="counter" y="17"></text></g>').join('');
+const coins=[...$('pieces').children].map(el=>[...el.children]);
+function focusRegion(k){
+ for(const group of [$('routes'),$('pieces')])group.classList.toggle('focused',!!k);
+ for(const e of $('routes').children)e.classList.toggle('near',+e.dataset.a===k||+e.dataset.b===k);
+ for(const el of $('pieces').children)el.classList.toggle('near',k===+el.dataset.id||adj[k].includes(+el.dataset.id));
+}
+for(const el of $('pieces').children){
+ el.onpointerenter=()=>focusRegion(+el.dataset.id);
+ el.onpointerleave=()=>focusRegion(0);
+}
+function stats(board,p){
+ let land=0,troops=0,income=5;
+ for(const [owner,n] of board)if(owner===p){land++;troops+=n}
+ for(const {ids,bonus} of groups)if(ids.every(i=>board[i-1][0]===p))income+=bonus;
+ return [land,troops,land?income:0];
+}
+function drawTeams(board){
+ let free=42;
+ for(const p of [1,2]){
+ const [land,troops,income]=stats(board,p);
+ free-=land;
+ $('team'+p).innerHTML='<div class="identity" style="color:'+light[p]+'"><i class="flag"></i><b title="'+who(p)+'">'+who(p)+'</b><span>'+ar[p]+'</span></div><div class="stats"><span>领地<b>'+land+'</b></span><span>兵力<b>'+troops+'</b></span><span>增援<b>+'+income+'</b></span></div>';
+ $('bar'+p).style.width=(land/42*100)+'%';
+ }
+ $('neutral').textContent='中立领地　'+free+' / 42';
+}
+function describe(i){
+ const [r,p,a,b,n,err,board]=g.frames[i];
+ if(!i)return ['初始占领','双方各获得 3 块领地','每块领地初始驻军 2 兵'];
+ if(!p)return ['无行动','双方本回合均无行动','盘面保持不变'];
+ const prev=g.frames[i-1][6],src=prev[a-1],dst=prev[b-1],now=board[b-1],path=(a?name(a)+' → ':'')+name(b);
+ if(err)return ['未执行',path,illegal.find(([key])=>err.includes(key))?.[1]||'指令无效'];
+ if(!a)return ['部署',name(b)+'　+'+n+' 兵','驻军 '+dst[1]+' → '+now[1]];
+ if(dst[0]===p)return ['调动',path,'调入 '+(now[1]-dst[1])+' 兵　驻军 '+dst[1]+' → '+now[1]];
+ let win=now[0]===p,att=Math.min(n,src[1]-1);
+ return [win?'占领':'受阻',path,'进攻 '+att+' 兵　'+who(dst[0])+' 守军 '+dst[1]+'　'+(win?'占领后驻军 '+now[1]:'守军剩余 '+now[1])];
+}
+function drawAction(a,b,p,err){
+ if(!a||err){$('arrows').innerHTML='';return}
+ const points=route(a,b);
+ const trim=([x,y],[u,v],extra)=>{
+  const dx=u-x,dy=v-y,len=Math.hypot(dx,dy);
+  const k=Math.min(34/Math.abs(dx),32/Math.abs(dy),54/(Math.abs(dx)+Math.abs(dy)))+extra/len;
+  return [x+k*dx,y+k*dy];
+ };
+ const end=points.length-1;
+ points[end]=trim(points[end],points[end-1],2);
+ points[0]=trim(points[0],points[1],0);
+ const d=path(points);
+ $('arrows').innerHTML='<path d="'+d+'" fill="none" stroke="#171918" stroke-width="9"/><path d="'+d+'" fill="none" stroke="#ffe19f" stroke-width="5" marker-end="url(#tip)"/>';
+}
+function render(i){
+ idx=Math.max(0,Math.min(i,g.moves));
+ const [r,p,a,b,n,err,board]=g.frames[idx],end=idx===g.moves;
+ const [phase,what,hint]=describe(idx);
+ if(end)pause();
+ drawTeams(board);
+ drawAction(a,b,p,err);
+ board.forEach(([o,k],j)=>{
+ const [title,ring,shadow,disk,shine,label,count]=coins[j],target=b===j+1,source=a===j+1;
+ title.textContent=name(j+1)+' · '+who(o)+' · '+k+' 兵　相邻 '+adj[j+1].map(name).join(' ');
+ const el=disk.parentNode;
+ el.dataset.owner=o;
+ ring.setAttribute('stroke',target||source?(err?'#acaaa3':'#ffdd90'):'none');
+ ring.setAttribute('stroke-dasharray',source||err?'5 4':'none');
+ disk.setAttribute('fill',colors[o]);
+ count.textContent=k;
+ });
+ $('round').textContent=end?'终局 · 第 '+r+' 回合':r?'第 '+r+' / '+g.rounds+' 回合':'第 '+fmt(g.id+1)+' 局';
+ $('phase').textContent=end?reasons[g.reason]:r?(!p?'无行动':err?'未执行':!a?'部署兵力':phase==='调动'?'调动兵力':'进攻结算'):'初始占领';
+ const tag=end?'终局':phase;
+ const headline=end?(victor(g)+(g.winner==='NONE'?'':' 获胜')+'　领地 '+g.regions.join(' ∶ ')):what;
+ const more=end?reasons[g.reason]+' · 引擎 '+g.raw_winner+' · '+what:hint;
+ $('event').innerHTML='<span id="status">'+tag+'</span>'+(p&&!end?'<b style="color:'+light[p]+'">'+who(p)+'</b>':'')+'<b>'+headline+'</b><span class="hint">'+more+'</span>';
+ $('counter').textContent='回合 '+r+' / '+g.rounds;
+ $('step').textContent='步骤 '+idx+' / '+g.moves;
+ $('seek').value=idx;$('seek').style.setProperty('--pc',idx/g.moves*100+'%');
+ $('back').disabled=$('backRound').disabled=!idx;$('next').disabled=end;$('nextRound').disabled=end;
+ if(lastRow)lastRow.removeAttribute('aria-current');
+ lastRow=$('m'+idx);lastRow.setAttribute('aria-current','true');
+ if(!$('journal').hidden)$('journal').scrollTop=lastRow.offsetTop-$('journal').clientHeight*.45;
+}
+function pause(){clearTimeout(timer);playing=false;$('play').innerHTML=playIcon;$('play').title='播放 (空格)'}
+function schedule(){
+ clearTimeout(timer);
+ if(!playing)return;
+ timer=setTimeout(()=>{render(idx+1);schedule()},(idx===0?1700:g.frames[idx][2]?970:710)/Number($('speed').value));
+}
+function play(){closeLog();if(idx===g.moves)render(0);playing=true;$('play').innerHTML=pauseIcon;$('play').title='暂停 (空格)';schedule()}
+function toggle(){playing?pause():play()}
+function jump(i){pause();render(i)}
+function round(dir){
+ const r=g.frames[idx][0];
+ jump(dir>0?(ranges[r+1]??g.moves):ranges[Math.max(0,r-1)]);
+}
+function closeLog(){$('journal').hidden=true}
+function loadGame(id,auto){
+ pause();closeLog();g=unpack(games[id]);ranges=[];$('seek').max=g.moves;
+ if($('choose'))$('choose').value=id;
+ else document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-current',String(id===i)));
+ let html='';
+ g.frames.forEach(([r,p],i)=>{
+ if(ranges[r]===undefined){ranges[r]=i;html+='<h3>'+(r?'第 '+r+' 回合':'开局 · 种子 '+g.seed)+'</h3>'}
+ const [kind,what,detail]=describe(i);
+ html+='<button class="log" id="m'+i+'" data-i="'+i+'" title="'+detail+'"><small>'+i+'</small><b style="color:'+light[p]+'">'+(p?who(p):'—')+'</b>'+kind+'　'+what+'</button>';
+ });
+ $('logs').innerHTML=html;$('journal').scrollTop=0;
+ render(0);if(auto)play();
+}
+if(games.length>10){
+ const sel=document.createElement('select');
+ sel.id='choose';sel.setAttribute('aria-label','选择对局');
+ sel.onchange=()=>{loadGame(+sel.value,playing);sel.blur()};
+ $('games').appendChild(sel);
+}
+let turns=0,actions=0;
+games.forEach((m,i)=>{
+ turns+=m.rounds;actions+=m.steps.filter(step=>step[1]).length;
+ const title='第 '+(i+1)+' 局 · '+m.players.join(' / ')+' · '+m.rounds+' 回合 · 种子 '+m.seed;
+ if($('choose'))$('choose').add(new Option(title,i));
+ else{
+  const el=document.createElement('button');el.textContent=fmt(i+1);el.title=title;el.onclick=()=>loadGame(i,playing);$('games').appendChild(el);
+ }
+ const row=$('results').insertRow();
+ const w=m.winner==='PLR1'?1:m.winner==='PLR2'?2:0;
+ row.innerHTML='<td><button>'+fmt(i+1)+'</button></td><td>'+m.seed+'</td><td style="color:var(--red)">'+m.players[0]+'</td><td style="color:var(--blue)">'+m.players[1]+'</td><td><button>'+m.rounds+'</button></td><td style="color:'+light[w]+'">'+(w?victor(m):'—')+'</td><td>'+m.regions.join(' ∶ ')+'</td><td>'+reasons[m.reason]+'</td>';
+ const buttons=row.querySelectorAll('button');
+ buttons[0].onclick=()=>{$('info').close();loadGame(i,true)};
+ buttons[1].onclick=()=>{$('info').close();highlight((i+1)+'-'+m.rounds)};
+});
+$('totals').textContent=games.length+' 局 · '+turns+' 回合 · '+actions.toLocaleString()+' 条指令';
+const longest=games.reduce((a,b)=>a.rounds>=b.rounds?a:b);
+let biggest=0;
+for(const m of games)for(const [r,p,a,b,n,err] of m.steps){
+ if(a&&!err&&n>biggest){biggest=n;$('picks').dataset.key=(m.id+1)+'-'+r}
+}
+for(const [label,key] of [['最长对局 · 最后回合',(longest.id+1)+'-'+longest.rounds],['最大调兵或进攻 · '+biggest+' 兵',$('picks').dataset.key]]){
+ if(!key)continue;
+ const el=document.createElement('button');
+ el.textContent=label;el.dataset.pick=key;$('picks').appendChild(el);
+}
+$('logs').onclick=e=>{const b=e.target.closest('.log');if(b)jump(+b.dataset.i)};
+$('openLog').onclick=()=>{if($('journal').hidden){pause();$('journal').hidden=false;render(idx)}else closeLog()};
+$('closeLog').onclick=closeLog;
+$('labels').onclick=()=>{
+ const off=$('board').classList.toggle('minimal');
+ $('labels').setAttribute('aria-pressed',String(!off));
+};
+$('play').onclick=$('board').onclick=toggle;
+
+$('next').onclick=()=>jump(idx+1);$('back').onclick=()=>jump(idx-1);
+$('restart').onclick=()=>{render(0);play()};
+$('nextRound').onclick=()=>round(1);$('backRound').onclick=()=>round(-1);
+$('seek').oninput=e=>jump(Number(e.target.value));
+$('timeline').onpointermove=e=>{
+ const rect=$('seek').getBoundingClientRect(),frac=Math.min(1,Math.max(0,(e.clientX-rect.left-6)/(rect.width-12))),i=Math.round(g.moves*frac);
+ $('preview').hidden=false;$('preview').style.left=Math.min(rect.width-88,Math.max(88,frac*rect.width))+'px';
+ $('preview').textContent='回合 '+g.frames[i][0]+' · 第 '+i+' 步 · '+describe(i)[0];
+};
+$('timeline').onpointerleave=()=>$('preview').hidden=true;
+$('summary').onclick=()=>{pause();$('info').showModal()};
+$('dismiss').onclick=()=>$('info').close();
+$('speed').onchange=()=>{schedule();$('speed').blur()};
+if(!document.fullscreenEnabled)$('full').hidden=true;
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.onkeydown=e=>{
+ if($('info').open||e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='SELECT')return;
+ const actions={' ':toggle,ArrowLeft:()=>jump(idx-1),ArrowRight:()=>jump(idx+1),ArrowUp:()=>round(-1),ArrowDown:()=>round(1),Home:()=>jump(0),End:()=>jump(g.moves),Escape:closeLog};
+ if(actions[e.key]){e.preventDefault();actions[e.key]()}
+};
+function highlight(key){
+ const [game,r]=key.split('-').map(Number);
+ if(!Number.isInteger(game)||!games[game-1]||!Number.isInteger(r)||r<1||r>games[game-1].rounds){loadGame(0,true);return}
+ loadGame(game-1,false);render(ranges[r]-1);play();
+}
+for(const el of document.querySelectorAll('[data-pick]'))el.onclick=()=>{$('info').close();highlight(el.dataset.pick)};
+highlight(location.hash.slice(1));
+window.onhashchange=()=>highlight(location.hash.slice(1));
+</script>
+</html>

@@ -1,0 +1,30 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "conquest",
+  "env_id": "conquest-smoke-v2",
+  "family": "smoke",
+  "seed": 426587,
+  "max_steps": null,
+  "program_protocol": "conquest-bot/2.0",
+  "development_s": 1800,
+  "observation_profile": "full-map-v1",
+  "initial_state_sha256": "8ffc5f243f4fcfdded6faac668cc6922b39b23f1b63f8ccd4a2ea3e15151145f",
+  "capabilities": {
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "images": false,
+    "native_truncation": true
+  },
+  "metric_spec": {
+    "primary": "submission_present",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "bot_frozen"
+  },
+  "official_seeds": [
+    13612445
+  ],
+  "entrants": 2
+}

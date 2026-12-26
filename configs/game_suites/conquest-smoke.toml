@@ -1,0 +1,11 @@
+schema_version = "game-suite/2.1"
+version = "2.1.0"
+# Harbor 0.31, coding route and independently verified submissions.
+tier = "smoke"
+name = "conquest-smoke-v2"
+files_images = ["connection-files", "conquest-files"]
+
+[[tasks]]
+name = "conquest-smoke-i01-standard"
+benchmark = "conquest"
+family = "smoke"

@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/kefik/conquest-engine-gui",
+  "commit": "46fa6e56855e921989620afb26b81fab61946f65",
+  "license": "Apache-2.0",
+  "paths": [
+    "Conquest/src/**/*.java",
+    "Conquest-Tournament/src/conquest/tournament/run/ConquestFightRound.java"
+  ],
+  "npm_sha256": "f2088edc80b1baecbee01e8ef4dbe029f595f7e77eb3fe57c303248c77a506b5"
+}

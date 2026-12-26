@@ -4,3 +4,7 @@
 # [example]
 # group_by = ["split"]
 # macro_by = "family"
+
+# Never pool diagnostic smoke entries and championship submissions.
+[conquest]
+group_by = ["family"]
