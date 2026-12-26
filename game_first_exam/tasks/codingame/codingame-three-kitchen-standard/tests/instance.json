@@ -1,0 +1,20 @@
+{
+  "schema_version": "game-submission-instance/1.0",
+  "protocol": "game-submission/1.0",
+  "benchmark": "codingame",
+  "env_id": "codingame-three-kitchen-standard",
+  "family": "kitchen",
+  "seed": 20261204,
+  "track": "three",
+  "engine_commit": "5fbd06c63d1e5d0312aaf22b1945c00e50fc35dc",
+  "submission_files": [
+    "bot.py"
+  ],
+  "observation_profile": "native-stdin",
+  "metric_spec": {
+    "primary": "submission_ready",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "practiced and frozen"
+  }
+}

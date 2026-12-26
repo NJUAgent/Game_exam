@@ -1,0 +1,165 @@
+{
+  "ants": {
+    "title": "Spring Challenge 2023 · Ants",
+    "seats": 2,
+    "league": 3,
+    "repo": "CodinGame/SpringChallenge2023",
+    "revision": "dd151f9f8ce725f6012e312f188f11db70dd7616",
+    "styles": [
+      "growth"
+    ],
+    "practice_seed": 20261202
+  },
+  "selenia": {
+    "title": "Fall Challenge 2024 · Selenia City",
+    "seats": 1,
+    "league": 1,
+    "repo": "CodinGame/FallChallenge2024-SeleniaCity",
+    "revision": "d1cc8a14b1f43692f5ce52c17946ef9039d4cb0e",
+    "styles": [],
+    "practice_case": "test1.json"
+  },
+  "seabed": {
+    "title": "Fall Challenge 2023 · Seabed Security",
+    "seats": 2,
+    "league": 4,
+    "repo": "CodinGame/FallChallenge2023-SeabedSecurity",
+    "revision": "d40cf97bf443b8dce213e1191afaa35408c52fe7",
+    "styles": [
+      "wide"
+    ],
+    "practice_seed": 20261202
+  },
+  "olymbits": {
+    "title": "Summer Challenge 2024 · Olymbits",
+    "seats": 3,
+    "league": 4,
+    "repo": "CodinGame/SummerChallenge2024Olymbits",
+    "revision": "6529670efc934954125a75a223885e13ad6cc0ba",
+    "styles": [
+      "left",
+      "up"
+    ],
+    "practice_seed": 20261202
+  },
+  "snakebyte": {
+    "title": "Winter Challenge 2026 · SnakeByte",
+    "seats": 2,
+    "league": 4,
+    "repo": "CodinGame/WinterChallenge2026-Exotec",
+    "revision": "0bec8c00ded9ad806394d9cbef566de4681db2cc",
+    "styles": [
+      "forage"
+    ],
+    "practice_seed": 20261202
+  },
+  "locm": {
+    "title": "Legends of Code & Magic · Draft",
+    "seats": 2,
+    "league": 4,
+    "repo": "CodinGame/LegendsOfCodeAndMagic",
+    "revision": "1aacfeafcf183b9e3bd79b037391e990b9a49749",
+    "styles": [
+      "creatures"
+    ],
+    "practice_seed": 20261202
+  },
+  "bender": {
+    "title": "Bender · Episode 4",
+    "seats": 1,
+    "league": 1,
+    "repo": "eulerscheZahl/Bender4",
+    "revision": "78bf637762b9054c28f27eca0b7a114e0b43df59",
+    "styles": [],
+    "practice_case": "test1.json"
+  },
+  "knights": {
+    "title": "Mad Knights",
+    "seats": 3,
+    "league": 1,
+    "repo": "darkhorse64/CG_MadKnights",
+    "revision": "2b1f771a04ea9140b030469a0b3b4e5d53fc31f1",
+    "styles": [
+      "first",
+      "last"
+    ],
+    "practice_seed": 6120301
+  },
+  "poker": {
+    "title": "Poker",
+    "seats": 3,
+    "league": 2,
+    "repo": "wala-fr/CodingamePoker",
+    "revision": "ac30d976d15d2de9065d47b259b648b9f2e34f25",
+    "styles": [
+      "call",
+      "tight"
+    ],
+    "practice_seed": 6120301
+  },
+  "blockout": {
+    "title": "BlockOut",
+    "seats": 1,
+    "league": 1,
+    "repo": "eulerscheZahl/BlockOut",
+    "revision": "6555828d887715a1ae4e0890c7898b04a512a8a4",
+    "styles": [],
+    "practice_case": "test1.json"
+  },
+  "minesweeper": {
+    "title": "Minesweeper",
+    "seats": 1,
+    "league": 1,
+    "repo": "eulerscheZahl/Minesweeper",
+    "revision": "e6828da3da6fd331f2cfb1cca05329a695e8bca8",
+    "styles": [],
+    "practice_case": "test1.json"
+  },
+  "potions": {
+    "title": "Fall Challenge 2020 · Potion Brewing",
+    "seats": 2,
+    "league": 4,
+    "repo": "CodinGame/FallChallenge2020",
+    "revision": "5c0cbf33a0463fd56f09bd5b0c6f1b6be86001eb",
+    "styles": [
+      "greedy"
+    ],
+    "practice_seed": 20261204
+  },
+  "ocean": {
+    "title": "Ocean of Code",
+    "seats": 2,
+    "league": 4,
+    "repo": "CodinGameCommunity/ocean-of-code",
+    "revision": "a84dcfb5ddc9bb13429eda3da775bc2b0c1ddb98",
+    "styles": [
+      "navigate"
+    ],
+    "practice_seed": 20261204
+  },
+  "kitchen": {
+    "title": "Code a la Mode",
+    "seats": 3,
+    "league": 4,
+    "repo": "csj/code-a-la-mode",
+    "revision": "5fbd06c63d1e5d0312aaf22b1945c00e50fc35dc",
+    "styles": [
+      "helper",
+      "wait"
+    ],
+    "practice_seed": 20261204
+  },
+  "meanmax": {
+    "title": "Mean Max",
+    "seats": 3,
+    "league": 3,
+    "repo": "CodinGame/MeanMax",
+    "revision": "ca1a77b5bffd3a0ea73e774ab8937d1c9984e2e5",
+    "styles": [
+      "collect",
+      "ram"
+    ],
+    "practice_seed": 20261204,
+    "backend": "meanmax-legacy"
+  }
+}

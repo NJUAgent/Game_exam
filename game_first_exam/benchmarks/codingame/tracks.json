@@ -1,0 +1,53 @@
+{
+  "one": {
+    "tested_seats": 1,
+    "games": [
+      "selenia",
+      "bender",
+      "ants",
+      "blockout",
+      "minesweeper"
+    ],
+    "fixed_opponent_games": [
+      "ants"
+    ],
+    "status": "pilot",
+    "default_condition": "practice",
+    "conditions": [
+      "practice"
+    ]
+  },
+  "two": {
+    "tested_seats": 2,
+    "games": [
+      "ants",
+      "seabed",
+      "snakebyte",
+      "locm",
+      "potions",
+      "ocean"
+    ],
+    "fixed_opponent_games": [],
+    "status": "pilot",
+    "default_condition": "practice",
+    "conditions": [
+      "practice"
+    ]
+  },
+  "three": {
+    "tested_seats": 3,
+    "games": [
+      "olymbits",
+      "knights",
+      "poker",
+      "kitchen",
+      "meanmax"
+    ],
+    "fixed_opponent_games": [],
+    "status": "pilot",
+    "default_condition": "practice",
+    "conditions": [
+      "practice"
+    ]
+  }
+}

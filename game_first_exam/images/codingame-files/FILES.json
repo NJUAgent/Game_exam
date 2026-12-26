@@ -1,0 +1,18 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:codingame-files-1.0.2@sha256:2d2fb546d0dee98290bdfff5cbcaace5072e803476f9a8659f52fdd7db83a108",
+  "source": "game_first_exam/benchmarks/codingame",
+  "files": {
+    "adapter.py": "a935e42117a1ce3c1237a1b929543f71e5d0c7c7609ebd9a6377c309acce1f1b",
+    "instance_schema.py": "ffeeec6e089846e21c8dd2aa1c8d812a2dc404bb207187440cda393583202ffd",
+    "catalog.json": "bb42839fe625af5de9aef0678826ddea25a6cf27013a7e4456dbf2e4cfa81134",
+    "practice_client.py": "e7dbef238c46d84f85a15e99db2666b9fe5c75bffd00ef151df099264b49c48a",
+    "practice.py": "db1d25e4a2a6066e3e88eaec47cd60d1e113e44f0e6c5a12bdd56cebf4601130",
+    "match.py": "a48b2c0fda560885a343cdf80090cd62ce47b66910e5361421ed92842379ab41",
+    "seat.py": "dd8a2879b286c6659cf7613d60075871c070d2dda138d01c1ccde15576f443d0",
+    "legacy_match.py": "f20d8aec04283f541e0246a81bfb9d5a7f836607a64dadd6b2617743c3999dde",
+    "baseline.py": "eadca9783bfde6f5d7382fb8c6eeb7095b2a215f303272c8587e33daeca9f659",
+    "manuals/kitchen.md": "ab46fa2866ad9d15302d53d806f32672746b4a24b8e5f7ef52ce7e2e1a2800b9",
+    "manuals/locm.md": "c769ddd1a8ef9e8590f5daf9c97e4fbd73aecdd4e9b3b5b8822f77d3629ce4a2",
+    "manuals/selenia.md": "0b110e03deed7ba474f9a8906f4af468fbbd18997f88eeddba7e3f3b70966342"
+  }
+}

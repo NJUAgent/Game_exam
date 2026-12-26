@@ -1,0 +1,82 @@
+[protocols]
+standard = ["game-submission/1.0"]
+
+[[tasks]]
+name = "codingame-one-selenia-standard"
+source_task = "selenia"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-one-bender-standard"
+source_task = "bender"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-one-ants-standard"
+source_task = "ants"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-one-blockout-standard"
+source_task = "blockout"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-one-minesweeper-standard"
+source_task = "minesweeper"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-two-ants-standard"
+source_task = "ants"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-two-seabed-standard"
+source_task = "seabed"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-two-snakebyte-standard"
+source_task = "snakebyte"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-two-locm-standard"
+source_task = "locm"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-two-potions-standard"
+source_task = "potions"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-two-ocean-standard"
+source_task = "ocean"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-three-olymbits-standard"
+source_task = "olymbits"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-three-knights-standard"
+source_task = "knights"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-three-poker-standard"
+source_task = "poker"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-three-kitchen-standard"
+source_task = "kitchen"
+protocol = "game-submission/1.0"
+
+[[tasks]]
+name = "codingame-three-meanmax-standard"
+source_task = "meanmax"
+protocol = "game-submission/1.0"

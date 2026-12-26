@@ -1,0 +1,23 @@
+{
+  "exam": "ants",
+  "revision": "dd151f9f8ce725f6012e312f188f11db70dd7616",
+  "version": "ants-fixed-v1",
+  "opponents": {
+    "strong": {
+      "profile": [
+        4,
+        1.45,
+        0.55
+      ],
+      "sha256": "a5b46ce7293da29ba8546d14c2c9d6c2ba2a90502632b0673b6fbc7c3c707b52"
+    },
+    "stronger": {
+      "profile": [
+        5,
+        3.15,
+        0.38
+      ],
+      "sha256": "27af4c2ad14bf1e8c366fa5ccc285e82cbc03f07183c40d2880cf8ac5ef98b5a"
+    }
+  }
+}
