@@ -1,0 +1,14 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:vizdoom-files-1.6.0@sha256:ed67cc3a982d67ce9a260665220ce718ad613ee28e19bbbce0b24bedeae1a80a",
+  "source": "game_first_exam/benchmarks/vizdoom",
+  "files": {
+    "SOURCE.json": "285a2368880ebfd0d6bf0dcf994e3e6e0596d7b19c72044c4d6b9bf4ae44fc33",
+    "adapter.py": "f0363e308b72ddeb04d3d7ea0d6d50e2b542abcfe97c064418d576a77cb22ed9",
+    "instance_schema.py": "371ec8879714241a93b9ff2fd7ad0968c5853eacf17a62d19ac5e6a4ccc72d5d",
+    "metric_rules.py": "3956907035c1991914be4f25eda28961356da4e60bf9d89cd894586a2058775c",
+    "requirements.txt": "baaf9c76dbdf5109c03fa2b409f7328b3da89e30b3d7ca5eea8bfe6e9d258a03",
+    "vizdoom_actions.py": "cfaaeae80acc53253c8bd0e07f9fb0db2f69c7cdbdaf465eaa2dc2f84615def5",
+    "vizdoom_client.py": "1d798fa76081a779a38272dc2d06b9142f4c1b906a279dad708ddf83dae8301f",
+    "vizdoom_server.py": "5ea85f32d09efd763d4b76284cdeabb000ff9abc84a85b100b8c7ad3a7a5187e"
+  }
+}

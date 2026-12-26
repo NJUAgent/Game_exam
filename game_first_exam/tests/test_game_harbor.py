@@ -33,6 +33,82 @@ import efe
 import run_games
 
 
+class ViZDoomIntegration(unittest.TestCase):
+    def test_player_interface_and_restricted_coding_route(self):
+        import game_instructions as prompts
+        import game_network
+        from game_exams import load_exam
+        _, plans = load_suite("vizdoom")
+        self.assertEqual(len(plans), 11)
+        coding = prompts.target("codex")
+        variants = [
+            prompts.target("agents.direct.agent:DirectModelAgent", kwargs={"input_mode": mode})
+            for mode in ("text", "image")
+        ] + [
+            prompts.target(agent, kwargs={"interface": "canvas"})
+            for agent in ("agents.cua.agent:CUAAgent", "agents.cua.viewer:ViewerAgent")
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, exam in plans.items():
+                with self.subTest(name=name):
+                    self.assertEqual(exam.agent_instructions, {"by_type": {"coding": "instruction.md"}})
+                    self.assertEqual(prompts.select_instruction(exam.config, coding), ("agent_type", "instruction.md"))
+                    self.assertEqual(exam.interface["action_mode"], "text")
+                    self.assertEqual(exam.interface["timing"], "action-stepped")
+                    self.assertTrue(exam.interface["images"])
+                    for other in variants:
+                        with self.assertRaisesRegex(ValueError, "dedicated"):
+                            prompts.validate_target(exam, other)
+                    staged = game_network.stage(exam.path, Path(tmp), "restricted", instruction_target=coding)
+                    delivered = load_exam(staged)
+                    game_network.validate(staged, delivered.config)
+                    self.assertEqual(delivered.config["agent"]["allowed_hosts"], ["sim"])
+                    self.assertEqual(delivered.config["agent"]["timeout_sec"], 600)
+                    self.assertIn("Work offline", (staged / "instruction.md").read_text())
+                    self.assertEqual(exam.instance, delivered.instance)
+
+    def test_mixed_suite_macro_and_goal_denominator(self):
+        from game_conditions import report_record
+        from game_reports import aggregate
+        from game_schemas import load_schema
+
+        _, plans = load_suite("vizdoom")
+        schema = load_schema("vizdoom")
+        records, trials = {}, []
+        for name, exam in plans.items():
+            record = report_record(exam.instance, exam.mode, "fixture")
+            records[name] = record
+            goal = bool(schema.SCENARIOS[exam.family]["goal"])
+            self.assertIs(record["success_available"], goal)
+            trials.append({"task": name, "valid": True, "steps": 1, "success": int(goal),
+                           "success_available": goal, "native_metrics": {"score_0_100": 100 if goal else 30}})
+
+        def summary(rows):
+            return aggregate(rows, records)["benchmarks"]["vizdoom"]
+
+        group = summary(trials)
+        self.assertEqual((group["completion_valid"], group["scored_valid"]), (5, 6))
+        self.assertEqual(group["success_rate"], 1)
+        self.assertAlmostEqual(group["macro_primary_score"], (5 * 100 + 6 * 30) / 11)
+        self.assertEqual(sum(row["success"] is None for row in trials), 6)
+        partial = summary([row for row in trials if row["family"] not in {"deathmatch", "basic"}])
+        self.assertIsNone(partial["macro_primary_score"])
+        self.assertEqual(partial["success_rate"], 1)
+        self.assertEqual(partial["completion_valid"], 4)
+        self.assertFalse(partial["families"]["deathmatch"]["success_available"])
+        self.assertTrue(partial["families"]["basic"]["success_available"])
+        for family in ("deathmatch", "basic"):
+            self.assertIsNone(partial["families"][family]["successes"])
+            self.assertIsNone(partial["families"][family]["mean_primary_score"])
+        scored = [row for row in trials if not row["success_available"]]
+        self.assertIsNone(summary(scored)["success_rate"])
+        self.assertIsNone(summary([])["macro_primary_score"])
+        with self.assertRaisesRegex(ValueError, "multiple attempts"):
+            summary(trials + trials[:1])
+        with self.assertRaisesRegex(ValueError, "availability"):
+            summary([{**scored[0], "success_available": True}])
+
+
 class SharedSimulatorTests(unittest.TestCase):
     def test_suite_and_individual_family_selection(self):
         suite, plans = load_suite("minihack-balrog")

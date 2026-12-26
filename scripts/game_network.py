@@ -231,7 +231,13 @@ def stage(source, root, mode=None, *, tamper=False, instruction_target=None):
         shutil.copyfile(tc.REPO_ROOT / "game_first_exam/tests/fixtures/game_tamper.sh", task / "solution/solve.sh")
         tc.normalize(task)
     if mode == "restricted":
-        if tc.task_toml(task)["agent"].get("network_mode") == "public":
+        from set_agent_egress import HOSTS
+        agent = tc.task_toml(task)["agent"]
+        # Narrow the repository's source allowlist just like an open source task.
+        # A staged task must already pass the strict topology and host checks.
+        if agent.get("network_mode") == "public" or (
+            agent.get("network_mode") == "allowlist" and agent.get("allowed_hosts") == HOSTS
+        ):
             _restrict(task, tc)
         else:
             validate(task, tc.task_toml(task))

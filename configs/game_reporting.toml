@@ -4,3 +4,7 @@
 # [example]
 # group_by = ["split"]
 # macro_by = "family"
+
+[vizdoom]
+group_by = []
+success_families = ["basic", "basic-notifications", "predict-position", "my-way-home", "deadly-corridor"]

@@ -287,6 +287,7 @@ def aggregate(trials, records):
                 "evidence_errors": 0,
                 "metric_spec": record["metric_spec"],
                 "successes": 0,
+                "success_by_family": record.get("success_by_family", False),
                 "success_available": _success_availability(record),
                 "success_label": record["metric_spec"]["success_label"],
                 "primary_metric": record["metric_spec"]["primary"],
@@ -299,8 +300,16 @@ def aggregate(trials, records):
         if (group["conditions"] != conditions or group["macro_by"] != macro_by
                 or group["observation_profile"] != profile or group["benchmark"] != record["benchmark"]):
             raise ValueError(f"ambiguous reporting group {key}")
+        if group["success_by_family"] != record.get("success_by_family", False):
+            raise ValueError("inconsistent success policy within benchmark")
+        if group["success_by_family"] and type(record.get("success_available")) is not bool:
+            raise ValueError("missing family success availability")
         group["expected"] += 1
         family = group["families"].setdefault(macro_family, {"expected": 0, "rows": []})
+        if group["success_by_family"]:
+            available = record["success_available"]
+            if family.setdefault("success_available", available) != available:
+                raise ValueError("inconsistent success availability within family")
         family["expected"] += 1
         row = by_task.get(name)
         if row is None:
@@ -347,18 +356,27 @@ def aggregate(trials, records):
         group["complete"] = group["valid"] == group["expected"]
         group["mean_primary_score"] = mean(row["primary_score"] for row in rows) if rows else None
         availability = [row.get("success_available", True) for row in rows]
-        if any(type(value) is not bool for value in availability) or len(set(availability)) > 1:
+        by_family = group.pop("success_by_family")
+        if any(type(value) is not bool for value in availability) or (not by_family and len(set(availability)) > 1):
             raise ValueError("incompatible binary-success availability within benchmark")
-        group["success_available"] = next(iter(availability), group["success_available"])
+        if by_family:
+            group["success_available"] = any(availability)
+            group["completion_valid"] = sum(availability)
+            group["scored_valid"] = len(rows) - sum(availability)
+        else:
+            group["success_available"] = next(iter(availability), group["success_available"])
         if group["success_available"] is False:
             group["successes"] = None
-        group["success_rate"] = group["successes"] / group["valid"] if rows and group["success_available"] else None
+        group["success_rate"] = group["successes"] / sum(availability) if rows and group["success_available"] else None
         group["mean_steps"] = mean(row["steps"] for row in rows) if rows else None
         observed = []
         for family in group["families"].values():
             selected = family.pop("rows")
             family["valid"] = len(selected)
-            family["successes"] = sum(row["success"] == 1 for row in selected) if group["success_available"] else None
+            family_success = family.get("success_available", group["success_available"])
+            if by_family and not selected:
+                family_success = False
+            family["successes"] = sum(row["success"] == 1 for row in selected) if family_success else None
             family["mean_primary_score"] = mean(row["primary_score"] for row in selected) if selected else None
             if selected:
                 observed.append(family["mean_primary_score"])
@@ -507,7 +525,8 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
     ]
     notes = []
     for benchmark, group in summary["benchmarks"].items():
-        successes = f"{group['successes']}/{group['valid']}" if group['success_available'] else "not applicable"
+        denominator = group.get("completion_valid", group["valid"])
+        successes = f"{group['successes']}/{denominator}" if group['success_available'] else "not applicable"
         conditions = ", ".join(f"{k}={v}" for k, v in group["conditions"].items())
         lines.append(
             f"| {benchmark} | {group['observation_profile']} {conditions} | {group['valid']}/{group['expected']} | {group['primary_metric']} | "

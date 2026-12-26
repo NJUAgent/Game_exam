@@ -62,6 +62,19 @@ def validate_layout(exam, schema, *, images, schema_file):
     paths['tests/Dockerfile']['/tests/metric_rules.py'] = schema_file.with_name('metric_rules.py')
     for file, prefix in [('environment/sim/Dockerfile', '/srv'), ('tests/Dockerfile', '/tests')]:
         paths[file][prefix + '/instance_schema.py'] = schema_file
+    if mode == 'standard':
+        # A typed wrapper can extend the public client while retaining its transport.
+        wrapper = getattr(schema, 'STANDARD_CLIENT', None)
+        if wrapper:
+            agent = paths['environment/Dockerfile']
+            agent['/app/standard_game_client.py'] = agent['/app/game_client.py']
+            agent['/app/game_client.py'] = schema_file.with_name(wrapper)
+        for file, prefix in [('environment/Dockerfile', '/app'), ('environment/sim/Dockerfile', '/srv')]:
+            for name in getattr(schema, 'STANDARD_HELPERS', {}).get(prefix, ()):
+                dest = f'{prefix}/{name}'
+                if dest in paths[file]:
+                    raise ValueError(f'duplicate standard binding: {dest}')
+                paths[file][dest] = schema_file.with_name(name)
     if mode != 'standard':
         from modes.mode_config import validate_mode
         mode_config = validate_mode(json.loads((task / 'tests/mode.json').read_text()))

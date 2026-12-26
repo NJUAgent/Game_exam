@@ -14,9 +14,17 @@ def reporting_rules():
     rules = tomllib.loads(RULES.read_text())
     registry = {item.id for item in list_benchmarks()}
     for game, rule in rules.items():
-        fields = rule.get("group_by") if isinstance(rule, dict) else None
+        if not isinstance(rule, dict):
+            raise ValueError(f"invalid reporting rules for {game}")
+        fields = rule.get("group_by")
+        objectives = rule.get("success_families")
+        if "success_families" in rule and (
+                "success_available" in rule or not isinstance(objectives, list) or not objectives
+                or not all(isinstance(v, str) and v.strip() for v in objectives)
+                or len(objectives) != len(set(objectives))):
+            raise ValueError(f"invalid success families for {game}")
         if (game not in registry or not isinstance(fields, list)
-                or rule.keys() - {"group_by", "macro_by", "success_available"}
+                or rule.keys() - {"group_by", "macro_by", "success_available", "success_families"}
                 or ("success_available" in rule and type(rule["success_available"]) is not bool)
                 or not all(isinstance(k, str) and k.isidentifier() and k not in {"mode", "profile"}
                            for k in [*fields, rule.get("macro_by", "family")])
@@ -46,6 +54,9 @@ def report_record(instance, mode, digest):
                   conditions=conditions, macro_by=macro_by, macro_family=macro_family)
     if "success_available" in rule:
         record["success_available"] = rule["success_available"]
+    if "success_families" in rule:
+        record["success_by_family"] = True
+        record["success_available"] = instance["family"] in rule["success_families"]
     return record
 
 
