@@ -1,6 +1,7 @@
 """Trusted service for the SlimeVolley practice and scored phases."""
 import json
 import os
+import shutil
 import signal
 import sys
 import tempfile
@@ -98,7 +99,7 @@ def practice():
 
     def seal(server):
         server.finish_episode()
-        (DATA / "practice.json").write_text(json.dumps(server.summary) + "\n")
+        (DATA / "final.json").write_text(json.dumps(server.summary) + "\n")
 
     with tempfile.TemporaryDirectory() as scratch:
         serve(lambda: PracticeServer(instances, scratch), seal)
@@ -110,7 +111,7 @@ def official():
     def make_server():
         server = HTTPServer(("0.0.0.0", 8000), Handler)
         # The host enforces the policy deadline. Keep time available for trusted idle steps.
-        server.game = Game.open(Adapter, instance, ASSETS, DATA, wall_clock=3600)
+        server.game = Game.open(Adapter, instance, ASSETS, scratch, wall_clock=3600)
         return server
 
     def seal(server):
@@ -123,10 +124,13 @@ def official():
             pass  # The existing grader rejects the engine's invalid verdict.
         finally:
             game.close()
+        # Keep per-frame writes off the host bind mount during timed play.
+        shutil.copytree(scratch, DATA, dirs_exist_ok=True)
         result = {"controller_steps": controller_steps, "idle_steps": game.steps - controller_steps}
         (DATA / "rollout.json").write_text(json.dumps(result) + "\n")
 
-    serve(make_server, seal)
+    with tempfile.TemporaryDirectory() as scratch:
+        serve(make_server, seal)
 
 
 def instances():

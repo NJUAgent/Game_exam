@@ -21,10 +21,15 @@ dynamics = "dynamic"
 protocol = "game-standard/2.2"
 oracle = "full"
 instance_seed = 2117382936
+instruction_sources_sha256 = "da5d89f00e41e17ef2ccd0ddfb6d934da3f9d51471b296715c43fbbf594ea525"
 expert_time_estimate_hours = 0.5
 
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
+direct_vlm = "instructions/direct_vlm.md"
+
 [metadata.honour]
-stricter = "Use only the live match and general-purpose tools. Do not use task-specific controllers, reference trajectories, or pretrained SlimeVolley weights."
+stricter = "Use only the live match and general-purpose tools. Do not use pre-existing task-specific controllers, reference trajectories, or pretrained SlimeVolley weights."
 
 [verifier]
 timeout_sec = 120.0
@@ -49,8 +54,7 @@ timeout_sec = 40
 
 [agent]
 timeout_sec = 1200.0
-network_mode = "allowlist"      # model APIs and package registries (scripts/set_agent_egress.py); PROTOCOL Appendix H.6
-allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com", "openrouter.ai", "*.openai.azure.com", "*.cognitiveservices.azure.com", "pypi.org", "files.pythonhosted.org", "deb.debian.org", "security.debian.org", "archive.ubuntu.com", "security.ubuntu.com", "snapshot.ubuntu.com"]
+network_mode = "public"
 
 [environment]
 build_timeout_sec = 1200.0

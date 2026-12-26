@@ -1,99 +1,30 @@
-# Native Harbor run configurations
+# Harbor Agent 配置
 
-These are ordinary Harbor 0.23.0 JobConfig files, with no custom model runner or secret values.
-From the repository's editable installation:
+这些 JSON 文件使用 Harbor 0.31.0 的原生作业格式。一次选择一个 Agent 配置，由游戏入口或 `-p` 指定任务。可在启动命令后加 `--show-instruction` 核对题面。
+
+| 文件 | 用途 |
+| --- | --- |
+| [oracle.json](oracle.json) 和 [nop.json](nop.json) | 参考程序与空操作对照，无需模型密钥 |
+| [deepseek-harness-native.json](deepseek-harness-native.json) | Harbor 内置的 DeepSeek Harness，使用 `DEEPSEEK_API_KEY` |
+| [codex-deepseek.json](codex-deepseek.json) 和 [claude-deepseek.json](claude-deepseek.json) | 两种编码 Agent 的配置示例，需分别核对所用 CLI 的认证与提供商设置 |
+| [direct-llm.json](direct-llm.json) | 固定控制程序将标准 Room 的公开文字观测交给模型，每次返回一个动作 |
+| [direct-vlm.json](direct-vlm.json) | 标准 SlimeVolley 的视觉入口。实跑需在配置副本中指定支持图片的模型，例如 `openai/gpt-4.1-mini`，并配置对应凭据 |
+| [cua.json](cua.json) 和 [cua-viewer.json](cua-viewer.json) | 画布输入及外部窗口模板，暂无绑定任务 |
+
+## 准备工具
+
+默认受限评测会在开局前检查工具版本。使用 [Harbor 内置的 DeepSeek Harness](../../docs/deepseek_harness.md) 前，先运行 `python scripts/prepare_dsh_image.py`。Claude Code 使用 `bash images/agents/claude-code/prepare.sh` 准备工具镜像。Codex 直接使用主镜像中的预装版本。预装工具通过 Harbor 的 `skip_install` 跳过试次内安装。
+
+## 配置与凭据
+
+`agents[].model_name` 选择模型，`agents[].kwargs.version` 在对应 Agent 支持时指定工具版本。模型别名可能随提供商更新。多份 `-c` 中的 Agent 列表会追加。要保留 Agent、版本和工具限制，复制一份配置并修改其中的模型名。使用 `-a` 会替换原 Agent 配置。
+
+只在本地提供凭据，不把密钥写进 JSON、任务文件、镜像或命令行。参考[环境变量示例](../../.env.example)。工具开关和网络权限分别生效，详见[运行说明](../../docs/protocol/running.md)。
+
+以下命令仅预览分发的题面。移除 `--show-instruction` 并完成启动确认后，会调用真实模型并可能产生费用。
 
 ```bash
-harbor run --game-suite minihack-balrog --list
-harbor run --game-suite minihack --standard -a codex -m deepseek-flash
-harbor run --game-suite minihack --standard -a claude-code -m <your-model-id>
-harbor run --game-suite minihack-balrog -c configs/harbor/oracle.json \
-  --plugin game_harbor:GameRecords --job-name minihack-oracle
-harbor run --game-suite minihack --standard --family room -c configs/harbor/codex-deepseek.json \
-  --plugin game_harbor:GameRecords --job-name minihack-deepseek
+harbor run --game-suite minihack --standard --family room \
+  -c configs/harbor/deepseek-harness-native.json \
+  --plugin game_harbor:GameRecords --show-instruction
 ```
-
-The primary interface is the same native `-a` / `-m` / `--ak` interface as upstream.
-Only task selection changes. We do not maintain another agent/model compatibility list or
-implement model calls. Any Harbor-native agent or import path is passed through; installation,
-provider routing, credentials and actual model compatibility remain the selected agent's concern.
-An omitted model uses its native default if available. None of this claims every combination has
-been executed here. Existing tasks retain standard. The initial additional modes cover MiniHack Room privileged and
-Crafter survival i01 realtime only; mode flags cannot create other missing task implementations.
-
-The JSON profiles below remain optional reproducible examples. Direct `-a` / `-m` commands use
-native defaults unless options are explicitly supplied; they do **not** silently load the Codex
-profile's tool policy or version. For those settings, use the complete profile or supply all desired
-`--ak` values. Switching agents must not carry Codex-only kwargs into a different implementation.
-
-`--game-suite` uses the existing EFE selection entry point, with `--benchmark`, mode flags,
-`-i`/`-x` task-name globs, `-p` directory scope and `-l` task count. `--family` filters suite
-families. It never adds embodied tasks to a game suite. `--list` validates and lists without
-building images or running a model. `--core`/`--all` select game-only sets and cannot
-be combined with `--game-suite`. Existing native `-p`/`-c` commands still work.
-
-Use **one** agent profile: `oracle.json` (reference solution), `nop.json` (no-op), or
-`codex-deepseek.json` (paid model). All specify one attempt, one concurrent trial and no automatic
-retries. The latter preserves the previously used `deepseek-flash` model and Codex CLI `0.167.1`.
-`agents[].model_name` is the provider's model ID; `agents[].kwargs.version` is the **agent CLI**
-version, not a model snapshot. `deepseek-flash` is an alias and does not pin the provider's weights.
-Use a provider-supported immutable ID in a copied profile when available.
-
-The Codex profile disables web search, apps, account connectors, plugins and image generation,
-while retaining shell/Python execution and game client calls. These are agent tool settings,
-not a replacement for task/container network isolation. The Harbor `GameRecords` job plugin is
-independent of Codex plugins. Credentials and custom provider routing use existing Harbor/Codex
-authentication; they are not stored here. A profile alone does not configure a new provider account.
-
-Edit/copy the profile to change model or agent version. Harbor merges repeated `-c` using native
-semantics: agent/task lists are **appended**, not replaced. Keep these profiles free of task/dataset
-entries and do not layer two agent profiles. Adding `-a` replaces the entire profile agent,
-including its kwargs/tool policy; `-m` alone is not a model override in this pinned Harbor version.
-Avoid those flags with a profile unless deliberately replacing the complete agent configuration.
-`--ak` explicitly overrides individual agent kwargs; changing `config` replaces that entire kwargs value.
-
-`config.json` and `lock.json` in the Harbor job directory record the resolved configuration.
-Staged tasks are retained under repository `jobs/prepared/` (even with a different `--jobs-dir`);
-keep them for lock verification. `prepare_games.py` remains available for separate preparation.
-The old `run_games.py` launcher delegates ordinary runs to `harbor run --game-suite` and accepts
-`--mode`, arbitrary native `--agent`, `--model`, `--agent-version` and repeatable `--ak`.
-Its legacy Codex callers still read the Codex profile; other agents get their own native defaults,
-without Codex kwargs. Legacy overrides are materialized in a native config before launch.
-Tamper testing alone still
-prepares a separate fixture copy. No benchmark adapter, instruction or score changes are implied.
-
-## Initial game modes
-
-Choose a mode explicitly when a suite contains more than one:
-
-```sh
-harbor run --game-suite minihack --privileged -a oracle
-harbor run --game-suite crafter --realtime -a oracle
-```
-
-MiniHack privileged currently contains Room only. Crafter realtime contains survival i01 only.
-These are initial integration tasks; the other games and MiniHack tasks remain standard.
-Optional GameRecords reports reject mixed-mode jobs so different observation/interaction conditions
-are not averaged together. Harbor's own records remain unchanged.
-
-For paid DeepSeek runs, choose exactly one native profile:
-
-```sh
-harbor run --game-suite minihack --privileged -c configs/harbor/codex-deepseek.json
-harbor run --game-suite minihack --standard --family room -c configs/harbor/claude-deepseek.json
-harbor run --game-suite crafter --realtime -c configs/harbor/codex-deepseek.json
-```
-
-The Codex DeepSeek profile uses `OPENAI_API_KEY` (the DeepSeek key) and an explicit native
-Codex provider pointing at `https://api.deepseek.com`, with Responses over HTTP streaming.
-WebSockets are disabled for this provider to avoid unsupported-handshake retries. This profile's
-provider URL is explicit; `OPENAI_BASE_URL` alone does not override it. Copy/edit the provider
-configuration when changing endpoints. No model gateway or custom agent is added.
-Claude Code uses `ANTHROPIC_API_KEY` (the DeepSeek key) and
-`ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic`.
-Set these for the selected process/provider; do not overwrite credentials for a different account.
-The Claude profile pins CLI 2.1.325, limits turns to 12, and sets a native $1 budget flag.
-Client-reported cost can use a different pricing table from the actual provider; retain tokens and
-estimate provider list-price cost separately. A successful DeepSeek call through Claude Code does
-not validate Anthropic-hosted Claude models. GPT/Gemini examples also require their own credentials
-and an agent/provider combination that supports the selected API.

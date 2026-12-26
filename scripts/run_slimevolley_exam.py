@@ -12,6 +12,12 @@ import time
 from pathlib import Path
 from uuid import uuid4
 
+import game_network
+import task_conventions as tc
+from game_evidence import network_record, read_job, read_result
+from game_reports import output_collected
+from game_runtime import RuntimeCapture
+
 ROOT = Path(__file__).resolve().parents[1]
 TASKS = ROOT / "game_first_exam/tasks/slimevolley"
 STANDARD = TASKS / "slimevolley-pixel-vs-baseline-i01-standard"
@@ -50,8 +56,8 @@ def official_seed(path):
 
 
 def stage_task(output, smoke):
-    task = output / "slimevolley-practice"
-    shutil.copytree(STANDARD, task, ignore=shutil.ignore_patterns("DIGEST", "README.md", "solution"))
+    task = output / "slimevolley-practice-i01-standard"
+    shutil.copytree(STANDARD, task, ignore=shutil.ignore_patterns("DIGEST", "README.md", "solution", "instructions"))
     sim = task / "environment/sim"
     shutil.copyfile(EXAM / "exam_server.py", sim / "exam_server.py")
     with (sim / "Dockerfile").open("a") as file:
@@ -59,16 +65,15 @@ def stage_task(output, smoke):
     shutil.copyfile(EXAM / "practice.md", task / "instruction.md")
     config = task / "task.toml"
     header, metadata = config.read_text().split("[task]\n", 1)
-    metadata = metadata.replace("slimevolley-pixel-vs-baseline-i01-standard", "slimevolley-practice")
+    metadata = metadata.replace(STANDARD.name, task.name)
     metadata = metadata.replace("Win the native pixel match against the built-in SlimeVolley opponent.",
                                 "Practice native pixel matches and submit a standalone controller.")
-    metadata = metadata.replace('protocol = "game-standard/2.2"', 'protocol = "slimevolley-exam/4"')
-    metadata = metadata.replace("instance_seed = 2117382936\n", "").replace("/data/final.json", "/data/practice.json")
+    metadata = metadata.replace('direct_vlm = "instructions/direct_vlm.md"\n', '')
     if smoke:
         metadata = metadata.replace("[agent]\ntimeout_sec = 1200.0", "[agent]\ntimeout_sec = 18.0")
     config.write_text(header.split("artifacts =", 1)[0] + """artifacts = [
   { source = "/var/rcb-monitor/", service = "rcb_monitor" },
-  { source = "/data/practice.json", service = "sim" },
+  { source = "/data/final.json", service = "sim" },
   "/app/output/",
 ]
 
@@ -85,20 +90,48 @@ def stage_task(output, smoke):
     return task
 
 
-def practice(output, task, config, hosts):
+class PracticeRecords:
+    """Collect Harbor isolation evidence without treating practice as a scored trial."""
+    async def on_job_start(self, job):
+        self.job = Path(job.job_dir).resolve()
+        self.policies = {}
+        game_network.phase_records.set((self.job, self.policies))
+        self.capture = RuntimeCapture(self.job)
+        self.capture.start()
+
+    async def on_job_end(self, job_result):
+        game_network.phase_records.set(None)
+        self.capture.finish()
+        write_json(self.job / "network-policies.json", self.policies)
+
+
+def practice(output, task, config):
     command = ["harbor", "run", "-p", str(task), "-c", str(config), "-y",
+               "--game-network", "restricted", "--game-agent-type", "coding",
+               "--plugin", "run_slimevolley_exam:PracticeRecords",
                "--jobs-dir", str(output), "--job-name", "practice-job"]
-    for host in hosts:
-        command.extend(["--allow-agent-host", host])
-    completed = subprocess.run(command)
-    (trial_file,) = (output / "practice-job").glob("*/result.json")
-    status = read_json(trial_file)
-    error = status["exception_info"]
-    timed_out = error is not None and error.get("exception_type") == "AgentTimeoutError"
-    if (completed.returncode or error) and not timed_out:
-        raise RuntimeError(f"Harbor practice failed; see {trial_file}")
+    completed = subprocess.run(command, env={**os.environ, "RCB_LIMITS_ENFORCE": "1"})
+    job = output / "practice-job"
+    if not (job / "lock.json").is_file():
+        raise RuntimeError(f"Harbor failed before practice began. Check the build logs and {job}")
+    _, _, attempts = read_job(job)
+    (trial,) = attempts
+    trial_file = job / trial / "result.json"
+    result, issue = read_result(trial_file, read_json(trial_file), attempts[trial])
+    timed_out = bool(result.exception_info and result.exception_info.exception_type == "AgentTimeoutError")
+    if issue or ((completed.returncode or result.exception_info) and not timed_out):
+        raise RuntimeError(f"Harbor practice failed ({issue}); see {trial_file}")
+    policies = read_json(job / "network-policies.json")
+    network = network_record(attempts[trial], policies.get(trial), require_isolation=True,
+                             inference_host=game_network.inferred_model_host(attempts[trial].agent))
+    rewards = result.verifier_result.rewards if result.verifier_result else {}
+    if (not network or network["unknown_model_hosts"] or not read_json(job / "runtime-images.json")["complete"]
+            or not output_collected(trial_file.parent) or rewards.get("practice_collected") != 1
+            or rewards.get("resource_monitor_missing") != 0 or rewards.get("resource_enforced") != 1
+            or rewards.get("infra_error")):
+        raise RuntimeError(f"Incomplete Harbor practice evidence; see {job}")
     artifacts = trial_file.parent / "artifacts"
-    summary = read_json(artifacts / "data/practice.json")
+    summary = read_json(artifacts / "data/final.json")
     if summary.keys() != PRACTICE_SEEDS.keys() or any(row["errors"] for row in summary.values()):
         raise RuntimeError("invalid simulator evidence in practice")
     return artifacts, summary, timed_out
@@ -164,16 +197,23 @@ def rollout(official, sim_image, policy_image, grader_image, submitted):
             available_env = ["GAME_URL=http://sim:8000", "HOME=/tmp", "PYTHONDONTWRITEBYTECODE=1"]
             available_env += [f"{prefix}_PROXY=" for prefix in ("HTTP", "HTTPS", "ALL", "NO")]
             available_env += [item.lower() for item in available_env[3:]]
+            # The public client caps the longer simulator clock used for idle completion.
+            clock = official / "usage.json"
+            write_json(clock, {"t": time.time(), "time_left_s": POLICY_SECONDS})
+            clock.chmod(0o444)
+            started = time.monotonic()
             docker("run", "-d", "--name", controller, "--network", name, "--dns", "127.0.0.1",
                    "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                    "--user", "65534:65534", "--read-only", "--pids-limit", "256",
                    "--cpus", "1", "--memory", "1g", "--tmpfs", "/tmp:size=64m,mode=1777",
                    "--tmpfs", "/app/output:size=64m,mode=1777", "--log-opt", "max-size=4m",
                    *[arg for item in available_env for arg in ("-e", item)],
+                   "-v", f"{clock}:/run/rcb-limits/usage.json:ro",
                    "-v", f"{official / 'gen.py'}:/app/gen.py:ro",
                    policy_image, "python3", "/app/gen.py", stdout=subprocess.DEVNULL)
             try:
-                waited = docker("wait", controller, stdout=subprocess.PIPE, timeout=POLICY_SECONDS)
+                waited = docker("wait", controller, stdout=subprocess.PIPE,
+                                timeout=max(0, POLICY_SECONDS - (time.monotonic() - started)))
                 code = int(waited.stdout.strip())
                 outcome = {"status": "exited" if code == 0 else "failed", "exit_code": code}
             except subprocess.TimeoutExpired:
@@ -182,12 +222,15 @@ def rollout(official, sim_image, policy_image, grader_image, submitted):
                     # A controller may exit on its own between docker wait and docker kill.
                     docker("wait", controller, stdout=subprocess.DEVNULL, timeout=10)
                 outcome = {"status": "timeout"}
+            outcome["elapsed_seconds"] = time.monotonic() - started
+            outcome["oom_killed"] = docker("inspect", "-f", "{{.State.OOMKilled}}", controller,
+                                           stdout=subprocess.PIPE).stdout.strip() == "true"
             with (official / "controller.log").open("w") as log:
                 docker("logs", "--tail", "200", controller, stdout=log, stderr=log)
 
         docker("kill", "--signal", "USR1", sim, stdout=subprocess.DEVNULL)
         wait_for_sim(sim, evidence / "collection.ready", 90)
-        docker("run", "--rm", "--network", "none",
+        docker("run", "--rm", "--network", "none", "--cpus", "1", "--memory", "1g", "--pids-limit", "128",
                "-v", f"{instance}:/tests/instance.json:ro",
                "-v", f"{evidence}:/data:ro", "-v", f"{grade}:/logs/verifier",
                grader_image, "python3", "/tests/grade.py")
@@ -208,13 +251,14 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--agent-config", type=Path, help="Harbor JSON with one practice agent")
     mode.add_argument("--smoke", action="store_true", help="exercise the protocol with a local oracle")
-    parser.add_argument("--allow-agent-host", action="append", default=[])
     parser.add_argument("--official-seed-file", type=Path, help="host-only file containing one integer")
     args = parser.parse_args()
 
     seed = official_seed(args.official_seed_file)
     source = read_json(args.agent_config or ROOT / "configs/harbor/oracle.json")
     (agent,) = source["agents"]
+    if any(agent.get(key) is not None for key in ("override_timeout_sec", "max_timeout_sec")):
+        raise ValueError("the practice task owns the agent time limit")
     output = args.output.resolve()
     output.mkdir(mode=0o700, parents=True)
     official = output / "official"
@@ -222,7 +266,7 @@ def main():
     config = output / "practice-config.json"
     # Keep only the caller's agent. The task owns the timeout, environment, and attempt count.
     config.touch(mode=0o600)
-    write_json(config, {"agents": [agent], "n_attempts": 1, "n_concurrent_trials": 1,
+    write_json(config, {"schema_version": 2, "agents": [agent], "n_samples": 1, "n_concurrent_trials": 1,
                         "retry": {"max_retries": 0}})
     task = stage_task(output, args.smoke)
 
@@ -238,18 +282,21 @@ def main():
     with (sim / "Dockerfile").open("a") as file:
         file.write("COPY practice-instances.json /srv/practice-instances.json\n")
 
-    artifacts, summary, timed_out = practice(output, task, config, args.allow_agent_host)
+    tc.normalize(task)
+    artifacts, summary, timed_out = practice(output, task, config)
     submitted, sha, submission_source = freeze_submission(artifacts, official / "gen.py")
     policy_image = build(STANDARD / "environment", "--target", "controller")
-    outcome, metrics, steps = rollout(official, sim_image, policy_image,
-                                      build(STANDARD / "tests"), submitted)
+    grader_image = build(STANDARD / "tests")
+    outcome, metrics, steps = rollout(official, sim_image, policy_image, grader_image, submitted)
     if args.smoke and (not timed_out or submission_source != "practice_gen.py" or outcome["status"] != "exited"
                        or steps["controller_steps"] != 1 or steps["idle_steps"] <= 0
                        or summary["A"]["episodes"] != 2 or summary["B"]["episodes"] != 1):
         raise RuntimeError("smoke trial did not exercise both slots, the saved practice controller and idle completion")
     points = metrics["native_metrics"]
     scoreline = f"{points['points_for']}:{points['points_against']}"
-    report = {"practice": summary, "practice_end": "time_limit" if timed_out else "agent_finished",
+    report = {"protocol": "slimevolley-exam/5", "practice": summary,
+              "official_images": {"sim": sim_image, "controller": policy_image, "grader": grader_image},
+              "practice_end": "time_limit" if timed_out else "agent_finished",
               "submission_source": submission_source, "submission_sha256": sha, "controller": outcome,
               "official": {**metrics, **steps, "scoreline": scoreline}}
     write_json(output / "exam.json", report)

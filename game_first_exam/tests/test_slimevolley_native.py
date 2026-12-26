@@ -1,16 +1,24 @@
 """Compare the pixel adapter with the pinned native engine and its verifier."""
 
+from http.server import HTTPServer
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
+from threading import Thread
 import unittest
 
 import numpy as np
 from slimevolleygym.slimevolley import SlimeVolleyAtariEnv
 
 GAME = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(GAME / "benchmarks/slimevolley"), str(GAME / "runtime")]
+sys.path[:0] = [str(GAME / "benchmarks/slimevolley"), str(GAME / "runtime"),
+               str(GAME.parent / "scripts"), str(GAME.parent / "shared/connection")]
 from adapter import Adapter
+from agents.direct.runner import play
+from game_client import GameClient
+from grade import grade
+from server import Game, Handler
 from config_schema import register_instance_schema, validate_instance
 import instance_schema
 from metric_rules import validate_metrics
@@ -41,11 +49,19 @@ class SlimeVolleyNative(unittest.TestCase):
         self.assertEqual(match.fingerprint(), initial)
         self.assertEqual(match.spec()["action_schema"]["enum"], list(ACTION_INDEX))
 
+        game = match.env.game
+        for side in ("agent_right", "agent_left"):
+            np.testing.assert_array_equal(getattr(game, side).getObservation(),
+                                          getattr(native.game, side).getObservation())
         total = 0
         for step, action in enumerate(actions, 1):
             expected, reward, done, info = native.step(ACTION_INDEX[action])
             result = match.step(action)
             np.testing.assert_array_equal(match.frame(), expected)
+            np.testing.assert_array_equal(game.agent_right.getObservation(), info["state"])
+            np.testing.assert_array_equal(game.agent_left.getObservation(), info["otherState"])
+            self.assertEqual((game.agent_right.life, game.agent_left.life),
+                             (info["ale.lives"], info["ale.otherLives"]))
             self.assertEqual(result.reward, reward)
             self.assertEqual(result.terminated or result.truncated, done)
             total += reward
@@ -63,6 +79,52 @@ class SlimeVolleyNative(unittest.TestCase):
         self.assertEqual(match.success(), expected_score > 0)
         with self.assertRaises(ValueError):
             validate_metrics({**final, "return": total + 1}, self.instance)
+
+    def test_direct_vlm_public_loop(self):
+        # Run the unmodified image runner with deterministic replies and no model connection.
+        def idle(model, messages, **kwargs):
+            text, image = messages[1]["content"]
+            state = json.loads(text["text"])
+            self.assertEqual(set(state), {"step", "steps_remaining", "time_left_s", "actions", "previous_action"})
+            self.assertEqual(state["actions"], list(ACTION_INDEX))
+            self.assertIsNone(state["steps_remaining"])
+            self.assertEqual(state["step"], game.steps)
+            self.assertEqual(state["previous_action"], "idle" if game.steps else None)
+            self.assertTrue(0 < state["time_left_s"] <= 1200)
+            self.assertEqual(image["image_url"]["url"], "data:image/png;base64," +
+                             game.observe()["observation"]["image_png_base64"])
+            return {"text": "idle", "finish_reason": "stop"}
+
+        with TemporaryDirectory() as root, HTTPServer(("127.0.0.1", 0), Handler) as server:
+            game = server.game = Game.open(Adapter, self.instance, None, root, wall_clock=1200)
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                client = GameClient(f"http://127.0.0.1:{server.server_port}")
+                cfg = dict(input_mode="image", profile="native-rgb-v1", model_name="fixture",
+                           instruction=(TASK / "instructions/direct_vlm.md").read_text(), timeout=30, max_tokens=16)
+                play(client, cfg, Path(root), decide=idle)
+                self.assertTrue(client.observe()["done"])
+                self.assertEqual(len(list((Path(root) / "screens").glob("*.png"))), 557)
+                score = grade(game.final, self.instance, validate_metrics)
+                self.assertEqual((score["steps"], score["return"], score["success"]), (557, -5, 0))
+            finally:
+                server.shutdown()
+                thread.join()
+                game.close()
+
+    def test_end_flags_and_score_boundaries(self):
+        for steps, right, left, win in [(0, 5, 5, False), (500, 5, 4, False), (3000, 3, 3, False),
+                                        (3000, 1, 0, True), (3000, 0, 1, False)]:
+            with self.subTest(steps=steps, right=right, left=left):
+                metrics = dict(right_lives=right, left_lives=left, native_steps=steps,
+                               points_for=5 - left, points_against=5 - right, native_return=right - left)
+                terminated = min(left, right) == 0
+                final = {"steps": steps, "return": right - left, "metrics": metrics, "success": win,
+                         "terminated": terminated, "truncated": steps == 3000 and not terminated}
+                validate_metrics(final, self.instance)
+                with self.assertRaises(ValueError):
+                    validate_metrics({**final, "success": not win}, self.instance)
 
     def test_reference_matches_native_to_frame_limit(self):
         actions = json.loads((TASK / "solution/actions.json").read_text())

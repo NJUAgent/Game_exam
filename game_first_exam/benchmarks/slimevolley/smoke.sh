@@ -49,7 +49,7 @@ except ValueError as error:
 else:
     raise AssertionError("a reset was possible in the scored match")
 state = game.observe()
-assert state["step"] == 0
+assert state["step"] == 0 and 0 < state["time_left_s"] <= 240
 assert set(state["observation"]) == {"image_png_base64"}
 assert game.step("left", state["step"])["step"] == 1
 PY

@@ -12,7 +12,7 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Control the right player in one native pixel match against the built-in left player.
+Control the right player in one native pixel match against the built-in left player. The `coding` route uses GameClient. The `direct_vlm` route receives one RGB frame and returns one action name. Both spend one frame per accepted action.
 
 ## Difficulty
 Continuous motion, pixel-based ball tracking and timed jumps.
