@@ -1,0 +1,17 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:hsplines-files-1.2.0@sha256:1ec7b7ed371122991c802be9631f68f7670896b7d6b6193c8dc7c775963325cf",
+  "source": "game_first_exam/benchmarks/hsplines",
+  "files": {
+    "adapter.py": "ab16719ceecfd4babdadc6050eaade66ed4b539cdae49abc2a5bd5d686adac96",
+    "bridge.ts": "0b224717af9269b6f07d14fe9fa53bf5bb1e11afa32a43330727a3c4c0dff687",
+    "build_engine.py": "b548a060e761d0baab63c04e9a797a3c9e0e819d1a98c9ef56f8c2769ccb77a3",
+    "city_manual.md": "024f8ca0ac97a77464a2811839f2bd0eb6e407ed03097263a93396adc924eaf1",
+    "city_tools.py": "d523ac3ba29a14b1aea55f34897b564659890c6f6487baefb1377f93ee54324d",
+    "demo.py": "6f59cc94b84c1e41256c3f4d54b5870f6a7ca6c96146e8284f80c20a3169e7a4",
+    "demo_fonts.py": "83ba1945e1b9279424d2a65e1d485e403d597d8e678500707e638010eb5873d9",
+    "demo_view.py": "2d31d2133867e7197df2675eab87d541d2aea3c8890e96cc03e0a48c6e989461",
+    "instance_schema.py": "6631fcc5d4b112c8fd6df7ac5addd9d2ba7612014c3fc90cf1f941fb4f4bdff0",
+    "metric_rules.py": "23cd6dc7f57a15e6f3877a578a9ffedb24bf6c49da6da398b55100ae4048645a",
+    "requirements.txt": "05c73fd90514f09923c5793627385a3cfb3311702d397192574db8661fe0deff"
+  }
+}

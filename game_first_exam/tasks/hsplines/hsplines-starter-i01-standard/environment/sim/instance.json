@@ -1,0 +1,26 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "hsplines",
+  "env_id": "HallucinatingSplines-v1",
+  "family": "starter",
+  "seed": 42,
+  "max_steps": 256,
+  "engine_commit": "bd2ba292f3b73721b0b09b0aab7e2671742bd90c",
+  "horizon_months": 12,
+  "observation_profile": "public-city-v1",
+  "metric_spec": {
+    "primary": "population",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "horizon_completed"
+  },
+  "initial_state_sha256": "9bae1916250e66b55b2b53f29f54ca49c82b5a0d1ea1830fd8c9ca7849662cd4",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  }
+}

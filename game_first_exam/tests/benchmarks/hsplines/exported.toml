@@ -1,0 +1,12 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "hsplines-starter-i01-standard"
+source_task = "HallucinatingSplines-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "hsplines-waterfront-i01-standard"
+source_task = "HallucinatingSplines-v1"
+protocol = "game-standard/2.2"
