@@ -43,7 +43,7 @@ def restore(directory, key):
             )
             verify(n, result.stdout)
             files[n] = result.stdout
-    # Verify both before creating the mount. Keep the key outside this directory.
+    # Verify both before creating the directory. Keep the key outside this directory.
     directory.mkdir(mode=0o700)
     for n, data in files.items():
         with (directory / f"{n}.json").open("xb") as stream:
@@ -55,18 +55,24 @@ def check(directory):
     if not directory.is_absolute() or directory.is_relative_to(tc.REPO_ROOT):
         raise ValueError("use an absolute directory outside the checkout")
     if {p.name for p in directory.iterdir()} != {f"{n}.json" for n in ROLES}:
-        raise ValueError("the simulator mount must contain only 16.json and 32.json")
+        raise ValueError("the private directory must contain only 16.json and 32.json")
+    verified = {}
     for n in ROLES:
         path = directory / f"{n}.json"
         if path.is_symlink() or not path.is_file():
             raise ValueError(f"{path.name} must be a regular file")
-        print(f"{path.name}  {verify(n, path.read_bytes())}")
+        raw = path.read_bytes()
+        print(f"{path.name}  {verify(n, raw)}", flush=True)
+        verified[f"RCB_POGEMA_{n}"] = json.dumps(json.loads(raw), separators=(",", ":"))
+    return verified
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--restore", type=Path, metavar="KEY_FILE",
                         help="decrypt both release files into a new RCB_POGEMA_HOLDOUTS directory")
+    parser.add_argument("--harbor", nargs=argparse.REMAINDER, metavar="ARG",
+                        help="launch native Harbor with verified simulator inputs (put this option last)")
     args = parser.parse_args()
     path = Path(os.environ.get("RCB_POGEMA_HOLDOUTS", ""))
     if not path.is_absolute() or path.resolve().is_relative_to(tc.REPO_ROOT):
@@ -74,7 +80,11 @@ def main():
     try:
         if args.restore:
             restore(path.resolve(), args.restore)
-        check(path.resolve())
+        verified = check(path.resolve())
+        if args.harbor is not None:
+            if not args.harbor or args.harbor[0] != "run":
+                parser.error("--harbor expects run followed by Harbor arguments")
+            os.execvpe("harbor", ["harbor", *args.harbor], {**os.environ, **verified})
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
 

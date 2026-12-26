@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "1.0.2"
+version = "1.1.0"
 tier = "development"
-name = "games-pogema-regression-v1.0.2"
+name = "games-pogema-regression-v1.1.0"
 files_images = ["connection-files", "game-files", "pogema-files"]
 
 [[tasks]]

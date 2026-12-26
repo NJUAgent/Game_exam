@@ -40,7 +40,7 @@ class PolicyGame(server.Game):
             if self.final is None or self.final['reason'] != 'agent_finished' or not self.adapter.policy_failed:
                 raise
             reply = self.observe()
-            self.requests[body['request_id']] = (copy.deepcopy(body), copy.deepcopy(reply))
+            self.requests[body['request_id']] = (copy.deepcopy(body), server.compress_response(reply))
             return reply
 
 

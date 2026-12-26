@@ -12,7 +12,7 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Each of 16 roles receives a private local observation. A 600-second practice window precedes an automatic batch of ten independent formal games. The instance seed 0 identifies the batch. Its initial-state commitment binds the private ordered manifest, including each seed, initial-state hash and obstacle-layout hash. Provision the sim-only read-only pool with RCB_POGEMA_HOLDOUTS. See docs/POGEMA_PRACTICE.md.
+Each of 16 roles receives a private local observation. A 600-second practice window precedes an automatic batch of ten independent formal games. The instance seed 0 identifies the batch. Its initial-state commitment binds the private ordered manifest, including each seed, initial-state hash and obstacle-layout hash. Use scripts/pogema_holdouts.py --harbor run to validate the private pool and supply the simulator with its ordered manifest. See docs/POGEMA_PRACTICE.md.
 
 ## Difficulty
 The policy navigates a 16×16 grid under partially observable congestion and a 64-step native horizon.

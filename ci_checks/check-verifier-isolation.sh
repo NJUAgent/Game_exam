@@ -21,7 +21,7 @@
 # runner names through an environment variable (never the task's own ./sim, ../tests, ../solution or a docker socket),
 # beacons read-only; standard modes: the verifier's evidence is collected from a sidecar, never from `main`.
 # Review round 3 (M4, M5) closed four ways around these rules, all of them green before:
-# - a service with `networks:` or `network_mode:` is one Harbor's egress control leaves alone (harbor 0.23
+# - a service with `networks:` or `network_mode:` is one Harbor's egress control leaves alone (Harbor
 #   docker.py _egress_controlled_service_names routes only services without either key through the allowlist): not
 #   allowed on any service but the generated rcb_monitor (`network_mode: none`, ci_checks/check-monitor.py);
 # - a volume source with a variable is a runner-named directory only as the whole source `${RCB_NAME}` or
@@ -62,7 +62,7 @@ else:
     if not hosts: fail("cannot read HOSTS from scripts/set_agent_egress.py (the allowlist every task must have)")
     elif sorted(ag["allowed_hosts"]) != sorted(hosts):
         fail(f"[agent].allowed_hosts differs from scripts/set_agent_egress.py HOSTS (missing {sorted(set(hosts) - set(ag['allowed_hosts']))}, extra {sorted(set(ag['allowed_hosts']) - set(hosts))})")
-# Appendix H.6, the verifier: "the verifier has no network". Harbor 0.23 applies [verifier] network_mode to the separate
+# Appendix H.6, the verifier: "the verifier has no network". Harbor applies [verifier] network_mode to the separate
 # verifier environment while tests/test.sh runs (trial/network_policy.py resolve_verifier_phase_policy: the egress sidecar's
 # deny-all on every service of tests/docker-compose.yaml without a network setting of its own); without the key the
 # verifier keeps the baseline, [verifier.environment]'s network_mode, by default public. The baseline itself may only be
@@ -239,7 +239,7 @@ WIDEN = ("privileged", "cap_add", "security_opt", "devices", "device_cgroup_rule
          "cgroup", "cgroup_parent", "userns_mode", "extends", "<<",
          "oom_kill_disable", "oom_score_adj", "memswap_limit", "sysctls", "runtime")   # around the declared caps (§6)
 # A service with its own network setting is not routed through Harbor's egress control: the task's allowlist would not
-# apply to it (harbor 0.23, docker.py _egress_controlled_service_names).
+# apply to it (Harbor, docker.py _egress_controlled_service_names).
 OWN_NETWORK = ("network_mode", "networks")
 # Files of the task or the host handed to a container by another road than `volumes:`.
 HANDS_FILES = ("secrets", "configs", "env_file")
@@ -277,11 +277,23 @@ if not _table:
 _modes = [l.split() for l in _table.splitlines() if l.strip()]
 mode = next((m for m, _s, _t in _modes if t.name.endswith("-" + m)), "")
 sidecar_mode = any(m == mode and s == "1" for m, s, _t in _modes)
+# A trusted benchmark may execute agent programs in an additional container.
+# Treat it like main for file/evidence isolation, never like a trusted simulator.
+sys.path[:0] = [str(root / 'scripts'), str(root / 'game_first_exam/runtime')]
+import task_conventions as _tc
+from game_schemas import load_schema
+_bench = _tc.BENCHMARK_IDS.get(_tc.bench_of(t))
+_extra = getattr(load_schema(_bench), 'EXTRA_AGENT_SERVICES', ()) if _bench in _tc.GAME_BENCHMARKS else ()
+agent_services = {'main', *_extra}
 if env_c.is_file():
     services, bad = compose_services(env_c)
     for b in bad: fail(f"environment/docker-compose.yaml: {b} (ci_checks/check-verifier-isolation.sh reads no YAML: keep to the block form)")
     for svc, info in services.items():
         if svc == "rcb_monitor": continue
+        if _extra and svc in agent_services:
+            drops = set(re.findall(r'[A-Z_]+', info['keys'].get('cap_drop', '')))
+            if not drops.intersection({'ALL', 'NET_RAW'}):
+                fail(f"untrusted code service {svc} must drop NET_RAW (protect private service credentials)")
         for k in WIDEN:
             if k in info["keys"]: fail(f"service {svc}: `{k}` is not allowed (it widens the container beyond its own namespaces and files)")
         for k in OWN_NETWORK:
@@ -295,21 +307,21 @@ if env_c.is_file():
                 if k in info["keys"]: fail(f"sidecar {svc}: `{k}` is not allowed (the agent reaches a sidecar on localhost only, PROTOCOL §3)")
         for kind, src, rest in info["mounts"]:
             if kind == "bind":
-                if svc == "main" and not src.startswith("$"):
+                if svc in agent_services and not src.startswith("$"):
                     fail(f"the agent container bind-mounts {src} (only a directory the runner names through an environment variable; never the task's own files or a socket)")
                 continue
             if src in BEACONS:
                 if "ro" not in rest.split(":"): fail(f"service {svc}: mounts the beacon volume {src} writable")
                 continue
-            if svc == "main" and src.endswith("_trusted"): fail(f"the agent container mounts trusted volume {src}")
-            if svc != "main" and not src.endswith("_trusted"): fail(f"sidecar {svc} mounts {src}, which is not a *_trusted volume")
+            if svc in agent_services and src.endswith("_trusted"): fail(f"the agent container {svc} mounts trusted volume {src}")
+            if svc not in agent_services and not src.endswith("_trusted"): fail(f"sidecar {svc} mounts {src}, which is not a *_trusted volume")
     if sidecar_mode:
         # the verifier's evidence comes from a sidecar (a channel the agent cannot write), never from the agent's container
         sidecars = [s for s in services if s not in ("main", "rcb_monitor")]
         for a in d.get("artifacts") or []:
             src = a if isinstance(a, str) else (a.get("source") or "")
             who = "main" if isinstance(a, str) else a.get("service", "main")
-            if who == "main" and re.match(r"^/(data|out|var/rcb-monitor)(/|$)", src):
+            if who in agent_services and re.match(r"^/(data|out|var/rcb-monitor)(/|$)", src):
                 fail(f"artifact {src} is collected from the agent's container (the evidence must come from a sidecar)")
             if who != "main" and who != "rcb_monitor" and who not in sidecars:
                 fail(f"artifact {src}: service {who!r} is not a sidecar of environment/docker-compose.yaml")

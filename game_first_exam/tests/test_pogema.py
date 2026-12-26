@@ -10,12 +10,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 BENCH = ROOT / 'game_first_exam/benchmarks/pogema'
-sys.path[:0] = [str(BENCH / 'vendor'), str(BENCH), str(ROOT / 'game_first_exam/runtime')]
+sys.path[:0] = [str(ROOT / 'scripts'), str(BENCH / 'vendor'), str(BENCH), str(ROOT / 'game_first_exam/runtime')]
 import numpy as np
 from adapter import Adapter
-from config_schema import register_instance_schema
+from game_schemas import load_schema
 from grade import grade
-import instance_schema
 from metric_rules import validate_metrics
 from pogema import GridConfig, pogema_v0
 from policy_server import PolicyGame
@@ -23,7 +22,7 @@ from role_client import Roles
 from worker import LIMITS, POLICY, Role
 from pydantic_monty import Monty
 
-register_instance_schema(instance_schema)
+load_schema('pogema')
 TASKS = ROOT / 'game_first_exam/tasks/pogema'
 
 

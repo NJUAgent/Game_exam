@@ -29,7 +29,7 @@ class Exam:
         self.n = instance['num_agents']
         self.output = output
         output.mkdir(parents=True, exist_ok=True)
-        self.rows = json.loads((Path('/holdouts') / f'{self.n}.json').read_text())
+        self.rows = json.loads(os.environ.pop('POGEMA_MANIFEST'))
         if len(self.rows) != 10 or digest(self.rows) != instance['initial_state_sha256']:
             raise ValueError('incorrect private holdout manifest')
         self.deadline = None

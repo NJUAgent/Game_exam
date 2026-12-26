@@ -47,6 +47,27 @@ class PracticeExamTests(unittest.TestCase):
         self.assertEqual((exam.output/'sealed.py').read_text(),'b')
         self.assertEqual(exam.registrations,2)
 
+    def test_registration_must_finish_before_deadline(self):
+        for start, end in ((599.999, 599.999), (600, 600), (600.001, 600.001), (599.999, 600.001)):
+            with self.subTest(start=start, end=end):
+                exam = self.exam()
+                exam.deadline = 600
+                exam.candidate = "original"
+                with patch("time.monotonic", return_value=start) as clock:
+                    def validate(request):
+                        clock.return_value = end
+                        return {"valid": True}
+
+                    with patch.object(exam_server, "dispatch", side_effect=validate):
+                        if end < 600:
+                            exam.command("/candidate", {"source": "replacement"})
+                            self.assertEqual(exam.candidate, "replacement")
+                        else:
+                            with self.assertRaises(ValueError):
+                                exam.command("/candidate", {"source": "replacement"})
+                            self.assertEqual(exam.seal_reason, "deadline")
+                            self.assertEqual((exam.output / "sealed.py").read_text(), "original")
+
     def test_early_submit_is_idempotent_and_practice_indices_bounded(self):
         exam = self.exam()
         with self.assertRaises(ValueError):

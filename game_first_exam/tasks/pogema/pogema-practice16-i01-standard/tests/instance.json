@@ -9,7 +9,7 @@
   "metric_spec": {
     "primary": "ISR",
     "reducer": "family_macro",
-    "success_label": "all_ten_complete",
+    "success_label": "all_arrived",
     "reducer_version": "1.0.0"
   },
   "schema_version": "game-instance/2.2",

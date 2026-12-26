@@ -16,13 +16,13 @@ services:
     environment:
       RCB_WALL_CLOCK_S: "600"
       OPENBLAS_NUM_THREADS: "1"
+      POGEMA_MANIFEST: "${RCB_POGEMA_16:?use scripts/pogema_holdouts.py --harbor run}"
     depends_on:
       policy: {condition: service_healthy}
     volumes:
       - rcb_observe:/run/rcb-observe:ro   # rcb-monitor
       - policy_trusted:/roles:ro
       - rcb_limits:/clock:ro
-      - ${RCB_POGEMA_HOLDOUTS:?set the private holdout directory}:/holdouts:ro
   policy:
     cpus: 1   # rcb-monitor
     mem_limit: 1024m   # rcb-monitor
