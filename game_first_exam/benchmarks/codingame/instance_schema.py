@@ -1,27 +1,31 @@
-"""Validate the public, versioned CodinGame submission suites."""
+"""Host and independent verifier agree on the development task, never on private matches."""
 import json
 from pathlib import Path
 
 BENCHMARK = "codingame"
-SUITE_SCHEMA = "codingame-suite/1.0"
+SCHEMA_VERSION = "1.0.0"
+PROTOCOL = "game-submission/1.0"
+FIELDS = {"track"}
+METRICS = {"submission_ready"}
+PROFILES = {"native-stdin"}
+REDUCERS = {("family_macro", "1.0.0")}
 GAME = Path(__file__).parent
 
 
-def validate(suite):
-    if set(suite) != {"schema_version", "name", "version", "track", "scoring", "tasks"}:
-        raise ValueError("Unexpected CodinGame suite fields")
-    tracks = json.loads((GAME / "tracks.json").read_text())
-    track = suite["track"]
-    if type(track) is not str or track not in tracks:
-        raise ValueError("Unknown CodinGame track")
-    if (suite["schema_version"], suite["name"], suite["version"], suite["scoring"]) != (
-        SUITE_SCHEMA, f"codingame-{track}", "1.5.0" if track == "one" else "1.4.0", "native-seat-credit/1.0"
-    ):
-        raise ValueError("Unsupported CodinGame suite identity or scoring")
-    exams = json.loads((GAME / "exams.json").read_text())
-    games = tracks[track]["games"]
-    expected = [{"name": f"codingame-{exam}-practice", "benchmark": BENCHMARK, "family": exam}
-                for exam in games]
-    if suite["tasks"] != expected or any(exam not in exams for exam in games):
-        raise ValueError("CodinGame suite differs from its frozen exam catalog")
-    return suite
+def instance(track, exam):
+    catalog = json.loads((GAME / "catalog.json").read_text())
+    if exam not in catalog or track not in catalog[exam]["tracks"]:
+        raise ValueError("Unknown CodinGame task")
+    config = catalog[exam]
+    return dict(schema_version="game-submission-instance/1.0", protocol=PROTOCOL,
+                benchmark=BENCHMARK, env_id=f"codingame-{track}-{exam}-standard",
+                family=exam, seed=config["seed"], track=track,
+                engine_commit=config["revision"], submission_files=["bot.py"],
+                observation_profile="native-stdin",
+                metric_spec=dict(primary="submission_ready", reducer="family_macro",
+                                 reducer_version="1.0.0", success_label="practiced and frozen"))
+
+
+def validate(value):
+    if value != instance(value["track"], value["family"]):
+        raise ValueError("Unexpected CodinGame task, engine or metric")

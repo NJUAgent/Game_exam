@@ -1,0 +1,20 @@
+{
+  "schema_version": "game-submission-instance/1.0",
+  "protocol": "game-submission/1.0",
+  "benchmark": "codingame",
+  "env_id": "codingame-one-minesweeper-standard",
+  "family": "minesweeper",
+  "seed": 0,
+  "track": "one",
+  "engine_commit": "e6828da3da6fd331f2cfb1cca05329a695e8bca8",
+  "submission_files": [
+    "bot.py"
+  ],
+  "observation_profile": "native-stdin",
+  "metric_spec": {
+    "primary": "submission_ready",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "practiced and frozen"
+  }
+}

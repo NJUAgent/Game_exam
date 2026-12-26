@@ -6,7 +6,6 @@ from pathlib import Path
 import tempfile
 import os
 import socket
-from types import SimpleNamespace
 from unittest.mock import patch
 
 import practice_client
@@ -84,7 +83,7 @@ class Tests(unittest.TestCase):
         spec.loader.exec_module(runner)
         headings = [
             "## Rules", "## Scoring", "## Client (`codingame-practice`)",
-            "### Observations", "### Actions and feedback", "## External material",
+            "### Observations", "### Actions and feedback", "## Delivery and formal evaluation", "## External material",
             "## Resources", "## Time limit",
         ]
         for exam in runner.EXAMS:
@@ -116,24 +115,14 @@ class Tests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("codingame_runner", root / "scripts/run_codingame_exam.py")
         runner = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(runner)
-        with tempfile.TemporaryDirectory() as tmp, patch.object(runner, "package_engine"):
-            for exam, config in runner.EXAMS.items():
-                with self.subTest(exam=exam):
-                    task = Path(tmp) / exam
-                    options = SimpleNamespace(
-                        tournament_authors=True, freeze_solo=True, agent_config=True,
-                        agent_base=None, allow_agent_host=None, seabed_cpus=None,
-                        formal_schedule={exam: {"styles": config["styles"], "seed": 1}},
-                    )
-                    runner.make_task(task, Path(tmp), exam, "practice", options)
-                    env = task / "environment"
-                    manual = env / "manual.md"
-                    expected = exam in {"selenia", "kitchen", "locm"}
-                    self.assertEqual(manual.exists(), expected)
-                    self.assertEqual("COPY manual.md /app/manual.md" in (env / "Dockerfile").read_text(), expected)
-                    if expected:
-                        self.assertEqual(manual.read_bytes(), runner.manual_path(exam).read_bytes())
-                        self.assertEqual(manual.stat().st_mode & 0o777, 0o444)
+        tasks = root / "game_first_exam/tasks/codingame"
+        self.assertEqual(len(list(tasks.glob("codingame-*-standard"))), 16)
+        for task in tasks.glob("codingame-*-standard"):
+            exam = task.name.split("-")[2]
+            expected = exam in {"selenia", "kitchen", "locm"}
+            self.assertEqual(f"/manuals/{exam}.md /app/manual.md" in
+                             (task / "environment/Dockerfile").read_text(), expected)
+            self.assertEqual("cat /app/manual.md" in (task / "instruction.md").read_text(), expected)
 
     def test_practice_child_uses_minimal_environment(self):
         control, referee = socket.socketpair()
@@ -168,37 +157,56 @@ class Tests(unittest.TestCase):
             arena.fixed_opponent("ants", "unexpected", "strong")
 
     def test_preparation_proof(self):
-        root=Path(__file__).resolve().parents[3]
-        spec=importlib.util.spec_from_file_location("arena",root/"scripts/run_codingame_arena.py")
-        arena=importlib.util.module_from_spec(spec);spec.loader.exec_module(arena)
-        with tempfile.TemporaryDirectory() as tmp:
-            trial=Path(tmp);data=trial/"artifacts/data";data.mkdir(parents=True)
-            bot=data/"frozen-bot.py";bot.write_text("pass")
-            captured=trial/"artifacts/app/output/bot.py"
-            captured.parent.mkdir(parents=True)
-            captured.write_bytes(bot.read_bytes())
-            meta=dict(condition="practice",exam="poker",revision="abc",status="frozen",submission_sha256=hashlib.sha256(bot.read_bytes()).hexdigest())
-            (data/"summary.json").write_text(json.dumps(meta))
-            (trial/"result.json").write_text(json.dumps({"verifier_result":{"rewards":{"submission_ready":1}}}))
-            proof=data/"practice-receipts.json";proof.write_text("[]")
-            with self.assertRaises(ValueError):arena.practice_provenance(bot,"poker","abc")
-            proof.write_text(json.dumps([{"exam":"poker","views":11,"native_sha256":"a"*64}]))
-            self.assertEqual(arena.practice_provenance(bot,"poker","abc")["completed_practice_matches"],1)
-            with self.assertRaisesRegex(ValueError, "operator-side Harbor cutoff"):
-                arena.practice_provenance(bot,"poker","abc",require_cutoff=True)
-            proof = {"trial":trial.name,"reason":"agent_end","elapsed_s":12.0,"stopped_s":12.4,"budget_s":600}
-            (trial/"codingame-cutoff.json").write_text(json.dumps(proof))
-            self.assertEqual(arena.practice_provenance(bot,"poker","abc",require_cutoff=True)["cutoff"],proof)
-            (trial/"codingame-cutoff.json").write_text(json.dumps({**proof,"budget_s":12.3}))
-            with self.assertRaisesRegex(ValueError, "within its budget"):
-                arena.practice_provenance(bot,"poker","abc",require_cutoff=True)
+        import sys
+        with patch.object(sys, "path", [str(Path(__file__).resolve().parents[3] / "scripts"), *sys.path]):
+            import run_codingame_arena as arena
+        from instance_schema import instance
 
-            captured.write_text("pass # different snapshot")
-            with self.assertRaisesRegex(ValueError, "differs from the Harbor authoring snapshot"):
-                arena.practice_provenance(bot,"poker","abc")
-            captured.write_bytes(bot.read_bytes())
+        cfg = instance("three", "poker")
+        revision = cfg["engine_commit"]
+        with tempfile.TemporaryDirectory() as tmp:
+            trial = Path(tmp)
+            data = trial / "artifacts/data"
+            bot = trial / "artifacts/app/output/bot.py"
+            verdict = trial / "verifier"
+            for folder in (data, bot.parent, verdict):
+                folder.mkdir(parents=True)
+            bot.write_text("pass")
+            def save(path, value):
+                path.write_text(json.dumps(value, sort_keys=True, separators=(",", ":")))
+                return hashlib.sha256(path.read_bytes()).hexdigest()
+
+            game = data / "practice-000.json"
+            receipt = dict(exam="poker", views=1, native_sha256=save(game, {"views": ["frame"]}), finished_ns=10**9)
+            receipts = save(data / "practice-receipts.json", [receipt])
+            summary = dict(condition="practice", exam="poker", revision=revision, sealed_ns=15*10**9)
+            save(data / "summary.json", summary)
+            metrics = dict(submission_ready=1, steps=1, receipts_sha256=receipts, sealed_ns=summary["sealed_ns"])
+            save(verdict / "final.json", dict(metrics=metrics, success=True, result_valid=True,
+                 instance_sha256=save(trial / "instance.json", cfg),
+                 submission_sha256={"bot.py": hashlib.sha256(bot.read_bytes()).hexdigest()}))
+            save(verdict / "resource_limits.json", {"monitor": {"n_samples": 2}})
+            rewards = dict(primary_score=1, success=1, result_valid=1, graded_by_submission=1, resource_monitor_missing=0)
+            times = dict(started_at="1970-01-01T00:00:00Z", finished_at="1970-01-01T00:00:12Z")
+            result = dict(task_name=cfg["env_id"], trial_name=trial.name,
+                          agent_execution=times, verifier_result=dict(rewards=rewards))
+            save(trial / "result.json", result)
+            def verify():
+                return arena.practice_provenance(bot, "poker", revision, track="three", require_cutoff=True)
+            self.assertEqual(verify()["cutoff"]["stopped_s"], 15)
+            times["started_at"] = "1969-12-31T23:50:00Z"
+            save(trial / "result.json", result)
+            with self.assertRaisesRegex(ValueError, "within its budget"):
+                verify()
+            times["started_at"] = "1970-01-01T00:00:00Z"
+            save(trial / "result.json", result)
             bot.write_text("pass # changed")
-            with self.assertRaises(ValueError):arena.practice_provenance(bot,"poker","abc")
+            with self.assertRaises(ValueError):
+                verify()
+            bot.write_text("pass")
+            game.write_text("{}")
+            with self.assertRaisesRegex(ValueError, "practice replay"):
+                verify()
 
     def test_expansion_solo_uses_native_success(self):
         for game in ("blockout", "minesweeper"):

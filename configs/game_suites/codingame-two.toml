@@ -1,35 +1,35 @@
-schema_version = "codingame-suite/1.0"
+schema_version = "game-suite/2.1"
+version = "2.0.0"
+tier = "development"
 name = "codingame-two"
-version = "1.4.0"
-track = "two"
-scoring = "native-seat-credit/1.0"
+files_images = ["codingame-files", "game-files", "game-submission-files"]
 
 [[tasks]]
-name = "codingame-ants-practice"
+name = "codingame-two-ants-standard"
 benchmark = "codingame"
 family = "ants"
 
 [[tasks]]
-name = "codingame-seabed-practice"
+name = "codingame-two-seabed-standard"
 benchmark = "codingame"
 family = "seabed"
 
 [[tasks]]
-name = "codingame-snakebyte-practice"
+name = "codingame-two-snakebyte-standard"
 benchmark = "codingame"
 family = "snakebyte"
 
 [[tasks]]
-name = "codingame-locm-practice"
+name = "codingame-two-locm-standard"
 benchmark = "codingame"
 family = "locm"
 
 [[tasks]]
-name = "codingame-potions-practice"
+name = "codingame-two-potions-standard"
 benchmark = "codingame"
 family = "potions"
 
 [[tasks]]
-name = "codingame-ocean-practice"
+name = "codingame-two-ocean-standard"
 benchmark = "codingame"
 family = "ocean"

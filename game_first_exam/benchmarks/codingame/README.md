@@ -10,22 +10,26 @@ CodinGame adds 15 games across three code-submission suites. Each coding agent g
 
 See [the exam and scoring guide](TRACKS.zh.md) for the games, native rules and score aggregation.
 
-The instruction revision is `codingame-one` 1.5.0 and `codingame-two` and `codingame-three` 1.4.0. Each task renders its own English instructions. Selenia City, Code a la Mode and Legends of Code & Magic also provide a game-specific offline reference at `/app/manual.md`. Regenerate the tasks and rebuild their author environments before collecting new results. Keep earlier submissions under their original suite versions.
+All three suites use version 2.0.0. See [the stage-one checks](VALIDATION.md).
+Every task declares only `coding`. The agent reads the rules, practises and writes a standalone Python program. The native player protocol is a persistent process with text stdin/stdout. It has no direct model action loop, screenshots, desktop or interactive viewer. Selenia City, Code a la Mode and Legends of Code & Magic include an offline manual.
 
 ## Authoring on Harbor
 
-Use Harbor 0.23.0 and Python 3.12. Build the native bundle with `prepare_native.py` and `extend_native.py` from the upstream revisions in `exams.json`. Keep the compiled bundle, private schedules and evaluation records outside the checkout.
+Use Python 3.12 and Harbor 0.31.0. Build the native bundle from the pinned revisions with `prepare_native.py` and `extend_native.py` as described in the scoring guide. Keep compiled files, private cases, schedules and job directories outside the checkout. The following example prepares only Selenia City. Omit `--exam selenia` to build all referees. Use a fresh output directory.
 
 ```bash
-efe run --game-suite codingame-two --list
-efe run --game-suite codingame-two --family ants \
-  --codingame-native "$NATIVE_BUNDLE" --codingame-schedule "$AUTHORING_SCHEDULE" \
-  --codingame-oracle -a oracle --jobs-dir "$JOBS"
+python scripts/prepare_codingame_suite.py --native "$NATIVE_BUNDLE" --output "$ENGINES" --exam selenia
+harbor run --game-suite codingame-one --standard --list
+harbor run --game-suite codingame-one --standard --family selenia --game-network restricted \
+  -c configs/harbor/oracle.json --plugin game_harbor:GameRecords \
+  --jobs-dir "$JOBS" --job-name selenia-oracle -y
 ```
 
-The operator-only authoring schedule maps multiplayer exams to a signed 64-bit `seed` and a list of distinct `styles`, one per fallback opponent. The frozen-author workflow grades delivery, and the arena chooses its own formal seeds. To stage all solo exams for external formal matches, pass `--codingame-freeze-solo`. A solo Harbor smoke can use private `case` or `cases` entries. The registered Selenia City and Bender tasks always freeze for an external case series.
+Use Docker with the containerd image store to resolve locally built files images by digest. The operator prebuilds the local practice base from the verified native bundle. Harbor prepares the task images and uses image IDs at runtime. Keep the local engine store trusted and record its IDs. A local revision tag alone cannot authenticate the engine.
 
-To run a real model, use a native Harbor agent config with `-c`, a compatible `--codingame-agent-base` and one `--codingame-agent-host` per authorized provider host. Prepare independent authoring jobs for each tested seat. For official runs, isolate model traffic from author commands in the agent runtime. Keep credentials and runtime configuration on the operator side.
+For changes to tasks or bundled files, update the files image version when its contents change, run `python scripts/prepare_codingame_suite.py --render`, inspect the generated changes and run `python ci_checks/check-games.py`.
+
+Run independent trials for each tested seat. The shared submission verifier checks the collected source and the sim's practice receipts. The Harbor primary score (0 or 1) measures delivery only. Use each successful trial's `artifacts/app/output/bot.py` as a policy path and keep the entire trial. Set `TASK_ENV` to the corresponding directory under `$ENGINES`, for example `$ENGINES/ants` for the duel below.
 
 ## Formal matches and reporting
 
@@ -62,4 +66,4 @@ The scale above illustrates the file format. Freeze actual scales from independe
 
 ## Isolation
 
-The public practice service provides seat observations and a result summary. The practice client gives the bot a minimal environment. The host cutoff stops the author before formal competition. The arena checks the frozen source against Harbor's snapshot and requires practice receipts. Each formal seat has its own IPC volume and runs without a network on a read-only root filesystem. Keep the native turn limits and use separate physical cores for timing-sensitive matches.
+Use the restricted Game Exam launcher. It narrows the repository source allowlist to the isolated sim and, for installed agents, the authorized inference route. The agent shares no writable volume with the sim. The public client starts the bot with a minimal environment. Only native player lines and the public result cross the practice interface. Monitor sealing, author stop and receipt sealing run in order. The offline verifier checks each raw practice replay. For release, the arena also requires a consistent verdict, resource samples, output hash and a post-stop seal within the 600-second budget. Each formal seat has a private IPC volume, no network and a read-only root filesystem. Use separate physical cores for timing-sensitive matches.

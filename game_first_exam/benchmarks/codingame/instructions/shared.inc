@@ -1,11 +1,11 @@
+## Delivery and formal evaluation
+
+Submit at most 256 KiB of self-contained Python 3 source using the standard library. Each formal process runs without network access and has 128 MiB of memory. Only the public practice scenario is available during development. The development verifier awards 1 for a valid frozen submission after practice and 0 otherwise. Formal points are awarded separately using the matches described above. Save your final file before the deadline.
+
 ## External material
 
-Use the task description, the public observations for your seat, the practice command, and code you write yourself. Do not use ready-made bots, game-specific solutions or reference trajectories. Do not inspect simulator or referee files, verifier code, private cases or seeds, spectator state, another seat's private data, credentials, or host and container internals. If network access is enabled, it is for the coding agent's model connection. Do not use it from your program or to obtain game help.
+Use only the task, its public reference if provided, your own code and the public practice client. Do not seek game-specific solutions, private inputs, referee state, or other seats' private observations. Use any permitted model connection only for the coding agent.
 
 ## Resources
 
-The coding container has 2 CPUs, 1.5 GiB of memory, 128 processes and threads, and no GPU. The submitted source can be at most 256 KiB. The formal bot has Python 3 and its standard library, 128 MiB of memory, and no network.
-
 ## Time limit
-
-The author session lasts at most 600 seconds, including practice and tool calls. Save your bot before the final two seconds, which are reserved for stopping the session. The referee's per-reply deadlines are listed under Actions and feedback.

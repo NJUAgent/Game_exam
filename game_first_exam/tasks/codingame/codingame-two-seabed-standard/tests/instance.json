@@ -1,0 +1,20 @@
+{
+  "schema_version": "game-submission-instance/1.0",
+  "protocol": "game-submission/1.0",
+  "benchmark": "codingame",
+  "env_id": "codingame-two-seabed-standard",
+  "family": "seabed",
+  "seed": 20261202,
+  "track": "two",
+  "engine_commit": "d40cf97bf443b8dce213e1191afaa35408c52fe7",
+  "submission_files": [
+    "bot.py"
+  ],
+  "observation_profile": "native-stdin",
+  "metric_spec": {
+    "primary": "submission_ready",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "practiced and frozen"
+  }
+}

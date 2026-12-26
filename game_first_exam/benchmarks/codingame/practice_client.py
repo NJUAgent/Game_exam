@@ -5,28 +5,25 @@ import socket
 import subprocess
 import sys
 
-WIRE = Path("/practice-wire")
 BOT_ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin"}
 
 
-def connect(path):
-    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    try:
-        sock.connect(str(path))
-    except OSError:
-        sock.close()
-        raise
+def connect(port):
+    sock = socket.create_connection(("sim", port), timeout=10)
+    # Unbuffered Python can send an action and its newline separately.
+    sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    sock.settimeout(None)
     return sock
 
 
 def client(path):
     source = Path(path).resolve(strict=True)
-    with connect(WIRE / "control.sock") as control, control.makefile("rb") as responses:
+    with connect(8787) as control, control.makefile("rb") as responses:
         control.settimeout(75)
         control.sendall(b"start\n")
         if responses.readline(256) != b"ready\n":
             raise RuntimeError("Practice service did not start a match")
-        with connect(WIRE / "player.sock") as player, subprocess.Popen(
+        with connect(8788) as player, subprocess.Popen(
             [sys.executable, "-I", "-u", str(source)], stdin=player, stdout=player,
             env=BOT_ENV,
         ) as bot:

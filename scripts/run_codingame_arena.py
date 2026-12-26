@@ -142,43 +142,60 @@ def series_summary(entrants, rows):
     }
 
 
-def practice_provenance(source, exam, revision, *, solo=False, require_cutoff=False):
-    """Read trusted Harbor collect artifacts from the operator-side trial directory."""
-    source=Path(source).resolve(strict=True)
-    if source.name!="frozen-bot.py" or source.parent.name!="data" or source.parent.parent.name!="artifacts":
-        raise ValueError("Tested seats require a Harbor-frozen practiced submission")
-    trial=source.parents[2]
-    info=json.loads((source.parent/"summary.json").read_text())
-    receipts=json.loads((source.parent/"practice-receipts.json").read_text())
-    native=json.loads((trial/"result.json").read_text())
-    digest=hashlib.sha256(source.read_bytes()).hexdigest()
-    snapshot=trial/"artifacts/app/output/bot.py"
-    # Harbor archives main before stopping it and freezing the shared submission.
-    # A lingering author can otherwise submit different bytes between the two passes.
-    if not snapshot.is_file() or hashlib.sha256(snapshot.read_bytes()).hexdigest()!=digest:
-        raise ValueError("Frozen source differs from the Harbor authoring snapshot")
-    rewards = (native.get("verifier_result") or {}).get("rewards", {})
-    status = info.get("status")
-    verified = status == "frozen" and rewards.get("submission_ready") == 1
-    if solo and status == "completed":
-        verified = "reward" in rewards and rewards["reward"] == info.get("reward")
-    if (info.get("condition")!="practice" or info.get("exam")!=exam
-        or info.get("revision")!=revision or info.get("submission_sha256")!=digest
-        or not verified
-        or not any(r.get("exam")==exam and r.get("views",0)>0 and len(r.get("native_sha256",""))==64 for r in receipts)):
-        raise ValueError("Incomplete practice provenance for "+source.name)
-    proof = {"trial":str(trial),"completed_practice_matches":len(receipts),"source_sha256":digest}
-    cutoff = trial/"codingame-cutoff.json"
-    if cutoff.is_file():
-        evidence=json.loads(cutoff.read_text())
-        if (evidence["trial"]!=trial.name or evidence["reason"] not in {"agent_end", "deadline"}
-                or not 0<=evidence["elapsed_s"]<=evidence["stopped_s"]):
-            raise ValueError("Invalid Harbor author cutoff evidence")
-        if require_cutoff and not evidence["stopped_s"] <= evidence.get("budget_s", 0) <= 600:
-            raise ValueError("The author container did not confirm termination within its budget")
-        proof["cutoff"]=evidence
-    elif require_cutoff:
-        raise ValueError("Release matches require operator-side Harbor cutoff evidence")
+def practice_provenance(source, exam, revision, *, track, require_cutoff=False):
+    """Bind the Harbor 0.31 output snapshot to the independent verdict and sim receipts."""
+    from datetime import datetime
+    from instance_schema import instance
+
+    source = Path(source)
+    if source.is_symlink() or source.parts[-4:] != ("artifacts", "app", "output", "bot.py"):
+        raise ValueError("Pass the Harbor output artifact for the tested seat")
+    trial = source.resolve(strict=True).parents[3]
+    data = trial / "artifacts/data"
+    verdict = trial / "verifier"
+    native = json.loads((trial / "result.json").read_text())
+    final = json.loads((verdict / "final.json").read_text())
+    summary = json.loads((data / "summary.json").read_text())
+    receipts_raw = (data / "practice-receipts.json").read_bytes()
+    receipts = json.loads(receipts_raw)
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    expected = instance(track, exam)
+    encoded = json.dumps(expected, sort_keys=True, separators=(",", ":")).encode()
+    metrics = final["metrics"]
+    rewards = (native.get("verifier_result") or {}).get("rewards") or {}
+    if (native["trial_name"] != trial.name or native["task_name"].split("/")[-1] != expected["env_id"]
+            or native.get("exception_info") or expected["engine_commit"] != revision
+            or final["instance_sha256"] != hashlib.sha256(encoded).hexdigest()
+            or final["submission_sha256"] != {"bot.py": digest}
+            or not final["success"] or not final["result_valid"]
+            or any(rewards.get(k) != 1 for k in ("primary_score", "success", "result_valid", "graded_by_submission"))
+            or rewards.get("resource_monitor_missing") != 0
+            or summary["condition"] != "practice" or summary["exam"] != exam or summary["revision"] != revision
+            or metrics["sealed_ns"] != summary["sealed_ns"] or metrics["submission_ready"] != 1
+            or metrics["receipts_sha256"] != hashlib.sha256(receipts_raw).hexdigest()
+            or not receipts or metrics["steps"] != len(receipts)):
+        raise ValueError("Invalid CodinGame authoring evidence")
+    for index, receipt in enumerate(receipts):
+        replay = (data / f"practice-{index:03d}.json").read_bytes()
+        if (hashlib.sha256(replay).hexdigest() != receipt["native_sha256"]
+                or receipt["exam"] != exam or receipt["views"] <= 0
+                or receipt["finished_ns"] > summary["sealed_ns"]):
+            raise ValueError("Mismatched CodinGame practice replay")
+    proof = dict(trial=str(trial), completed_practice_matches=len(receipts), source_sha256=digest)
+    if require_cutoff:
+        limits = json.loads((verdict / "resource_limits.json").read_text())
+        if limits.get("record_problems") or not (limits.get("monitor") or {}).get("n_samples"):
+            raise ValueError("Missing Harbor resource evidence")
+        timing = native["agent_execution"]
+        start = datetime.fromisoformat(timing["started_at"]).timestamp()
+        elapsed = datetime.fromisoformat(timing["finished_at"]).timestamp() - start
+        # The sim hook runs after Harbor's main stop hook. Use its time as an
+        # upper bound, never just the time the foreground agent returned.
+        stopped = summary["sealed_ns"] / 1e9 - start
+        if not 0 <= elapsed <= stopped <= 600:
+            raise ValueError("Harbor did not confirm collection within its budget")
+        proof["cutoff"] = dict(trial=trial.name, reason="agent_end", elapsed_s=elapsed,
+                               stopped_s=stopped, budget_s=600)
     return proof
 
 def fixed_opponent(exam, revision, tier):
@@ -284,7 +301,7 @@ def main():
         path=Path(entry)
         if a.calibration_only:continue
         proofs.append(practice_provenance(
-            path, cfg["id"], cfg["revision"], solo=solo, require_cutoff=a.require_cutoff))
+            path, cfg["id"], cfg["revision"], track=track, require_cutoff=a.require_cutoff))
     trials = [proof["trial"] for proof in proofs]
     if len(set(trials)) != len(trials):
         p.error("Tested entrants must come from separate Harbor trials")

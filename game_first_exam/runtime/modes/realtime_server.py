@@ -12,7 +12,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from mode_config import validate_mode, mode_hash
-from server import Game
+from server import Game, compress_response, restore_response
 
 PROTOCOL = 'game-realtime/1.0'
 
@@ -93,7 +93,7 @@ class Realtime:
             if rid in self.requests:
                 previous, result = self.requests[rid]
                 if previous != body: raise ValueError('request_id reused with different payload')
-                return copy.deepcopy(result)
+                return restore_response(result)
             self.check_time()
             if self.game.final is not None: raise ValueError('episode closed')
             start = self.game.steps+1 if at is None else at
@@ -111,7 +111,7 @@ class Realtime:
                 self.game.recorder.event({'event': 'clock_start', 'utc_s': time.time(), **self.clocks()})
             self.game.recorder.event({'event':'realtime_submit', 'request_id':rid, 'at':start, 'late_steps':late, 'actions':remaining})
             result = {**self.snapshot(), 'start_step':start, 'late_steps':late, 'plan_end_step':start+len(remaining)-1}
-            self.requests[rid] = (copy.deepcopy(body), copy.deepcopy(result))
+            self.requests[rid] = (copy.deepcopy(body), compress_response(result))
             return result
 
     def tick(self, now=None):

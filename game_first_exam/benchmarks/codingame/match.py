@@ -1,17 +1,11 @@
 """Execute the native referee and export only trusted result metadata."""
-import hashlib
-import itertools
 import json
 import math
-import os
 from pathlib import Path
-import stat
 import subprocess
 import sys
 
 ROOT = Path("/opt/codingame")
-DATA = Path("/data")
-MAX_SOURCE = 256 * 1024
 
 
 def load(path):
@@ -46,6 +40,8 @@ def cpu_counters():
 
 
 def native(config, exam, phase, number, order, directory, bot):
+    if phase != "practice":
+        raise ValueError("Use the isolated arena for formal matches")
     placement = order.index("submission")
     seed = config.get(f"{phase}_seed", 0)
     case = config.get(f"{phase}_case", "-")
@@ -58,7 +54,7 @@ def native(config, exam, phase, number, order, directory, bot):
     command = [
         str(ROOT / "java/bin/java"), "-XX:+UseSerialGC", "-Xmx384m",
         "--add-opens=java.base/java.lang=ALL-UNNAMED",
-        f"-Dgameexam.minesweeper.seed={seed}", f"-Djava.io.tmpdir={directory}", f"-Dgameexam.exam={exam}", f"-Dgameexam.viewer={str(phase == 'formal').lower()}",
+        f"-Dgameexam.minesweeper.seed={seed}", f"-Djava.io.tmpdir={directory}", f"-Dgameexam.exam={exam}", "-Dgameexam.viewer=false",
         "-cp", f"{ROOT}/classes:{ROOT}/deps/*",
         "com.codingame.gameengine.runner.Match", str(game), str(config["league"]), str(seed), case,
         *(bot if role == "submission" else statement(exam, role) for role in order),
@@ -68,13 +64,11 @@ def native(config, exam, phase, number, order, directory, bot):
                    *(bot if role == "submission" else statement(exam, role) for role in order)]
     before = cpu_counters()
     with (directory / "referee.log").open("wb") as log:
-        subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, timeout=180 if phase == "formal" else 60, check=True)
+        subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, timeout=60, check=True)
     counters = {key: value - before[key] for key, value in cpu_counters().items() if key in before}
     result = load(game)
     if result.get("failCause") or not result.get("views"):
         raise ValueError(f"Referee failure in match {number}")
-    if phase == "formal" and not (Path(f"/wire/{number}") / "launched").exists():
-        raise ValueError(f"Isolated submission process failed to launch in match {number}")
     scores = [result["scores"][str(i)] for i in range(len(order))]
     points = None
     if len(order) == 1:
@@ -89,8 +83,7 @@ def native(config, exam, phase, number, order, directory, bot):
         "seat_order": list(order), "submission_seat": placement, "scores": scores,
         "points": points, "timeout": native_timeout(result), "case": Path(case).name, "seed": seed, "views": len(result["views"]),
         "referee_cpu": counters,
-        "replay": f"match-{number}/codingame/test.html"
-        if phase == "formal" and not config.get("backend") else "game.json",
+        "replay": "game.json",
     }
 
 
@@ -112,72 +105,3 @@ def solo_reward(exam, scores, points, target, *, timeout=False):
             raise ValueError("Successful Bender run has no program length")
         return min(1.0, target / points)
     return min(1.0, points / target)
-
-
-def freeze():
-    fd = os.open("/submission/bot.py", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    with os.fdopen(fd, "rb") as candidate:
-        if not stat.S_ISREG(os.fstat(candidate.fileno()).st_mode):
-            raise ValueError("Submission must be a regular file")
-        source = candidate.read(MAX_SOURCE + 1)
-    if not source.strip() or len(source) > MAX_SOURCE:
-        raise ValueError("Submission is empty or too large")
-    compile(source, "bot.py", "exec")
-    return source
-
-
-def run_formal(config, exam):
-    DATA.mkdir(exist_ok=True)
-    rules = load(ROOT / "judging.json")
-    summary = {
-        "exam": exam, "condition": rules["condition"], "revision": config["revision"],
-        "leaderboard_eligible": False, "measurement": "single-schedule trial",
-        "status": "invalid_submission", "submission_sha256": None, "matches": [], "reward": 0.0,
-    }
-    evidence = Path("/practice-evidence/sessions.jsonl")
-    sessions = [json.loads(line) for line in evidence.read_text().splitlines()] if evidence.exists() else []
-    save(DATA / "practice-receipts.json", sessions)
-    if not any(r.get("exam")==exam and r.get("views",0)>0 for r in sessions):
-        summary["status"]="no_practice"
-        save(DATA/"summary.json",summary)
-        return
-    try:
-        source = freeze()
-    except (OSError, ValueError, SyntaxError, RecursionError):
-        save(DATA / "summary.json", summary)
-        return
-    summary["submission_sha256"] = hashlib.sha256(source).hexdigest()
-    (DATA / "frozen-bot.py").write_bytes(source)
-    if rules.get("tournament_author"):
-        summary.update(status="frozen", measurement="tournament authoring", reward=0.0)
-        save(DATA / "summary.json",summary)
-        return
-    if config["seats"] == 1:
-        cases = config.get("formal_cases") or [config["formal_case"]]
-        schedule = [(("submission",), case) for case in cases]
-    else:
-        schedule = [(order, "-") for order in itertools.permutations(["submission", *config["styles"]])]
-    for number, (order, case) in enumerate(schedule):
-        directory = DATA / f"match-{number}"
-        directory.mkdir()
-        wire = Path(f"/wire/{number}")
-        (wire / "bot.py").write_bytes(source)
-        (wire / "bot.py").chmod(0o444)
-        bot = f"python3 -I -u {ROOT}/seat.py proxy {wire}"
-        summary["matches"].append(native({**config, "formal_case": case}, exam, "formal", number, order, directory, bot))
-    if config["seats"] > 1:
-        scores = [score(row["scores"], row["submission_seat"]) for row in summary["matches"]]
-        summary["reward"] = sum(scores) / len(scores)
-    else:
-        scores = [solo_reward(exam, row["scores"], row["points"], rules["target_points"], timeout=row["timeout"])
-                  for row in summary["matches"]]
-        summary["reward"] = sum(scores) / len(scores)
-    summary["status"] = "completed"
-    save(DATA / "summary.json", summary)
-
-
-if __name__ == "__main__":
-    if sys.argv[1:] != ["formal"]:
-        raise SystemExit("usage: match.py formal")
-    config = load(ROOT / "exam.json")
-    run_formal(config, config["id"])
