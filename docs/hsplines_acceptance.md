@@ -50,3 +50,22 @@ harbor run --game-suite hsplines --standard --game-agent-type coding --game-netw
   -c configs/harbor/nop.json --plugin game_harbor:GameRecords --job-name hs-nop -y
 python scripts/hsplines_rankings.py jobs/hs-oracle jobs/hs-nop
 ~~~
+
+## 公开客户端最小运行记录
+
+在 `7afb6a8` 上按 Dockerfile 和固定的 FILES.json 校验并提取各端文件。分别启动 HTTP 游戏服务、公开客户端、独立的 `grade.py` 及封存后的慢放生成程序。Oracle 运行题目自带的参考解，NOP 启动后不发送动作。下表来自 4090 的分进程检查，未经过 Harbor 容器调度，不能用于证明 Docker 隔离和监控覆盖。
+
+| 地图 | 对照 | 终止原因 | 命令 | 月份 | 人口 | 城市分 | 资金 | 完成奖励 | 原片帧数 / 慢放秒数 | 轨迹 SHA-256 前 16 位 |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Starter | Oracle | native_terminated | 5 | 12 | 200 | 785 | 16,558 | 1 | 6 / 27 | `570792206db28c0f` |
+| Waterfront | Oracle | native_terminated | 14 | 120 | 800 | 773 | 16,694 | 1 | 15 / 54 | `706c544e2846e07b` |
+| Starter | NOP | agent_finished | 0 | 0 | 0 | 500 | 20,000 | 0 | 1 / 6 | `d69f8704c542a700` |
+| Waterfront | NOP | agent_finished | 0 | 0 | 0 | 500 | 20,000 | 0 | 1 / 6 | `82f1d4526cdf4f31` |
+
+4/4 局重放检查了初态、逐步奖励、状态摘要、终局和验分指标。8/8 段视频完整解码。慢放时间线中的指令、月份、人口、城市分和资金逐步一致，海报均为 1920×1080。轨迹中包含实际时间，每次复跑文件摘要可能不同。
+
+## Harbor 容器检查
+
+已检查两关生成的受限任务副本。主容器和独立验分器的环境基线均为 `no-network`，固定策略执行期仅放行 `sim`。主容器移除 `NET_RAW`，只读挂载 `/run/rcb-limits`。模拟器位于隔离内网，独立 verifier 无外网。主容器配置为 1 CPU、1 GiB、256 个进程或线程和 2 GiB 新文件预算，模拟器为 1 CPU、1 GiB、128 个进程或线程。监控服务单独运行，无网络，按公共协议使用宿主 PID 和 `SYS_PTRACE`。监控默认每 5 秒采样，设置 `RCB_LIMITS_ENFORCE=0` 时只报告额外资源检查的结果。未采样不能当成零消耗。
+
+首个 Harbor 作业在镜像构建阶段超时，未产生计分局。上面的分进程检查不能替代受限容器中的运行证据。正式开放前需核对实跑的镜像、网络、监控采样及逐局账本。
