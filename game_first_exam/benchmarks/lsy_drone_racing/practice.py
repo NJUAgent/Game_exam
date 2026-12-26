@@ -1,4 +1,5 @@
 """Single sequential, restartable Level 0 service. No submitted code executes here."""
+from concurrent.futures import ThreadPoolExecutor, wait
 import copy
 import hashlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -65,6 +66,8 @@ class Session:
 
     def __init__(self, instance):
         self.instance = instance
+        self.executor = ThreadPoolExecutor(max_workers=1)
+        self.pending = None
 
     def reset(self, course, seed):
         cfg = validate(course)
@@ -103,15 +106,32 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def respond(self):
+        # Cold compilation can outlast an idle HTTP connection. Keep one
+        # operation in flight and let the client read its result without replay.
+        path, future = session.pending
+        if not wait([future], timeout=.25).done:
+            self.reply(path, 202)
+            return
+        try:
+            self.reply(future.result())
+        except (TypeError, KeyError, ValueError, IndexError, OverflowError, RecursionError, AssertionError):
+            self.reply("invalid practice configuration, command or episode state", 400)
+
     def do_GET(self):
         if self.path == "/spec":
             self.reply(SPEC)
+        elif session.pending and self.path == session.pending[0]:
+            self.respond()
         else:
             self.send_error(404)
 
     def do_POST(self):
         if session.sealed:
             self.send_error(410)
+            return
+        if session.pending and not session.pending[1].done():
+            self.send_error(409)
             return
         self.connection.settimeout(15)
         try:
@@ -120,14 +140,16 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError
             data = json.loads(self.rfile.read(n))
             if self.path == "/reset":
-                result = session.reset(data["course"], data["seed"])
+                future = session.executor.submit(session.reset, data["course"], data["seed"])
             elif self.path == "/step":
-                result = session.step(data["action"])
+                future = session.executor.submit(session.step, data["action"])
             else:
                 raise ValueError
-            self.reply(result)
-        except (TypeError, KeyError, ValueError, IndexError, OverflowError, RecursionError, AssertionError):
-            self.reply("invalid practice configuration, command or episode state", 400)
+        except (TypeError, KeyError, ValueError, RecursionError):
+            self.reply("invalid practice request", 400)
+            return
+        session.pending = ("/result/" + secrets.token_hex(12), future)
+        self.respond()
 
 
 def seal(*_):

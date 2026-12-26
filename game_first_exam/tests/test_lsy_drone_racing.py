@@ -218,8 +218,43 @@ class Racing(unittest.TestCase):
                              release[level + "_sha256"])
         self.assertFalse(config(2)["env"]["track"]["randomize"])
 
+    def test_slow_practice(self):
+        # Force a pending reply. The original action must be applied exactly once.
+        from unittest.mock import Mock
+        release = threading.Event()
+        session = practice.session = practice.Session(instance)
+        self.addCleanup(session.executor.shutdown)
+        calls = []
+
+        def step(action):
+            calls.append(action)
+            self.assertTrue(release.wait(5))
+            return [{"pos": [0, 0, 1]}, 0, False, False, {}]
+
+        session.step = step
+        with practice.HTTPServer(("127.0.0.1", 0), practice.Handler) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            try:
+                client = GameClient("http://127.0.0.1:" + str(server.server_port))
+                original = client.opener.open
+
+                def observe(url, data=None, **kwargs):
+                    if data is None:
+                        self.assertIn("/result/", url)
+                        release.set()
+                    return original(url, data, **kwargs)
+
+                client.opener.open = Mock(side_effect=observe)
+                self.assertEqual(client.step([0] * 16)[0]["pos"].tolist(), [0, 0, 1])
+                self.assertEqual(calls, [[0] * 16])
+                self.assertGreaterEqual(client.opener.open.call_count, 2)
+            finally:
+                release.set()
+                server.shutdown()
+
     def test_practice(self):
         session = practice.session = practice.Session(instance)
+        self.addCleanup(session.executor.shutdown)
         with practice.HTTPServer(("127.0.0.1", 0), practice.Handler) as server:
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()

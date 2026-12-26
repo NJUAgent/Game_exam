@@ -1,7 +1,5 @@
 #!/bin/bash
 set -eu
-mkdir -p /app/output/submission
-cp /solution/controller.py /app/output/submission/controller.py
 cd /app
 python3 - <<'PY'
 from game_client import GameClient
@@ -16,3 +14,5 @@ a = np.zeros(16, dtype=np.float32)
 a[:3], a[9:13] = obs["pos"], obs["quat"]
 game.step(a)
 PY
+mkdir -p /app/output/submission
+cp /solution/controller.py /app/output/submission/controller.py

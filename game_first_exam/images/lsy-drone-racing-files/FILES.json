@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:lsy-drone-racing-files-1.1.0@sha256:349cedd18bf80436a1ee5992fad8713ff7b7eff215abb697ff1e1983dd15473b",
+  "image": "ghcr.io/mll-lab-nu/efe:lsy-drone-racing-files-1.1.1@sha256:1578047500ec36753ef7ba0a02210ad437d742b7834e833394282abeaa7c7744",
   "source": "game_first_exam/benchmarks/lsy_drone_racing",
   "files": {
     "LICENSE": "b0ac1146f39c7fcafb2924d73398710ee06355de53d7c89efc51f07faa819919",
@@ -7,7 +7,7 @@
     "adapter.py": "465ba1ba3015b7a860774633cdb36f4fabf88d5eed1526ebf872cd25d5b7e11f",
     "contract.py": "ac307086357fcef7d2951284bd24cb7d0673e1dba3fdc1d8c10a89f66028d2eb",
     "controller-requirements.txt": "b96746ae1c54a918a2111cf405622f3b61ffd60608fc817c8d758d22a849bb8c",
-    "game_client.py": "5d62076f06c4c4faefe4af18736435c7388f1d028cedc8cac193fc253e6997ac",
+    "game_client.py": "e5cda6bfc3a32e57264cb3a2b2e366b75d897fa78926465c0517074108063b3d",
     "grader.py": "0fb38bb6a180e02a405ca910b066ce6a31ffffb9984a76aab7f8053888399a99",
     "instance_schema.py": "f493f1a8652c687f0969689e9a63fce009fc6e2a3736f9fc15a9f3b6d20a16ef",
     "level0.toml": "852ba1c9518b58724fa2d57bec28f2d4ba6ba18120894bb5f696f05f7e044a5a",
@@ -24,7 +24,7 @@
     "native/lsy_drone_racing/envs/race_core.py": "a3c58ce49adc089055429bcde6502fc4df2ca5b6c23378c009a7d0fa72f26854",
     "native/lsy_drone_racing/envs/randomize.py": "c179d6375d1a2174af3ba9a4596e14c8c57c226ee373f568c46f88f4b97dbc18",
     "native/lsy_drone_racing/envs/utils.py": "9cd06128794bd21db86c6b368f3a33d2a04340950cb43b51cde72d117cf55880",
-    "practice.py": "17f2bfb63e64c894fe36f266ebbc0fcb8af831ff38e0a6a64836dce7e154431f",
+    "practice.py": "a8cd683a6968b2ea473cc3edc0a9cd0ab73ba8370051b9100b55bd9cb26e754c",
     "public/lsy_drone_racing/control/__init__.py": "473dfcc6c2c01c4c84c08b8992c7a3604c44ce794f25bf6d473c09ec91bd2f5b",
     "public/lsy_drone_racing/control/controller.py": "547967852d30a6a8083c1b032d24562c510ab10b1e99942799f76718b7274427",
     "replay.py": "2c54d29a180a94f25a4f3c96a95a228bedbab9438b348bb05bfd4af7509e117f",

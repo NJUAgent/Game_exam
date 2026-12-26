@@ -1,6 +1,7 @@
 """Restartable public practice. No access to official races."""
 import copy
 import json
+import time
 import urllib.error
 import urllib.request
 import numpy as np
@@ -32,8 +33,17 @@ class GameClient:
     def _post(self, route, **data):
         try:
             raw = json.dumps(data, allow_nan=False).encode()
-            with self.opener.open(self.url + route, raw, timeout=120) as f:
-                obs, *feedback = json.load(f)
+            deadline = time.monotonic() + 120
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("practice response deadline exceeded")
+                with self.opener.open(self.url + route, raw, timeout=remaining) as f:
+                    if f.status != 202:
+                        obs, *feedback = json.load(f)
+                        break
+                    # Only a read-only result request may follow an accepted action.
+                    route, raw = json.load(f), None
         except urllib.error.HTTPError as exc:
             with exc:
                 if exc.code == 400:

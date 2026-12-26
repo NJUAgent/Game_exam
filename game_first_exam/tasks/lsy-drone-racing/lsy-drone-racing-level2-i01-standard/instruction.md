@@ -91,7 +91,7 @@ See `/app/controller-requirements.txt` for submission library versions. At evalu
 
 ## Practice client (`/app/game_client.py`)
 
-- All clients share one run. Call `game.reset()` for default Level 0 or `game.reset(course, seed=...)` to replace it. Omit the seed for a random run or use `1 <= seed < 2**31` (integer). Reset before the first step, after either end flag or after a lost response. The client raises `ValueError` on rejected commands or settings. Rejected actions do not advance the simulation.
+- All clients share one run. Issue one request at a time. The client polls slow results without replaying actions. Concurrent commands while busy receive HTTP 409. Call `game.reset()` for default Level 0 or `game.reset(course, seed=...)` to replace it. Omit the seed for a random run or use `1 <= seed < 2**31` (integer). Reset before the first step, after either end flag or after a lost response. The client raises `ValueError` on rejected commands or settings. Rejected actions do not advance the simulation.
 - Edit `course["track"]` before reset, e.g. `course["track"]["gates"][0]["pos"][0] += 0.03`. Keep 1–32 gates, 1–64 obstacles, one drone and 1–128 entries in `gate_order` (signed one-based IDs, negative for reverse). You may change poses, initial velocities and order. Leave `randomize` and bounds unchanged.
 - Set `course["offsets"][field] = [lower, upper]` for additive uniform offsets. Each bound is a list of length 1 for `drone_mass` (kg) or 3 for `drone_inertia` (kg m², per column), `drone_pos`, `gate_pos`, `obstacle_pos` (m), `drone_rpy` or `gate_rpy` (roll, pitch, yaw in radians). Use physically valid values. Accepted maps may be infeasible. Pose, velocity and offset components must be finite and within ±100. Requests are limited to 64 KiB.
 
