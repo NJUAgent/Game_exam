@@ -5,24 +5,42 @@ import importlib.metadata
 import json
 import os
 import platform
+import re
 import subprocess
 import threading
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNNER_VERSION = 'game-harbor/1.2.0'
+RUNNER_VERSION = 'game-harbor/1.9.0'
 
 
 def command(argv):
     return subprocess.check_output(argv, text=True, stderr=subprocess.DEVNULL, timeout=10).strip()
 
 
-def report_code_metadata():
+def report_scope(benchmarks, agent):
+    """Derived at launch from validated Exams, and again from the native lock on replay."""
+    names = sorted(set(benchmarks))
+    if not names or not agent:
+        raise ValueError("a game report requires a benchmark and agent")
+    return {"benchmarks": names, "agent": agent}
+
+
+def report_code_metadata(scope=None):
     # Hash the conservative local import closure, including imports inside functions.
     # This includes account_failure_check/retry_policy, which can change the denominator.
     roots = [ROOT / 'scripts', ROOT / 'game_first_exam/runtime', ROOT / 'images/monitor']
     pending = [ROOT / 'scripts' / name for name in
-               ('efe.py', 'run_games.py', 'game_reports.py', 'game_harbor.py', 'prepare_games.py')]
+               ('efe.py', 'run_games.py', 'game_reports.py', 'game_harbor.py', 'game_docker.py', 'prepare_games.py')]
+    # Registry-selected contracts are loaded by filename, outside static imports.
+    from game_registry import get_benchmark, list_benchmarks
+    if scope is None:  # Unscoped snapshots retain the original all-or-nothing comparison.
+        pending.extend({b.checked_contract() for b in list_benchmarks() if b.contract.is_file()})
+    else:
+        for name in scope["benchmarks"]:
+            item = get_benchmark(name)
+            pending.extend((item.checked_contract(), item.checked_schema()))
     files = set()
     while pending:
         path = pending.pop()
@@ -51,7 +69,21 @@ def report_code_metadata():
                         init = root.joinpath(*parts[:i], '__init__.py')
                         if init.is_file():
                             pending.append(init)
-    return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
+    hashes = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(files)}
+    for name, table in (("game_reporting", None), ("game_benchmarks", "benchmarks"), ("game_agents", "agents")):
+        relative = f"configs/{name}.toml"
+        raw = (ROOT / relative).read_bytes()
+        if scope is None:
+            hashes[relative] = hashlib.sha256(raw).hexdigest()
+            continue
+        data = tomllib.loads(raw.decode())
+        entries = data[table] if table else data
+        keys = [scope["agent"]] if table == "agents" else scope["benchmarks"]
+        for key in keys:
+            # Pin absence too: adding a rule for this game or Agent changes its interpretation.
+            value = json.dumps(entries.get(key), sort_keys=True, separators=(",", ":"), allow_nan=False)
+            hashes[f"{relative}#{key}"] = hashlib.sha256(value.encode()).hexdigest()
+    return hashes
 
 
 def frozen_instance_metadata(instance):
@@ -61,8 +93,33 @@ def frozen_instance_metadata(instance):
 
 
 def validate_report_code(snapshot):
-    if snapshot.get('report_code_sha256') != report_code_metadata():
+    if snapshot.get('report_code_sha256') != report_code_metadata(snapshot.get('report_scope')):
         raise ValueError('report implementation differs from the frozen run (or is unversioned); use the recorded checkout')
+
+
+def git_metadata(root):
+    """Git describes this checkout. Harbor's lock stays authoritative for each Exam."""
+    git = ['git', '--no-optional-locks', '-C', str(root), '-c', 'core.preloadIndex=false']
+    record = {'git_commit': None, 'git_dirty': None}
+    try:
+        top, head = command([*git, 'rev-parse', '--show-toplevel', 'HEAD']).splitlines()
+        if Path(top).resolve() != root.resolve():
+            return {**record, 'git_status': 'not_checkout'}
+        record['git_commit'] = head
+        # Short-circuit at the first change instead of listing every file in large catalogs.
+        for args in (['--cached', 'HEAD'], []):
+            result = subprocess.run([*git, 'diff', '--quiet', '--no-ext-diff', '--no-textconv', *args, '--'],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+            if result.returncode == 1:
+                return {**record, 'git_dirty': True, 'git_status': 'ok'}
+            result.check_returncode()
+        untracked = command([*git, 'ls-files', '--others', '--exclude-standard', '--directory',
+                             '--no-empty-directory', '-z'])
+        return {**record, 'git_dirty': bool(untracked), 'git_status': 'ok'}
+    except subprocess.TimeoutExpired:
+        return {**record, 'git_status': 'timeout'}
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return {**record, 'git_status': 'unavailable'}
 
 
 def runner_metadata():
@@ -70,12 +127,11 @@ def runner_metadata():
     if enforce not in {'0', '1'}:
         raise ValueError('RCB_LIMITS_ENFORCE must be 0 or 1')
     sources = [ROOT / 'scripts' / f for f in
-               ('game_harbor.py', 'game_reports.py', 'prepare_games.py', 'game_preflight.py', 'game_runtime.py')]
+               ('game_harbor.py', 'game_reports.py', 'prepare_games.py', 'game_preflight.py', 'game_network.py', 'game_docker.py', 'game_runtime.py')]
     sources += sorted((ROOT / 'game_first_exam/runtime').glob('*.py'))
     return {'version': RUNNER_VERSION, 'harbor_version': importlib.metadata.version('harbor'),
             'python_version': platform.python_version(), 'host_platform': platform.platform(),
-            'git_commit': command(['git', '-C', str(ROOT), 'rev-parse', 'HEAD']),
-            'git_dirty': bool(command(['git', '-C', str(ROOT), 'status', '--porcelain'])),
+            **git_metadata(ROOT),
             'source_sha256': {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
             'docker_server': json.loads(command(['docker', 'version', '--format', '{{json .Server}}'])),
             'resource_enforcement_requested': int(enforce),
@@ -117,13 +173,20 @@ class RuntimeCapture:
             trial = project_trial(project, trials)
             if not trial or item['ID'] in self.records:
                 continue
+            service = labels.get('com.docker.compose.service', '')
+            name = item.get('Names', '')
+            # Committed/debug images can inherit Compose labels. Only actual
+            # containers created for this frozen Harbor project belong here.
+            # Registered game tasks use native Compose-generated names.
+            if not isinstance(name, str) or not re.fullmatch(re.escape(project) + r'[-_]' + re.escape(service) + r'[-_]\d+', name):
+                continue
             # Do not inspect .Config.Env, command arguments, mounts, or authentication files.
             fmt = '[{{json .Id}},{{json .Image}},{{json .Config.Image}},{{json .HostConfig.Memory}},{{json .HostConfig.NanoCpus}},{{json .HostConfig.PidsLimit}}]'
             values = json.loads(command(['docker', 'inspect', '--format', fmt, item['ID']]))
             image = json.loads(command(['docker', 'image', 'inspect', '--format',
                                        '[{{json .RepoDigests}},{{json .Os}},{{json .Architecture}}]', values[1]]))
             self.records[item['ID']] = {'trial': trial, 'project': project,
-                'service': labels.get('com.docker.compose.service'), 'container_id': values[0],
+                'service': service, 'container_name': name, 'container_id': values[0],
                 'image_id': values[1], 'configured_image': values[2], 'repo_digests': image[0] or [],
                 'os': image[1], 'architecture': image[2], 'memory_bytes': values[3],
                 'nano_cpus': values[4], 'pids_limit': values[5]}
@@ -145,9 +208,19 @@ class RuntimeCapture:
             selected = [r for r in self.records.values() if r['trial'] == trial]
             lock_path = self.job / trial / 'lock.json'
             lock = json.loads(lock_path.read_text()) if lock_path.exists() else {}
-            from task_conventions import mode_of
-            mode = mode_of(Path(lock.get('task', {}).get('name', 'unknown-standard')))
-            services = ('main', 'rcb_monitor') if mode == 'privileged' else ('main', 'sim', 'rcb_monitor')
+            from task_conventions import rcb_monitor_inject
+            try:
+                task = Path(lock['task']['path'])
+                compose = (task / 'environment/docker-compose.yaml').read_text()
+                services = rcb_monitor_inject.service_names(compose)
+                if not {'main', 'rcb_monitor'}.issubset(services):
+                    raise ValueError('missing required services')
+            except (OSError, KeyError, TypeError, ValueError):
+                coverage[trial] = {'complete': False, 'missing_roles': [],
+                                   'configuration_error': 'cannot read frozen task services'}
+                continue
+            # Submission tasks have no sim; other tasks may declare extra services.
+            # Reuse the frozen Compose declaration instead of inferring from mode.
             expected = {(trial.lower() + '__env', s) for s in services}
             expected.add((trial.lower() + '__verifier__trial', 'main'))
             missing = expected - {(r['project'], r['service']) for r in selected}

@@ -30,11 +30,26 @@ def check(job: Path):
     require(read(trial / "artifacts/data/recording.json").get("render_error") is None, "render failed")
     video = trial / "artifacts/data/replay.mp4"
     require(video.is_file() and video.stat().st_size > 0, "replay missing")
-    require(read(job / "game-provenance.json")["status"] == "complete", "provenance incomplete")
+    from game_run_status import check_report
+    require(check_report([job]) == 0, "incomplete GameRecords evidence or wrong Harbor job")
     require(read(job / "runtime-images.json")["complete"] is True, "runtime image capture incomplete")
-    require(read(job / "game-report/summary.json")["complete"] is True, "derived report incomplete")
-    # Four native actions may finish before monitor sampling. Report this explicitly;
-    # it is not evidence of resource enforcement, and is not a game failure.
+    report = read(job / "game-report/summary.json")
+    require(report["instructions_complete"] is True, "instruction audit incomplete")
+    row, = report["trials"]
+    from hashlib import sha256
+    from harbor.models.job.config import JobConfig
+    from harbor.models.task.task import Task
+    config = JobConfig.model_validate_json((job / "config.json").read_text())
+    task = Task(config.tasks[0].path, extra_instruction_paths=config.extra_instruction_paths,
+                extra_instructions=config.extra_instructions)
+    require(row["harbor_instruction_sha256"] == sha256(task.instruction.encode()).hexdigest(),
+            "recorded prompt differs from Harbor instruction")
+    require(not rewards.get("resource_monitor_missing"), "monitor did not see main")
+    samples = trial / "artifacts/var/rcb-monitor/samples.jsonl"
+    require(any(c.get("role") == "main" for line in samples.read_text().splitlines()
+                for c in json.loads(line)["containers"]), "no main-container sample")
+    from game_reports import output_collected
+    require(output_collected(trial), "main output directory was not collected")
     print(json.dumps({"task": result["task_name"], "score": rewards["primary_score"],
                       "steps": rewards["steps"], "resource_monitor_missing": rewards.get("resource_monitor_missing"),
                       "resource_enforced": rewards.get("resource_enforced"), "evidence": "complete"}, indent=2))

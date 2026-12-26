@@ -1,11 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:game-modes-files-0.2.0@sha256:f04281f547b3889635e456088ab2ef9d7821bdece0acac9cae3762965e66e615",
+  "image": "ghcr.io/mll-lab-nu/efe:game-modes-files-0.3.1@sha256:55d31830ad30842c01ebe35cd9d532f23dcebae4f99ef120b9d51be0d2148580",
   "source": "game_first_exam/runtime/modes",
   "files": {
-    "mode_config.py": "bc59bf9d4a6d519c05ee7106ed782de5d9e7a5e63fd65f7415a480dd928a2089",
-    "mode_grade.py": "25af0e2a755acb821101df7ce2fca855e18cf9d1b45a554d5b12dc17445adf9a",
-    "privileged.py": "aaabc8fcf6246cb9fa8702b7f5953ae577964c0b4e07d5c561d6f93a76ff81d3",
+    "mode_config.py": "01d1f2bea617b1e13bed186066aebea83a17ba671715e86e365cf81cf030b19c",
+    "mode_grade.py": "625bfce79d29505b93d95ee9f8701ead55bb80700479aa4c429070ea06dd3a9b",
+    "privileged.py": "0cd6c09c44d43e68bfd8327e5deb6ca8e3e5b5bd2da37d26a9c66db50d713e84",
     "realtime_client.py": "7f4ebab2cd000ef884b27d62ee8a60505754b0d462794848d45f65ae31fc0dbe",
-    "realtime_server.py": "e19841255a25c4dd84427e9c28e22994ce5d30665ce623fd86968ce77dcc70c9"
+    "realtime_server.py": "f60acfc407c683d64a3c7b8ce4bedf660fcb99178eca1f635d3f47783887733f"
   }
 }

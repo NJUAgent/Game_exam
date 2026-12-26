@@ -1,0 +1,35 @@
+{
+  "schema_version": 2,
+  "agents": [{
+    "name": "deepseek_harness:DeepSeekHarness",
+    "extra_allowed_hosts": ["api.deepseek.com"],
+    "model_name": "[\"deepseek-official\",\"deepseek-flash\"]",
+    "override_setup_timeout_sec": 1200,
+    "env": {
+      "DEEPSEEK_API_KEY": "${DEEPSEEK_API_KEY}",
+      "DSH_HOME": "/logs/agent/dsh",
+      "DSH_PERMISSION_MODE": "danger-full-access",
+      "DSH_TELEMETRY_MODE": "DISABLED"
+    },
+    "kwargs": {
+      "permission_mode": "allow",
+      "auth_policy": "disabled",
+      "registry_entry": {
+        "id": "deepseek-harness",
+        "name": "DeepSeek Harness",
+        "version": "0.2.2-rc.1",
+        "description": "Official DeepSeek Harness through Harbor native ACP",
+        "repository": "https://github.com/deepseek-ai/deepseek-harness",
+        "distribution": {
+          "npx": {
+            "package": "@deepseek-ai/dsh@0.2.2-rc.1",
+            "args": ["acp", "--patch", "/installed-agent/dsh-game.patch.json"]
+          }
+        }
+      }
+    }
+  }],
+  "n_samples": 1,
+  "n_concurrent_trials": 1,
+  "retry": {"max_retries": 0}
+}

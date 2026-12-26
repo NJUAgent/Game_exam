@@ -1,22 +1,29 @@
 #!/usr/bin/env python3
-"""Game Exam on native Harbor 0.23.0.
+"""Game Exam on native Harbor 0.31.0.
 
   harbor run --game-suite minihack-balrog --standard --list
   harbor run --game-suite minihack --standard --family room -a oracle
+  harbor run --game-suite minihack --for-agent-type coding --list
+  harbor run --game-suite minihack --standard --family room -a codex --show-instruction
   harbor run --game-suite crafter --realtime -c configs/harbor/codex-deepseek.json
 
 --game-suite chooses frozen game tasks; --standard/--privileged/--realtime,
---benchmark, --family, -i/-x, -p and -l filter the selection. --list validates
+--benchmark, --family, -i/-x, -p and -l filter the selection. --list checks the suite index
 without running. --core (default) selects the core game suite; --all selects
-all frozen game tasks. Explicit native -p/-c/-d without selection flags and
-all other Harbor commands pass through unchanged. Agent/model/options use
-Harbor's native configuration. No direct LLM or RL entry point is added.
+all frozen game tasks. Local -p game paths use the same staging policy.
+Prebuilt -c configurations retain their prepared task policies.
+--game-network restricted|public overrides GAME_NETWORK (default restricted). Agent/model/options use
+Harbor's native configuration. --game-agent-type overrides the prompt category for this run.
+--for-agent-type filters explicitly targeted exams. --show-instruction previews the staged
+task prompt with Harbor extras, before Agent templates. --dry-run and --print-config
+use temporary task paths without pulling or building game images.
 """
-import fnmatch, json, os, re, shutil, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile, uuid
+from contextlib import nullcontext
 from pathlib import Path
 
 # --- the task tree: where the tasks and their scripts/ come from -------------------------------------------
-REPO_URL = "https://github.com/LAMDA-NeSy/Game_exam.git"
+REPO_URL = "https://github.com/NJUAgent/Game_exam.git"
 _ROOT: list[Path] = []
 
 
@@ -132,13 +139,7 @@ class _Scripts:
         return getattr(importlib.import_module(self._name), attr)
 
 
-tc = _Scripts("task_conventions")
-# ------------------------------------------------------------------------------------------------------------------------
-
-MODES = {"--privileged": "privileged", "--privilege": "privileged", "--standard": "standard",
-         "--realtime": "realtime"}
 DATASET = ("game-exam", "efe")
-SOURCES = ("-p", "--path", "-d", "--dataset", "-t", "--task", "-c", "--config", "--task-git-url")
 
 
 def qualified(ref: str) -> str:
@@ -164,7 +165,7 @@ def engine_of(argv: list[str]) -> str | None:
 
 
 def short_name_images(engine: str) -> list[str]:
-    """The images Harbor 0.23 pulls by a short name before a trial whose task restricts egress (`network_mode =
+    """The images Harbor 0.31 pulls by a short name before a trial whose task restricts egress (`network_mode =
     "allowlist"`, every task's default): the kernel probe's alpine (docker and podman: `container run` with a 30 s timeout,
     and a slow pull is taken for "allowlist unsupported" for the whole job) and, on podman, the egress sidecar's base
     image (its Dockerfile's FROM; podman's enforcing short-name mode refuses a short name without a terminal, unless the
@@ -211,36 +212,12 @@ def harbor(args: list[str], app=None) -> int:
     if app is None:
         from harbor.cli import main as hm
         app = getattr(hm.app, "__wrapped_app__", hm.app)
-    sys.argv = ["harbor", *args]
-    return app() or 0
-
-
-def bench_label(name: str) -> str | None:
-    """A --benchmark value as its BENCHMARKS label: the label itself (any case) or its folder under tasks/."""
-    by = {**{lab.lower(): lab for lab in tc.BENCHMARK_DIRS}, **{f: lab for lab, f in tc.BENCHMARK_DIRS.items()}}
-    return by.get(name) or by.get(name.lower())
-
-
-def under(paths: list[str]) -> set[str] | None:
-    """The task dir names under the -p paths (a task dir, a benchmark folder, tasks/; a relative path that is not one
-    here is taken in this clone, so `-p tasks/<benchmark>` works from anywhere); None: no -p given. SystemExit(2): a path
-    that is neither."""
-    if not paths:
-        return None
-    out: set[str] = set()
-    for a in paths:
-        d = Path(a).expanduser()
-        if not d.is_dir() and not d.is_absolute() and (find_root() / d).is_dir():
-            d = find_root() / d
-        if not d.is_dir():
-            print(f"-p {a}: no such directory (here or in {find_root()})", file=sys.stderr)
-            raise SystemExit(2)
-        d = d.resolve()
-        if (d / "task.toml").is_file():
-            out.add(d.name)
-        else:
-            out |= {t.parent.name for pat in ("*/task.toml", "*/*/task.toml") for t in d.glob(pat)}
-    return out
+    previous = sys.argv
+    try:
+        sys.argv = ["harbor", *args]
+        return app() or 0
+    finally:
+        sys.argv = previous
 
 
 def load_env() -> None:
@@ -255,7 +232,7 @@ def load_env() -> None:
 
 
 def dataset_sets(argv: list[str]) -> list[str] | None:
-    """argv with -d embodied-first-exam[@core|@all] turned into --core / --all; None: an unknown version."""
+    """argv with -d game-exam[@core|@all] turned into --core / --all; None: an unknown version."""
     out, it = [], iter(argv)
     for a in it:
         v = a.split("=", 1)[1] if a.startswith("--dataset=") else next(it, "") if a in ("-d", "--dataset") else None
@@ -270,105 +247,238 @@ def dataset_sets(argv: list[str]) -> list[str] | None:
     return out
 
 
+def _network_option(argv):
+    import game_network
+    rest, choices = [], []
+    it = iter(argv)
+    for a in it:
+        if a == "--game-network":
+            choices.append(next(it, ""))
+        elif a.startswith("--game-network="):
+            choices.append(a.partition("=")[2])
+        else:
+            rest.append(a)
+    if len(choices) > 1:
+        raise ValueError("select --game-network once")
+    return rest, game_network.resolve(choices[0] if choices else None), bool(choices)
+
+
+def _validate_game_agent_flags(args):
+    # Harbor 0.31 only consumes --model when building new agents with
+    # --agent (or the Hub-only --official-config). Never silently run a
+    # local profile's old model. Harbor still owns all merging and defaults.
+    flags = {arg.partition("=")[0] for arg in args}
+    model = "--model" in flags or any(arg.startswith("-m") for arg in args)
+    agent = flags & {"--agent", "--agent-import-path", "--official-config"} or any(
+        arg.startswith("-a") for arg in args
+    )
+    if model and not agent:
+        raise ValueError("Harbor 0.31 ignores --model without --agent. Set model_name in the "
+                         "profile to keep its settings, or select a new agent with -a and -m.")
+
+
+def _instruction_options(argv):
+    args, options = [], {}
+    it = iter(argv)
+    for arg in it:
+        key, eq, value = arg.partition("=")
+        if key in ("--for-agent-type", "--game-agent-type", "--show-instruction"):
+            if key in options:
+                raise ValueError(f"select {key} once")
+            if key == "--show-instruction":
+                if eq:
+                    raise ValueError(f"{key} takes no value")
+                options[key] = True
+            else:
+                options[key] = _Scripts("game_instructions").check_type(value if eq else next(it, ""))
+        else:
+            args.append(arg)
+    return args, options
+
+
+def _instruction_target(config, options, exams):
+    from game_agent_config import agent_identity, effective_agent_id
+    from game_instructions import DEFAULT, select_instruction, target, validate_target
+
+    override = options.get("--game-agent-type")
+    choices = ({target(effective_agent_id(a), override, kwargs=a.kwargs) for a in config.agents}
+               if config else {target(agent_identity(None), override)})
+    if not (override or options.get("--show-instruction") or any(who.binding for who in choices)):
+        routed = [e for e in exams if e.agent_instructions]
+        if not routed:
+            return None
+        if len(choices) > 1 and all(select_instruction(e.config, who)[1] == DEFAULT
+                                    for who in choices for e in routed):
+            return target(None)
+    if len(choices) != 1:
+        raise ValueError("Instruction selection requires one Harbor agent identity and instruction type")
+    who = choices.pop()
+    for exam in exams:
+        validate_target(exam, who)
+    return who
+
+
+def _preview_instructions(exams, who, network, config):
+    import game_network
+    from game_instructions import select_instruction
+    from harbor.models.task.task import Task
+    with tempfile.TemporaryDirectory() as tmp:
+        for exam in exams:
+            reason, source = select_instruction(exam.config, who)
+            task = game_network.stage(exam.path, Path(tmp), network, instruction_target=who)
+            prompt = Task(task, extra_instruction_paths=config.extra_instruction_paths if config else None,
+                          extra_instructions=config.extra_instructions if config else None).instruction
+            print(f"{exam.name} · agent={who.agent_id} · type={who.agent_type or 'undeclared'} "
+                  f"· {source} ({reason}) · network={network} · Harbor task instruction")
+            print(prompt)
+
+
+def _guards(network, who):
+    args = ["--plugin", "game_network:AgentNetwork"] if network == "restricted" else []
+    if who is not None:
+        args += ["--plugin", "game_instructions:InstructionGuard"]
+    return args
+
+
+def _preview_run(args, app):
+    import game_run_status
+    if game_run_status.requested(args):
+        import asyncio
+        from game_agent_config import local_config
+        from game_harbor import report_inputs
+        # Harbor skips job plugins on previews, including preassembled -c jobs.
+        with local_config(args) as config:
+            asyncio.run(report_inputs(config, preview=True))
+    return harbor(["run", *args], app)
+
+
+def _launch(args, app, *, expected=None):
+    """Harbor owns execution. Only check the requested game plugins after native success."""
+    import game_job_guard
+    import game_run_status
+    if expected is None and not game_run_status.requested(args):
+        return harbor(["run", *args], app)
+    guard = game_job_guard.expect_tasks(expected) if expected is not None else nullcontext()
+    with guard as job, game_run_status.observe_reports() as reports:
+        if job is not None:
+            args = ["--plugin", game_job_guard.PLUGIN, *args]
+        try:
+            code = harbor(["run", *args], app)
+        except SystemExit as exc:  # Typer exits even on success.
+            if exc.code not in (0, None):
+                raise
+            code = 0
+        if code:
+            return code
+        if job is not None and not job.finished:
+            print("Harbor did not complete the selected Game Exam job", file=sys.stderr)
+            return 1
+        if game_run_status.requested(args) or reports:
+            if job is not None and reports != [job.job_dir]:
+                print("GameRecords did not observe the selected Harbor job", file=sys.stderr)
+                return 1
+            return game_run_status.check_report(reports)
+        return 0
+
+
+def _stage(selection, plans, output, network, who, *, build_images):
+    """Keep native -p for one local task. Harbor accepts multiple paths via config.tasks."""
+    if selection.suite is not None:
+        from prepare_games import prepare
+        cfg = prepare(selection.suite, plans, selection.rows, output, network=network,
+                      instruction_target=who, build_images=build_images)
+        return ["-c", str(cfg)], json.loads(cfg.read_text())["tasks"]
+    import game_network
+    if build_images:
+        from prepare_games import prepare_images
+        prepare_images(None, plans, selection.rows)
+    paths = [game_network.stage(e.path, output.with_suffix(".tasks"), network, instruction_target=who)
+             for e in plans.values()]
+    if len(paths) == 1:
+        return ["-p", str(paths[0])], paths
+    output.write_text(json.dumps({"schema_version": 2, "tasks": [{"path": str(p)} for p in paths]}))
+    return ["-c", str(output)], paths
+
+
+def _run_selected(selection, instructions, network, app):
+    import game_network
+    import game_run_status
+    from game_agent_config import validate_game_sources
+    args = selection.args
+    _validate_game_agent_flags(args)
+    preview = bool({"--dry-run", "--print-config"} & set(args))
+    launch = not (selection.listing or instructions.get("--show-instruction") or preview)
+    config = validate_game_sources(args, restricted_launch=launch and network == "restricted")
+    print(f"{len(selection.rows)} task(s) of "
+          f"{selection.suite['name'] if selection.suite else 'local Game Exam'}", file=sys.stderr)
+    if selection.listing:
+        if instructions.get("--show-instruction"):
+            raise ValueError("use --list or --show-instruction separately")
+        print("\n".join(row["name"] for row in selection.rows))
+        return 0
+
+    reporting = game_run_status.requested(args)
+    if reporting:
+        game_run_status.validate_request(config, (Path(row["name"]) for row in selection.rows))
+    plans = selection.preflight()
+    who = _instruction_target(config, instructions, plans.values())
+    if instructions.get("--show-instruction"):
+        _preview_instructions(plans.values(), who, network, config)
+        return 0
+    if preview and network == "restricted" and config is not None and not reporting:
+        game_network.validate_run(config)
+    backend = game_network.game_environment(config)
+    if not preview:
+        prepull({game_network.DOCKER_ENV: "docker", "podman": "podman"}.get(backend))
+    # Real jobs retain their copies for lock.json. Preview paths are deliberately ephemeral.
+    directory = tempfile.TemporaryDirectory() if preview else nullcontext(find_root() / "jobs/prepared")
+    with directory as parent:
+        output = Path(parent) / f"games-{uuid.uuid4().hex}.json"
+        source, expected = _stage(selection, plans, output, network, who, build_images=not preview)
+        print(f"Game network: {network}", file=sys.stderr)
+        # Reapply Harbor's effective choice after the staging config and all
+        # operator layers. A single final --env also clears a stale import_path.
+        args = [*source, *_guards(network, who), *args, "--env", backend]
+        if preview:
+            return _preview_run(args, app)
+        return _launch(args, app, expected=expected)
+
+
 def run(argv: list[str], app=None) -> int:
-    """`harbor run` with the set / mode / benchmark flags: picks the task dirs, then `harbor run -c <job config> ...`
-    with a validated and staged frozen game selection."""
+    """Route game selectors and keep plain Harbor sources under Harbor's control."""
     argv = dataset_sets(argv)
     if argv is None:
         return 2
     load_env()
-    ours = ("--core", "--all", "--benchmark", "--list", "--game-suite", "--family")
-    if any(a in SOURCES or a.startswith(tuple(s + "=" for s in SOURCES if s.startswith("--"))) for a in argv):
-        if not any(a in MODES or a in ours or a.startswith(("--benchmark=", "--game-suite=", "--family=")) for a in argv):
-            if not {"-h", "--help"} & set(argv):
-                prepull(engine_of(argv))
-            return harbor(["run", *argv], app)                # the user's own task source: plain Harbor
-    which, modes, benches, inc, exc, paths, listing, rest = "core", set(), [], [], [], [], False, []
-    n_tasks = None
-    game_suite, families = None, []
-    it = iter(argv)
-    for a in it:
-        if a == "--game-suite" or a.startswith("--game-suite="):
-            if game_suite is not None:
-                print("select one --game-suite", file=sys.stderr); return 2
-            game_suite = a.split("=", 1)[1] if "=" in a else next(it, "")
-        elif a == "--family" or a.startswith("--family="):
-            families.append(a.split("=", 1)[1] if "=" in a else next(it, ""))
-        elif a in ("--all", "--core"):
-            which = a[2:]
-        elif a in MODES:
-            modes.add(MODES[a])
-        elif a == "--benchmark" or a.startswith("--benchmark="):
-            b = a.split("=", 1)[1] if "=" in a else next(it, "")
-            lab = bench_label(b)
-            if lab is None:
-                print(f"--benchmark {b!r}: not a benchmark (a README label or a folder under tasks/: "
-                      f"{', '.join(sorted(tc.BENCHMARK_DIRS.values()))})", file=sys.stderr)
-                return 2
-            benches.append(lab)
-        elif a in ("-i", "--include-task-name") or a.startswith("--include-task-name="):
-            inc.append(a.split("=", 1)[1] if "=" in a else next(it, ""))
-        elif a in ("-x", "--exclude-task-name") or a.startswith("--exclude-task-name="):
-            exc.append(a.split("=", 1)[1] if "=" in a else next(it, ""))
-        elif a in ("-l", "--n-tasks") or a.startswith("--n-tasks="):   # Harbor's -l: applied here, to the picked set
-            v = a.split("=", 1)[1] if "=" in a else next(it, "")
-            if not v.isdigit():
-                print(f"{a} {v!r}: the number of tasks to run", file=sys.stderr); return 2
-            n_tasks = int(v)
-        elif a in ("-p", "--path") or a.startswith("--path="):
-            paths.append(a.split("=", 1)[1] if "=" in a else next(it, ""))
-        elif a in ("-c", "--config"):
-            rest += [a, next(it, "")]                          # the user's config: layered after ours
-        elif a in SOURCES or a.startswith(tuple(s + "=" for s in SOURCES if s.startswith("--") and s != "--config")):
-            print(f"{a}: names its own tasks; it does not combine with {', '.join((*ours, *MODES))}", file=sys.stderr)
-            return 2
-        elif a == "--list":
-            listing = True
-        elif a in ("-h", "--help"):
-            print(__doc__); return harbor(["run", "--help"], app)
-        else:
-            rest.append(a)
-    if families and game_suite is None:
-        print("--family requires --game-suite", file=sys.stderr); return 2
-    if game_suite is not None and any(a in ("--core", "--all") for a in argv):
-        print("--game-suite selects its own set; do not combine with --core/--all", file=sys.stderr); return 2
-    games = _Scripts("prepare_games")
-    if game_suite is None:
-        game_suite = "all" if which == "all" else "core"
-    if game_suite is not None:
-        try:
-            suite, plans = games.load_suite(game_suite)
-            selected = games.select_tasks(suite, families=families)
-        except (ValueError, OSError) as e:
-            print(str(e), file=sys.stderr); return 2
-        tasks = [row["name"] for row in selected]
-    else:
-        tasks = [t.name for t in tc.iter_tasks()]
-    missing: dict[str, list[str]] = {}
-    pick = tasks if game_suite is not None or which == "all" else sorted(set(tc.core_tasks(modes, missing=missing)) & set(tasks))
-    for m, ts in sorted(missing.items()):
-        print(f"{len(ts)} core task(s) have no {m} mode: skipped", file=sys.stderr)
-    scope = under(paths)
-    pick = [t for t in pick if (scope is None or t in scope)
-            and (not modes or tc.mode_of(Path(t)) in modes)
-            and (not benches or tc.bench_of(Path(t)) in benches)
-            and (not inc or any(fnmatch.fnmatchcase(t, p) for p in inc))
-            and not any(fnmatch.fnmatchcase(t, p) for p in exc)]
-    pick = pick[:n_tasks] if n_tasks is not None else pick
-    if not pick:
-        print("no task matches", file=sys.stderr); return 2
-    print(f"{len(pick)} task(s) of " + (game_suite if game_suite is not None else which) + (f", {', '.join(sorted(modes))}" if modes else "")
-          + (f", {', '.join(sorted(set(benches)))}" if benches else ""), file=sys.stderr)
-    if listing:
-        print("\n".join(pick)); return 0
-    if game_suite is not None:
-        # Only task preparation differs. Native Harbor still layers configs, resolves agents and runs the job.
-        # Keep these copies: lock.json refers to their paths for later verification.
-        import uuid
-        prepull(engine_of(rest))
-        output = find_root() / "jobs/prepared" / f"games-{uuid.uuid4().hex}.json"
-        cfg = games.prepare(suite, plans, [row for row in selected if row["name"] in pick], output)
-        return harbor(["run", "-c", str(cfg), *rest], app)
+    if {"-h", "--help"} & set(argv):
+        print(__doc__)
+        return harbor(["run", "--help"], app)
+    try:
+        argv, network, explicit = _network_option(argv)
+        argv, instructions = _instruction_options(argv)
+        root = find_root(clone=False)
+        if root is None:
+            # Only fetch a tree when this is a game selection, never for a native job.
+            from game_selection import needs_checkout
+            if needs_checkout(argv):
+                root = find_root()
+        if root is not None and str(root / "scripts") not in sys.path:
+            sys.path.insert(0, str(root / "scripts"))
+        from game_selection import select
+        selection = select(argv, root, require_game=explicit or bool(instructions),
+                           agent_type=instructions.get("--for-agent-type"))
+        if selection is not None:
+            return _run_selected(selection, instructions, network, app)
+        import game_run_status
+        if game_run_status.requested(argv):
+            _validate_game_agent_flags(argv)
+        if {"--print-config", "--dry-run"} & set(argv):
+            return _preview_run(argv, app)
+        prepull(engine_of(argv))
+        return _launch(argv, app)
+    except (ValueError, OSError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
 
 
 def main() -> int:
