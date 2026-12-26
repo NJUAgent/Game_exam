@@ -416,6 +416,14 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
         "trials": trials,
         **aggregate(trials, snapshot["tasks"]),
     }
+    scorelines = []
+    for row in trials:
+        if row["valid"]:
+            points = row.get("native_metrics") or {}
+            scored, conceded = points.get("points_for"), points.get("points_against")
+            if type(scored) is int and type(conceded) is int:
+                row["scoreline"] = f"{scored}:{conceded}"
+                scorelines.append(f"| {row['trial']} | {row['scoreline']} | {row['primary_score']} |")
     # Harbor game reports bind one Agent configuration per job. Keep native
     # scores and audit coverage separate from attribution to an external model.
     viewer = snapshot["agent"] == VIEWER_AGENT
@@ -536,6 +544,15 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
         "",
         f"[Episode CSV](episodes.csv) · [Full summary and evidence paths](summary.json) · [Harbor run lock]({configuration_link})",
     ]
+    if scorelines:
+        lines += [
+            "",
+            "## Final scores",
+            "",
+            "| Trial | Agent vs. opponent | Primary score |",
+            "| --- | ---: | ---: |",
+            *scorelines,
+        ]
     (output_dir / "REPORT.md").write_text("\n".join(lines) + "\n")
     return summary
 

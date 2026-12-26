@@ -21,6 +21,12 @@ label = "Baba Is AI"
 schema = "game_first_exam/benchmarks/babaisai/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
 
+[benchmarks.slimevolley]
+cutoff_notes = { standard = "session", slimevolley-practice-i01-standard = "practice" }
+label = "SlimeVolleyGym"
+contract = "scripts/benchmark_tools/client_exam.py"
+schema = "game_first_exam/benchmarks/slimevolley/instance_schema.py"
+
 [benchmarks.minihack]
 cutoff_notes = { minihack-room-i01-standard = "session" }
 label = "MiniHack"

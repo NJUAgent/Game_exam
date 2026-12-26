@@ -2,7 +2,7 @@
 
 Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏评测。选择任务与 Agent 后，Harbor 启动容器、执行任务并收集结果。游戏保留原生环境和评分，公共框架负责题面分发、资源限制、记录核对和汇总。
 
-当前发布范围为 **5 个 Benchmark、8 个套件、44 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
+当前发布范围为 **6 个 Benchmark、9 个套件、45 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
 
 | Benchmark | 任务数 | 评测内容 |
 | --- | ---: | --- |
@@ -11,6 +11,7 @@ Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏�
 | TextWorld | 9 | 文字冒险、收集与烹饪 |
 | Baba Is AI | 2 | 移动文字块改变规则 |
 | MiniHack | 11 | 房间导航、迷宫与解谜，包含 1 道特权任务 |
+| [SlimeVolleyGym](game_first_exam/tasks/slimevolley) | 1 | 看原生画面控制右侧球员，与内置对手进行一场排球赛 |
 
 ## 跑通第一局
 
@@ -53,7 +54,7 @@ harbor run --game-suite crafter --realtime --list
 ```
 
 - **执行方式**由任务声明。标准任务通过受限接口操作游戏。特权 Room 允许本地检查环境并提交动作序列。实时 Crafter 会在接受首个计划后持续推进。不同条件分开报告。
-- **Agent** 通过 Harbor 选择。可将 Oracle 配置换成 [DeepSeek Harness、Codex 或 Claude Code 等配置](configs/harbor/README.md)。真实模型需要提供相应凭据，可能产生费用。直接文本 Agent 已绑定标准 Room。视觉和屏幕操作接口提供开发模板，本版没有对应的可运行题目。
+- **Agent** 通过 Harbor 选择。可将 Oracle 配置换成 [DeepSeek Harness、Codex 或 Claude Code 等配置](configs/harbor/README.md)。真实模型需要提供相应凭据，可能产生费用。直接文本 Agent 已绑定标准 Room，直接视觉 Agent 已绑定标准 SlimeVolley。屏幕操作模板暂无绑定任务。
 - **网络与资源**默认使用受限网络。镜像在首局前准备，游戏服务和评分器全程离线。Agent 执行时可访问必要的内部服务和至多一个获准的模型 API 主机。设置 `RCB_LIMITS_ENFORCE=1` 启用额外资源限制。实际生效情况以试次记录为准。详见[运行与隔离](docs/protocol/running.md)。
 
 ## 开发与验证

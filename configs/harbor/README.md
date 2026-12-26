@@ -8,7 +8,8 @@
 | [deepseek-harness-native.json](deepseek-harness-native.json) | Harbor 内置的 DeepSeek Harness，使用 `DEEPSEEK_API_KEY` |
 | [codex-deepseek.json](codex-deepseek.json) 和 [claude-deepseek.json](claude-deepseek.json) | 两种编码 Agent 的配置示例，需分别核对所用 CLI 的认证与提供商设置 |
 | [direct-llm.json](direct-llm.json) | 固定控制程序将标准 Room 的公开文字观测交给模型，每次返回一个动作 |
-| [direct-vlm.json](direct-vlm.json)、[cua.json](cua.json) 和 [cua-viewer.json](cua-viewer.json) | 视觉、画布输入及外部窗口模板。当前任务没有声明这些专属题面 |
+| [direct-vlm.json](direct-vlm.json) | 标准 SlimeVolley 的视觉入口。实跑需在配置副本中指定支持图片的模型，例如 `openai/gpt-4.1-mini`，并配置对应凭据 |
+| [cua.json](cua.json) 和 [cua-viewer.json](cua-viewer.json) | 画布输入及外部窗口模板，暂无绑定任务 |
 
 ## 准备工具
 

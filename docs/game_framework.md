@@ -41,8 +41,8 @@ direct_llm = "instructions/direct_llm.md"
 
 ## 需要实现哪些文件
 
-- **新增 Benchmark**。在 `game_first_exam/benchmarks/<id>/` 放置原生适配器、实例校验、指标与固定依赖，登记可信模块。现有五个环境复用 [client_exam.py](../scripts/benchmark_tools/client_exam.py)。只读调用不得推进环境或随机数。动作返回增量奖励，区分原生终止、原生截断和框架预算。需要独立评测源文件的项目可参考[文件提交接口](game_submissions.md)。
+- **新增 Benchmark**。在 `game_first_exam/benchmarks/<id>/` 放置原生适配器、实例校验、指标与固定依赖，登记可信模块。现有环境复用 [client_exam.py](../scripts/benchmark_tools/client_exam.py)。只读调用不得推进环境或随机数。动作返回增量奖励，区分原生终止、原生截断和框架预算。需要独立评测源文件的项目可参考[文件提交接口](game_submissions.md)。
 - **新增 Exam**。在 `game_first_exam/tasks/<id>/<task>/` 固定实例、[题面](templates/game-standard/README.md)、容器、资源、参考解和验收逻辑。加入[套件](../configs/game_suites/)，运行 `python scripts/task_conventions.py <task-dir>` 更新摘要。不同权限和时钟的使用条件见[执行方式](game_execution_modes.md)。
-- **新增 Agent**。优先复用 [Harbor 配置](../configs/harbor/README.md)。自定义实现通过 Harbor 的 Agent 接口加载，决策逻辑由各 Agent 负责。`scripts/agents/common/` 提供可选的模型请求、安装和轨迹工具。`direct/` 和 `cua/` 展示文本、视觉或窗口操作。当前只给标准 Room 配置了专属文本题面，视觉和窗口模板尚无绑定任务。
+- **新增 Agent**。优先复用 [Harbor 配置](../configs/harbor/README.md)。自定义实现通过 Harbor 的 Agent 接口加载，决策逻辑由各 Agent 负责。`scripts/agents/common/` 提供可选的模型请求、安装和轨迹工具。`direct/` 和 `cua/` 展示文本、视觉或窗口操作。标准 Room 配有专属文本题面，标准 SlimeVolley 配有专属视觉题面，窗口模板暂无绑定任务。
 
 修改公共运行时代码后，同步更新受影响的 `FILES.json`、版本、镜像引用及任务摘要。运行[验证流程](VALIDATION.md)，确认其他套件不受影响。隔离、网络和记录边界见[运行说明](protocol/running.md)。

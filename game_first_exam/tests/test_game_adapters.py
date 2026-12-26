@@ -33,6 +33,7 @@ class NativeAdapters(unittest.TestCase):
         # Observe the native reset, rather than trusting a self-reported initialization counter.
         owner, name = {"minihack": (getattr(module, "gym", None), "make"),
                        "minigrid": (getattr(module, "gym", None), "make"),
+                       "slimevolley": (module, "SlimeVolleyAtariEnv"),
                        "babaisai": (getattr(module, "baba", None), "make"),
                        "crafter": (getattr(module, "crafter", None), "Env"),
                        "textworld": (getattr(module, "textworld", None), "start")}[BENCHMARK]

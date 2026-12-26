@@ -1,6 +1,6 @@
 # 文件提交接口
 
-适用于 Agent 在截止前提交代码或设计文件、随后由独立 verifier 运行原生评分器的任务。本版五个 Benchmark 使用客户端接口，文件提交仅提供公共实现与合成测试。
+适用于 Agent 在截止前提交代码或设计文件、随后由独立 verifier 运行原生评分器的任务。本版的冻结任务使用客户端接口，文件提交仅提供公共实现与合成测试。
 
 1. 在[注册表](../configs/game_benchmarks.toml)指定 `scripts/benchmark_tools/collected_files.py` 和受信任的 `instance_schema.py`。声明 `PROTOCOL` 为 `game-submission/1.0`，固定原生引擎绑定 `NATIVE_BINDINGS`、允许的指标、观测及 reducer。
 2. 按 [submission_config.py](../game_first_exam/runtime/submissions/submission_config.py) 冻结 `game-submission-instance/1.0` 实例、引擎提交、种子及 `submission_files`。提交文件名必须是唯一的简单文件名。开发和评分镜像使用相同的原生代码。

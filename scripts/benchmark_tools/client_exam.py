@@ -13,7 +13,12 @@ SESSION = (
     "At the cutoff, the episode is graded as it stands. The client's `time_left_s` reports seconds left, "
     "capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`."
 )
-CUTOFF_NOTES = {"live_plan": LIVE_PLAN, "session": SESSION}
+PRACTICE = (
+    "The practice budget includes startup, restarts, planning, waiting and tool execution. "
+    "At the cutoff, the saved submission is collected. Practice scores do not count. "
+    "The client's `time_left_s` is capped by the session deadline in `/run/rcb-limits/usage.json`."
+)
+CUTOFF_NOTES = {"live_plan": LIVE_PLAN, "session": SESSION, "practice": PRACTICE}
 
 
 def validate_instance(value, schema):
