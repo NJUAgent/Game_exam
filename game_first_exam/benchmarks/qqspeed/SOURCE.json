@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/riba2534/claude-opus-5-5-demo",
+  "path": "qq-speed",
+  "commit": "54adc1fb64155f9dd7c1c90ecae7b8185ac540b8",
+  "runtime_url": "https://claude-opus-5-5-qqfeiche3d.pages.dev/",
+  "runtime_sha256": "8765c7eee4cd33e00fa4265d22b1e961852189dffdf27ecb42f76148a3934eff",
+  "modifications": "Runtime bridge only. No upstream assets in this repository."
+}

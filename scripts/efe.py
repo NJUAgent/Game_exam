@@ -421,6 +421,15 @@ def _run_selected(selection, instructions, network, app):
     if reporting:
         game_run_status.validate_request(config, (Path(row["name"]) for row in selection.rows))
     plans = selection.preflight()
+    from game_schemas import load_contract
+    contracts = {load_contract(e.benchmark) for e in plans.values()}
+    if network != "restricted" and any(getattr(c, "REQUIRES_RESTRICTED", False) for c in contracts):
+        raise ValueError("The selected game requires --game-network restricted")
+    plugins = {getattr(c, "JOB_PLUGIN", None) for c in contracts}
+    for plugin in sorted(plugins - {None}):
+        if not any(arg == f"--plugin={plugin}" or (arg == "--plugin" and args[i + 1:i + 2] == [plugin])
+                   for i, arg in enumerate(args)):
+            args = [*args, "--plugin", plugin]
     who = _instruction_target(config, instructions, plans.values())
     if instructions.get("--show-instruction"):
         _preview_instructions(plans.values(), who, network, config)

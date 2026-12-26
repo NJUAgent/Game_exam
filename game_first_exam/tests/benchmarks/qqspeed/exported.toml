@@ -1,0 +1,12 @@
+[protocols]
+standard = ["qqspeed-program/1.0"]
+
+[[tasks]]
+name = "qqspeed-egypt-i01-standard"
+source_task = "qqspeed-egypt"
+protocol = "qqspeed-program/1.0"
+
+[[tasks]]
+name = "qqspeed-city-i01-standard"
+source_task = "qqspeed-city"
+protocol = "qqspeed-program/1.0"

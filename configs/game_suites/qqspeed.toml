@@ -1,0 +1,15 @@
+schema_version = "game-suite/2.1"
+name = "qqspeed-v1"
+version = "1.4.0"
+tier = "development"
+files_images = ["game-files", "connection-files", "qqspeed-files"]
+
+[[tasks]]
+name = "qqspeed-egypt-i01-standard"
+benchmark = "qqspeed"
+family = "egypt"
+
+[[tasks]]
+name = "qqspeed-city-i01-standard"
+benchmark = "qqspeed"
+family = "city"

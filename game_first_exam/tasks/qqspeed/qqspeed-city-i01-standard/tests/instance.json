@@ -1,0 +1,34 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "qqspeed",
+  "env_id": "qqspeed-city",
+  "family": "city",
+  "seed": 2026,
+  "max_steps": 18181,
+  "observation_profile": "native-race-hud-gpu-v2",
+  "program_protocol": "qqspeed-program/1.0",
+  "development_s": 1800,
+  "render_backend": "nvidia-vulkan-v1",
+  "engine_commit": "54adc1fb64155f9dd7c1c90ecae7b8185ac540b8",
+  "html_sha256": "8765c7eee4cd33e00fa4265d22b1e961852189dffdf27ecb42f76148a3934eff",
+  "engine_versions": {
+    "playwright": "1.66.0",
+    "quickjs": "1.19.4",
+    "pillow": "11.3.0"
+  },
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "initial_state_sha256": "b54e0efebddb4fce4e4fa7b70cedf41ffae5495d42ad910578ad6e8645ba5cca",
+  "metric_spec": {
+    "primary": "race_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "finished"
+  }
+}

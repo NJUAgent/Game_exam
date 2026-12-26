@@ -33,6 +33,123 @@ import efe
 import run_games
 
 
+class QQSpeedHarborTests(unittest.TestCase):
+    def test_program_contract_and_staged_identity(self):
+        from game_instructions import target
+        from game_network import stage, validate
+        from game_evidence import delivery_record
+        from rank_qqspeed import staged_digest
+        from task_conventions import task_toml
+
+        _, exams = load_suite("qqspeed")
+        self.assertEqual({e.family for e in exams.values()}, {"city", "egypt"})
+        for exam in exams.values():
+            self.assertEqual(exam.agent_instructions, {"by_type": {"coding": "instruction.md"}})
+            self.assertEqual(exam.interface["protocol"], "qqspeed-program/1.0")
+            self.assertEqual(exam.interface["action_method"], "submit")
+            self.assertEqual(exam.interface["timing"], "action-stepped")
+            for profile in ("oracle", "nop", "codex-deepseek"):
+                with self.subTest(task=exam.name, profile=profile), tempfile.TemporaryDirectory() as tmp:
+                    config = JobConfig.model_validate_json((ROOT / f"configs/harbor/{profile}.json").read_text())
+                    who = target(config.agents[0].name)
+                    task = stage(exam.path, Path(tmp), "restricted", instruction_target=who)
+                    tc = task_toml(task)
+                    validate(task, tc)
+                    self.assertEqual(tc["agent"]["allowed_hosts"], ["sim"])
+                    self.assertEqual(tc["verifier"]["network_mode"], "no-network")
+                    self.assertEqual(tc["environment"]["network_mode"], "no-network")
+                    self.assertEqual(tc["agent"]["timeout_sec"], 1800)
+                    identity = delivery_record(task, tc, config)
+                    self.assertEqual(staged_digest(exam.path, identity),
+                                     "sha256:" + Packager.compute_content_hash(task)[0])
+                    with self.assertRaises(ValueError):
+                        staged_digest(exam.path, dict(identity, exam_digest="sha256:" + "0" * 64))
+
+    def test_program_collection_order(self):
+        """Harbor separates main hooks from sidecar hooks before collection."""
+        from unittest.mock import Mock
+        from harbor.models.task.task import Task
+        from harbor.models.task.verifier_mode import VerifierEnvironmentMode, resolve_task_verifier_mode
+        from harbor.trial.single_step import SingleStepTrial
+
+        _, exams = load_suite("qqspeed")
+        for exam in exams.values():
+            with self.subTest(task=exam.name), tempfile.TemporaryDirectory() as tmp:
+                events = []
+
+                async def run_hook(command, *, service, **kwargs):
+                    events.append(("hook", service))
+                    return SimpleNamespace(return_code=0)
+
+                async def collect(*args, services, **kwargs):
+                    events.append(("download", sorted(services)))
+
+                async def stop(service):
+                    events.append(("stop", service))
+
+                # Exercise the pinned Harbor implementation with recording transports.
+                trial = SingleStepTrial.__new__(SingleStepTrial)
+                trial.task = Task(exam.path)
+                mode = resolve_task_verifier_mode(trial.task.config)
+                self.assertEqual(mode, VerifierEnvironmentMode.SEPARATE)
+                trial.agent_environment = SimpleNamespace(service_exec=run_hook, stop_service=stop)
+                trial.agent_env_paths = SimpleNamespace(artifacts_dir="/logs/artifacts")
+                trial.logger = Mock()
+                trial._artifact_handler = Mock(download_artifacts=collect)
+                trial._artifact_handler.sidecar_services.return_value = {"rcb_monitor", "sim"}
+                asyncio.run(trial._collect_artifacts_phased(
+                    artifacts_dir=Path(tmp), stop_main_before_sidecars=True,
+                ))
+                self.assertEqual(events, [
+                    ("hook", "main"), ("download", ["main"]), ("stop", "main"),
+                    ("hook", "rcb_monitor"), ("hook", "sim"), ("download", ["rcb_monitor", "sim"]),
+                ])
+
+    def test_program_clock_and_budget(self):
+        from game_instructions import target
+        from game_network import DOCKER_ENV, stage
+        from qqspeed_clock import PLUGIN, QQSpeedClock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, exams = load_suite("qqspeed")
+            task = stage(next(iter(exams.values())).path, root, "restricted", instruction_target=target("oracle"))
+            cfg = JobConfig.model_validate(dict(schema_version=2, agents=[dict(name="oracle")],
+                                                tasks=[dict(path=task)], retry=dict(max_retries=0),
+                                                environment=dict(import_path=DOCKER_ENV)))
+            seen = []
+            job = SimpleNamespace(job_dir=root, config=cfg,
+                                  on_agent_started=seen.append, on_agent_ended=seen.append)
+            clock = QQSpeedClock()
+            asyncio.run(clock.on_job_start(job))
+            self.assertEqual(seen, [clock.start, clock.end])
+            for change in ({"n_samples": 2}, {"agent_timeout_multiplier": 2}, {"timeout_multiplier": 2}):
+                job.config = cfg.model_copy(update=change)
+                with self.assertRaises(ValueError):
+                    asyncio.run(clock.on_job_start(job))
+            for suite, flags in (("qqspeed", []), ("qqspeed", ["--plugin", PLUGIN]),
+                                 ("qqspeed", ["--plugin=" + PLUGIN]), ("minihack", [])):
+                with self.subTest(suite=suite, flags=flags), patch("efe.harbor", return_value=0) as native:
+                    self.assertEqual(efe.run(["--game-suite", suite, "--standard", "--print-config",
+                                              "-c", str(ROOT / "configs/harbor/oracle.json"), *flags]), 0)
+                    tokens = native.call_args.args[0]
+                    self.assertEqual(sum(t in (PLUGIN, "--plugin=" + PLUGIN) for t in tokens),
+                                     int(suite == "qqspeed"))
+
+    def test_program_rejects_incompatible_entries(self):
+        with patch("efe.prepull") as pull, patch("efe.harbor") as launch:
+            self.assertEqual(efe.run(["--game-suite", "qqspeed", "--standard", "--game-network", "public",
+                                      "--print-config", "-c", str(ROOT / "configs/harbor/nop.json")]), 2)
+            pull.assert_not_called()
+            launch.assert_not_called()
+        for name in ("cua", "cua-viewer", "direct-llm", "direct-vlm"):
+            with self.subTest(name=name), patch("efe.prepull") as pull, patch("efe.harbor") as launch:
+                self.assertEqual(efe.run(["--game-suite", "qqspeed", "--standard", "--show-instruction",
+                                          "-c", str(ROOT / f"configs/harbor/{name}.json")]), 2)
+                pull.assert_not_called()
+                launch.assert_not_called()
+
+
 class SharedSimulatorTests(unittest.TestCase):
     def test_suite_and_individual_family_selection(self):
         suite, plans = load_suite("minihack-balrog")

@@ -16,6 +16,14 @@ case "${1:-common}" in
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_connection.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_modes.py'
     ;;
+  qqspeed)
+    python3 game_first_exam/tests/test_qqspeed.py "${@:2}"
+    if [[ "${2:-}" == --cpu-contracts ]]; then
+      python3 game_first_exam/tests/test_qqspeed_arena.py
+    else
+      python3 game_first_exam/tests/test_qqspeed_arena.py --gpu
+    fi
+    ;;
   minihack)
     export GAME_TEST_BENCHMARK=minihack
     python3 game_first_exam/tests/test_game_adapters.py

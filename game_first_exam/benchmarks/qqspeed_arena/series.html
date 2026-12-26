@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>QQSpeed · 四场总榜</title>
+<style>
+*{box-sizing:border-box}body{background:#0a1422;color:#edf4ff;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:0}
+main{width:min(1140px,94%);margin:48px auto}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(26px,4vw,40px);margin:5px 0 0}h2{font-size:20px;margin:30px 0 6px}
+p,small,thead{color:#abc1d7}small{display:block;font-size:12px}p{margin:6px 0 15px}b{color:#7de6c5;letter-spacing:2px;font-size:13px}
+a{color:#acf1e0;text-decoration:none}a:hover{text-decoration:underline}nav{display:flex;gap:16px}
+.panel,section{background:#112136;border:1px solid #2b4059;border-radius:13px;overflow:auto}
+table{width:100%;text-align:right;white-space:nowrap;border-collapse:collapse}td,th{padding:12px 15px;border-bottom:1px solid #2b4059}
+th:nth-child(2){text-align:left}tr:last-child td,tbody tr:last-child th{border:none}tbody tr:first-child{background:#193447;color:#ffdb80}
+tbody td:last-child{font-weight:700}article{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(248px,100%),1fr))}
+section{padding-bottom:14px}strong,section p,section nav{display:block;padding:0 14px}section nav{display:flex}strong{margin-top:8px;font-size:18px;color:#fafcff}section p{font-size:13px}
+img{width:100%;aspect-ratio:16/9;display:block;object-fit:cover}footer{border-top:1px solid #2b4059;margin-top:25px;padding:16px 0;color:#abc1d7;font-size:13px}
+</style>
+<main><header><div><b>GAME EXAM　/　QQSPEED</b><h1><!--title-->　四场总榜</h1></div>
+<nav><a href="standings.csv">下载成绩表</a><a href="series.json">核对策略摘要</a></nav></header>
+<p>每人练习一次，限时 30 分钟。四场使用同一份冻结策略，每人在四个发车位各出发一次。先比完赛场数，再比四场积分之和，完全相同则并列。</p>
+<div class="panel"><table><thead><tr><th>排名</th><th>车手</th><th>第 1 场</th><th>第 2 场</th><th>第 3 场</th><th>第 4 场</th><th>完赛</th><th>总积分</th></tr></thead>
+<tbody><!--rows--></tbody></table></div><p>点击用时或进度，进入该车的起跑视角。未完赛显示最终净进度。</p>
+<h2>分场记录</h2><p>各场车手按发车位 1 到 4 排列。点击图片查看分场成绩、进度曲线和关键事件。</p><article><!--cards--></article>
+<footer>单场完赛得分为 10 × (11 − 名次 − 用时秒数 / 300)，未完赛为 40 × 净进度。缺交、脚本错误或执行超时为零分。以未舍入积分排名，表格显示四位小数。</footer>
+</main></html>

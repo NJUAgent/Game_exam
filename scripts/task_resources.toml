@@ -1,3 +1,10 @@
+[[cap]]
+match = "^qqspeed-.*-standard$"
+main = { cpus = 2, memory_gb = 4, pids = 256, disk_gb = 2 }
+sim = { cpus = 2, memory_gb = 4, pids = 256, gpu_memory_gb = 4 }
+recommended_gpu = "NVIDIA RTX 4090 with Vulkan graphics enabled"
+measured = "Isolated Chromium GPU renderer in sim only"
+
 # Game task resource caps; shared rendering and monitor enforcement are inherited from upstream.
 
 [[cap]]
