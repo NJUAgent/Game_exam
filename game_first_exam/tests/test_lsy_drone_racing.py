@@ -11,7 +11,7 @@ import unittest
 
 root = Path(__file__).resolve().parents[2]
 bench = root / "game_first_exam/benchmarks/lsy_drone_racing"
-task = root / "game_first_exam/tasks/lsy_drone_racing/lsy-drone-racing-level2-i01-standard"
+task = root / "game_first_exam/tasks/lsy-drone-racing/lsy-drone-racing-level2-i01-standard"
 sys.path[:0] = list(map(str, (bench, root / "game_first_exam/runtime", root / "shared/connection", task / "environment")))
 from adapter import Adapter, config
 from game_client import GameClient
@@ -28,7 +28,7 @@ instance = json.loads((task / "tests/instance.json").read_bytes())
 def rows(k, steps):
     return [dict(race=i + 1, steps=steps, gates=5 if i < k else 1,
                  status="finished" if i < k else "dnf", time_s=(steps-1)/50 if i < k else None,
-                 terminated=True, truncated=steps == 1500, stopped=False) for i in range(20)]
+                 terminated=True, truncated=steps == 1500, stopped=False, native_return=-1 if i < k else 0) for i in range(20)]
 
 
 class CodexCache(unittest.TestCase):
@@ -103,7 +103,11 @@ class Racing(unittest.TestCase):
                 m = score(results)
                 trial = dict(task=TASK, trial="trial", valid=True, digest="sha256:" + "d"*64,
                              native_metrics=m, success=m["qualified"], primary_score=m["completion_rate"])
-                (d / "game-report/summary.json").write_text(json.dumps(dict(trials=[trial])))
+                trial["digest"] = "sha256:" + hashlib.sha256(name.encode()).hexdigest()
+                trial["instruction_sha256"] = "a"*64
+                record = dict(instance_sha256="e"*64, digest=trial["digest"],
+                              instruction=dict(exam_digest="sha256:" + "d"*64, effective_sha256="a"*64))
+                (d / "game-report/summary.json").write_text(json.dumps(dict(trials=[trial], tasks={TASK: record})))
                 entry = v.parent / "artifacts/app/output/submission"
                 entry.mkdir(parents=True)
                 (entry / "controller.py").write_bytes(b"pass")
@@ -112,8 +116,25 @@ class Racing(unittest.TestCase):
                 event = dict(results=results, files=files, source_sha256=digest, panel_sha256=panel*64,
                              practice=dict(instance_sha256="c"*64), **m)
                 (v / "event.json").write_text(json.dumps(event))
-                (v / "reward.json").write_text(json.dumps(dict(infra_error=0, success=m["qualified"],
-                                                               primary_score=m["completion_rate"])))
+                reward = {"infra_error": 0, "success": m["qualified"], "primary_score": m["completion_rate"],
+                          "result_valid": 1, "steps": n*20, "return": -k}
+                (v / "reward.json").write_text(json.dumps(reward))
+                (v / "metrics.json").write_text(json.dumps(dict(native_metrics=m, **reward)))
+                (v / "final.json").write_text(json.dumps(dict(metrics=m, instance_sha256="e"*64)))
+                (v.parent / "result.json").write_text(json.dumps(dict(verifier_result=dict(rewards=reward))))
+                (v.parent / "artifacts/data").mkdir()
+                (v.parent / "artifacts/data/practice.json").write_text(json.dumps(event["practice"]))
+                trace = v / "episode.jsonl"
+                with trace.open("w") as stream:
+                    for r in results:
+                        for i in range(n+1):
+                            gates = max(0, r["gates"] + i - n)
+                            e = dict(race=r["race"], step=i, obs=dict(n_gates_passed=gates))
+                            if i:
+                                e.update(action=[0]*16, reward=-int(gates == 5), terminated=i == n, truncated=False)
+                            print(json.dumps(e), file=stream)
+                h = hashlib.sha256(trace.read_bytes()).hexdigest()
+                (v / "recording.json").write_text(json.dumps(dict(episode_sha256=h)))
                 return d
             jobs = [job("slow", 20, 800), job("fast", 10, 600), job("tie", 15, 600), job("dnf", 9, 50)]
             board = leaderboard(jobs)
@@ -123,6 +144,12 @@ class Racing(unittest.TestCase):
             with self.assertRaises(ValueError):
                 leaderboard(jobs + [job("wrong", 15, 700, "f")])
 
+            trace = jobs[0] / "trial/verifier/episode.jsonl"
+            original = trace.read_bytes()
+            trace.write_bytes(original[:-50])
+            with self.assertRaises(ValueError):
+                leaderboard(jobs)
+            trace.write_bytes(original)
             (jobs[0] / "trial/artifacts/app/output/submission/controller.py").write_bytes(b"changed")
             with self.assertRaises(ValueError):
                 leaderboard(jobs)

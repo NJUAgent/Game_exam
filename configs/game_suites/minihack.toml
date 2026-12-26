@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "0.2.2"
+version = "0.2.6"
 tier = "smoke"
-name = "games-minihack-native-smoke-v0.2.2"
+name = "games-minihack-native-smoke-v0.2.6"
 files_images = ["connection-files", "game-files", "game-modes-files", "minihack-files"]
 
 [[tasks]]

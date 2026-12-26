@@ -93,8 +93,8 @@ def main(argv: list) -> None:
     done = 0
     for d in dirs:
         p = d / "task.toml"; s = p.read_text()
-        if mode == "allowlist" and 'protocol = "lsy-drone-racing-program/1.0"' in s:
-            print(f"keep {d.name}: model API access only")
+        if 'protocol = "lsy-drone-racing-program/1.0"' in s:
+            print(f"keep {d.name}: isolated LSY practice only")
             continue
         head, sep, rest = s.partition("[agent]\n")
         if not sep:

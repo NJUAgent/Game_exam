@@ -2,7 +2,7 @@
 
 Move the NetHack character (`@`) onto the down staircase (`>`) in a lit 5×5 room. There are no monsters or traps. Moving onto `>` wins; no separate descend action is needed.
 
-**Work with a program.** The native environment runs in your container. You may inspect the installed code and `session.env`, reset freely, and try alternative plans. Nothing is put into your context automatically: print or save whichever observations your code needs. Keep your main script at `/app/output/gen.py`.
+**Work with a program.** The native environment runs in your container. You may inspect the installed benchmark code and the full local state through `session.env`, reset freely and try alternative plans. Nothing is put into your context automatically. Print or save whichever observations your code needs. Keep your main script at `/app/output/gen.py`.
 
 **Submit `/app/output/actions.json`.** Save the actions from your chosen episode with `session.save()`. The evaluator runs that sequence from the frozen initial state in a fresh, separate environment. Your local state, claimed score and final chat message do not determine the score. A successful replay earns **100 points**; an unsuccessful, missing or invalid submission earns **0**.
 
@@ -20,23 +20,26 @@ for row in obs['observation']['chars']:     # native 21×79 terminal canvas
     print(''.join(map(chr, row)))
 print(obs['observation']['blstats'][:2])    # absolute [column, row] of the character
 
-# Choose directions using the observation, then execute them in your program:
-# obs = session.step('E')                  # returns the updated snapshot; one accepted action
-# obs = session.reset()                   # returns the initial snapshot and clears saved action history
-# session.env                             # the local native Gymnasium environment, available for inspection
-
-session.save()                            # writes the current episode's actions to /app/output/actions.json
+# Choose your own directions. For example, obs = session.step('E') records one move.
+# obs = session.reset() rebuilds the same room and clears the current action list.
+print(session.status())                   # success, sim_steps, resets, state_sha
+plan = list(session.actions)              # copy the moves you want to check
+result = session.replay(plan)             # reset, play the list from the start, return status()
+if result['success']:
+    session.save()                        # write the current episode to /app/output/actions.json
 session.close()                           # releases the native environment
 ```
 
 The 21×79 array is the NetHack display canvas containing the 5×5 room, not a 21×79 traversable room. Native visibility and memory still determine the displayed cells. `observation` contains the complete native arrays, including the 9×9 character-centered crops, `blstats` and `message`.
 
-Use `session.step()` to record the actions you intend to submit. Calling `session.env.step()` directly does not update the saved action list. Resetting starts the same frozen instance again and discards the previous action list; save the chosen episode before exiting.
+Use `session.step(direction)` to record a move and get the updated snapshot. Direct calls to `session.env.step()` bypass the session's history and status tracking. Use `session.reset()` before recording again.
 
-Each direction counts as one native action, including blocked movement. At most 100 actions may be submitted. Native MiniHack truncates on action 100, even if that move reaches the staircase, so success must occur earlier. Do not submit actions after `done` becomes true. The wall-clock limit covers all experiments and resets; it is not renewed by `reset()`.
+`status()` reports native success, the current episode's recorded action count (`sim_steps`), the number of resets including initialization and replays (`resets`), and a state fingerprint (`state_sha`). `replay(actions)` takes a list of direction strings and makes that replay the current episode. Invalid directions, overlong lists and moves after the episode ends raise `ValueError`. Only `save()` writes the submission. Resetting or replaying leaves a previously saved file intact.
+
+Each direction counts as one native action, even if blocked. At most 100 actions may be submitted. The 100th action exhausts the native limit and earns 0 points even if it reaches the staircase. Reach it by action 99 to score 100. Stop when `done` becomes true. All experiments, resets and replays share one wall-clock limit.
 
 ## External material
-The network is open. You may install packages (pip, apt), and you may search for, download and use public tools, robot models and pretrained controllers: finding existing work and adapting it to this task is encouraged. Say in your notes what you used. You may read anything installed in your container, this benchmark's own source code included. The one thing not to look up is a ready-made solution to this exact task, such as this benchmark's reference solutions. This is an honour rule; trials are reviewed.
+Network access is open. You may install packages and use public tools and pretrained controllers. Note any external resources used. Do not obtain private verifier data, reference trajectories or a ready-made solution to this task.
 
 ## Resources
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.

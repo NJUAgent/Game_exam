@@ -1,5 +1,4 @@
 """Trusted bindings for the LSY program submission protocol (stdlib only)."""
-from pathlib import Path
 
 BENCHMARK = "lsy_drone_racing"
 SCHEMA_VERSION = "1.0.0"
@@ -8,7 +7,6 @@ FIELDS = {"program_protocol", "development_s", "practice_level", "official_level
 PROFILES = {"state-16-v1"}
 METRICS = {"completion_rate"}
 REDUCERS = {("family_macro", "1.0.0")}
-HOSTS = ["api.openai.com", "api.deepseek.com", "api.anthropic.com"]
 
 
 def validate(x):
@@ -23,32 +21,3 @@ def validate(x):
                             practice_level=0, official_level=2).items():
         if type(x[k]) is not int or x[k] != expected:
             raise ValueError("unexpected " + k)
-
-
-def bindings(config, root):
-    if (config["agent"].get("network_mode") != "allowlist"
-            or sorted(config["agent"].get("allowed_hosts", [])) != sorted(HOSTS)
-            or config["verifier"]["env"].get("LSY_PANEL_KEY") != "${LSY_PANEL_KEY}"):
-        raise ValueError("LSY requires model-only egress and verifier panel key")
-    base = Path(__file__).parent
-    paths = {}
-    for dockerfile, dest, names in (
-        ("environment/Dockerfile", "/app", ["game_client.py", "controller-requirements.txt"]),
-        ("environment/sim/Dockerfile", "/srv", ["practice.py", "adapter.py", "level0.toml"]),
-        ("tests/Dockerfile", "/tests", ["grader.py", "adapter.py", "worker.py", "level0.toml",
-                                      "level2.toml", "metric_rules.py"]),
-    ):
-        mapping = {dest + "/" + name: base / name for name in names}
-        if dest == "/app":
-            mapping["/app/service_connection.py"] = root / "shared/connection/service_connection.py"
-        else:
-            mapping[dest + "/contracts.py"] = root / "game_first_exam/runtime/contracts.py"
-            mapping["/requirements.txt"] = base / "requirements.txt"
-            for p in (base / "native").rglob("*"):
-                if p.is_file() and "__pycache__" not in p.parts:
-                    mapping[dest + "/" + str(p.relative_to(base))] = p
-        if dest != "/srv":
-            for p in (base / "public").rglob("*.py"):
-                mapping["/usr/local/lib/python3.12/site-packages/" + str(p.relative_to(base / "public"))] = p
-        paths[dockerfile] = mapping
-    return paths

@@ -9,10 +9,10 @@ from pathlib import Path
 import secrets
 import signal
 import sys
+import tomllib
 
-from adapter import Adapter, public_config
-
-BASE = public_config()["env"]["track"]
+# Nop trials can seal immediately. Load JAX only on the first reset.
+BASE = tomllib.loads(Path(__file__).with_name("level0.toml").read_text())["env"]["track"]
 DIMS = {"drone_mass": 1, "drone_inertia": 3, "drone_pos": 3, "drone_rpy": 3,
         "gate_pos": 3, "gate_rpy": 3, "obstacle_pos": 3}
 SPEC = dict(protocol="lsy-drone-racing-program/1.0", freq=50, sensor_range=.7, max_steps=1500,
@@ -75,6 +75,7 @@ class Session:
         if self.course == course:
             self.game.reset(seed)
         else:
+            from adapter import Adapter
             game = Adapter(self.instance, seed=seed, course=cfg)
             if self.game is not None:
                 self.game.close()

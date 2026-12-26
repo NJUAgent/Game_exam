@@ -100,7 +100,7 @@ def cpu(pid):
     return (int(raw[11]) + int(raw[12])) / os.sysconf("SC_CLK_TCK")
 
 
-def race(game, index):
+def race(game, index, recorder):
     t = tr = stopped = False
     env = dict(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", LC_ALL="C.UTF-8")
     with subprocess.Popen([sys.executable, "-I", "-B", str(ROOT / "worker.py")],
@@ -117,6 +117,7 @@ def race(game, index):
                 raise RuntimeError("sandbox startup failed") from exc
             status = "controller_error"
             obs = game.observe()
+            recorder.event(dict(race=index, step=0, obs=obs))
             if ch.request(dict(op="start", obs=obs, config=public_config()), 5) != "loaded":
                 raise ProgramError
             start_cpu = cpu(child.pid)
@@ -129,6 +130,8 @@ def race(game, index):
                 step = game.step(json.dumps(action.tolist()))
                 t, tr = step.terminated, step.truncated
                 obs = game.observe()
+                recorder.event(dict(race=index, step=game.steps, action=action.tolist(), obs=obs,
+                                    reward=step.reward, terminated=t, truncated=tr))
                 stopped = ch.request(dict(op="feedback", obs=obs, reward=step.reward,
                                           terminated=t, truncated=tr))
                 if type(stopped) is not bool:
@@ -153,12 +156,16 @@ def race(game, index):
 
 
 def grade():
+    from recording import Recorder
+    from replay import render_video
+
     instance = (ROOT / "instance.json").read_bytes()
     evidence = json.loads(Path("/data/final.json").read_text())
     if evidence["instance_sha256"] != hashlib.sha256(instance).hexdigest():
         raise ValueError("sealed practice instance mismatch")
     panel = seeds()
     files = freeze(Path("/app/output/submission"), ENTRY)
+    recorder = Recorder(OUT)
     rows = []
     if files:
         game = Adapter(json.loads(instance), official_seed=panel[0])
@@ -166,21 +173,29 @@ def grade():
             for i, seed in enumerate(panel, 1):
                 if i > 1:
                     game.reset(seed)
-                rows.append(race(game, i))
+                rows.append(race(game, i, recorder))
                 print(i, rows[-1]["status"], rows[-1]["gates"], flush=True)
         finally:
             game.close()
     else:
         rows = [dict(race=i, status="no_entry", steps=0, gates=0, time_s=None)
                 for i in range(1, RACES + 1)]
+        for row in rows:
+            recorder.event(dict(race=row["race"], step=0, status="no_entry"))
     result = score(rows)
     event = dict(panel_sha256=hashlib.sha256(json.dumps(panel).encode()).hexdigest(),
                  source_sha256=hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest(),
                  files=files, practice=evidence, results=rows, **result)
+    canonical = json.dumps(json.loads(instance), sort_keys=True, separators=(",", ":"), allow_nan=False)
+    counters = {"success": result["qualified"], "steps": sum(r["steps"] for r in rows),
+                "return": sum(r.get("native_return", 0) for r in rows), "result_valid": 1}
+    final = dict(instance_sha256=hashlib.sha256(canonical.encode()).hexdigest(),
+                 metrics=result, reason="panel_complete", **counters)
+    (OUT / "final.json").write_text(json.dumps(final, indent=2))
     (OUT / "event.json").write_text(json.dumps(event, indent=2))
-    return dict(success=result["qualified"], primary_score=result["completion_rate"],
-                primary_metric="completion_rate", steps=sum(r["steps"] for r in rows),
-                native_metrics=result, result_valid=True, infra_error=0)
+    render_video(OUT, rows)
+    return dict(primary_score=result["completion_rate"], primary_metric="completion_rate",
+                native_metrics=result, infra_error=0, **counters)
 
 
 if __name__ == "__main__":
