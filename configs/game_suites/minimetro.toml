@@ -1,0 +1,205 @@
+schema_version = "game-suite/2.1"
+version = "1.3.0"
+tier = "evaluation"
+name = "games-minimetro-v1.3.0"
+files_images = ["connection-files", "game-files", "minimetro-files", "minimetro-manual-files"]
+
+[[tasks]]
+name = "minimetro-classic-i01-standard"
+benchmark = "minimetro"
+family = "classic"
+
+[[tasks]]
+name = "minimetro-classic-i02-standard"
+benchmark = "minimetro"
+family = "classic"
+
+[[tasks]]
+name = "minimetro-classic-i03-standard"
+benchmark = "minimetro"
+family = "classic"
+
+[[tasks]]
+name = "minimetro-classic-i04-standard"
+benchmark = "minimetro"
+family = "classic"
+
+[[tasks]]
+name = "minimetro-classic-i05-standard"
+benchmark = "minimetro"
+family = "classic"
+
+[[tasks]]
+name = "minimetro-classic-i06-standard"
+benchmark = "minimetro"
+family = "classic"
+
+[[tasks]]
+name = "minimetro-classic-i07-standard"
+benchmark = "minimetro"
+family = "classic"
+
+[[tasks]]
+name = "minimetro-classic-i08-standard"
+benchmark = "minimetro"
+family = "classic"
+
+[[tasks]]
+name = "minimetro-classic-i09-standard"
+benchmark = "minimetro"
+family = "classic"
+
+[[tasks]]
+name = "minimetro-classic-i10-standard"
+benchmark = "minimetro"
+family = "classic"
+
+[[tasks]]
+name = "minimetro-river-i01-standard"
+benchmark = "minimetro"
+family = "river"
+
+[[tasks]]
+name = "minimetro-river-i02-standard"
+benchmark = "minimetro"
+family = "river"
+
+[[tasks]]
+name = "minimetro-river-i03-standard"
+benchmark = "minimetro"
+family = "river"
+
+[[tasks]]
+name = "minimetro-river-i04-standard"
+benchmark = "minimetro"
+family = "river"
+
+[[tasks]]
+name = "minimetro-river-i05-standard"
+benchmark = "minimetro"
+family = "river"
+
+[[tasks]]
+name = "minimetro-river-i06-standard"
+benchmark = "minimetro"
+family = "river"
+
+[[tasks]]
+name = "minimetro-river-i07-standard"
+benchmark = "minimetro"
+family = "river"
+
+[[tasks]]
+name = "minimetro-river-i08-standard"
+benchmark = "minimetro"
+family = "river"
+
+[[tasks]]
+name = "minimetro-river-i09-standard"
+benchmark = "minimetro"
+family = "river"
+
+[[tasks]]
+name = "minimetro-river-i10-standard"
+benchmark = "minimetro"
+family = "river"
+
+[[tasks]]
+name = "minimetro-delta-i01-standard"
+benchmark = "minimetro"
+family = "delta"
+
+[[tasks]]
+name = "minimetro-delta-i02-standard"
+benchmark = "minimetro"
+family = "delta"
+
+[[tasks]]
+name = "minimetro-delta-i03-standard"
+benchmark = "minimetro"
+family = "delta"
+
+[[tasks]]
+name = "minimetro-delta-i04-standard"
+benchmark = "minimetro"
+family = "delta"
+
+[[tasks]]
+name = "minimetro-delta-i05-standard"
+benchmark = "minimetro"
+family = "delta"
+
+[[tasks]]
+name = "minimetro-delta-i06-standard"
+benchmark = "minimetro"
+family = "delta"
+
+[[tasks]]
+name = "minimetro-delta-i07-standard"
+benchmark = "minimetro"
+family = "delta"
+
+[[tasks]]
+name = "minimetro-delta-i08-standard"
+benchmark = "minimetro"
+family = "delta"
+
+[[tasks]]
+name = "minimetro-delta-i09-standard"
+benchmark = "minimetro"
+family = "delta"
+
+[[tasks]]
+name = "minimetro-delta-i10-standard"
+benchmark = "minimetro"
+family = "delta"
+
+[[tasks]]
+name = "minimetro-lake-i01-standard"
+benchmark = "minimetro"
+family = "lake"
+
+[[tasks]]
+name = "minimetro-lake-i02-standard"
+benchmark = "minimetro"
+family = "lake"
+
+[[tasks]]
+name = "minimetro-lake-i03-standard"
+benchmark = "minimetro"
+family = "lake"
+
+[[tasks]]
+name = "minimetro-lake-i04-standard"
+benchmark = "minimetro"
+family = "lake"
+
+[[tasks]]
+name = "minimetro-lake-i05-standard"
+benchmark = "minimetro"
+family = "lake"
+
+[[tasks]]
+name = "minimetro-lake-i06-standard"
+benchmark = "minimetro"
+family = "lake"
+
+[[tasks]]
+name = "minimetro-lake-i07-standard"
+benchmark = "minimetro"
+family = "lake"
+
+[[tasks]]
+name = "minimetro-lake-i08-standard"
+benchmark = "minimetro"
+family = "lake"
+
+[[tasks]]
+name = "minimetro-lake-i09-standard"
+benchmark = "minimetro"
+family = "lake"
+
+[[tasks]]
+name = "minimetro-lake-i10-standard"
+benchmark = "minimetro"
+family = "lake"

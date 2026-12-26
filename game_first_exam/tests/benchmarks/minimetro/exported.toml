@@ -1,0 +1,202 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "minimetro-classic-i01-standard"
+source_task = "PlayerPixelEnv-classic-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-classic-i02-standard"
+source_task = "PlayerPixelEnv-classic-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-classic-i03-standard"
+source_task = "PlayerPixelEnv-classic-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-classic-i04-standard"
+source_task = "PlayerPixelEnv-classic-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-classic-i05-standard"
+source_task = "PlayerPixelEnv-classic-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-classic-i06-standard"
+source_task = "PlayerPixelEnv-classic-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-classic-i07-standard"
+source_task = "PlayerPixelEnv-classic-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-classic-i08-standard"
+source_task = "PlayerPixelEnv-classic-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-classic-i09-standard"
+source_task = "PlayerPixelEnv-classic-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-classic-i10-standard"
+source_task = "PlayerPixelEnv-classic-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-river-i01-standard"
+source_task = "PlayerPixelEnv-river-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-river-i02-standard"
+source_task = "PlayerPixelEnv-river-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-river-i03-standard"
+source_task = "PlayerPixelEnv-river-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-river-i04-standard"
+source_task = "PlayerPixelEnv-river-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-river-i05-standard"
+source_task = "PlayerPixelEnv-river-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-river-i06-standard"
+source_task = "PlayerPixelEnv-river-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-river-i07-standard"
+source_task = "PlayerPixelEnv-river-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-river-i08-standard"
+source_task = "PlayerPixelEnv-river-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-river-i09-standard"
+source_task = "PlayerPixelEnv-river-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-river-i10-standard"
+source_task = "PlayerPixelEnv-river-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-delta-i01-standard"
+source_task = "PlayerPixelEnv-delta-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-delta-i02-standard"
+source_task = "PlayerPixelEnv-delta-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-delta-i03-standard"
+source_task = "PlayerPixelEnv-delta-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-delta-i04-standard"
+source_task = "PlayerPixelEnv-delta-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-delta-i05-standard"
+source_task = "PlayerPixelEnv-delta-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-delta-i06-standard"
+source_task = "PlayerPixelEnv-delta-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-delta-i07-standard"
+source_task = "PlayerPixelEnv-delta-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-delta-i08-standard"
+source_task = "PlayerPixelEnv-delta-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-delta-i09-standard"
+source_task = "PlayerPixelEnv-delta-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-delta-i10-standard"
+source_task = "PlayerPixelEnv-delta-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-lake-i01-standard"
+source_task = "PlayerPixelEnv-lake-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-lake-i02-standard"
+source_task = "PlayerPixelEnv-lake-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-lake-i03-standard"
+source_task = "PlayerPixelEnv-lake-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-lake-i04-standard"
+source_task = "PlayerPixelEnv-lake-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-lake-i05-standard"
+source_task = "PlayerPixelEnv-lake-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-lake-i06-standard"
+source_task = "PlayerPixelEnv-lake-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-lake-i07-standard"
+source_task = "PlayerPixelEnv-lake-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-lake-i08-standard"
+source_task = "PlayerPixelEnv-lake-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-lake-i09-standard"
+source_task = "PlayerPixelEnv-lake-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "minimetro-lake-i10-standard"
+source_task = "PlayerPixelEnv-lake-v1"
+protocol = "game-standard/2.2"

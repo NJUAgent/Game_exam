@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/yanfengliu/python_mini_metro",
+  "commit": "09ff4df952f41fffafee60363fab9d6e8ca9c6a5",
+  "src_tree": "e6007b1773fbd5cec506617b2d4ccdd436b9f4c7",
+  "requirements_locked_sha256": "2180a2d319c3142d2be75d5e9ec4b78b8ec79fae73f1bd644c0c1209cd334a86",
+  "license": "MIT, native/LICENSE",
+  "modifications": "Unmodified player runtime subset of src under native/. Excludes training, demonstration and privileged environment. See minimetro-files/FILES.json for per-file hashes."
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "agents": [
+    {
+      "name": "claude-code",
+      "extra_allowed_hosts": [
+        "api.deepseek.com"
+      ],
+      "model_name": "deepseek-flash",
+      "kwargs": {
+        "max_turns": 200,
+        "disallowed_tools": "WebSearch,WebFetch,Task,Agent",
+        "version": "2.1.325"
+      }
+    }
+  ],
+  "n_samples": 1,
+  "n_concurrent_trials": 1,
+  "retry": {
+    "max_retries": 0
+  }
+}

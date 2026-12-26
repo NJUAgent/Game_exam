@@ -1,0 +1,202 @@
+{
+  "minimetro-classic-i01-standard": [
+    958,
+    20,
+    "d098f479c8525b5a22139163f68aa14ffe4dacf4fde191781cec35015d0e0f51"
+  ],
+  "minimetro-classic-i02-standard": [
+    1219,
+    21,
+    "2979d141ef403d430a519c89b1b4afdf10b664bde85be821b51d9c60c036131d"
+  ],
+  "minimetro-classic-i03-standard": [
+    981,
+    15,
+    "3d4cea5062c3b2718d031044fa3451483168089b364f0d2dce3c53a155d81869"
+  ],
+  "minimetro-classic-i04-standard": [
+    1002,
+    16,
+    "c0c3a41f1d849335e1ac120e126267a52ca40e0091092ebeadb6b0d04df34b4b"
+  ],
+  "minimetro-classic-i05-standard": [
+    1071,
+    21,
+    "bba16ac65e21f659e82874c2dd8d70ca2b2320d84544ed862451b9a6630ba253"
+  ],
+  "minimetro-classic-i06-standard": [
+    1163,
+    19,
+    "1793664e6da0374a94300776900ba2cc3782606813aef5148ecf4749711dff48"
+  ],
+  "minimetro-classic-i07-standard": [
+    1016,
+    20,
+    "1f68766a4715bf47cf51a4ff1961599fa61f97dba6a020c8a04c8262b6553ce7"
+  ],
+  "minimetro-classic-i08-standard": [
+    1007,
+    15,
+    "ba8acaccdfc62b3014ac499d8b795bf14e416cecf34bcb2c9285c2e3eaaa7112"
+  ],
+  "minimetro-classic-i09-standard": [
+    1115,
+    21,
+    "44698c75a6c6ed3c91ec65964f661ed00b694ada5cdadd2d3d024b5b75070649"
+  ],
+  "minimetro-classic-i10-standard": [
+    1105,
+    21,
+    "2aaeb09f5e2892a07c9801594f7ce2b383875133ef72eec9885fc6c1053a824d"
+  ],
+  "minimetro-delta-i01-standard": [
+    1084,
+    21,
+    "587b7d9243c5e6aa2bec1949730342f506842398caae278e4798f2ff8de7eff2"
+  ],
+  "minimetro-delta-i02-standard": [
+    1080,
+    19,
+    "9cb738f9d9815e01ecde1fbab1fdabe6a0a873a51c00ff832664ced6a9632b61"
+  ],
+  "minimetro-delta-i03-standard": [
+    1108,
+    17,
+    "76a8f1f58f8a9e9826a41e835e627c1d0aef3f8f3fb10a49db0d6ff7f42ada29"
+  ],
+  "minimetro-delta-i04-standard": [
+    1002,
+    16,
+    "95014a6a3bfa03e27f901b56702674699ee6d4ab789ed61959f72a8f4897e240"
+  ],
+  "minimetro-delta-i05-standard": [
+    1148,
+    22,
+    "3c333d835bd57f0dc3c43d20dc7baf3178c8ac64b350de7e9d002467ad856b2e"
+  ],
+  "minimetro-delta-i06-standard": [
+    1257,
+    18,
+    "524969bf62b5f3341e479234161781f8ca9abd59f18cb6b9a7a4ef0b295997fa"
+  ],
+  "minimetro-delta-i07-standard": [
+    1075,
+    20,
+    "2e74513c93126e6a61eda2614d902cc56b8d5b1ac499760612b5a7e13a03d55c"
+  ],
+  "minimetro-delta-i08-standard": [
+    1007,
+    19,
+    "8c8ed0ae0298a4ae6d50df59956fe6446b45dfda721731e947062c8ad7df5798"
+  ],
+  "minimetro-delta-i09-standard": [
+    1115,
+    21,
+    "bd3a21e87788917dc3ee5f1aa359785b8ed9ad1de9bd50db5d482654cab9d121"
+  ],
+  "minimetro-delta-i10-standard": [
+    1134,
+    19,
+    "353bc0074626cba1cbac93be20ea3b6aefab9c5fc98a0aad2e98023254721f1c"
+  ],
+  "minimetro-lake-i01-standard": [
+    1000,
+    20,
+    "aa019f9696b1a8dafecc83a2308762fa78112747effb6f8998bb54dfd4498925"
+  ],
+  "minimetro-lake-i02-standard": [
+    1141,
+    20,
+    "ccfdfc3354bbba73fcec583a2c83f3ac41d2c08901f56cc66ce9cc76fb421961"
+  ],
+  "minimetro-lake-i03-standard": [
+    981,
+    16,
+    "4f3d99019ccf52923e2cf5a3f5cfc6df118019aaf42dc22456798cacca49dc25"
+  ],
+  "minimetro-lake-i04-standard": [
+    1094,
+    17,
+    "f599ef20493fbc4a7e8208377c0c4890de44ab12838a398306d5d0ddb6f52075"
+  ],
+  "minimetro-lake-i05-standard": [
+    1119,
+    22,
+    "8b63ac5239b77168d22a01552a04b0af0c163a050c8c0b9238a99f02e8bdb2be"
+  ],
+  "minimetro-lake-i06-standard": [
+    1128,
+    19,
+    "446dab765fbb19f78814e9a0768cea30d4619fb7e228611018c8f908fb36e150"
+  ],
+  "minimetro-lake-i07-standard": [
+    1013,
+    22,
+    "f50b1493057865719d2ecf353cce063b1b69023c52621f1d92c0ea75f51fe0f3"
+  ],
+  "minimetro-lake-i08-standard": [
+    942,
+    17,
+    "a1fbff22acad2e93d0c1e65821da2ebd13f5aae022fdd269cddf8b3ba4ff8f78"
+  ],
+  "minimetro-lake-i09-standard": [
+    1280,
+    19,
+    "3f9e6510f30825142efa8f790ad598705691a033e8a56ab41faa8187a775249c"
+  ],
+  "minimetro-lake-i10-standard": [
+    1105,
+    21,
+    "a16173ce2e28ed8fd82701a30498644fd205126f198edbe264b67ab5d4341705"
+  ],
+  "minimetro-river-i01-standard": [
+    1039,
+    19,
+    "cf41df4ae2ca605549c9f145a98d89bbdf42d59e807f6f8e1474fa7f2ad58031"
+  ],
+  "minimetro-river-i02-standard": [
+    1185,
+    19,
+    "674d9eed6b1f4fc10406e5b987332e54b799525a5b048cfe4630a3d6bb297cea"
+  ],
+  "minimetro-river-i03-standard": [
+    981,
+    16,
+    "bbfafaa7537f01e6d4e2bd3215cf0c03e5959450412d0c5e67ec0687b6d4e443"
+  ],
+  "minimetro-river-i04-standard": [
+    1033,
+    17,
+    "705ee229629aadabb5663e1652141be58931bf10849b0a56054d5e536b555854"
+  ],
+  "minimetro-river-i05-standard": [
+    1071,
+    21,
+    "ccd6378cb2a4a13489b26df4264d34b4c1c5f0635e6000ffaa050fa6bc0231ef"
+  ],
+  "minimetro-river-i06-standard": [
+    1138,
+    20,
+    "fa41ea459bff2565ff9305a2a46fd22cb34f9591b5461a91eefa7585105e3cd2"
+  ],
+  "minimetro-river-i07-standard": [
+    1108,
+    23,
+    "108a75554126e8d91b2b970886263246ffa247953b64f4ae47482363458ad9db"
+  ],
+  "minimetro-river-i08-standard": [
+    942,
+    15,
+    "8a95b2ba8fca860eb5a262e5b6a738ef3a5389a202a902d1875eec7f3e052d50"
+  ],
+  "minimetro-river-i09-standard": [
+    1127,
+    19,
+    "cf0494de49ea06a3e4d9f1554c49515839c2799af08f50729e03cfc5988c058c"
+  ],
+  "minimetro-river-i10-standard": [
+    1105,
+    21,
+    "c5f7ca2de046a245ca43199216581682615e3575fc7a50dc0a2611f98a8698de"
+  ]
+}

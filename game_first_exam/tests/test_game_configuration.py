@@ -123,8 +123,35 @@ for bad in ({**x, 'benchmark': 'unregistered'}, {**x, 'schema_path': 'evil.py'},
         with self.assertRaises(ValueError):
             validate_instance(missing)
 
+    def test_minimetro_player_manual_is_shared_and_public(self):
+        import files_image
+        from prepare_games import load_suite
+
+        _, plans = load_suite("minimetro")
+        self.assertEqual(len(plans), 40)
+        manual = ROOT / "game_first_exam/benchmarks/minimetro/public/PLAYER_MANUAL.md"
+        spec = files_image.spec("minimetro-manual-files")
+        self.assertEqual(spec["files"], {manual.name: files_image.sha256(manual)})
+        for name, (task, _, _) in plans.items():
+            with self.subTest(task=name):
+                exam = plans[name]
+                self.assertEqual(exam.agent_instructions, {"by_type": {"coding": "instruction.md"}})
+                self.assertEqual(exam.interface["observation_profile"], "player-fast-rgb-v1")
+                self.assertEqual(exam.interface["action_mode"], "text")
+                self.assertEqual(exam.interface["timing"], "action-stepped")
+                self.assertTrue(exam.interface["images"])
+                text = (task / "instruction.md").read_text()
+                for required in ("/app/PLAYER_MANUAL.md", "## Scoring", "### Actions and feedback",
+                                 "`spec()` does not start it", "capped by the session monitor", "36,000 decisions", "/app/output/"):
+                    self.assertIn(required, text)
+                self.assertEqual(files_image.copied(task / "environment/Dockerfile"), {
+                    "/app/PLAYER_MANUAL.md": manual,
+                    "/app/game_client.py": ROOT / "game_first_exam/runtime/game_client.py",
+                    "/app/service_connection.py": ROOT / "shared/connection/service_connection.py",
+                })
+
     def test_native_ci_and_runtime_dependency_locks_match(self):
-        for benchmark in ('minigrid', 'crafter', 'textworld', 'babaisai', 'minihack'):
+        for benchmark in ('minigrid', 'crafter', 'textworld', 'babaisai', 'minihack', 'minimetro'):
             filename = 'requirements-v2.txt' if benchmark == 'minigrid' else 'requirements.txt'
             runtime = ROOT / 'game_first_exam/benchmarks' / benchmark / filename
             lock = ROOT / 'game_first_exam/tests/envs/locks' / (benchmark + '.txt')

@@ -1,0 +1,7 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:minimetro-manual-files-0.2.0@sha256:71cd4a324ff1b5f6432a4ae9814f62ad227d7a024ffb4e906e3cc285a5ab1e07",
+  "source": "game_first_exam/benchmarks/minimetro/public",
+  "files": {
+    "PLAYER_MANUAL.md": "5ef37004ac5ea988f1c04d2219ae848d81a6f5596c3b9b3d4fa09e5856fc875e"
+  }
+}
