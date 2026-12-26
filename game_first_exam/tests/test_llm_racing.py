@@ -12,13 +12,105 @@ BENCH = ROOT / "game_first_exam/benchmarks/llm_racing"
 os.environ.setdefault("RACING_ENGINE", str(BENCH))
 sys.path[:0] = [str(BENCH), str(ROOT / "scripts")]
 from adapter import ENGINE, digest, drive
-from grader import select
+from grader import grade, select, submission
 from metric_rules import score
 from practice import Practice
-from racing_leaderboard import rank
+from racing_leaderboard import TASK, check_event, race_conditions, rank
 
 
 class RacingTests(unittest.TestCase):
+    def test_frozen_submission_contract(self):
+        from game_exams import load_exam
+        from game_instances import validate_instance
+        from game_instructions import declared_for
+
+        for task in (ROOT / "game_first_exam/tasks/llm-racing").iterdir():
+            exam = load_exam(task)
+            self.assertTrue(declared_for(exam.config, "coding"))
+            self.assertEqual(exam.interface["protocol"], "game-submission/1.0")
+            self.assertEqual(exam.interface["action_method"], "save")
+            self.assertFalse(exam.interface["images"])
+            self.assertEqual(validate_instance(exam.instance), exam.instance)
+            for changed in ({"submission_files": ["other.js"]}, {"engine_commit": "0" * 40},
+                            {"development_s": 1799}, {"practice_tracks": exam.instance["official_tracks"]},
+                            {"seed": 1}, {"unexpected": True}):
+                with self.subTest(changed=changed), self.assertRaises(ValueError):
+                    validate_instance({**exam.instance, **changed})
+
+    def test_practice_deadline_and_seal(self):
+        from unittest.mock import patch
+
+        cfg = {"development_s": 1800, "practice_tracks": ["silverstone"], "practice_seed": 1}
+        body = {"source": "driver", "track": "silverstone", "request_id": "probe"}
+        reply = {"classification": [{"status": "TIME UP", "lapTime": None}]}
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "start.json").write_text('{"utc":0}')
+            p = Practice(cfg, root, root / "cache")
+            with patch("practice.drive", return_value=reply) as drive_mock:
+                with patch("practice.time.time", side_effect=[1799, 1800]):
+                    with self.assertRaisesRegex(ValueError, "window closed"):
+                        p.run("practice", body)
+                for second in (1800, 1801):
+                    with patch("practice.time.time", return_value=second):
+                        with self.assertRaisesRegex(ValueError, "window closed"):
+                            p.run("practice", body)
+                self.assertEqual(drive_mock.call_count, 1)
+                self.assertEqual(p.used, 0)
+                with patch("practice.time.time", return_value=1799.999):
+                    self.assertEqual(p.run("practice", body)["practice_used"], 1)
+                    (root / "end.json").write_text("{}")
+                    with self.assertRaisesRegex(ValueError, "window closed"):
+                        p.run("practice", {**body, "request_id": "late"})
+
+    def test_official_no_entry_is_distinct_from_practice(self):
+        from game_instances import validate_instance
+        runtime = ROOT / "game_first_exam/runtime/submissions"
+        sys.path.insert(0, str(runtime))
+        self.addCleanup(sys.path.remove, str(runtime))
+        task = ROOT / "game_first_exam/tasks/llm-racing" / TASK
+        instance = (task / "tests/instance.json").read_bytes()
+        cfg = validate_instance(json.loads(instance))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            out = root / "official"
+            out.mkdir()
+            (root / "instance.json").write_bytes(instance)
+            (root / "SOURCE.json").write_bytes((BENCH / "SOURCE.json").read_bytes())
+            clock = {"trial": "test", "started": 1, "ended": 2, "exception": None}
+            seal = {"protocol": cfg["program_protocol"], "practice_used": 0, "clock": clock,
+                    "instance_sha256": digest(instance)}
+            path = root / "driver.js"
+            with self.assertRaises(FileNotFoundError):
+                grade(root / "instance.json", root, path, out)
+            (root / "final.json").write_text(json.dumps(seal))
+            metrics = grade(root / "instance.json", root, path, out)
+            event = json.loads((out / "event.json").read_text())
+            self.assertEqual(event["status"], "NO ENTRY")
+            self.assertEqual(metrics["primary_score"], 0)
+            self.assertTrue(metrics["result_valid"])
+            item = {"trial": "test", "native_metrics": metrics["native_metrics"], "status": "fail"}
+            check_event(event, item, out)
+            with self.assertRaises(ValueError):
+                check_event({**event, "status": "INCOMPLETE"}, item, out)
+            path.write_text("source")
+            (root / "link").symlink_to(path)
+            self.assertEqual(submission(root / "link"), b"")
+            (root / "copy").hardlink_to(path)
+            self.assertEqual(submission(path), b"")
+
+    def test_compare_delivered_conditions_across_agents(self):
+        item = {"digest": "prepared-a", "harbor_instruction_sha256": "text", "instruction_sha256": "body"}
+        prompt = {"exam_digest": "exam", "source": "instruction.md", "effective_sha256": "body",
+                  "extra_instructions": [], "agent_type": "coding", "harbor_instruction_sha256": "text"}
+        prov = {"instructions": {TASK: prompt}, "runtime": {"game_network": "restricted"}}
+        a = race_conditions(item, prov, "instance")
+        self.assertEqual(a, race_conditions({**item, "digest": "prepared-b"}, prov, "instance"))
+        prompt["exam_digest"] = "other"
+        self.assertNotEqual(a, race_conditions(item, prov, "instance"))
+        with self.assertRaises(ValueError):
+            race_conditions({**item, "instruction_sha256": "different"}, prov, "instance")
+
     def test_timed_unlimited_native_practice(self):
         source = (BENCH / "kit/baseline-driver.js").read_text()
         cfg = {"development_s": 1800, "practice_tracks": ["silverstone"], "practice_seed": 1}

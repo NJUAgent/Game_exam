@@ -44,7 +44,7 @@ class RacingClock:
         timing = event.result.agent_execution
         if timing is None or timing.finished_at is None:
             return
-        # Harbor 0.23 emits AGENT_END inline from the agent phase's finally block,
+        # Harbor 0.31 emits AGENT_END inline from the agent phase's finally block,
         # before it records AgentTimeoutError / NonZeroAgentExitCodeError on the result.
         fault = sys.exc_info()[0]
         await publish(event, "end", {

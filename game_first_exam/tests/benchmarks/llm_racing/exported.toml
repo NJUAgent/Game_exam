@@ -1,5 +1,5 @@
 [protocols]
-standard = "llm-racing-program/1.0"
+standard = "game-submission/1.0"
 
 [[tasks]]
 name = "llm-racing-smoke-i01-standard"

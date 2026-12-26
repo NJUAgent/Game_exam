@@ -1,11 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:llm-racing-files-1.0.3@sha256:1cf3e408a41bce58602d2a7d23de6068a02b89a8eef8c1b2cecb9b5216db0ad2",
+  "image": "ghcr.io/mll-lab-nu/efe:llm-racing-files-1.1.0@sha256:8c856c40945a91f529366133967c044e1d43f2133ed05ad42f3e189a0ce4f920",
   "source": "game_first_exam/benchmarks/llm_racing",
   "files": {
     "SOURCE.json": "b003adf50938e9547aa6b66ed47df3280b68fa0066152c5752fa59167fa293dc",
     "adapter.py": "2f583c3a45acb5a6acc7446d473c5f90a92657d102bbbd674baedba148d5c5bc",
-    "grader.py": "5269985ee577f8aa94ee5175786e8c4d187b977671f2c567160f5bdffabff287",
-    "instance_schema.py": "39da64f81cb4fca4af9c0cc430ab2668952deb8af04bbf186fb1a1842c857837",
+    "grader.py": "d15b08374e118439c7ef622cefac72e03bafe99eea0de6364cdf46c86582e294",
+    "instance_schema.py": "d63d2612f4225f089d88b0b058acb24b6e424a69750246a9892872c0adf42a7e",
     "kit/DRIVER_SPEC.md": "66d27455f65dbe0d1c152af90ff9d47efe9e2527ae6b581a620efac9b5c318d7",
     "kit/LICENSE": "fab0e1620f7371cfa9d4ef8e4b8c6f3a58b0ccb87741d3136a25d34381c38993",
     "kit/TRACK_SOURCES.md": "e90bfc079000c8fdd79cb438f896aa0799b36f9d5578af3f4e7ca7356dc50396",

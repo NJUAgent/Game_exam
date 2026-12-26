@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "1.0.2"
+version = "1.1.0"
 tier = "evaluation"
 name = "llm-racing-championship-v1"
-files_images = ["connection-files", "llm-racing-files"]
+files_images = ["connection-files", "game-files", "game-submission-files", "llm-racing-files"]
 
 [[tasks]]
 name = "llm-racing-championship-i01-standard"

@@ -20,7 +20,7 @@ def submission(path):
             return b""
         raise
     info = os.fstat(fd)
-    if not stat.S_ISREG(info.st_mode) or info.st_size > SOURCE_LIMIT:
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > SOURCE_LIMIT:
         os.close(fd)
         return b""
     with os.fdopen(fd, "rb") as f:
@@ -43,8 +43,12 @@ def select(final, baseline, evidence):
 
 
 def grade(instance_path, data, submitted, out):
-    cfg = json.loads(instance_path.read_text())
+    from submission_config import validate_instance
+
+    cfg = validate_instance(json.loads(instance_path.read_text()))
     release = json.loads((instance_path.parent / "SOURCE.json").read_text())
+    if cfg["engine_commit"] != release["commit"] or cfg["submission_files"] != ["driver.js"]:
+        raise ValueError("inconsistent submission or engine binding")
     ev = json.loads((data / "final.json").read_text())
     if ev["protocol"] != PROTOCOL or ev["instance_sha256"] != digest(instance_path.read_bytes()):
         raise ValueError("inconsistent sealed instance")
@@ -75,8 +79,9 @@ def grade(instance_path, data, submitted, out):
     scores = score(records)
     valid = scores["official_total_s"] is not None
     clock = ev["clock"]
+    instance_sha = digest(json.dumps(cfg, sort_keys=True, separators=(",", ":"), allow_nan=False).encode())
     event = {"event_version": cfg["env_id"], "protocol": PROTOCOL, "trial": clock["trial"],
-             "instance_sha256": ev["instance_sha256"], "selection": reason,
+             "instance_sha256": instance_sha, "selection": reason,
              "submitted_sha256": digest(raw) if raw else None, "source_sha256": output_sha,
              "seed": cfg["seed"], "practice_used": ev["practice_used"],
              "development_limit_s": cfg["development_s"], "engine_commit": release["commit"],
@@ -87,6 +92,11 @@ def grade(instance_path, data, submitted, out):
     if source:
         render(out, records)
     (out / "event.json").write_text(json.dumps(event, indent=2, allow_nan=False))
+    final = {"schema": cfg["protocol"], "benchmark": cfg["benchmark"], "family": cfg["family"],
+             "instance_sha256": instance_sha, "success": valid, "result_valid": True,
+             "reason": "submission_evaluated", "metrics": scores,
+             "submission_sha256": {"driver.js": event["submitted_sha256"]} if raw else {}}
+    (out / "final.json").write_text(json.dumps(final, indent=2, allow_nan=False))
     return {"success": int(valid), "steps": len(records) if source else 0,
             "infra_error": 0, "result_valid": True, "primary_score": scores["valid_track_count"],
             "primary_metric": "valid_track_count", "native_metrics": scores}
@@ -100,7 +110,9 @@ def main():
         metrics = {"success": 0, "result_valid": False, "infra_error": 1,
                    "error_category": "evidence", "error": str(exc)}
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
-    (out / "reward.json").write_text(json.dumps({k: v for k, v in metrics.items() if type(v) in (float, int)}))
+    rewards = {k: v for k, v in metrics.items() if type(v) in (float, int)}
+    rewards.update(result_valid=int(metrics["result_valid"]), graded_by_submission=1)
+    (out / "reward.json").write_text(json.dumps(rewards))
     if metrics["infra_error"]:
         raise SystemExit(metrics["error"])
     (out / "reward.txt").write_text(str(metrics["success"]) + "\n")

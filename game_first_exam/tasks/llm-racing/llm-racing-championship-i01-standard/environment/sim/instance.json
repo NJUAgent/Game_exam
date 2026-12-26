@@ -1,0 +1,35 @@
+{
+  "schema_version": "game-submission-instance/1.0",
+  "protocol": "game-submission/1.0",
+  "benchmark": "llm_racing",
+  "env_id": "llm-racing-championship-v1",
+  "family": "championship",
+  "seed": 2026,
+  "program_protocol": "llm-racing-program/1.0",
+  "development_s": 1800,
+  "practice_seed": 1,
+  "practice_tracks": [
+    "monaco",
+    "silverstone",
+    "portimao"
+  ],
+  "official_tracks": [
+    "monaco",
+    "silverstone",
+    "portimao",
+    "barcelona",
+    "spa",
+    "proto-ring"
+  ],
+  "observation_profile": "driver-kit-v1",
+  "metric_spec": {
+    "primary": "valid_track_count",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "all_tracks_valid"
+  },
+  "engine_commit": "2dd11facbd194c16f2f9a7859be33b47f5c3678b",
+  "submission_files": [
+    "driver.js"
+  ]
+}

@@ -1,5 +1,6 @@
 """Export one championship cohort from completed GameRecords jobs to website JSON."""
 import argparse
+import gzip
 import hashlib
 import json
 import math
@@ -7,7 +8,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from game_first_exam.benchmarks.llm_racing.metric_rules import timed
+from game_first_exam.benchmarks.llm_racing.metric_rules import score, timed
+from game_network import check_agent_hosts
 
 TASK = "llm-racing-championship-i01-standard"
 TRACKS = ["monaco", "silverstone", "portimao", "barcelona", "spa", "proto-ring"]
@@ -54,6 +56,54 @@ def rank(rows):
     return {"ranked": ranked, "no_entry": no_entry, "invalid": invalid}
 
 
+def check_event(event, item, verifier):
+    """Recompute both sort keys from the frozen run, including partial finishes."""
+    tracks = event["tracks"]
+    scores = score(tracks)
+    if (event["event_version"] != "llm-racing-championship-v1" or event["trial"] != item["trial"]
+            or [t["track"] for t in tracks] != TRACKS
+            or event["seed"] != 2026 or event["development_limit_s"] != 1800
+            or any(event[k] != v or item["native_metrics"][k] != v for k, v in scores.items())):
+        raise ValueError("event disagrees with locked championship results")
+    entered = event["source_sha256"] is not None
+    complete = scores["valid_track_count"] == len(TRACKS)
+    expected = "COMPLETE" if complete else "INCOMPLETE" if entered else "NO ENTRY"
+    if (event["status"] != expected or (item["status"] == "success") != complete
+            or any((row["status"] == "NO ENTRY") == entered for row in tracks)):
+        raise ValueError("completion disagrees with Harbor outcome")
+    final = read(verifier / "final.json")
+    if final["instance_sha256"] != event["instance_sha256"] or final["metrics"] != scores:
+        raise ValueError("official metrics disagree with final state")
+    if not entered:
+        return
+    source_hash = hashlib.sha256((verifier / "frozen-driver.js").read_bytes()).hexdigest()
+    for row in tracks:
+        name = row["track"] + ".json.gz"
+        data = (verifier / name).read_bytes()
+        if (row["replay"] != name or row["replay_sha256"] != hashlib.sha256(data).hexdigest()
+                or row["driverHash"] != source_hash or source_hash != event["source_sha256"]):
+            raise ValueError("unbound driver or replay")
+        replay = json.loads(gzip.decompress(data))
+        result, = replay["classification"]
+        header = replay["header"]
+        if (header["trackId"] != row["track"] or header["seed"] != event["seed"]
+                or header["stateHash"] != row["session_state_hash"]
+                or any(row.get(key) != value for key, value in result.items())):
+            raise ValueError("event disagrees with native replay")
+
+
+def race_conditions(item, provenance, instance_sha):
+    # Harbor includes the routed agent ID in the staged digest. Compare the source
+    # Exam and the delivered text so different agents can race under one set of rules.
+    prompt = provenance["instructions"][TASK]
+    if (provenance["runtime"]["game_network"] != "restricted" or prompt["extra_instructions"]
+            or prompt["source"] != "instruction.md" or prompt["agent_type"] not in ("", "coding")
+            or prompt["harbor_instruction_sha256"] != item["harbor_instruction_sha256"]
+            or prompt["effective_sha256"] != item["instruction_sha256"]):
+        raise ValueError("incompatible championship instruction or network")
+    return prompt["exam_digest"], prompt["harbor_instruction_sha256"], instance_sha
+
+
 def export(jobs):
     rows, versions, registered = [], set(), set()
     for job in jobs:
@@ -74,26 +124,25 @@ def export(jobs):
                    "agent_version": info.get("version"), "model_info": info.get("model_info"), "effort": (agent.get("kwargs") or {}).get("reasoning_effort"),
                    "configuration_sha256": hashlib.sha256(json.dumps(agent, sort_keys=True).encode()).hexdigest(),
                    "image_provenance": f"{job.name}/runtime-images.json"}
-            if (not item["valid"] or provenance["status"] != "complete" or
+            if (not item["valid"] or not item["evidence_complete"] or provenance["status"] != "complete" or
                     not provenance.get("runtime_images", {}).get("complete") or not event_path.is_file()):
                 rows.append({**row, "status": "INVALID", "official_total_s": None,
                              "reason": item["invalid_reason"] or "incomplete trusted evidence"})
                 continue
             e = read(event_path)
-            if (e["event_version"] != "llm-racing-championship-v1" or e["trial"] != trial.name
-                    or [t["track"] for t in e["tracks"]] != TRACKS
-                    or e["seed"] != 2026 or e["development_limit_s"] != 1800
-                    or any(e[k] != item["native_metrics"][k] for k in ("valid_track_count", "official_total_s"))):
-                raise ValueError("event disagrees with locked championship results")
-            if e["status"] == "COMPLETE" and item["status"] != "success":
-                raise ValueError("completion disagrees with Harbor outcome")
+            check_event(e, item, trial / "verifier")
+            if lock["task"]["digest"] != item["digest"]:
+                raise ValueError("championship digest differs from Harbor lock")
             agent_cfg = cfg.get("agent") or {}
             multiplier = cfg.get("agent_timeout_multiplier") or cfg.get("timeout_multiplier", 1)
+            check_agent_hosts(agent_cfg.get("extra_allowed_hosts") or [])
             if (multiplier != 1 or agent_cfg.get("override_timeout_sec") not in (None, 1800)
                     or (agent_cfg.get("max_timeout_sec") or 1800) < 1800
-                    or agent_cfg.get("extra_allowed_hosts") or agent_cfg.get("mcp_servers")):
+                    or agent_cfg.get("mcp_servers")):
                 raise ValueError("nonstandard agent budget or external tools in championship job")
-            versions.add((item["digest"], e["instance_sha256"]))
+            conditions = race_conditions(item, provenance, e["instance_sha256"])
+            versions.add(conditions)
+            row["exam_digest"] = conditions[0]
             key = (row["agent"], row["model"], row["configuration_sha256"])
             if key in registered:
                 raise ValueError("multiple scored attempts for one configuration; supply the preregistered job")
