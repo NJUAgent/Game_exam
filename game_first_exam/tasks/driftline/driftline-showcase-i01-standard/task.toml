@@ -12,10 +12,13 @@ simulator = "driftline"
 robot = "game-agent"
 family = "showcase"
 dynamics = "static"
-protocol = "driftline-program/1.0"
+protocol = "driftline-program/1.1"
 oracle = "full"
 instance_seed = 0
 expert_time_estimate_hours = 0.5
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
 
 [verifier]
 timeout_sec = 120.0
@@ -35,8 +38,8 @@ timeout_sec = 30
 
 [[verifier.collect]]
 service = "sim"
-command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 410 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json"
-timeout_sec = 430
+command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 3900 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json"
+timeout_sec = 3960
 
 [agent]
 timeout_sec = 1800.0
@@ -44,6 +47,7 @@ network_mode = "allowlist"
 allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com", "openrouter.ai", "*.openai.azure.com", "*.cognitiveservices.azure.com", "pypi.org", "files.pythonhosted.org", "deb.debian.org", "security.debian.org", "archive.ubuntu.com", "security.ubuntu.com", "snapshot.ubuntu.com"]
 
 [environment]
+network_mode = "no-network"
 build_timeout_sec = 1200.0
 cpus = 2
 memory_mb = 4096

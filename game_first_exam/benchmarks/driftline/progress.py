@@ -3,7 +3,9 @@
 import bisect
 import math
 
-from vision import xyz
+
+def xyz(v):
+    return v["x"], v["y"], v["z"]
 
 
 class Progress:

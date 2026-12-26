@@ -36,7 +36,9 @@ class GameClient:
     def _request(self, op, value=None):
         raw = json.dumps([op, value], allow_nan=False, separators=(",", ":")).encode()
         try:
-            with self.http.open(self.url + "/practice", data=raw, timeout=130) as r:
+            with self.http.open(
+                self.url + "/practice", data=raw, timeout=1900 if op == "run" else 240
+            ) as r:
                 return json.load(r)
         except urllib.error.HTTPError as exc:
             raise ValueError(exc.read().decode()) from exc

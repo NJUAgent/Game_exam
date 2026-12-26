@@ -40,7 +40,15 @@ def groups(root):
                 or not (data / "road.json").is_file()
             ):
                 continue
-            identity = (result["task_checksum"], final["instance_sha256"])
+            # Agent-specific staged instructions can change the Harbor checksum.
+            # Group only trials from the same source Exam and simulated instance.
+            provenance = trial.parent / "game-provenance.json"
+            source = result["task_checksum"]
+            if provenance.exists():
+                task = result["task_name"].rsplit("/", 1)[-1]
+                record = json.loads(provenance.read_text())["instructions"][task]
+                source = record["exam_digest"].removeprefix("sha256:")
+            identity = (source, final["instance_sha256"])
             label = "/".join(x for x in (info.get("provider"), info["name"]) if x)
             if not all(isinstance(x, str) and len(x) == 64 for x in identity):
                 continue

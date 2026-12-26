@@ -1,6 +1,6 @@
 # Driftline · Showcase
 
-You control a racing car at the start of Showcase. The Python client provides a static course outline and a simplified chase view of the road ahead.
+You control a racing car at the start of Showcase. The Python client provides a static course outline and the native 3D chase view with its race HUD.
 
 **Task.** Use practice runs to develop and submit a control sequence or a JavaScript driver for one timed lap. Pass the gates in order and cross the finish line in the forward direction.
 
@@ -9,7 +9,7 @@ You control a racing car at the start of Showcase. The Python client provides a 
 - Your program can call the client in a loop and restart practice freely. Practice advances only when you send controls or run a candidate. The development clock keeps running while you think, write code or wait.
 - Only your last accepted submission drives the single official attempt. It starts fresh on the same track with the same car and starting pose. Practice and official runs begin at tick 0 (GO) after a three-second neutral countdown. You cannot restart the official attempt.
 - Leaving the road can trigger automatic recovery. Manual recovery returns the car to the last checkpoint or the start. An inverted checkpoint can recover at the loop exit. Recovery keeps the race clock running.
-- Infer motion and road layout from the public images. The client provides no numeric pose, speed, checkpoint count, map coordinates or progress score. Do not retrieve upstream game files, recorded inputs, other agents' trials or reference controllers.
+- Infer motion and road layout from the public images. Read speed, time, checkpoint count and medal targets from the HUD. The native gold pace ghost is a non-colliding visual reference. No personal-best lap is loaded. No separate telemetry, map coordinates, progress score or vehicle parameters are supplied. Do not retrieve upstream game files, recorded inputs, other agents' trials or reference controllers.
 
 ## Scoring
 
@@ -47,7 +47,7 @@ print(obs["tick"], obs["done"], obs["finished"])  # initially 0 False False
 | | `receipt` | Latest accepted `version` and `sha256`, initially `None` |
 | | `outline` | Base64 RGB PNG, 720 × 540, with the start marked |
 | Practice snapshot | `tick` | Number of driving ticks completed since GO |
-| | `image` | Base64 RGB PNG, 240 × 136, refreshed every 10 ticks and at the finish |
+| | `image` | Base64 RGB PNG, 960 × 540 native WebGL2 chase scene and HUD (Low graphics setting), rendered at the requested tick |
 | | `done`, `finished` | Stop stepping when `done` is true. Only `finished` confirms a completed lap. |
 
 ### Actions and feedback
@@ -91,11 +91,13 @@ Files on disk alone do not count. If the upload response is lost, check `g.spec(
 
 Define `function act(obs, params, actions)` in QuickJS. Return one JSON-serializable control per tick. Missing optional arguments default to `{}` and `[]`. Globals persist within one run only.
 
-`obs.tick` advances every call. The RGB image has `obs.width` = 240 and `obs.height` = 136 and is held for ten ticks. Read a channel with `obs.rgb.charCodeAt(3*(y*obs.width+x)+channel)-1`. Coordinates start at the top left, x increases rightward and y downward. Channels 0–2 are red, green and blue.
+`obs.tick` advances every call. The RGB image has `obs.width` = 960 and `obs.height` = 540. Read a channel with `obs.rgb.charCodeAt(3*(y*obs.width+x)+channel)-1`. Coordinates start at the top left, x increases rightward and y downward. Channels 0–2 are red, green and blue.
 
-No file, network, wall-clock or random APIs are available. Limits are 256 KiB of JS source, 32 MiB of JS memory, 100 ms CPU for setup, 10 ms CPU per call and 45 CPU seconds total.
+The driver receives the GO image at tick 0. Optionally define `function wantsFrame(tick) { return tick % 20 === 0 }` to request current native frames on any later ticks, including consecutive ticks. Without this function you receive a new frame every tenth tick. The limit is 1,800 images per driver run, including GO. Other ticks reuse the most recent image. This limit does not apply to manual practice with `step()` or `observe()`. A repeated read at the same tick returns the same pixels. Rendering can be slow. Allow time for it in practice, and submit a valid candidate early.
 
-The simulator checks its 120-second wall-clock watchdog before each driver tick or batch of up to 250 recorded actions, including neutral padding. Timing starts before driver setup. A batch may start at exactly 120 seconds. A finish in a batch that started on time counts even if the batch ends later. If another batch is needed after 120 seconds, the run is an environment error with no score. This safeguard is separate from the 18,000-tick game limit.
+No file, network, wall-clock or random APIs are available. Limits are 256 KiB of JS source, 32 MiB of JS memory, 100 ms CPU for setup, 10 ms CPU per call to either function and 45 CPU seconds total.
+
+The simulator checks its 120-second wall-clock watchdog before each driver tick or batch of up to 250 recorded actions, including neutral padding. Timing starts before driver setup. Time spent creating and rendering the native screen is excluded from this watchdog. Rendering never advances the car or the lap timer, but does consume development time in practice. A batch may start at exactly 120 seconds. A finish in a batch that started on time counts even if the batch ends later. If another batch is needed after 120 seconds, the run is an environment error with no score. This safeguard is separate from the 18,000-tick game limit.
 
 ## External material
 You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.

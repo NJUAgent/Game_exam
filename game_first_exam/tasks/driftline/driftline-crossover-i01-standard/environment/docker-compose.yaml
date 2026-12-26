@@ -7,7 +7,7 @@ services:
   sim:
     cpus: 2   # rcb-monitor
     mem_limit: 2048m   # rcb-monitor
-    pids_limit: 128   # rcb-monitor
+    pids_limit: 256   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_observe:/run/rcb-observe:ro   # rcb-monitor
     build:

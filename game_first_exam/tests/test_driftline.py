@@ -70,6 +70,15 @@ class DriftlineTests(unittest.TestCase):
             h = g.fingerprint()
             self.assertEqual(g.observe(), g.observe())
             self.assertIsNone(g.frame())
+            # Exercise native DOM overlays as well as the WebGL canvas.
+            screen = g.screen
+
+            def hud(screen=screen):
+                return screen.page.locator("body").inner_text()
+
+            text = screen.worker.submit(hud).result()
+            for label in ("LAP 1/1", "KM/H", "CP 0/", "RECORDS", "GOLD", "AUTHOR"):
+                self.assertIn(label, text)
             self.assertEqual(h, g.fingerprint())
             acts = controls(name)
             best = []
@@ -79,6 +88,7 @@ class DriftlineTests(unittest.TestCase):
                     lambda game, a, log=best: log.append(game.progress.best),
                 )
             self.assertEqual(sorted(best), best)
+            self.assertEqual(g.observe()["tick"], ticks)
             self.assertEqual(g.splits, splits)
             self.assertEqual(g.row["ms"], ticks * 10)
             self.assertEqual(g.ticks, ticks)
@@ -103,12 +113,41 @@ class DriftlineTests(unittest.TestCase):
         h.advance([[0, 0, 0, False, True]] * 4)
         self.assertEqual(h.progress.best, 112124)
 
+    def test_off_grid_frames_and_screen_fault(self):
+        bundle = {
+            "manifest.json": {"version": 1, "mode": "driver"},
+            "driver.js": """
+                function wantsFrame(t){return t === 1 || t === 3}
+                function act(o){
+                  if(o.tick === 5)throw 1;
+                  return [0,0,0,false,false]
+                }""",
+        }
+        game = self.game()
+        frames = []
+
+        def capture():
+            frames.append(game.ticks)
+            return Image.new("RGB", (960, 540))
+
+        with patch.object(game, "image", side_effect=capture):
+            run(game, bundle)
+        self.assertEqual(frames, [0, 1, 3])
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("adapter.Screen", side_effect=OSError),
+        ):
+            final, grade_result = self.race(Path(tmp), bundle)
+        self.assertEqual(final["error"]["phase"], "native_screen")
+        self.assertEqual(grade_result["infra_error"], 1)
+        self.assertIsNone(grade_result["primary_score"])
+
     def test_sandbox(self):
         game = self.game()
         source = """function act(o,p,actions){
           if(Object.keys(o).sort().join()!=='height,rgb,tick,width' ||
              typeof process!=='undefined' || typeof require!=='undefined' ||
-             o.rgb.length!==240*136*3 || o.tick>=p.limit)throw 0;
+             o.rgb.length!==960*540*3 || o.tick>=p.limit)throw 0;
           return actions[0]
         }"""
         bundle = {
@@ -187,6 +226,11 @@ class DriftlineTests(unittest.TestCase):
                 for line in gzip.decompress(trace.read_bytes()).splitlines()
             ]
             self.assertIsNone(first[1])
+            adjusted = last[3] + 1
+            forged = dict(final, metrics=dict(final["metrics"], best_mm=adjusted))
+            self.check_trace(
+                folder, forged, [first, [*last[:3], adjusted]], invalid=True
+            )
             for index, value in [
                 (0, ZERO),
                 (1, {"bad": 1}),
@@ -444,7 +488,11 @@ class DriftlineTests(unittest.TestCase):
             first = c.reset()
             self.assertEqual(first, c.observe())
             self.assertEqual(set(first), {"tick", "image", "done", "finished"})
-            self.assertEqual(c.step([ZERO], 0)["image"], first["image"])
+            self.assertEqual(
+                Image.open(io.BytesIO(base64.b64decode(first["image"]))).size,
+                (960, 540),
+            )
+            self.assertNotEqual(c.step([ZERO], 0)["image"], first["image"])
             with self.assertRaises(ValueError):
                 c.step([ZERO], 0)
             self.assertEqual(c.observe()["tick"], 1)

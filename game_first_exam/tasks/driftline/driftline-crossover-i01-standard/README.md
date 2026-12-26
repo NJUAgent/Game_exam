@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Benchmark | Driftline |
-| Mode | standard (`driftline-program/1.0`) |
+| Mode | standard (`driftline-program/1.1`) |
 | Twin | — (none: Driftline has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `driftline` / `game-agent` |
 | Family / instance | `crossover` / seed 0 |
@@ -15,7 +15,7 @@
 Develop a controller in 30 minutes of practice on Crossover. The last accepted submission drives one official lap from a fresh start. See [the task instructions](instruction.md) and [suite ranking](../README.md).
 
 ## Difficulty
-The course crosses itself at different heights. The driver must distinguish the current road from the other branch and line up for the bends using the low-resolution chase view.
+The course crosses itself at different heights. The driver must distinguish the current road from the other branch and line up for the bends using the native chase camera and HUD.
 
 ## Reference solution
 `solution/solve.sh` submits a fixed sequence recorded with the upstream test autopilot via the public client. Its expected finish is 53,290 ms after GO.
@@ -29,7 +29,7 @@ Caps per container (PROTOCOL §6).
 | Container | CPUs | Memory | Processes | GPU memory | Disk |
 |---|---|---|---|---|---|
 | `main` (the agent's) | 2 | 4 GiB | 256 | no GPU | 2 GiB |
-| `sim` | 2 | 2 GiB | 128 | no GPU | — |
+| `sim` | 2 | 2 GiB | 256 | no GPU | — |
 | verifier (as `main`) | 2 | 4 GiB | no cap | no GPU | 2 GiB |
 
 - GPU: not needed.

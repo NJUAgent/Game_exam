@@ -43,6 +43,7 @@ import collections
 import fnmatch
 import functools
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -53,6 +54,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "images/monitor"))   # the monitor image's source (rcb_monitor/)
+from game_registry import get_benchmark, list_benchmarks  # noqa: E402
 from rcb_monitor import inject as rcb_monitor_inject  # noqa: E402
 
 CLEAR_LOGS = "rm -rf /logs/verifier/*"
@@ -68,17 +70,9 @@ TEXT_REPLACEMENTS = [  # (old, new), applied to task text files in order (a task
       (("PROTOCOL", "README.md"), ("STANDARD_MODE", "standard_mode.md"), ("RUNNING", "running.md"), ("LEAKAGE", "leakage.md"),
        ("rcb/PROTOCOL", "README.md"), ("rcb/STANDARD_MODE_2_2", "standard_mode.md"))),   # (rcb/: RoboARC's released texts)
 ]
-# The benchmarks, one row each: (task directory name prefix, label, folder). The folder is tasks/<folder>/ and the
-# benchmark's game_first_exam/benchmarks/<folder>/; BENCHMARKS and BENCHMARK_DIRS below are views of this table, and
-# ci_checks/ci_scope.py --check holds its UNITS / FILES_IMAGE to it. A new benchmark adds one row here.
-BENCHMARK_TABLE = [
-    ("driftline-", "Driftline", "driftline"),
-    ("minihack-", "MiniHack", "minihack"),
-    ("babaisai-", "Baba Is AI", "babaisai"),
-    ("crafter-", "Crafter", "crafter"),
-    ("textworld-", "TextWorld", "textworld"),
-    ("minigrid-", "MiniGrid", "minigrid"),
-]
+# Keep the existing discovery API and declaration order. All three fields come from the trusted registry.
+BENCHMARK_TABLE = [(b.prefix, b.label, b.task_dir) for b in list_benchmarks()]
+BENCHMARK_IDS = {b.label: b.id for b in list_benchmarks()}
 BENCHMARKS = [(p, label) for p, label, _ in BENCHMARK_TABLE]   # (directory prefix, label): the first matching prefix wins
 # Modes (PROTOCOL §3): a benchmark ships any subset of the modes. A standard or realtime
 # task without a privileged twin says why in its README's Twin row ("— (none: ...)"), the task's own declaration:
@@ -196,32 +190,21 @@ CUTOFF_NOTE = {
                    "When it is up you are stopped without warning and only what is in `/app/output/` at that moment is "
                    "graded, so save a deliverable as soon as you have one and overwrite it whenever you have a better "
                    "one." + _CUTOFF_CLOCK + _CUTOFF_WAITS + _CUTOFF_CLOSE),
-    "standard": ("This is wall-clock time from the start of your session; the time you wait for the simulator service "
-                 "counts. When it is up you are stopped without warning and the episode is graded as it stands at that "
-                 "moment. The service's `time_left_s` counts the same limit from your first request to the service, so "
-                 "it never runs out before your time does: your real time left is `time_left_s` minus the time you "
-                 "spent before that request. Plan by it." + _CUTOFF_CLOCK + _CUTOFF_WAITS + _CUTOFF_CLOSE),
+    "standard": ("The wall-clock budget includes service startup, planning, waiting and tool execution. At the cutoff, "
+                 "the live episode is sealed and graded as it stands. The client's `time_left_s` reports seconds "
+                 "left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. "
+                 "Harbor enforces the cutoff even if you have not called the client yet."
+                 + _CUTOFF_WAITS + _CUTOFF_CLOSE),
 }
 CUTOFF_NOTE["realtime"] = CUTOFF_NOTE["standard"]
 assert set(CUTOFF_NOTE) == set(MODE_REGISTRY), "every mode of MODE_REGISTRY needs its CUTOFF_NOTE (PROTOCOL §5)"
-# A benchmark whose service counts the limit its own way has a note of its own (PROTOCOL §5).
-CUTOFF_NOTE_OWN = {}   # (benchmark label, mode) -> its note
-CUTOFF_NOTE_TASK = {}
-CUTOFF_NOTE_OWN["Driftline", "standard"] = (
-    "Harbor times development, practice and uploads together. Check remaining_s in spec(). "
-    "The last accepted submission is sealed at agent exit or timeout. The official run follows collection.")
-CUTOFF_NOTE_TASK["crafter-survival-i01-realtime"] = (
-    "The wall-clock budget starts with your session and includes startup, planning and tool execution. "
-    "At the cutoff the live episode is sealed and graded. The simulator starts advancing only after the first "
-    "accepted action plan; its `time_left_s` counts from the first request, including `spec()`, so preparation after that "
-    "request counts toward the service budget. Use `/run/rcb-limits/usage.json` for the outer session deadline. "
-    "After the clock starts, waiting and model thinking do not pause the game.")
-CUTOFF_NOTE_TASK["minihack-room-i01-standard"] = (
-    "The wall-clock budget starts with your session and includes service startup, waiting and tool execution. "
-    "At the cutoff, the episode is graded as it stands. Use `deadline_utc` and `time_left_s` in "
-    "`/run/rcb-limits/usage.json` to plan around the agent deadline. The client's `time_left_s` counts from the "
-    "first `observe()` or accepted action, whichever comes first. `spec()` does not start that clock."
-)
+CUTOFF_NOTE_READY = (
+    "Native environment initialization finishes before the session monitor starts. "
+    "The budget includes planning, tool execution and waiting after initialization. "
+    "At the cutoff, the live episode is sealed and graded as it stands. "
+    "The client's `time_left_s` is capped by the session monitor's conservative deadline "
+    "in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet."
+    + _CUTOFF_WAITS + _CUTOFF_CLOSE)
 CUTOFF_NOTE_START = "This is wall-clock time from the start of your session;"   # how an earlier note is recognised
 WALL_CLOCK_ENV = "RCB_WALL_CLOCK_S"              # the standard modes' sim service: what its /spec budget and time_left_s report
 CUTOFF_CAP = 14400                               # PROTOCOL §2, no benchmark excepted (ci_checks/check-cutoffs.py)
@@ -232,7 +215,7 @@ CUTOFF_CAP = 14400                               # PROTOCOL §2, no benchmark ex
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TASKS_DIR = REPO_ROOT / "game_first_exam/tasks"
 GAME_TASKS_DIR = TASKS_DIR
-GAME_BENCHMARKS = tomllib.loads((REPO_ROOT / 'configs/game_benchmarks.toml').read_text())['benchmarks']
+GAME_BENCHMARKS = {b.id: {'schema': b.schema.relative_to(REPO_ROOT).as_posix()} for b in list_benchmarks()}
 BENCHMARK_DIRS = {label: folder for _, label, folder in BENCHMARK_TABLE}
 
 
@@ -338,9 +321,8 @@ def task_relpath(name: "Path | str") -> str:
 
 
 def bench_root(bench: str, tasks_dir: "Path | str | None" = None) -> Path:
-    """The folder of a benchmark (a BENCHMARKS label or its BENCHMARK_DIRS folder) under tasks/: where its tasks are
-    written and found."""
-    folder = BENCHMARK_DIRS.get(bench, bench)
+    """Task folder for a benchmark ID, display label or folder slug."""
+    folder = get_benchmark(bench).task_dir if bench in GAME_BENCHMARKS else BENCHMARK_DIRS.get(bench, bench)
     if folder not in BENCHMARK_DIRS.values():
         raise KeyError(f"{bench!r}: not a BENCHMARKS label or benchmark folder (scripts/task_conventions.py BENCHMARK_DIRS)")
     root = Path(tasks_dir) if tasks_dir else TASKS_DIR
@@ -358,14 +340,15 @@ def iter_tasks(tasks_dir: "Path | str | None" = None) -> list[Path]:
 
 TASKS_TOP_FILES = ("README.md", "dataset.toml")   # tasks/ holds the benchmark folders and these (dataset.toml: generated)
 BENCH_DOC_SUFFIXES = (".md", ".png")              # a benchmark folder's own pages (README.md, <topic>.md) and their figures
-FOLDER_MAX = 1000                                 # GitHub's web UI lists at most this many entries of a folder
+FOLDER_MAX = 1000                                 # GitHub web listing limit
+TASK_INDEX = "TASK_INDEX.json"                     # complete, checked native task index
 
 
 def check_layout(tasks_dir: Path | None = None) -> list[str]:
     """What is wrong with the tree's layout (`benchmarks --check`): a BENCHMARKS label without its folder (or a folder
     without its label, or two labels on one folder), anything at the top of tasks/ besides the benchmark folders and
     TASKS_TOP_FILES, anything in a benchmark folder besides task dirs and its pages (BENCH_DOC_SUFFIXES), a task dir in
-    another benchmark's folder or nested deeper, a folder over FOLDER_MAX entries."""
+    another benchmark's folder or nested deeper, a folder over FOLDER_MAX entries without a complete task index."""
     tasks_dir = tasks_dir or TASKS_DIR
     labels = {label for _, label in BENCHMARKS}
     bad = [f"BENCHMARKS label {b!r}: no folder in BENCHMARK_DIRS" for b in sorted(labels - set(BENCHMARK_DIRS))]
@@ -382,10 +365,23 @@ def check_layout(tasks_dir: Path | None = None) -> list[str]:
                        + (" -- a task dir belongs in tasks/<benchmark folder>/" if (p / "task.toml").exists() else ""))
             continue
         entries = sorted(p.iterdir())
-        if len(entries) > FOLDER_MAX:
-            bad.append(f"tasks/{p.name}: {len(entries)} entries, over {FOLDER_MAX} (GitHub lists no more)")
+        indexed = False
+        index = p / TASK_INDEX
+        if index.is_file():
+            try:
+                data = json.loads(index.read_text())
+                actual = sorted(t.name for t in entries if (t / "task.toml").is_file())
+                indexed = (set(data) == {"schema_version", "tasks"}
+                           and data["schema_version"] == "game-task-index/1.0"
+                           and data["tasks"] == actual)
+                if not indexed:
+                    bad.append(f"tasks/{p.name}: stale or invalid {TASK_INDEX}")
+            except (ValueError, KeyError, TypeError):
+                bad.append(f"tasks/{p.name}: unreadable {TASK_INDEX}")
+        if len(entries) > FOLDER_MAX and not indexed:
+            bad.append(f"tasks/{p.name}: {len(entries)} entries, over {FOLDER_MAX}; complete {TASK_INDEX} required (GitHub lists no more)")
         for t in entries:
-            if t.is_file() and t.suffix in BENCH_DOC_SUFFIXES:
+            if t.is_file() and (t.suffix in BENCH_DOC_SUFFIXES or t.name == TASK_INDEX):
                 continue                     # the benchmark's pages, not task dirs
             if not (t / "task.toml").is_file():
                 bad.append(f"tasks/{p.name}/{t.name}: not a task dir")
@@ -646,6 +642,31 @@ def rule_caps(task: Path) -> dict | None:
     return None if r is None else {n: {k: v for k, v in c.items() if k != "disk_gb"} for n, c in r["services"].items()}
 
 
+def resource_rule_errors(task: Path, caps: dict, gpu_types: list | None) -> list[str]:
+    """Compare the effective Harbor and Compose caps to the same policy in CI and preflight."""
+    errs = []
+    try:
+        r = rule_for(task)
+    except RuntimeError as e:
+        return [str(e)]
+    if r is not None:
+        want = r["services"]
+        if set(want) != set(caps):
+            errs.append(f"scripts/task_resources.toml gives services {sorted(want)}, the compose file has {sorted(caps)}")
+        for svc, c in want.items():
+            for k, v in c.items():
+                got = (caps.get(svc) or {}).get(k)
+                if got is None or abs(float(got) - float(v)) > 1e-6:
+                    where = ("[environment]" if svc == "main" and k in ("cpus", "memory_gb", "disk_gb")
+                             else f"docker-compose.yaml service {svc}")
+                    errs.append(f"{svc}.{k} = {v:g} in scripts/task_resources.toml but {where} applies "
+                                f"{'nothing' if got is None else f'{got:g}'}: declare the cap that is applied, or apply "
+                                f"the declared one (python3 scripts/task_conventions.py {task})")
+        if (r.get("gpu_types") or None) != (gpu_types or None):
+            errs.append(f"[environment].gpu_types {gpu_types} differs from scripts/task_resources.toml {r.get('gpu_types')}")
+    return errs
+
+
 def task_caps(task: Path) -> dict[str, dict]:
     """The caps docker and Harbor apply, per compose service (images/monitor/rcb_monitor/inject.py applied_caps): main's CPU,
     memory and disk from `[environment]`, the rest from environment/docker-compose.yaml; `gpu`: it holds a GPU."""
@@ -786,7 +807,7 @@ VERIFIER_NETWORK_LINE = 'network_mode = "no-network"       # PROTOCOL H.6: the v
 
 
 def normalize_verifier_network(task: Path) -> None:
-    """`[verifier] network_mode = "no-network"` (PROTOCOL Appendix H.6: the verifier has no network; Harbor 0.23 denies the
+    """`[verifier] network_mode = "no-network"` (PROTOCOL Appendix H.6: the verifier has no network; Harbor denies the
     separate verifier environment all egress while tests/test.sh runs). A task that lacks it gets the line after
     `environment_mode`; one that sets another policy (or `allowed_hosts`) for its verifier is an error, never rewritten."""
     p = task / "task.toml"
@@ -880,11 +901,24 @@ def render_agent_end(task: Path) -> str | None:
     return None
 
 
-def render_cutoff(sec: int, mode: str, bench: str = "", name: str = "") -> str:
-    """instruction.md's last section (PROTOCOL §5): the heading, the cutoff sentence, then what the cutoff means in
-    the mode (`bench`, a BENCHMARKS label: a benchmark whose service counts on a clock of its own has its own note;
-    `name`, the task directory's name: a task exported with its own service, CUTOFF_NOTE_TASK)."""
-    note = CUTOFF_NOTE_TASK.get(name) or CUTOFF_NOTE_OWN.get((bench, mode), CUTOFF_NOTE[mode])
+def render_cutoff(sec: int, mode: str, bench: str = "", name: str = "", *, monitor_after: str | None = None) -> str:
+    """Keep the cutoff and the shared deadline; the Benchmark explains its timing."""
+    note = None
+    if bench:
+        from game_registry import get_benchmark
+        from game_schemas import load_contract
+        benchmark = get_benchmark(BENCHMARK_IDS[bench])
+        contract = load_contract(benchmark.id)
+        key = benchmark.cutoff_notes.get(name, benchmark.cutoff_notes.get(mode))
+        describe = getattr(contract, "cutoff_note", None)
+        if key:
+            note = getattr(contract, "CUTOFF_NOTES", {}).get(key)
+            if not isinstance(note, str) or not note.strip():
+                raise ValueError(f"{bench}: unknown cutoff note {key}")
+        elif describe:
+            note = describe(bench, name, mode)
+    if not note:
+        note = CUTOFF_NOTE_READY if monitor_after is not None and mode == "standard" else CUTOFF_NOTE[mode]
     return CUTOFF_HEADING + "\n" + CUTOFF_SENTENCE.format(sec=sec) + "\n\n" + note + "\n"
 
 
@@ -962,7 +996,9 @@ def normalize_instruction(task: Path) -> None:
     ae = render_agent_end(task)
     s = s.rstrip() + "\n\n" + (ae + "\n" if ae else "") + render_external(task) + "\n" + render_resources(task)
     if sec is not None:
-        s += "\n" + render_cutoff(sec, mode_of(task), bench_of(task), task.name)
+        metadata = task_toml(task).get("metadata", {})
+        s += "\n" + render_cutoff(sec, mode_of(task), bench_of(task), task.name,
+                                 monitor_after=metadata.get("monitor_start_after"))
     write_if_changed(p, s)
 
 
@@ -977,7 +1013,7 @@ def _shared_sources() -> set[bytes]:
 def normalize_text_files(task: Path) -> None:
     shared = _shared_sources()
     for f in sorted(task.rglob("*")):
-        if not f.is_file() or f.suffix not in TEXT_SUFFIXES or f.name in ("task.toml", "README.md") or f.stat().st_size > 2_000_000:
+        if f.is_symlink() or not f.is_file() or f.suffix not in TEXT_SUFFIXES or f.name in ("task.toml", "README.md") or f.stat().st_size > 2_000_000:
             continue
         if f.read_bytes() in shared:
             continue
@@ -1086,11 +1122,11 @@ def image_of(task: Path) -> str:
         if imgs:
             return imgs[0]
         for sub in ("sim", "scorer"):   # a sidecar built from its own directory: the base image of its Dockerfile
-            m = re.search(r"^FROM\s+(\S+)", read_text(task / "environment" / sub / "Dockerfile") or "", re.M)
+            m = re.search(r"^FROM\s+(?:--[a-z-]+=\S+\s+)*(\S+)", read_text(task / "environment" / sub / "Dockerfile") or "", re.M)
             if m:
                 return m.group(1)
     d = read_text(task / "environment/Dockerfile") or ""
-    m = re.search(r"^FROM\s+(\S+)", d, re.M)
+    m = re.search(r"^FROM\s+(?:--[a-z-]+=\S+\s+)*(\S+)", d, re.M)
     return m.group(1) if m else ""
 
 
@@ -1490,6 +1526,9 @@ def config_label(cfg: dict) -> str:
 def normalize(task: Path) -> None:
     task = Path(task)
     mode_of(task)
+    for name in ("task.toml", "instruction.md", "instructions"):
+        if (task / name).is_symlink():
+            raise ValueError(f"{task.name}: unsafe link at {name}")
     if (task / "results").exists():
         shutil.rmtree(task / "results")
     normalize_toml(task)
@@ -1506,10 +1545,12 @@ def normalize(task: Path) -> None:
     normalize_test_sh(task)
     write_if_changed(task / "README.md", render_readme(task))
     rcb_monitor_inject.apply(task, caps)   # PROTOCOL §6: the resource monitor sidecar, the compose caps, the verifier step
+    from game_instructions import normalize_sources
+    normalize_sources(task)
     write_if_changed(task / DIGEST_FILE, digest(task) + "\n")   # last: the digest of everything above (PROTOCOL Appendix H.8)
 
 
-# The digest Harbor publishes a task under (harbor.publisher.packager.Packager.compute_content_hash, Harbor 0.23.0):
+# The digest Harbor publishes a task under (harbor.publisher.packager.Packager.compute_content_hash):
 # sha256 over "<relative path>\0<sha256 of the file>\n" of task.toml, instruction.md, README.md, trajectory.json and every
 # file under environment/, tests/, solution/ and steps/, sorted by path, with Harbor's default ignores. DIGEST itself is
 # not one of these files. game_preflight.py compares it with DIGEST; Harbor tests independently verify its packaging hash.

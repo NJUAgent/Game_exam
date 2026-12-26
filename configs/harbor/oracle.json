@@ -1,6 +1,7 @@
 {
+  "schema_version": 2,
   "agents": [{"name": "oracle"}],
-  "n_attempts": 1,
+  "n_samples": 1,
   "n_concurrent_trials": 1,
   "retry": {"max_retries": 0}
 }

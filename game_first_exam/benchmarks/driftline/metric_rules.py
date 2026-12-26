@@ -139,6 +139,11 @@ def verify(folder, final, instance=None):
             sequence = bundle["actions.json"]
         else:
             checksum = driver_digest(final["submission_sha256"])
+    # Independently project the trusted positions. A monotone counter alone
+    # cannot distinguish earned distance from a forged high-water mark.
+    from progress import Progress
+
+    projection = Progress(road)
     splits = []
     best = respawns = n = 0
     with gzip.open(folder / "race.jsonl.gz", "rt") as stream:
@@ -159,6 +164,10 @@ def verify(folder, final, instance=None):
                     record_control(checksum, control)
                 else:
                     raise ValueError("action without submission")
+            if i:
+                projection.update(row)
+            if type(p) is not int or projection.best != p:
+                raise ValueError("progress differs from recorded native positions")
             if (
                 row["state"]["tick"] != 300 + i
                 or p < best

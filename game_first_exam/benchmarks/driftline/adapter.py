@@ -3,12 +3,14 @@
 import hashlib
 import json
 import subprocess
+import time
 from pathlib import Path
 
 from contracts import Transition
 from metric_rules import action
+from native_screen import Screen, ScreenError
 from progress import Progress
-from vision import png, prepare, view
+from vision import png
 
 ROOT = Path(__file__).resolve().parent
 
@@ -24,6 +26,9 @@ def digest(value):
 class Adapter:
     def __init__(self, instance, assets=None):
         self.instance = instance
+        self.screen = self.cached = None
+        self.pending = []
+        self.render_seconds = 0.0
         track = instance["family"]
         source = ROOT / "native" / "assets" / "track" / (track + ".json")
         if hashlib.sha256(source.read_bytes()).hexdigest() != instance["track_sha256"]:
@@ -45,8 +50,6 @@ class Adapter:
         try:
             init = json.loads(self.process.stdout.readline())
             self.row, self.road = init["initial"], init["road"]
-            self.tiles = prepare(self.road)
-            self.camera_state = self.row["state"]
             self.progress = Progress(self.road)
             self.ticks = self.respawns = 0
             self.splits = []
@@ -78,7 +81,17 @@ class Adapter:
         }
 
     def image(self):
-        return view(self.tiles, self.camera_state)
+        if self.cached is None:
+            begin = time.monotonic()
+            try:
+                if self.screen is None:
+                    self.screen = Screen(self.instance["family"])
+                self.cached = self.screen.image(self.pending, self.row["state"])
+            except Exception as exc:  # Renderer failure invalidates a run.
+                raise ScreenError("native observation failed") from exc
+            self.pending.clear()
+            self.render_seconds += time.monotonic() - begin
+        return self.cached
 
     def frame(self):
         return (
@@ -104,8 +117,8 @@ class Adapter:
         for a, row in zip(actions, rows):
             self.row = row
             self.ticks += 1
-            if self.ticks % 10 == 0 or row["ms"] is not None:
-                self.camera_state = row["state"]
+            self.pending.append(a.copy())
+            self.cached = None
             if row["state"]["tick"] != self.ticks + 300:
                 raise RuntimeError("tick mismatch")
             if row["passed"] > len(self.splits):
@@ -148,3 +161,6 @@ class Adapter:
         if self.process.poll() is None:
             self.process.terminate()
         self.process.wait(timeout=5)
+        if self.screen is not None:
+            self.screen.close()
+            self.screen = None

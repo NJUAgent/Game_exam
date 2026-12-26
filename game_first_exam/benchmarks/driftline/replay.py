@@ -9,7 +9,8 @@ from pathlib import Path
 import imageio_ffmpeg as ffmpeg
 from metric_rules import verify
 from PIL import Image, ImageDraw, ImageFont
-from vision import axes, prepare, view, xyz
+from progress import xyz
+from vision import axes, prepare, view
 
 ROOT = Path(__file__).parent
 COLORS = [

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from config_schema import validate_instance
 from grade import grade
-from mode_config import validate_mode, mode_hash
+from mode_config import ACTION_SCHEMA, validate_actions, validate_mode, mode_hash
 
 
 def load_actions(path, allowed, maximum):
@@ -12,12 +12,9 @@ def load_actions(path, allowed, maximum):
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 65536:
         raise ValueError('missing or oversized actions.json')
     data = json.loads(path.read_text())
-    if not isinstance(data, dict) or set(data) != {'schema', 'actions'} or data['schema'] != 'game-actions/1.0':
+    if not isinstance(data, dict) or set(data) != {'schema', 'actions'} or data['schema'] != ACTION_SCHEMA:
         raise ValueError('invalid trajectory schema')
-    actions = data['actions']
-    if not isinstance(actions, list) or len(actions) > maximum or any(not isinstance(a, str) or a not in allowed for a in actions):
-        raise ValueError('invalid trajectory actions')
-    return actions
+    return validate_actions(data['actions'], allowed, maximum)
 
 
 def replay(instance, mode, source, output, factory, validate_metrics):
@@ -41,8 +38,8 @@ def replay(instance, mode, source, output, factory, validate_metrics):
         result = grade(game.final, instance, validate_metrics)
         if invalid and result['result_valid']:
             result.update(success=0.0, primary_score=0, reason='bad_trajectory', submission_error=invalid)
-            # Never retain a successful metric from a rejected action sequence.
-            result['native_metrics'] = {**result['native_metrics'], 'success': 0, 'completion_score': 0}
+            # The benchmark declares the scoring key. Prefix diagnostics stay in final.json.
+            result['native_metrics'] = {'success': 0, result['primary_metric']: 0}
         result.update(graded_by_live=0, replays=int(invalid is None), replays_succeeded=int(bool(result['success'])), execution_mode='privileged')
         return result
     finally:

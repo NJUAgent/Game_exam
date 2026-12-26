@@ -1,9 +1,10 @@
-"""Software chase camera. World +x is driver's left, +z forward."""
+"""Course outline and derived MP4 graphics. The software view is spectator-only."""
 
 import base64
 import io
 
 from PIL import Image, ImageDraw
+from progress import xyz
 
 W, H = 240, 136
 
@@ -21,10 +22,6 @@ def axes(q):
         (2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)),
         (2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)),
     )
-
-
-def xyz(v):
-    return v["x"], v["y"], v["z"]
 
 
 def outline(road, size=(720, 540), margin=30):

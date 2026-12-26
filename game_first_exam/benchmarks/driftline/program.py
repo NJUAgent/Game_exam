@@ -68,10 +68,11 @@ class Driver:
 
     def next(self, game):
         data = str(game.ticks).encode() + b"\n"
-        if game.ticks % 10 == 0:
-            data += game.image().tobytes()
+        reply = self.exchange(data)
+        if reply == b"frame\n":
+            reply = self.exchange(game.image().tobytes())
         try:
-            return action(json.loads(self.exchange(data)))
+            return action(json.loads(reply))
         except (ValueError, TypeError, RecursionError) as exc:
             raise PolicyError from exc
 
@@ -86,13 +87,19 @@ def run(game, bundle, sink=None, stop=lambda: False):
     mode = validate(bundle)
     driver = None
     start = time.monotonic()
+    rendering = getattr(game, "render_seconds", 0.0)
     try:
         if mode == "driver":
             driver = Driver(bundle)
         else:
             sequence = bundle["actions.json"]
         while game.status == "running" and not stop():
-            if time.monotonic() - start > 120:
+            if (
+                time.monotonic()
+                - start
+                - (getattr(game, "render_seconds", 0.0) - rendering)
+                > 120
+            ):
                 raise TimeoutError("simulation watchdog")
             if driver:
                 game.advance([driver.next(game)], sink)

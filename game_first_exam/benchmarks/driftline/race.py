@@ -8,6 +8,7 @@ from pathlib import Path
 
 from adapter import Adapter, digest
 from metric_rules import driver_digest, record_control
+from native_screen import ScreenError
 from program import RuntimeStartupError, run
 
 
@@ -51,10 +52,12 @@ def official(instance, directory, snapshot):
             if snapshot:
                 try:
                     run(g, snapshot["bundle"], log)
-                except (RuntimeStartupError, TimeoutError) as exc:
+                except (RuntimeStartupError, TimeoutError, ScreenError) as exc:
                     fault = {
                         "phase": "driver_startup"
                         if isinstance(exc, RuntimeStartupError)
+                        else "native_screen"
+                        if isinstance(exc, ScreenError)
                         else "simulation_watchdog",
                         "type": type(exc).__name__,
                     }

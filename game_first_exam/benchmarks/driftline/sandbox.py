@@ -22,23 +22,30 @@ step = ctx.eval("""(()=>{
  let rgb = "";
  return (tick,next) => {
    if (next) rgb = next;
-   return JSON.stringify(act({tick,width:240,height:136,rgb},paramsFromFile,actionsFromFile));
+   return JSON.stringify(act({tick,width:960,height:540,rgb},paramsFromFile,actionsFromFile));
  };
 })()""")
+want = ctx.eval(
+    """tick => typeof wantsFrame === "function" ? !!wantsFrame(tick) : tick % 10 === 0"""
+)
 print("ready", flush=True)
 ctx.set_time_limit(0.01)
-table = {i: i + 1 for i in range(256)}
+table = bytes(range(1, 256)) + b"\x00"
+frames = 0
 while True:
     line = sys.stdin.buffer.readline()
     if not line:
         break
     tick = int(line)
-    # Avoid embedded NUL in the QuickJS C string.
-    frame = (
-        sys.stdin.buffer.read(240 * 136 * 3).decode("latin1").translate(table)
-        if tick % 10 == 0
-        else ""
-    )
+    frame = ""
+    if frames < 1800 and (tick == 0 or want(tick)):
+        print("frame", flush=True)
+        raw = sys.stdin.buffer.read(960 * 540 * 3)
+        if len(raw) != 960 * 540 * 3:
+            break
+        # Shift 0..255 to 1..256 without passing a NUL to the QuickJS C binding.
+        frame = raw.translate(table).decode("latin1").replace("\x00", "\u0100")
+        frames += 1
     result = step(tick, frame)
     if not isinstance(result, str) or len(result) > 256:
         break

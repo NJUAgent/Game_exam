@@ -1,8 +1,8 @@
 [[cap]]
 match = "^driftline-.*-standard$"
 main = { cpus = 2, memory_gb = 4, pids = 256, disk_gb = 2 }
-sim = { cpus = 2, memory_gb = 2, pids = 128 }
-measured = "CPU-only isolated race and software rendering"
+sim = { cpus = 2, memory_gb = 2, pids = 256 }
+measured = "Two CPU cores for the native Chromium/SwiftShader renderer and Node physics. Chromium and Playwright together can exceed 128 threads."
 
 # Game task resource caps; shared rendering and monitor enforcement are inherited from upstream.
 

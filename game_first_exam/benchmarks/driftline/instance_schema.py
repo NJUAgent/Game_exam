@@ -10,7 +10,7 @@ FIELDS = {
     "track_sha256",
 }
 METRICS = {"progress"}
-PROFILES = {"chase-rgb-240x136-10hz-v1"}
+PROFILES = {"native-webgl2-hud-960x540-v1"}
 REDUCERS = {("family_macro", "1.0.0")}
 TRACKS = {
     "crossover": (
@@ -22,9 +22,11 @@ TRACKS = {
         "bd10c7df786106a923184525a5974f1ff9449960ccd0f0306c9acf323fcff874",
     ),
 }
-PROGRAM = "driftline-program/1.0"
+PROGRAM = "driftline-program/1.1"
 PROGRAM_SIM_FILES = (
     "engine.mjs",
+    "native_screen.py",
+    "screen.zip",
     "LICENSE",
     "metric_rules.py",
     "player.html",
@@ -57,7 +59,14 @@ def frozen(family):
         "development_s": 1800,
         "engine_commit": "efeedc54cfc58c968c4d9ada6fef8aacdbcb690f",
         "track_sha256": track,
-        "engine_versions": {"node": "22.23.4", "quickjs": "1.19.4", "pillow": "11.3.0"},
+        "engine_versions": {
+            "node": "22.23.4",
+            "quickjs": "1.19.4",
+            "pillow": "11.3.0",
+            "playwright": "1.66.0",
+            "chromium": "160.0.8195.19",
+            "three": "0.186.1",
+        },
         "capabilities": {
             "images": True,
             "action_mode": "text",

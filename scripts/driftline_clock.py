@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-PROGRAM = "driftline-program/1.0"
+PROGRAM = "driftline-program/1.1"
 PLUGIN = "driftline_clock:DriftlineClock"
 
 
@@ -25,39 +25,6 @@ async def container_id(project, service):
     if lookup.returncode or len(ids) != 1:
         raise RuntimeError(f"program trial service lookup failed for {service}")
     return ids[0]
-
-
-# The monitor can start before main. A fast control can finish before its next
-# five-second poll. Wait only for actual observations, never write monitor data.
-WAIT_FOR_SCOPE = """
-import json, time
-from pathlib import Path
-deadline = time.monotonic() + 11
-while time.monotonic() < deadline:
-    try:
-        with Path('/var/rcb-monitor/samples.jsonl').open() as samples:
-            if any((json.loads(line).get('scope') or {}).get('processes') for line in samples):
-                break
-    except (OSError, ValueError):
-        pass
-    time.sleep(0.2)
-else:
-    raise SystemExit(1)
-"""
-
-
-async def wait_for_scope(project, trial):
-    try:
-        monitor = await container_id(project, "rcb_monitor")
-        proc = await asyncio.create_subprocess_exec(
-            "docker", "exec", monitor, "python3", "-c", WAIT_FOR_SCOPE
-        )
-        if await proc.wait() == 0:
-            return
-    except (OSError, RuntimeError):
-        pass
-    # Collection and grading must still run. The leaderboard rejects missing scope.
-    print(f"{trial}: no confirmed resource sample before collection", file=sys.stderr)
 
 
 async def publish(event, name, record):
@@ -92,13 +59,25 @@ async def publish(event, name, record):
 class DriftlineClock:
     async def on_job_start(self, job):
         if (
-            job.config.n_attempts != 1
+            job.config.n_samples != 1
             or job.config.retry.max_retries != 0
             or job.config.is_regrade
         ):
             raise ValueError(
                 "Driftline requires one attempt without retry or regrading"
             )
+        from game_instructions import agent_instruction_record
+        from task_conventions import task_toml
+
+        for item in job.config.tasks:
+            task = Path(item.path)
+            config = task_toml(task)
+            if config["metadata"].get("protocol") != PROGRAM:
+                continue
+            for agent in job.config.agents:
+                record = agent_instruction_record(task, config, agent)
+                if record["agent_type"] not in ("", "coding"):
+                    raise ValueError("Driftline requires a coding agent")
         self.directory = Path(job.job_dir).resolve()
         job.on_agent_started(self.start)
         job.on_agent_ended(self.end)
@@ -110,10 +89,10 @@ class DriftlineClock:
         timing = event.result.agent_execution
         if timing is None or timing.finished_at is None:
             return
-        # Harbor 0.23 emits AGENT_END inline from the agent phase's finally block,
+        # Harbor 0.31 emits AGENT_END inline from the agent phase's finally block,
         # before it records AgentTimeoutError / NonZeroAgentExitCodeError on the result.
         fault = sys.exc_info()[0]
-        project = await publish(
+        await publish(
             event,
             "end",
             {
@@ -123,10 +102,6 @@ class DriftlineClock:
                 "exception": fault.__name__ if fault else None,
             },
         )
-
-        # Commit the original end timestamp first. Waiting cannot extend development.
-        if project is not None:
-            await wait_for_scope(project, event.trial_name)
 
     async def on_job_end(self, job_result):
         from driftline_gallery import gallery, render_movies

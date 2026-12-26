@@ -3,7 +3,6 @@
 
 import argparse
 import csv
-import hashlib
 import json
 import sys
 from fractions import Fraction
@@ -87,10 +86,6 @@ def write_totals(job):
         )
 
 
-def identity(agent):
-    return agent["name"], agent.get("model_name")
-
-
 def audit_trial(path, lock, plan, job_id):
     from game_reports import summarize_trial
     from grade import grade
@@ -106,30 +101,20 @@ def audit_trial(path, lock, plan, job_id):
     result = read(path)
     cfg = result["config"]
     agent = cfg["agent"]
-    frozen = lock["task"]
+    frozen = lock.task
     data = trial / "artifacts/data"
     rewards = read(trial / "verifier/reward.json")
     check_monitor(trial, rewards)
-    row = summarize_trial(path)
+    row = summarize_trial(path, planned=lock, enforce=True, job_id=job_id)
     if (
         not row["valid"]
-        or read(trial / "lock.json") != lock
-        or frozen["type"] != "local"
-        or frozen["digest"] != digest(task)
-        or frozen["digest"] != digest(Path(frozen["path"]))
-        or cfg["task"]["path"] != frozen["path"]
-        or cfg["job_id"] != job_id
-        or cfg["trial_name"] != trial.name
-        or cfg.get("source_trial")
-        or lock.get("timeout_multiplier", 1) != 1
-        or lock.get("agent_timeout_multiplier") not in (None, 1)
+        or frozen.name != task.name
+        or frozen.digest != digest(Path(frozen.path))
+        or read(Path(frozen.path) / "tests/instance.json") != instance
+        or lock.timeout_multiplier != 1
+        or lock.agent_timeout_multiplier not in (None, 1)
         or row["exception"] not in (None, "AgentTimeoutError")
-        or row["task"] != task.name
-        or result["trial_name"] != trial.name
         or read(data / "end.json")["trial"] != trial.name
-        or identity(agent) != identity(lock["agent"])
-        or cfg["timeout_multiplier"] != 1
-        or cfg.get("agent_timeout_multiplier") not in (None, 1)
         or agent.get("override_timeout_sec") is not None
         or agent.get("max_timeout_sec") is not None
         or agent.get("resume_trajectory")
@@ -163,46 +148,44 @@ def audit_trial(path, lock, plan, job_id):
 
 
 def audit(job, plans):
-    from game_runtime import validate_report_code
+    from game_evidence import PROVENANCE_SCHEMA, agent_identity, finished_job, read_job
+    from game_reports import write_harbor_report
+    from game_run_status import report_complete
+    from task_conventions import digest
 
     provenance = read(job / "game-provenance.json")
-    validate_report_code(provenance)
-    images = provenance["runtime_images"]
-    lock = read(job / "lock.json")
-    result = read(job / "result.json")
-    config = read(job / "config.json")
-    trials = lock["trials"]
-    by_task = {t["task"]["name"]: t for t in trials}
-    paths = sorted(job.glob("*/result.json"))
+    runtime = provenance["runtime"]
+    config, lock, attempts = read_job(job)
+    result = finished_job(job, len(TASKS))
     if (
-        provenance["status"] != "complete"
-        or not images["complete"]
-        or hashlib.sha256((job / "runtime-images.json").read_bytes()).hexdigest()
-        != images["sha256"]
-        or config.get("n_attempts", 1) != 1
-        or lock["retry"]["max_retries"] != 0
-        or not result["finished_at"]
-        or result["n_total_trials"] != 2
-        or len(trials) != 2
-        or len(paths) != 2
-        or set(by_task) != set(TASKS)
-        or trials[0]["agent"] != trials[1]["agent"]
+        provenance.get("schema") != PROVENANCE_SCHEMA
+        or provenance["status"] != "complete"
+        or runtime.get("game_network") != "restricted"
+        or runtime.get("resource_enforcement_requested") != 1
+        or len(lock.trials) != len(TASKS)
+        or len(attempts) != len(TASKS)
+        or {entry.task.name for entry in attempts.values()} != set(TASKS)
     ):
-        raise ValueError(
-            f"{job.name}: expected one complete, single-agent two-course job"
-        )
-    agent, model = identity(trials[0]["agent"])
-    if not agent:
-        raise ValueError(f"{job.name}: missing agent identity")
+        raise ValueError(f"{job.name}: expected a complete restricted two-course job")
+    # Rebuild from Harbor locks and evidence. Do not trust a saved report or convenience score.
+    if not report_complete(write_harbor_report(job)):
+        raise ValueError(f"{job.name}: incomplete Harbor evidence")
+    participant = config.agents[0]
     tracks = {}
-    for path in paths:
-        name = read(path.parent / "lock.json")["task"]["name"]
-        if name not in TASKS or TASKS[name] in tracks:
-            raise ValueError(f"{job.name}: unknown or repeated course")
+    for trial, entry in attempts.items():
+        name = entry.task.name
+        source = provenance["instructions"][name]
+        if source.get("exam_digest") != digest(plans[name].path):
+            raise ValueError(f"{name}: source task differs from the current suite")
         tracks[TASKS[name]] = audit_trial(
-            path, by_task[name], plans[name], result["id"]
+            job / trial / "result.json", entry, plans[name], str(result.id)
         )
-    return dict(agent=agent, model=model, job=job.name, **totals(tracks))
+    return dict(
+        agent=agent_identity(participant),
+        model=participant.model_name,
+        job=job.name,
+        **totals(tracks),
+    )
 
 
 def leaderboard(rows):
@@ -238,6 +221,7 @@ def main():
     parser.add_argument("--csv", type=Path, help="also write ranked agents as CSV")
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "game_first_exam/benchmarks/driftline"))
     from prepare_games import load_suite
 
     suite, plans = load_suite(ROOT / "configs/game_suites/driftline.toml")
