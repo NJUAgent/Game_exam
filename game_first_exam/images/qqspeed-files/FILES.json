@@ -1,11 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:qqspeed-files-1.3.1@sha256:c44e7e7a2a6fd0ad27231798e698fb1559b08f6f3ae987751c29ce3d9a1c93a4",
+  "image": "ghcr.io/mll-lab-nu/efe:qqspeed-files-1.4.0@sha256:1fb901a87ae709d95822dab0dec9db074bfb8f4dd89f76fe58a2e5e04cf6209b",
   "source": "game_first_exam/benchmarks/qqspeed",
   "files": {
     "adapter.py": "ceaef32e0157510c876b80154ad61ed49c844767585b2f22b2f03a25e14e6d4f",
     "bridge.js": "f1863fbb745f123d2732b4ee4cfa01886a5a21d56bd1d584c7d42fe286c23465",
     "game_client.py": "efbe0b4dbd4fa9847557815b9d47e26d05ffed29ebbb910ead5d5a40556dfded",
-    "instance_schema.py": "d38468e5cf926d26a29e5ed71dae37c22500ebc4d51796d23fe4f4a44d152e6e",
+    "instance_schema.py": "a6620593b8140ca8cc3caa57c6be44eaacdc71eb69eb6fc29c048061d7793eaf",
     "metric_rules.py": "eab0c55d14d8f0d0fe9dff0ef16b0072ff46d9c097d8261f44b95da2f4e9990c",
     "player.js": "d12887f9b220166810bec618aa91d478fce8f31fb746438fde1edbd64f1c4e9d",
     "practice.py": "4bcd673552dcba267280dcb20d72fdf51682b0f52497e53383c9d1afc2252c15",

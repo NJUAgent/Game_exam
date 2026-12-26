@@ -5,7 +5,7 @@ import concurrent.futures
 import os
 from pathlib import Path
 import subprocess
-from prepare import ROOT, digest, validate_plan
+from prepare import ROOT, validate_plan
 from match import read
 
 
@@ -23,9 +23,8 @@ def train(plan, jobs, harbor):
         if (
             len(config["agents"]) != 1
             or len(config["tasks"]) != 1
-            or config["n_attempts"] != 1
+            or config["n_samples"] != 1
             or config["retry"]["max_retries"]
-            or digest(plan / row["task"]) != row["digest"]
             or Path(config["tasks"][0]["path"]).resolve() != (plan / row["task"]).resolve()
         ):
             raise ValueError("check the frozen qualification task")
@@ -50,6 +49,10 @@ def train(plan, jobs, harbor):
                     str(jobs),
                     "--job-name",
                     name,
+                    "--plugin",
+                    "game_network:AgentNetwork",
+                    "--plugin",
+                    "game_instructions:InstructionGuard",
                     "--plugin",
                     "qqspeed_clock:QQSpeedClock",
                     "-y",

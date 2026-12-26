@@ -20,10 +20,10 @@ if hashlib.sha256(page).hexdigest() != "8765c7eee4cd33e00fa4265d22b1e961852189df
     raise SystemExit("Unexpected QQSpeed runtime digest")
 Path("/srv/upstream.html").write_bytes(page)
 PYTHON
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /reducers.py /srv/reducers.py
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /config_schema.py /srv/config_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:qqspeed-files-1.3.1@sha256:c44e7e7a2a6fd0ad27231798e698fb1559b08f6f3ae987751c29ce3d9a1c93a4 /adapter.py /instance_schema.py /bridge.js /practice.py /program.py /race.py /replay.py /player.js /sandbox.py /metric_rules.py /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /contracts.py /srv/contracts.py
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /reducers.py /srv/reducers.py
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /config_schema.py /srv/config_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:qqspeed-files-1.4.0@sha256:1fb901a87ae709d95822dab0dec9db074bfb8f4dd89f76fe58a2e5e04cf6209b /adapter.py /instance_schema.py /bridge.js /practice.py /program.py /race.py /replay.py /player.js /sandbox.py /metric_rules.py /srv/
 COPY instance.json /srv/instance.json
 WORKDIR /srv
 RUN mkdir -m 700 /data

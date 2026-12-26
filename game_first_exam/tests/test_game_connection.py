@@ -56,6 +56,40 @@ class ConnectionTests(unittest.TestCase):
         _, url = self.server(Reply)
         return Reply, url
 
+    def test_session_budget_includes_startup_and_deduplicated_replies(self):
+        server, url = self.server(Handler, game=True)
+        with tempfile.TemporaryDirectory() as tmp, patch('game_client._USAGE', Path(tmp)/'usage.json') as usage, \
+                patch('game_client.time') as clock:
+            # 300 s session, first observation at +31 s, last monitor tick at +30 s.
+            usage.write_text(json.dumps({'t': 1030, 'time_left_s': 270}))
+            clock.time.return_value, clock.monotonic.return_value = 1031, 31
+            client = GameClient(url)
+            self.assertNotIn('time_left_s', client.spec())
+            self.assertIsNone(server.game.started)
+            self.assertEqual(client.observe()['time_left_s'], 269)
+            self.assertEqual(client.step('forward', 0, 'same')['time_left_s'], 269)
+            clock.time.return_value, clock.monotonic.return_value = 1034, 34
+            self.assertEqual(GameClient(url).step('forward', 0, 'same')['time_left_s'], 266)
+            usage.unlink()
+            clock.monotonic.return_value = 301
+            reply = client.step('forward', 0, 'same')
+            self.assertEqual(reply['time_left_s'], 0)
+            self.assertFalse(reply['done'])
+            self.assertEqual(server.game.steps, 1)
+
+    def test_missing_monitor_retries_and_never_extends_service_budget(self):
+        _, url = self.server(Handler, game=True)
+        with tempfile.TemporaryDirectory() as tmp, patch('game_client._USAGE', Path(tmp)/'usage.json') as usage:
+            client = GameClient(url)
+            self.assertGreater(client.observe()['time_left_s'], 590)
+            for text in ('{', 'null', '{}', '{"t":0,"time_left_s":NaN}', '{"t":true,"time_left_s":0}'):
+                usage.write_text(text)
+                self.assertGreater(client.observe()['time_left_s'], 590)
+            usage.write_text('{"t":100,"time_left_s":0}')
+            self.assertEqual(client.observe()['time_left_s'], 0)
+            usage.write_text('{"t":9999999999,"time_left_s":900}')
+            self.assertLessEqual(GameClient(url).observe()['time_left_s'], 600)
+
     def test_explicit_addresses_are_pinned_and_defaults_deduplicated(self):
         self.assertEqual(service_urls('http://a:1/', 'http://b:2'), ('http://a:1',))
         self.assertEqual(service_urls(configured='http://b:2'), ('http://b:2',))
@@ -105,11 +139,21 @@ class ConnectionTests(unittest.TestCase):
 
     def test_default_fallback_occurs_only_before_selection(self):
         server, base = self.server(Handler, game=True)
-        unused = socket.socket(); unused.bind(('127.0.0.1', 0)); bad = f'http://127.0.0.1:{unused.getsockname()[1]}'
-        self.addCleanup(unused.close)  # Bound but not listening: refuses a connection.
+        # A bound, non-listening port can silently drop SYNs on macOS and
+        # consume the entire readiness budget. Fail the first probe promptly.
+        class Disconnect(BaseHTTPRequestHandler):
+            calls = 0
+
+            def do_GET(self):
+                type(self).calls += 1
+                self.connection.shutdown(socket.SHUT_RDWR)
+                self.close_connection = True
+
+        _, bad = self.server(Disconnect)
         with patch('service_connection.DEFAULT_URLS', (bad, base)), patch.dict(os.environ, {}, clear=True):
             client = GameClient(startup_timeout=.5, poll_interval=.01)
             client.wait_ready(); self.assertEqual(client.url, base)
+            self.assertEqual(Disconnect.calls, 1)
             with self.assertRaises(ReadinessTimeout):
                 GameClient(bad, startup_timeout=.03, poll_interval=.01).wait_ready()
             self.assertEqual(server.game.steps, 0)

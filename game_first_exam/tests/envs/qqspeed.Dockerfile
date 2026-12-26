@@ -21,4 +21,5 @@ if hashlib.sha256(page).hexdigest() != "8765c7eee4cd33e00fa4265d22b1e961852189df
 Path("/srv/upstream.html").write_bytes(page)
 PYTHON
 ENV QQSPEED_HTML=/srv/upstream.html NVIDIA_DRIVER_CAPABILITIES=graphics,compute,utility VK_ICD_FILENAMES=/etc/vulkan/icd.d/nvidia_icd.json __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+RUN pip install --no-cache-dir PyYAML==6.0.3
 WORKDIR /repo

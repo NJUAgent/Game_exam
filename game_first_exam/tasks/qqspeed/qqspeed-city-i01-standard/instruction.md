@@ -104,7 +104,7 @@ No imports, clock, network or filesystem. Limits are 256 KiB of JavaScript, 32 M
 The official run checks wall time before advancing each input batch, including after driver computation. A batch admitted at or before 900 seconds completes even if it crosses the deadline. No batch starts after 900 seconds.
 
 ## External material
-You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
+Use the supplied tools and installed packages. Develop your own driver or input sequence.
 
 Additional rules for this task (stricter than the above): For this race, use only the public client and its outputs to observe the game. You may inspect the client and your own practice data. Do not obtain QQSpeed game or simulator source, reference solutions or external replays.
 

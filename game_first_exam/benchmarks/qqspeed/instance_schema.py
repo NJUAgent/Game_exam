@@ -19,7 +19,6 @@ TRACKS = {
     "egypt": (HTML, "23e8e1612979a19304e8e016b8f3aac29211bfd22cfeb1a11335de3f6906fc93"),
 }
 SIM_FILES = "bridge.js practice.py program.py race.py replay.py player.js sandbox.py metric_rules.py".split()
-CLOCK_PLUGIN = "qqspeed_clock:QQSpeedClock"
 PROGRAM = "qqspeed-program/1.0"
 
 

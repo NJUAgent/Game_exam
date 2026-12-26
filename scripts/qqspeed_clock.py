@@ -51,12 +51,23 @@ async def publish(event, name, record):
 
 class QQSpeedClock:
     async def on_job_start(self, job):
-        if (
-            job.config.n_attempts != 1
-            or job.config.retry.max_retries != 0
-            or job.config.is_regrade
-        ):
-            raise ValueError("QQSpeed requires one attempt without retry or regrading")
+        import game_network
+        from game_run_status import validate_request
+        from task_conventions import task_toml
+
+        config = job.config
+        paths = [entry.path for entry in config.tasks]
+        if not paths or not all(paths) or config.datasets or config.environment.import_path != game_network.DOCKER_ENV:
+            raise ValueError("QQSpeed requires local GameDocker tasks")
+        validate_request(config, paths)
+        game_network.validate_run(config)
+        for task in paths:
+            game_network.validate(task, task_toml(task))
+        agent = config.agents[0]
+        if (config.timeout_multiplier != 1 or config.agent_timeout_multiplier not in (None, 1)
+                or agent.override_timeout_sec is not None or agent.max_timeout_sec is not None
+                or agent.resume_trajectory or agent.load_trajectory is not None):
+            raise ValueError("QQSpeed requires a fresh, unmodified development window")
         self.directory = Path(job.job_dir).resolve()
         job.on_agent_started(self.start)
         job.on_agent_ended(self.end)
@@ -68,7 +79,7 @@ class QQSpeedClock:
         timing = event.result.agent_execution
         if timing is None or timing.finished_at is None:
             return
-        # Harbor 0.23 emits AGENT_END inline from the agent phase's finally block,
+        # Harbor emits AGENT_END inline from the agent phase's finally block,
         # before it records AgentTimeoutError / NonZeroAgentExitCodeError on the result.
         fault = sys.exc_info()[0]
         await publish(

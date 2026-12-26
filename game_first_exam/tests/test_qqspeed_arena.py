@@ -273,7 +273,11 @@ class Grid(unittest.TestCase):
                         self.assertIn("qualify.py", (task / "environment/docker-compose.yaml").read_text())
                         cfg = read(out / (e["label"] + ".json"))
                         self.assertEqual(cfg["agents"][0]["kwargs"]["reasoning_effort"], e["label"])
-                        self.assertEqual(cfg["n_attempts"], 1)
+                        self.assertEqual(cfg["n_samples"], 1)
+                        self.assertEqual(cfg["environment"]["import_path"], "game_docker:GameDockerEnvironment")
+                        self.assertTrue(cfg["agents"][0]["kwargs"]["skip_install"])
+                        self.assertIn("Work offline", text)
+                        self.assertIn("check_seal.py", (task / "tests/test.sh").read_text())
                         self.assertEqual(cfg["retry"]["max_retries"], 0)
 
     @unittest.skipUnless(GPU, "needs NVIDIA Vulkan and pinned upstream")

@@ -17,6 +17,9 @@ oracle = "full"
 instance_seed = 2026
 expert_time_estimate_hours = 0.5
 
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
+
 [verifier]
 timeout_sec = 120.0
 environment_mode = "separate"
@@ -40,8 +43,7 @@ timeout_sec = 1120
 
 [agent]
 timeout_sec = 1800.0
-network_mode = "allowlist"
-allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com", "openrouter.ai", "*.openai.azure.com", "*.cognitiveservices.azure.com", "pypi.org", "files.pythonhosted.org", "deb.debian.org", "security.debian.org", "archive.ubuntu.com", "security.ubuntu.com", "snapshot.ubuntu.com"]
+network_mode = "public"
 
 [environment]
 build_timeout_sec = 1200.0

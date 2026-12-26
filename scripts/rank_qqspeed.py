@@ -36,23 +36,40 @@ def read(path):
     return json.loads(path.read_text())
 
 
+def staged_digest(task, selection):
+    from tempfile import TemporaryDirectory
+    from game_instructions import Target
+    from game_network import stage
+
+    if selection.get("extra_instructions") or selection.get("agent_prompt_template"):
+        raise ValueError("the leaderboard requires the original game prompt")
+    if selection["exam_digest"] != (task / "DIGEST").read_text().strip():
+        raise ValueError("frozen Exam differs from the submitted source")
+    who = Target(selection["agent_id"] or None, selection["agent_type"] or None, selection["explicit_type"])
+    with TemporaryDirectory() as tmp:
+        staged = stage(task, Path(tmp), "restricted", instruction_target=who)
+        return (staged / "DIGEST").read_text().strip()
+
+
 def score(job, expected, label):
     from game_reports import write_harbor_report
+    from game_run_status import report_complete
     from grade import grade
     from metric_rules import verify, validate_metrics
 
-    if read(job / "game-provenance.json")["status"] != "complete":
+    provenance = read(job / "game-provenance.json")
+    if provenance["status"] != "complete" or provenance["runtime"]["game_network"] != "restricted":
         raise ValueError("incomplete GameRecords provenance")
     lock = read(job / "lock.json")
     cfg = read(job / "config.json")
     if (
-        cfg.get("n_attempts", 1) != 1
+        cfg.get("n_samples") != 1
         or lock["retry"]["max_retries"] != 0
         or read(job / "result.json")["stats"]["n_retries"]
     ):
         raise ValueError("only one attempt allowed")
     report = write_harbor_report(job)
-    if not report["complete"] or not report["trials"]:
+    if not report_complete(report) or not report["trials"]:
         raise ValueError("incomplete results")
     courses = {}
     for trial in report["trials"]:
@@ -68,7 +85,7 @@ def score(job, expected, label):
         entry = read(folder / "lock.json")
         agent = entry["agent"]
         if (
-            entry["task"]["digest"] != (task / "DIGEST").read_text().strip()
+            entry["task"]["digest"] != staged_digest(task, report["tasks"][name]["instruction"])
             or entry["task"]["name"] != name
             or entry.get("source_trial")
             or entry.get("timeout_multiplier", 1) != 1

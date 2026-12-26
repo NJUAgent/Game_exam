@@ -11,7 +11,9 @@ from arena_core import HERE, config, MAPS, MODES
 
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from task_conventions import digest
+import game_network
+from game_instructions import target
+from task_conventions import digest, normalize, task_toml
 
 EFFORTS = ("none", "low", "high", "max")
 
@@ -47,7 +49,6 @@ You drive in a four-agent {game} series on {track}. In practice you control car 
     text = text.replace("place` (1–6)", "place` (1–4)").replace(
         "the official race pad", "the official races pad"
     )
-    text = text.replace("The official run follows collection.", "All four races follow collection.")
     text = text.replace(
         "45 CPU seconds per driver and 900 wall seconds per run including image requests.",
         "45 CPU seconds per driver per race and 900 wall seconds per race shared by all four drivers, including image requests.",
@@ -86,16 +87,24 @@ def validate_plan(plan):
         label = row["label"]
         if (
             label not in EFFORTS
-            or row["task"] != f"qqspeed-{family}-arena-{label}"
+            or row["task"] != f"qqspeed-{family}-arena-{label}-standard"
             or row["profile"] != config(family, mode, i)
         ):
             raise ValueError("unexpected grid")
         agent_config = json.loads((plan / (label + ".json")).read_text())
         (agent,) = agent_config["agents"]
+        task = plan / row["task"]
+        game_network.validate(task, task_toml(task))
+        if (agent_config.get("schema_version") != 2
+                or agent_config.get("environment") != {"import_path": game_network.DOCKER_ENV}
+                or agent.get("kwargs", {}).get("skip_install") is not True
+                or agent.get("name") != "codex"
+                or digest(task) != row["digest"]):
+            raise ValueError("expected the frozen restricted coding task")
         if (
             agent_config.get("timeout_multiplier", 1) != 1
             or agent_config.get("agent_timeout_multiplier") not in (None, 1)
-            or agent_config.get("n_attempts") != 1
+            or agent_config.get("n_samples") != 1
             or agent_config["retry"]["max_retries"] != 0
             or agent.get("resume_trajectory")
             or any(
@@ -120,14 +129,13 @@ def prepare(base, out, family, mode, offset=0):
     for slot in range(4):
         level = EFFORTS[(slot + offset) % 4]
         profile = config(family, mode, slot)
-        dst = out / f"qqspeed-{family}-arena-{level}"
+        dst = out / "sources" / f"qqspeed-{family}-arena-{level}-standard"
         shutil.copytree(src, dst, ignore=shutil.ignore_patterns("solution", "README.md"))
         job = copy.deepcopy(agents)
         agent = job["agents"][0]
         agent["kwargs"]["reasoning_effort"] = level
-        agent["extra_allowed_hosts"] = ["api.deepseek.com"]
-        job["tasks"] = [dict(path=str(dst.resolve()), source="qqspeed-arena")]
-        (out / (level + ".json")).write_text(json.dumps(job, indent=2))
+        agent["kwargs"]["skip_install"] = True
+        job["environment"] = {"import_path": game_network.DOCKER_ENV}
         task = dst / "task.toml"
         task.write_text(
             task.read_text()
@@ -156,8 +164,11 @@ def prepare(base, out, family, mode, offset=0):
             test.read_text().split("python3 /tests/metric_rules.py")[0]
             + "python3 /tests/check_seal.py\n"
         )
+        normalize(dst)
+        dst = game_network.stage(dst, out, "restricted", instruction_target=target("codex"))
+        job["tasks"] = [dict(path=str(dst.resolve()), source="qqspeed-arena")]
+        (out / (level + ".json")).write_text(json.dumps(job, indent=2))
         freeze = digest(dst)
-        (dst / "DIGEST").write_text(freeze + "\n")
         grid.append(dict(label=level, profile=profile, task=dst.name, digest=freeze))
     (out / "grid.json").write_text(json.dumps(grid, indent=2) + "\n")
 
