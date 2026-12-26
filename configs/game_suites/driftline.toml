@@ -1,0 +1,15 @@
+schema_version = "game-suite/2.1"
+name = "driftline-v1"
+version = "1.2.0"
+tier = "development"
+files_images = ["game-files", "connection-files", "driftline-files"]
+
+[[tasks]]
+name = "driftline-crossover-i01-standard"
+benchmark = "driftline"
+family = "crossover"
+
+[[tasks]]
+name = "driftline-showcase-i01-standard"
+benchmark = "driftline"
+family = "showcase"

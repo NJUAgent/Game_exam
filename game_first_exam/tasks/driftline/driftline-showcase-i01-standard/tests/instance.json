@@ -1,0 +1,36 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "driftline",
+  "env_id": "driftline-showcase",
+  "family": "showcase",
+  "seed": 0,
+  "max_steps": 18000,
+  "observation_profile": "native-webgl2-hud-960x540-v1",
+  "program_protocol": "driftline-program/1.1",
+  "development_s": 1800,
+  "engine_commit": "efeedc54cfc58c968c4d9ada6fef8aacdbcb690f",
+  "track_sha256": "3083b1fdd27297b5ef0bb1faa33f55bb7d2a2a0132349b9cc563105ec30cc571",
+  "engine_versions": {
+    "node": "22.23.4",
+    "quickjs": "1.19.4",
+    "pillow": "11.3.0",
+    "playwright": "1.66.0",
+    "chromium": "160.0.8195.19",
+    "three": "0.186.1"
+  },
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "initial_state_sha256": "bd10c7df786106a923184525a5974f1ff9449960ccd0f0306c9acf323fcff874",
+  "metric_spec": {
+    "primary": "progress",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "finished"
+  }
+}

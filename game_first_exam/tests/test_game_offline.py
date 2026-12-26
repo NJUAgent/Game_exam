@@ -42,6 +42,28 @@ class RestrictedTests(unittest.TestCase):
         self.assertEqual(tc.task_toml(ROOM)["agent"]["network_mode"], "public")
         self.assertEqual(self.config["agent"]["allowed_hosts"], ["sim"])
 
+    def test_standard_allowlist_narrows_to_sim_only(self):
+        from set_agent_egress import HOSTS
+        from efe import _exam_plugins
+
+        for family in ("crossover", "showcase"):
+            source = tc.task_dir(f"driftline-{family}-i01-standard")
+            original = tc.digest(source)
+            self.assertEqual(tc.task_toml(source)["agent"]["allowed_hosts"], HOSTS)
+            with tempfile.TemporaryDirectory() as tmp:
+                task = network.stage(source, Path(tmp), "restricted")
+                config = tc.task_toml(task)
+                network.validate(task, config)
+                self.assertEqual(config["agent"]["allowed_hosts"], ["sim"])
+                self.assertEqual(config["environment"]["network_mode"], "no-network")
+                self.assertEqual(config["verifier"]["network_mode"], "no-network")
+                self.assertEqual(config["metadata"]["instruction_selection"]["exam_digest"], original)
+            self.assertEqual(tc.digest(source), original)
+        plugin = "driftline_clock:DriftlineClock"
+        self.assertEqual(_exam_plugins([], ["driftline"] * 2), ["--plugin", plugin])
+        self.assertEqual(_exam_plugins(["--plugin=" + plugin], ["driftline"]), ["--plugin=" + plugin])
+        self.assertEqual(_exam_plugins([], ["minihack"]), [])
+
     def test_network_overrides_rejected(self):
         for svc, change in [
             ("main", {"networks": ["default"]}), ("main", {"cap_add": ["NET_ADMIN"]}),

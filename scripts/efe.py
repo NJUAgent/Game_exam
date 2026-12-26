@@ -315,6 +315,12 @@ def _instruction_target(config, options, exams):
     who = choices.pop()
     for exam in exams:
         validate_target(exam, who)
+        if override and getattr(exam, "benchmark", None):
+            from game_instructions import declared_for
+            from game_schemas import load_contract
+            if (getattr(load_contract(exam.benchmark), "REQUIRE_DECLARED_TYPE", False)
+                    and not declared_for(exam.config, who.agent_type)):
+                raise ValueError(f"{exam.name}: unsupported agent type {who.agent_type}")
     return who
 
 
@@ -400,6 +406,18 @@ def _stage(selection, plans, output, network, who, *, build_images):
     return ["-c", str(output)], paths
 
 
+def _exam_plugins(args, benchmarks):
+    """A trusted contract may require a job hook, including for prepared jobs."""
+    from game_schemas import load_contract
+    result = list(args)
+    for name in sorted(set(benchmarks)):
+        hook = getattr(load_contract(name), "job_plugin", None)
+        plugin = hook() if hook else None
+        if plugin and plugin not in result and "--plugin=" + plugin not in result:
+            result.extend(["--plugin", plugin])
+    return result
+
+
 def _run_selected(selection, instructions, network, app):
     import game_network
     import game_run_status
@@ -443,6 +461,7 @@ def _run_selected(selection, instructions, network, app):
         print(f"Game network: {network}", file=sys.stderr)
         # Reapply Harbor's effective choice after the staging config and all
         # operator layers. A single final --env also clears a stale import_path.
+        args = _exam_plugins(args, (e.benchmark for e in plans.values()))
         args = [*source, *_guards(network, who), *args, "--env", backend]
         if preview:
             return _preview_run(args, app)
@@ -506,6 +525,8 @@ def run(argv: list[str], app=None) -> int:
             from game_offline import agent_flags
             from task_conventions import task_toml
             with local_config(argv) as config:
+                argv = _exam_plugins(argv, (task_toml(t.path)["metadata"]["simulator"]
+                                            for t in config.tasks if t.path))
                 if any(t.path and task_toml(t.path)["agent"].get("network_mode") != "public"
                        for t in config.tasks):
                     game_network.validate_run(config)
