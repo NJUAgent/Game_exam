@@ -1,5 +1,6 @@
 {
   "schema_version": "game-instance/2.2",
+  "early_stop_policy": "resource_targets",
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
@@ -11,7 +12,7 @@
   "benchmark": "crabisland",
   "env_id": "crabisland-camp",
   "family": "camp",
-  "seed": 42,
+  "seed": 54,
   "max_steps": 51,
   "observation_profile": "native-state-v1",
   "metric_spec": {
@@ -20,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "9ce51972ac4e1b7723f1b03dc23a368bb53f33832b984d62cf6a452a70f81d88"
+  "initial_state_sha256": "6cd29d7782628ab6b18c3a91124a83ea4abf48d879996bb78a5e5bca04b46255"
 }

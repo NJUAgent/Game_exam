@@ -1,5 +1,6 @@
 {
   "schema_version": "game-instance/2.2",
+  "early_stop_policy": "resource_targets",
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
@@ -11,7 +12,7 @@
   "benchmark": "crabisland",
   "env_id": "crabisland-inlet",
   "family": "inlet",
-  "seed": 42,
+  "seed": 44,
   "max_steps": 16,
   "observation_profile": "native-state-v1",
   "metric_spec": {
@@ -20,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "2277769059b46effd5ba1e51e55d5f7ab3eaf4abf3ad8b9e5c882b5eb1278cfc"
+  "initial_state_sha256": "66a9ab9e6b10285fd113401715012ed25eaaba2772a5c19aa53b227675222d49"
 }

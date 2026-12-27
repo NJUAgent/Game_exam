@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | Crab Island |
+| Benchmark | Crab Island · Resource challenge |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Crab Island has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `crabisland` / `game-agent` |

@@ -41,6 +41,7 @@ def validate_metrics(final, instance):
         final["success"] != won
         or final["return"] != int(won)
         or final["truncated"]
-        or final["terminated"] != (won or metrics["hp"] < 0)
+        or final["terminated"] != (metrics["hp"] < 0)
+        or (final["reason"] == "policy_stop") != won
     ):
         raise ValueError("Invalid resource result")

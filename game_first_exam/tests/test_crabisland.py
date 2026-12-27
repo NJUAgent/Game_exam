@@ -1,6 +1,7 @@
 """Exercise the native engine, public HTTP protocol, recording and isolated grade."""
 
 import json
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -8,7 +9,6 @@ import unittest
 from http.server import HTTPServer
 from pathlib import Path
 from threading import Thread
-import runpy
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -71,6 +71,41 @@ class NativeTests(unittest.TestCase):
         game.step("space")
         self.assertLess(game.observe()["hp"], 100)
 
+    def test_walk_without_harvesting_or_building(self):
+        game = Adapter(load(CONTROL))
+        self.addCleanup(game.close)
+        before = game.observe()
+        game.step("d")
+        after = game.observe()
+        self.assertGreater(after["x"], before["x"])
+        self.assertEqual(after["wood"], before["wood"])
+        self.assertEqual(after["blocks"], before["blocks"])
+        game.step("wait")
+        self.assertLess(game.observe()["hp"], after["hp"])
+
+    def check_page(self, task, actions):
+        """Replay every hold as 16 individual keyboard-driven animation frames."""
+        config = load(task)
+        game = Adapter(config)
+        self.addCleanup(game.close)
+        reference = EXAM / "tests/benchmarks/crabisland/native.cjs"
+        request = json.dumps({"seed": config["seed"], "actions": actions})
+        raw = subprocess.check_output(["node", str(reference), str(game.page)],
+                                      text=True, input=request, timeout=120)
+        states = json.loads(raw)
+        self.assertEqual(len(states), len(actions) + 1)
+        self.assertEqual(game.state, states[0])
+        for i, (action, expected) in enumerate(zip(actions, states[1:]), 1):
+            transition = game.step(action)
+            self.assertEqual(game.state, expected, f"{config['family']} decision {i}: {action}")
+            self.assertEqual(transition.terminated, expected["hp"] < 0)
+            self.assertEqual(transition.policy_stop, game.success())
+            self.assertEqual(transition.reward, int(game.success()))
+        return game
+
+    def test_pure_movement_matches_page_after_smoke_spawns(self):
+        self.check_page(CONTROL, ["d", "d", "d", "d", "d", "d", "d", "wait", "a+w"])
+
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
         with tempfile.TemporaryDirectory() as directory:
@@ -95,7 +130,13 @@ class NativeTests(unittest.TestCase):
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:
                 output = Path(directory)
                 final = play(task, script, output)
-                self.assertIn(final["reason"], ("native_terminated", "step_limit"), final.get("error"))
+                self.assertEqual(final["reason"], "policy_stop" if expected else "step_limit", final.get("error"))
+                events = [json.loads(line) for line in (output / "episode.jsonl").read_text().splitlines()]
+                self.assertEqual(events[-1], {"event": "final", **final})
+                self.assertEqual(len(events), final["steps"] + 2)
+                replay = self.check_page(task, [event["action"] for event in events[1:-1]])
+                self.assertEqual(replay.metrics(), final["metrics"])
+                self.assertEqual(final["return"], sum(event["reward"] for event in events[1:-1]))
                 result = grade(final, load(task), validate_metrics)
                 self.assertEqual(result["primary_score"], expected)
                 self.assertTrue(result["result_valid"])

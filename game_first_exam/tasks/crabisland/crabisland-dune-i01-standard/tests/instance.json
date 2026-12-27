@@ -1,5 +1,6 @@
 {
   "schema_version": "game-instance/2.2",
+  "early_stop_policy": "resource_targets",
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
@@ -11,7 +12,7 @@
   "benchmark": "crabisland",
   "env_id": "crabisland-dune",
   "family": "dune",
-  "seed": 42,
+  "seed": 45,
   "max_steps": 24,
   "observation_profile": "native-state-v1",
   "metric_spec": {
@@ -20,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "e0a130a320e329330b2732512ecec32b0e2bcf6e048c5449a0fb327f6a003dc6"
+  "initial_state_sha256": "6b160ddfa56bfe033baa1d00cbb35c1d1cb88da5f4c847222200332cf1f896a2"
 }

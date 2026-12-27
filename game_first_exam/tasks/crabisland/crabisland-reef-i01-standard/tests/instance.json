@@ -1,5 +1,6 @@
 {
   "schema_version": "game-instance/2.2",
+  "early_stop_policy": "resource_targets",
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
@@ -11,7 +12,7 @@
   "benchmark": "crabisland",
   "env_id": "crabisland-reef",
   "family": "reef",
-  "seed": 42,
+  "seed": 53,
   "max_steps": 48,
   "observation_profile": "native-state-v1",
   "metric_spec": {
@@ -20,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "e2641b25f85a403dc404fc6427c09734dc1404506aca0073de56c4403fccceef"
+  "initial_state_sha256": "e5335e99ab9369681de5503084ec8f7cec1b21718f842a0658a30609837ded61"
 }

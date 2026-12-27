@@ -1,5 +1,6 @@
 {
   "schema_version": "game-instance/2.2",
+  "early_stop_policy": "resource_targets",
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
@@ -20,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "1431fe4b25e139aefec3e059b836577b137d2dc3d96efd3fa276f6c366d30a8b"
+  "initial_state_sha256": "9fdd03013809cb93834a11f30abb7dea6dc68810a47139be0b55d7100be76ee2"
 }

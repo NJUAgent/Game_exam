@@ -1,13 +1,25 @@
 BENCHMARK = "crabisland"
 SCHEMA_VERSION = "1.0.0"
-FIELDS = set()
+FIELDS = {"early_stop_policy"}
 PROFILES = {"native-state-v1"}
 METRICS = {"win"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'grove': (42, 17), 'inlet': (42, 16), 'dune': (42, 24), 'tidal': (42, 30), 'palms': (42, 35), 'shore': (42, 39), 'timber': (42, 45), 'reef': (42, 48), 'camp': (42, 51)}
+SCENARIOS = {
+    "grove": (42, 17),
+    "inlet": (44, 16),
+    "dune": (45, 24),
+    "tidal": (46, 30),
+    "palms": (43, 35),
+    "shore": (50, 39),
+    "timber": (48, 45),
+    "reef": (53, 48),
+    "camp": (54, 51),
+}
 
 
 def validate(value):
+    if value["early_stop_policy"] != "resource_targets":
+        raise ValueError("Unexpected survival target")
     family = value["family"]
     if family not in SCENARIOS or value["env_id"] != BENCHMARK + "-" + family:
         raise ValueError("Unknown scenario")

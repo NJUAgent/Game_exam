@@ -1,5 +1,6 @@
 {
   "schema_version": "game-instance/2.2",
+  "early_stop_policy": "resource_targets",
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
@@ -11,7 +12,7 @@
   "benchmark": "crabisland",
   "env_id": "crabisland-timber",
   "family": "timber",
-  "seed": 42,
+  "seed": 48,
   "max_steps": 45,
   "observation_profile": "native-state-v1",
   "metric_spec": {
@@ -20,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "bcaaa9fcaa7d0eda30f678ab10851ff80d58cecf1903f26d857655719b04521c"
+  "initial_state_sha256": "3b9f8ebda408f16bc3ab79d1af0e4300d33f9d3f3b2faab6d643c51b5933391e"
 }
