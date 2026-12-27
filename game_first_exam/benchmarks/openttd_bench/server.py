@@ -4,7 +4,7 @@ import hashlib
 import os
 from pathlib import Path
 import secrets
-import shutil
+import lzma
 import subprocess
 import sys
 import time
@@ -14,6 +14,30 @@ ROOT = Path("/opt/openttd")
 READY = Path("/run/openttd/boot-complete")
 # Measured from the pinned two_towns_rail scenario, seed 101. O1 has no survey slot.
 TWO_TOWNS_SHA256 = "2640370559aa5b6dd036f981024de94d3e153f54707f27dcf4908cfef8dd3e1a"
+
+
+def publish_terminal_save(source, target, timeout=15):
+    """Wait for the pinned server's asynchronous OTTX/XZ writer to finish."""
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            raw = source.read_bytes()
+            if len(raw) >= 8:
+                if raw[:4] != b"OTTX":
+                    raise ValueError("unexpected OpenTTD save format")
+                # An existing non-empty save may contain only whole output
+                # blocks. Require the XZ footer and integrity check as well.
+                reader = lzma.LZMADecompressor(format=lzma.FORMAT_XZ)
+                if reader.decompress(raw[8:]) and reader.eof and not reader.unused_data:
+                    pending = target.with_suffix(".partial")
+                    pending.write_bytes(raw)
+                    pending.replace(target)
+                    return
+        except FileNotFoundError:
+            pass  # The admin acknowledgement can precede file creation.
+        if time.monotonic() >= deadline:
+            raise TimeoutError("OpenTTD terminal save was not complete")
+        time.sleep(0.1)
 
 
 def check_layout(cfg, signature):
@@ -103,8 +127,7 @@ def main(op):
         # only after the grading snapshot, without polling or pausing live play.
         try:
             save = admin.call("POST", "/api/admin/save", {"name": "terminal"}, timeout=15)
-            if save["exists"] and save["size"] > 0:
-                shutil.copyfile(save["path"], "/evidence/terminal.sav")
+            publish_terminal_save(Path(save["path"]), Path("/evidence/terminal.sav"))
         except Exception as exc:
             print(f"Optional OpenTTD save unavailable: {exc}", file=sys.stderr)
     else:

@@ -1,5 +1,5 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:openttd-bench-files-0.3.1@sha256:8a8d9cede8ef2c9b238ffe96ba5c832726108ca24facfc89525e43d7c7003743",
+  "image": "ghcr.io/mll-lab-nu/efe:openttd-bench-files-0.3.2@sha256:4f9bdb16e7f6450a525df04e4117df9ccf156b84186f652ab4929e27130b8913",
   "source": "game_first_exam/benchmarks/openttd_bench",
   "files": {
     "adapter.py": "7dcd83fd0d5a8f9fc7b74b540410270e04d2fb9094b932504cc357dcbc5fe41c",
@@ -8,7 +8,7 @@
     "metric_rules.py": "d20319fccc0871ba54d2eef6d047fb3369781a101f2454667a45600015834fd9",
     "render_video.py": "f8ae51313a0e99a887c88bf88d21e5f127d158d51f485b43f7c2a26309e26fb3",
     "replay.py": "6d0509a3dd91551f5edad215fac5d3f47107ed0535764821de3538919a2d1669",
-    "server.py": "47b01d816362dc9b7ad311785276bbc6fe0f8dd53fde0769839ab9b62873c06d",
+    "server.py": "d687f6d8526690e94174b38f3624966c3f061f7fdedd23ebbc7559415c6b8868",
     "service.py": "e48e7d31afcc0322ed64817152e32d19e6bd69147813e23de8f364265356d7e2",
     "verify.py": "40f280eac6fff82828ce0d930cd9629f2e55a924e5d7d9b8dd7f664fd5761fe2"
   }
