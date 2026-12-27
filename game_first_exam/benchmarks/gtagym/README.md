@@ -4,7 +4,7 @@
 
 ## 独立试卷
 
-[gtagym-exam 1.1.2](../../../configs/game_suites/gtagym-exam.toml) 从原始 150 题中选取 60 题。完整任务名为 `gtagym-<原题 ID>-standard`。每题一个冻结实例，运行一次。新增试卷不改变 Game Exam 默认 `core` 套件的 30 道题。
+[gtagym-exam 1.1.3](../../../configs/game_suites/gtagym-exam.toml) 从原始 150 题中选取 60 题。完整任务名为 `gtagym-<原题 ID>-standard`。每题一个冻结实例，运行一次。新增试卷不改变 Game Exam 默认 `core` 套件的 30 道题。
 
 | 原分组 | family | 原题编号 n | 题数 | 每题提交上限 |
 |---|---|---|---:|---:|
@@ -86,7 +86,7 @@ python game_first_exam/benchmarks/gtagym/score_exam.py jobs/gtagym-full
 
 ## Harbor 0.31.0 接入
 
-本卷 v1.1.2 的 60 个任务声明 `coding`。上游重建环境，首张图含任务，后续程序提交键鼠及等待 JSON。15 道图像题上限 20 步、45 道 3D 题上限 300 步，均为 10,800 秒。 画面由程序读取，动作是游戏专用文本指令，当前未绑定直接视觉或桌面控制入口。
+本卷 v1.1.3 的 60 个任务声明 `coding`。上游重建环境，首张图含任务，后续程序提交键鼠及等待 JSON。15 道图像题上限 20 步、45 道 3D 题上限 300 步，均为 10,800 秒。 画面由程序读取，动作是游戏专用文本指令，当前未绑定直接视觉或桌面控制入口。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -99,3 +99,7 @@ harbor run --game-suite gtagym-exam --standard -l 1 -a codex --show-instruction
 
     python game_first_exam/tests/test_exam_binding.py
     python game_first_exam/benchmarks/gtagym/test_exam.py
+
+### 收卷与独立验分
+
+模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
