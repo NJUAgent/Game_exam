@@ -1,4 +1,4 @@
-# Powderworld Exam v3.0.1
+# Powderworld Exam v3.0.2
 
 [标准卷](../../../configs/game_suites/powderworld-exam.toml)采用 [Powderworld 1.0.0](https://github.com/kvfrans/powderworld/tree/100770995c8f436c97a759566865e72090161bbf) 的五个测试任务生成器和 `PWEnv`。每类固定三张地图，每图独立作答三次，共 45 局。每个任务族占 20%。分档只用于本卷。
 
@@ -46,7 +46,7 @@
 
 ## 准备与运行
 
-按[仓库说明](../../../README.md)安装 Harbor 0.23.0。从仓库根目录列出 15 个任务，此步骤不需要 Docker 或模型凭据。
+按[仓库说明](../../../README.md)安装 Harbor 0.31.0。从仓库根目录列出 15 个任务，此步骤不需要 Docker 或模型凭据。
 
 ```bash
 harbor run --game-suite powderworld-exam --standard --list
@@ -58,7 +58,7 @@ harbor run --game-suite powderworld-exam --standard --list
 docker build --platform linux/amd64 -f game_first_exam/benchmarks/powderworld/Dockerfile.runtime -t game-tests:powderworld game_first_exam/benchmarks/powderworld
 ```
 
-正式运行需要按[项目说明](../../../configs/harbor/README.md)配置 Harbor 0.23.0 和模型凭据。以下示例会产生模型调用费用。每轮使用新的作业名，三轮使用相同的模型和设置。
+正式运行需要按[项目说明](../../../configs/harbor/README.md)配置 Harbor 0.31.0 和模型凭据。以下示例会产生模型调用费用。每轮使用新的作业名，三轮使用相同的模型和设置。
 
 ```bash
 for n in 1 2 3
@@ -80,3 +80,19 @@ python game_first_exam/benchmarks/powderworld/score_exam.py \
 ```
 
 保留原始作业与锁文件，按试卷版本分别汇总。脚本核对任务摘要、模型、作业锁、验证器和封存记录。缺题、缺轮或证据不全时不出总分。
+
+## Harbor 0.31.0 接入
+
+本卷 v3.0.2 的 15 个任务声明 `coding`。读取元素矩阵，写入材质与位置。900 秒，停止控制后以等待补足 200 步。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite powderworld-exam --standard --for-agent-type coding --list
+harbor run --game-suite powderworld-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/powderworld/test_exam.py

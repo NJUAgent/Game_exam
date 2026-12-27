@@ -12,6 +12,7 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
 
 import task_conventions as tc
+from benchmark_tools.exam_binding import consistent_jobs, exam_digest
 from config_schema import validate_instance
 from game_schemas import load_schema
 from grade import grade
@@ -60,7 +61,7 @@ def check_binding(task):
     expected = tc.digest(original)
     if expected != (original / "DIGEST").read_text().strip():
         raise ValueError(f"{name}: stale digest")
-    if task["digest"] != expected:
+    if exam_digest(task, original) != expected:
         raise ValueError(f"{name}: trial from another edition or task package")
 
 
@@ -89,6 +90,7 @@ def trial_points(trial, result, instance):
 
 
 def score(jobs):
+    jobs = consistent_jobs(jobs)
     instances = frozen_instances()
     agent = None
     trial_ids = set()
