@@ -11,6 +11,7 @@ RUN (python3 -m pip install --no-cache-dir playwright==1.62.0 && python3 -m play
     && python3 /tests/prepare_viewer.py) || echo "Optional native viewer unavailable" >&2
 COPY --from=ghcr.io/mll-lab-nu/efe:catan-sdk-files-0.6.4@sha256:0ece1800e7b4e552a9c7aa442653b3284d1c6c0ed182711b67e098e49c18f6c4 /instance_schema.py /metric_rules.py /match_evidence.py /verify.py /render_video.py /tests/
 COPY instance.json /tests/instance.json
+COPY --from=ghcr.io/mll-lab-nu/efe:episode-evidence-files-0.1.0@sha256:7b16dc3a955483bb3c1ff513afe63a098510c361ec5972d6674b43a5a656a5c5 /episode_evidence.py /tests/episode_evidence.py
 # resources (PROTOCOL §6) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py
 COPY rcb_limits.json /tests/rcb_limits.json

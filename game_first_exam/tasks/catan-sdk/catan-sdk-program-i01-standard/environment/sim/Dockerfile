@@ -8,3 +8,4 @@ COPY instance.json /srv/instance.json
 RUN mkdir -p /data /evidence /incoming
 WORKDIR /srv
 CMD ["python", "/srv/service.py"]
+COPY --from=ghcr.io/mll-lab-nu/efe:episode-evidence-files-0.1.0@sha256:7b16dc3a955483bb3c1ff513afe63a098510c361ec5972d6674b43a5a656a5c5 /episode_evidence.py /srv/episode_evidence.py

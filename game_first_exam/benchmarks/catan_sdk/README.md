@@ -1,4 +1,4 @@
-# Catan SDK v3.0.1
+# Catan SDK v3.0.2
 
 [正式试卷](../../../configs/game_suites/catan-exam.toml) · [题面](../../tasks/catan-sdk/catan-sdk-program-i01-standard/instruction.md) · [冻结参数](../../tasks/catan-sdk/catan-sdk-program-i01-standard/tests/instance.json)
 
@@ -78,7 +78,7 @@ python game_first_exam/benchmarks/catan_sdk/score_exam.py \
 
 ## Harbor 0.31.0 接入
 
-本卷 v3.0.1 的 1 个任务声明 `coding`。1,800 秒写 Python 控制器。交卷后对 80 个四人局逐次回调，单一程序贯穿整份排期。 使用独立程序执行器。截止后主容器停止，GameDockerEnvironment 通过公共封存目录检查取出单个常规文件。模拟器计算文件摘要，执行器只读封存副本。开发容器与模拟器不共享可写目录，收卷无需外网。
+本卷 v3.0.2 的 1 个任务声明 `coding`。1,800 秒写 Python 控制器。交卷后对 80 个四人局逐次回调，单一程序贯穿整份排期。 使用独立程序执行器。截止后主容器停止，GameDockerEnvironment 通过公共封存目录检查取出单个常规文件。模拟器计算文件摘要，执行器只读封存副本。开发容器与模拟器不共享可写目录，收卷无需外网。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -91,3 +91,7 @@ harbor run --game-suite catan-exam --standard -l 1 -a codex --show-instruction
 
     python game_first_exam/tests/test_exam_binding.py
     python game_first_exam/benchmarks/catan_sdk/test_exam.py
+
+### 收卷与独立验分
+
+模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
