@@ -1,0 +1,47 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "mewcat-board01-i01-standard"
+source_task = "Non-Mewtonian Cat-board01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mewcat-board06-i01-standard"
+source_task = "Non-Mewtonian Cat-board06"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mewcat-board02-i01-standard"
+source_task = "Non-Mewtonian Cat-board02"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mewcat-board03-i01-standard"
+source_task = "Non-Mewtonian Cat-board03"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mewcat-board05-i01-standard"
+source_task = "Non-Mewtonian Cat-board05"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mewcat-board08-i01-standard"
+source_task = "Non-Mewtonian Cat-board08"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mewcat-board09-i01-standard"
+source_task = "Non-Mewtonian Cat-board09"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mewcat-board07-i01-standard"
+source_task = "Non-Mewtonian Cat-board07"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "mewcat-board04-i01-standard"
+source_task = "Non-Mewtonian Cat-board04"
+protocol = "game-standard/2.2"
