@@ -12,7 +12,7 @@
 
 ## 题单与计分
 
-[reconchess-exam](../../../configs/game_suites/reconchess-exam.toml) 的版本为 5.1.1。每档使用 4093、4241、4441 三个种子，各执黑白一次。每局独立初始化随机数生成器。单局关闭原生棋钟，限制 120 个整回合、240 次动作、900 秒。只有原生胜局得 1，其余有效结果得 0。
+[reconchess-exam](../../../configs/game_suites/reconchess-exam.toml) 的版本为 5.1.2。每档使用 4093、4241、4441 三个种子，各执黑白一次。每局独立初始化随机数生成器。单局关闭原生棋钟，限制 120 个整回合、240 次动作、900 秒。只有原生胜局得 1，其余有效结果得 0。
 
 三档[对手](opponents.py)均使用本席反馈决策。
 
@@ -60,7 +60,7 @@ done
 
 ## Harbor 0.31.0 接入
 
-本卷 v5.1.1 的 18 个任务声明 `coding`。程序读取局部侦察反馈，自行交替提交侦察格和 UCI 着法。900 秒、240 次调用对应最多 120 个己方回合，原生棋钟停用。
+本卷 v5.1.2 的 18 个任务声明 `coding`。程序读取局部侦察反馈，自行交替提交侦察格和 UCI 着法。900 秒、240 次调用对应最多 120 个己方回合，原生棋钟停用。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -73,3 +73,7 @@ harbor run --game-suite reconchess-exam --standard -l 1 -a codex --show-instruct
 
     python game_first_exam/tests/test_exam_binding.py
     python game_first_exam/benchmarks/reconchess/test_exam.py
+
+### 收卷与独立验分
+
+模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。

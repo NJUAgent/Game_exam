@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "5.1.1"
+version = "5.1.2"
 tier = "evaluation"
-name = "games-reconchess-exam-v5.1.1"
-files_images = ["connection-files", "game-files", "reconchess-files"]
+name = "games-reconchess-exam-v5.1.2"
+files_images = ["connection-files", "episode-evidence-files", "game-files", "reconchess-files"]
 
 [[tasks]]
 name = "reconchess-seek-i01-standard"
