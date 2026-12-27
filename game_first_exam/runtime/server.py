@@ -155,6 +155,19 @@ class Game:
             self.reject_action("unknown action")
         if "pattern" in schema and re.fullmatch(schema["pattern"], action) is None:
             self.reject_action("action outside the declared command grammar")
+        # Optional state-dependent check after grammar validation and before
+        # accounting. Engine exceptions must still invalidate the trial.
+        check = getattr(self.adapter, "is_legal_action", None)
+        if check is not None:
+            try:
+                legal = check(action)
+                if type(legal) is not bool:
+                    raise TypeError("is_legal_action must return a bool")
+            except Exception as exc:
+                self.fault(exc, "action_validation")
+                raise EnvironmentFault("environment action validation failed") from exc
+            if not legal:
+                self.reject_action("action is not legal in the current state")
         self.start()
         self.steps += 1
         try:
