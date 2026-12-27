@@ -53,7 +53,34 @@ def _make_opponent(policy, *, battle_format, team, server_configuration):
 
         from vgc_bench.src.policy_player import PolicyPlayer
 
-        opponent = PolicyPlayer(
+        class CheckedPolicyPlayer(PolicyPlayer):
+            def choose_move(self, battle):
+                # The fork can emit move indices for an empty forced-switch
+                # slot. Keep the checkpoint and restrict its input mask to
+                # orders that the native converter can actually submit.
+                from poke_env.environment import DoublesEnv
+                from poke_env.player.battle_order import DefaultBattleOrder
+
+                if battle.wait:
+                    return DefaultBattleOrder()
+                mask = np.array(DoublesEnv.get_action_mask(battle)).reshape(2, -1)
+                for slot in (0, 1):
+                    for idx in np.flatnonzero(mask[slot]):
+                        try:
+                            DoublesEnv._action_to_order_individual(idx, battle, False, slot)
+                        except ValueError:
+                            mask[slot, idx] = 0
+                if not mask.any(axis=1).all():
+                    raise ValueError("no convertible native policy action")
+                inputs = {"observation": self.embed_battle(battle, fake_rating=2000),
+                          "action_mask": mask.flatten()}
+                with torch.no_grad():
+                    obs = {k: torch.as_tensor(v, device=self.policy.device).unsqueeze(0)
+                           for k, v in inputs.items()}
+                    action, _, _ = self.policy.forward(obs, deterministic=self.deterministic)
+                return DoublesEnv.action_to_order(action.cpu().numpy()[0], battle, strict=True)
+
+        opponent = CheckedPolicyPlayer(
             **common,
             accept_open_team_sheet=True,
             open_timeout=None,
@@ -65,19 +92,6 @@ def _make_opponent(policy, *, battle_format, team, server_configuration):
         }[policy])
         opponent.policy = PPO.load(checkpoint, device=torch.device("cpu")).policy
         return opponent
-    if policy == "llm":
-        # Vendored vgc-bench LLMPlayer, swapped to a DeepSeek (OpenAI-compatible) API.
-        # The API key must be present in the sim environment (OPENAI_API_KEY); the
-        # sim container needs internet access to reach the endpoint.
-        sys.path.insert(0, _BENCH_DIR)
-        from vgc_bench.src.llm import LLMPlayer
-
-        return LLMPlayer(
-            "cpu",
-            **common,
-            accept_open_team_sheet=True,
-            open_timeout=None,
-        )
     raise ValueError(f"unknown opponent_policy: {policy}")
 
 
@@ -93,6 +107,8 @@ def initial_fingerprint(instance):
 
 class Adapter:
     def __init__(self, instance, assets=None):
+        if instance["opponent_policy"] == "llm":
+            raise RuntimeError("vs-llm requires a remote opponent and is unavailable in the offline simulator")
         self.instance = instance
         for name, version in instance["engine_versions"].items():
             if importlib.metadata.version(name) != version:
@@ -131,7 +147,7 @@ class Adapter:
             accept_open_team_sheet=True,
             team=self._agent_team,
             choose_on_teampreview=False,  # random auto team-preview; the agent only decides battle turns
-            strict=False,  # an incompatible joint order falls back to a random legal order instead of faulting the episode
+            strict=True,
             open_timeout=None,          # the Showdown server warms up asynchronously; do not time out the websocket open
             challenge_timeout=600.0,    # generous battle-setup window: parallel sims contend for the loopback Showdown
             save_replays="/data/replays",  # poke-env writes a self-contained HTML replay when the battle ends
@@ -174,16 +190,18 @@ class Adapter:
         # preview AND the first turn has started (active Pokemon on the field),
         # otherwise the agent's first move hits a half-constructed battle.
         import time
-        deadline = time.time() + timeout
-        while time.time() < deadline and (
-            self.battle.teampreview or self.battle.active_pokemon is None
+        deadline = time.monotonic() + timeout
+        while (
+            self.battle.teampreview or not any(self.battle.active_pokemon or [])
         ):
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Showdown did not finish team preview")
             time.sleep(0.2)
 
     def spec(self):
         return {
             "adapter_version": "1.0.0",
-            "capabilities": Capabilities(images=False, action_mode="text", native_truncation=False).to_dict(),
+            "capabilities": Capabilities(images=False, action_mode="text", native_truncation=True).to_dict(),
             "action_schema": {"type": "string", "max_length": 4, "pattern": ACTION_PATTERN},
             "observation": "native VGC battle state serialized as JSON; see instruction.md",
             "opponent": self.instance["opponent_policy"],
@@ -192,11 +210,42 @@ class Adapter:
 
     # ------------------------------------------------------------- native action surface
 
+    def _joint(self, first, second):
+        # Let the pinned doubles engine decide compatibility, including forced
+        # switches and once-per-team mechanics. Never request a random fallback.
+        joint = np.array([first, second], dtype=np.int64)
+        # The native wrapper consumes a decision from P2 alone on forced
+        # replacements. In that case P1 has two placeholder passes and
+        # DoublesEnv.step skips P1 order conversion altogether.
+        if not self.env.env.agent1_to_move:
+            if first or second:
+                raise ValueError("only pass is allowed while waiting")
+            return joint
+        self._DoublesEnv.action_to_order(joint, self.battle, strict=True)
+        return joint
+
+    def _compatible(self, first, second):
+        try:
+            self._joint(first, second)
+        except ValueError:
+            return False
+        return True
+
     def _legal_actions(self):
-        mask = self._DoublesEnv.get_action_mask_individual(self.battle, self._slot)
-        return [i for i, v in enumerate(mask) if v]
+        if self.ended:
+            return []
+        if not self.env.env.agent1_to_move:
+            return [0]
+        masks = [self._DoublesEnv.get_action_mask_individual(self.battle, i) for i in (0, 1)]
+        seconds = [i for i, enabled in enumerate(masks[1]) if enabled]
+        if self._slot == 1:
+            return [j for j in seconds if self._compatible(self._pending[0], j)]
+        return [i for i, enabled in enumerate(masks[0])
+                if enabled and any(self._compatible(i, j) for j in seconds)]
 
     def _describe_action(self, index):
+        if not self.env.env.agent1_to_move:
+            return "pass (opponent decision)"
         try:
             order = self._DoublesEnv._action_to_order_individual(
                 np.int64(index), self.battle, False, self._slot
@@ -217,19 +266,19 @@ class Adapter:
         legal = self._legal_actions()
         if index not in legal:
             raise ValueError(f"illegal action index {index} for slot {self._slot}")
-        self._pending.append(index)
-        if len(self._pending) < 2:
+        if self._slot == 0:
+            self._pending = [index]
             # first slot decided; ask for the second slot without advancing the game
             self._slot = 1
             return Transition(0.0, False, False)
-        joint = np.array(self._pending, dtype=np.int64)
+        joint = self._joint(self._pending[0], index)
+        self.obs, reward, terminated, truncated, self.info = self.env.step(joint)
         self._pending = []
         self._slot = 0
-        self.obs, reward, terminated, truncated, self.info = self.env.step(joint)
         self.steps += 1
         reward = float(reward) if reward is not None else 0.0
         self.return_ += reward
-        if terminated:
+        if terminated or truncated:
             self._completed += 1
             self._wins += int(bool(self.battle.won))
             if self._game < self._games_per_episode:
@@ -262,7 +311,11 @@ class Adapter:
         }
 
     def fingerprint(self):
-        return self._fingerprint
+        if self.steps == 0 and not self._pending:
+            return self._fingerprint
+        return state_hash({"matchup": self._fingerprint, "decision": self.steps,
+                           "slot": self._slot, "pending": self._pending, "game": self._game,
+                           "wins": self._wins, "state": self._battle_state()})
 
     def frame(self):
         """Audit-video transcript of the battle state; not an added observation."""
@@ -355,6 +408,10 @@ class Adapter:
         state["won"] = b.won
         state["lost"] = b.lost
         state["slot"] = self._slot
+        state["pending"] = self._pending[0] if self._pending else None
+        state["game"] = self._game
+        state["games_played"] = self._completed
+        state["wins"] = self._wins
         state["available_actions"] = [
             f"{i}: {self._describe_action(i)}" for i in self._legal_actions()
         ]

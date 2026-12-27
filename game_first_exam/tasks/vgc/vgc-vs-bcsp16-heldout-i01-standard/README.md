@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | VGC |
+| Benchmark | VGC-Bench |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: no privileged replay twin yet) |
 | Simulator / robot | `vgc` / `game-agent` |
@@ -29,8 +29,8 @@ Caps per container (PROTOCOL §6).
 | Container | CPUs | Memory | Processes | GPU memory | Disk |
 |---|---|---|---|---|---|
 | `main` (the agent's) | 1 | 1 GiB | 256 | no GPU | 2 GiB |
-| `sim` | 1 | 2 GiB | 128 | no GPU | — |
-| verifier | 1 | 1 GiB | no cap | no GPU | 2 GiB |
+| `sim` | 1 | 2 GiB | 256 | no GPU | — |
+| verifier (as `main`) | 1 | 1 GiB | no cap | no GPU | 2 GiB |
 
 - GPU: not needed.
 
@@ -41,7 +41,3 @@ Caps per container (PROTOCOL §6).
 - The two-player battle is reduced to a single-agent episode by fixing the opponent at construction.
 - The Showdown engine PRNG is not seeded from Python; single-battle outcomes are therefore not bit-reproducible. `win` is the primary metric; the framework's `mean_primary_score` (win rate over frozen instances) aggregates a family rather than claiming a single-seed binary score.
 - Isolation: the Showdown server and the adapter run inside the `sim` container; the agent reaches the game only through the `server.py` HTTP protocol. Showdown must bind loopback only.
-
-### Remaining before freeze
-- Fill `solution/` with a real winning reference trajectory (oracle); the adapter, action grammar, observation and fingerprint are finalized.
-- Resolve the loopback binding: the Showdown server currently listens on `0.0.0.0:7200`; bind it to `127.0.0.1` inside the sim container so the agent cannot reach it over the compose network.

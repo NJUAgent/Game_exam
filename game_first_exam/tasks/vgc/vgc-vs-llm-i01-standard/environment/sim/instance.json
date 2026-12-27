@@ -6,7 +6,7 @@
     "images": false,
     "action_mode": "text",
     "timing": "action-stepped",
-    "native_truncation": false
+    "native_truncation": true
   },
   "benchmark": "vgc",
   "env_id": "vgc-vs-llm-v1",

@@ -5,6 +5,9 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 case "${1:-common}" in
   common)
+    for module in test_game_registry test_game_exams test_game_startup_readiness test_game_submissions; do
+      python3 -m unittest discover -s game_first_exam/tests -p "$module.py"
+    done
     python3 -m unittest discover -s game_first_exam/tests -p 'test_layout.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_service.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_configuration.py'
@@ -12,6 +15,7 @@ case "${1:-common}" in
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_runtime.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_connection.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_modes.py'
+    python3 -m unittest discover -s game_first_exam/tests -p 'test_vgc_scoring.py'
     ;;
   minihack)
     export GAME_TEST_BENCHMARK=minihack

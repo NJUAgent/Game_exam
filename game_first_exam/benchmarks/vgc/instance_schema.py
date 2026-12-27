@@ -29,7 +29,7 @@ TEAM_SOURCES = {'fixed', 'heldout'}
 
 METRICS = {'win', 'completion_score', 'native_return', 'native_steps', 'wins', 'games_played'}
 
-# One observation profile for now: the native 12-chunk vector, JSON-serialized.
+# One observation profile for now: player-visible battle fields and compatible action indices.
 PROFILES = {'native-vector-v1'}
 
 REDUCERS = {('family_macro', '1.0.0')}
@@ -68,8 +68,9 @@ def validate(value):
                 raise ValueError(f'{key} must be a nonempty Showdown team string')
         if value['team1'].strip() == value['team2'].strip():
             raise ValueError('mirror matchup is not a distinct frozen instance')
-    if type(value['games_per_episode']) is not int or value['games_per_episode'] < 1:
-        raise ValueError('games_per_episode must be a positive integer')
+    expected = 5 if value['opponent_policy'] in {'sp', 'bcsp', 'sp16', 'bcsp16'} else 1
+    if type(value['games_per_episode']) is not int or value['games_per_episode'] != expected:
+        raise ValueError('games_per_episode disagrees with opponent policy')
     validate_engine_versions(value['engine_versions'], ENGINE_VERSIONS)
     if value['engine_commit'] != ENGINE_COMMIT:
         raise ValueError('unsupported poke-env fork commit')

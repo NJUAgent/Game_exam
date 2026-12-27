@@ -1,0 +1,8 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:native-program-files-0.1.1@sha256:790b41ee1a14a7e91eafe565cac0ff776115d29c86790bf1651d6274f66bb3bf",
+  "source": "game_first_exam/runtime/programs",
+  "files": {
+    "program.py": "df2a43e14926366244c449ea7fbc5c4976d87433bc18a0993ce6470abe5b691b",
+    "worker.py": "8905be1c8f0de410ddf12c6a505ad3af7c23e585f69532fbaf6403dd79b9cd09"
+  }
+}

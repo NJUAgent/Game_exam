@@ -9,7 +9,9 @@ def validate_metrics(final, instance):
     wins = metrics.get('wins')
     if type(played) is not int or type(wins) is not int or not 0 <= wins <= played <= total:
         raise ValueError('invalid VGC battle counts')
-    if final['terminated'] != (played == total):
+    if (bool(final['terminated'] or final['truncated']) != (played == total)
+            or final['terminated'] and final['truncated']
+            or played == total and final['steps'] % 2):
         raise ValueError('inconsistent series termination')
     # Stopping early leaves the remaining games worth zero.
     rate = wins / total
