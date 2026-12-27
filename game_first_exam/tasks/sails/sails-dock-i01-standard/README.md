@@ -8,20 +8,20 @@
 | Simulator / robot | `sails` / `game-agent` |
 | Family / instance | `dock` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 140 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 180 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Visit at least 2 distinct ports. Finish at port 1 with at least 2627 cash and an empty hold.
+Sail to a port and open its trade menu.
 
 ## Difficulty
-The decision budget is 6.
+You have 45 decisions. Each one holds keys for a specified number of frames.
 
 ## Reference solution
-The oracle replays a route through the public client.
+The [route](solution/route.json) takes 17 decisions using the public client.
 
 ## Verification
-The verifier checks the sealed episode and the game-specific metrics.
+The separate verifier checks the market receipts, encounter changes, cash, cargo, voyage progress and outcome in the sealed record.
 
 ## Resources
 Caps per container (PROTOCOL §6).

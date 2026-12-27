@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/sails-harbors-i01-standard"
-description = "Portfolio challenge. Survey all 8 ports and return to 0. During trade visit at least 7 ports. Finish at port 2 with at least 6100 cash and exactly 1 Gold and nothing else. The 3 highest commodity profits, largest first, must respectively reach at least [4100, 1900, 470]. Across all qualifying commodities, deliver at least 27 net units. Require at least 4 supplier ports, 2 customer ports and 6 distinct ports in their union."
+description = "Open at least 2 different shops. Keep at least 1 Khat, 2 Tools and 1500 cash."
 keywords = ["game", "sails", "simulation", "standard-mode"]
 
 [metadata]
@@ -20,8 +20,11 @@ family = "harbors"
 dynamics = "dynamic"
 protocol = "game-standard/2.2"
 oracle = "full"
-instance_seed = 42
+instance_seed = 47
 expert_time_estimate_hours = 0.5
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
 
 [verifier]
 timeout_sec = 120.0
@@ -45,7 +48,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 62.0
+timeout_sec = 280.0
 network_mode = "public"
 
 [environment]

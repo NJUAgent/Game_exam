@@ -1,18 +1,19 @@
 {
   "schema_version": "game-instance/2.2",
+  "early_stop_policy": "trading_objective",
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
     "images": false,
-    "action_mode": "enum",
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
   "benchmark": "sails",
   "env_id": "sails-wharf",
   "family": "wharf",
-  "seed": 42,
-  "max_steps": 7,
+  "seed": 43,
+  "max_steps": 60,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "5e97992d8e907d7aa3e84bc6c866b4247f2b35cca456d07be569543eff72388a"
+  "initial_state_sha256": "183af3a05bb025467363d8d51a4e80771be11789fdf2c35ea0d40a64afa3c0da"
 }

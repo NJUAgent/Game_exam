@@ -6,22 +6,22 @@
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Sails has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `sails` / `game-agent` |
-| Family / instance | `harbors` / seed 42 |
+| Family / instance | `harbors` / seed 47 |
 | Oracle | `full` |
-| Agent time budget | 62 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 280 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Portfolio challenge. Survey all 8 ports and return to 0. During trade visit at least 7 ports. Finish at port 2 with at least 6100 cash and exactly 1 Gold and nothing else. The 3 highest commodity profits, largest first, must respectively reach at least [4100, 1900, 470]. Across all qualifying commodities, deliver at least 27 net units. Require at least 4 supplier ports, 2 customer ports and 6 distinct ports in their union.
+Open at least 2 different shops. Keep at least 1 Khat, 2 Tools and 1500 cash.
 
 ## Difficulty
-The decision budget is 26.
+You have 130 decisions. Each one holds keys for a specified number of frames.
 
 ## Reference solution
-The oracle replays a route through the public client.
+The [route](solution/route.json) takes 28 decisions using the public client.
 
 ## Verification
-The verifier checks the sealed episode and the game-specific metrics.
+The separate verifier checks the market receipts, encounter changes, cash, cargo, voyage progress and outcome in the sealed record.
 
 ## Resources
 Caps per container (PROTOCOL §6).

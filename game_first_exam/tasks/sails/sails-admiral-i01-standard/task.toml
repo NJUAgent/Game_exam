@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/sails-admiral-i01-standard"
-description = "Portfolio challenge. Survey all 9 ports and return to 0. During trade visit at least 9 ports. Finish at port 5 with at least 21800 cash and an empty hold. The 5 highest commodity profits, largest first, must respectively reach at least [9300, 7600, 1250, 210, 130]. Across all qualifying commodities, deliver at least 128 net units. Require at least 6 supplier ports, 4 customer ports and 9 distinct ports in their union."
+description = "Meet the first loan deadline with at least 10000 cash. Reaching the balance early is insufficient. Keep it until the collector arrives."
 keywords = ["game", "sails", "simulation", "standard-mode"]
 
 [metadata]
@@ -20,8 +20,11 @@ family = "admiral"
 dynamics = "dynamic"
 protocol = "game-standard/2.2"
 oracle = "full"
-instance_seed = 42
+instance_seed = 53
 expert_time_estimate_hours = 0.5
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
 
 [verifier]
 timeout_sec = 120.0
@@ -45,7 +48,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 44.0
+timeout_sec = 600.0
 network_mode = "public"
 
 [environment]

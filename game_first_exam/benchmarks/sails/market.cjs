@@ -1,47 +1,159 @@
-const vm=require('node:vm');
-const source=require('node:fs').readFileSync(process.argv[2],'utf8').split(/<script[^>]*>/).pop().split('</script>')[0];
-function section(start,end){
-  const i=source.indexOf(start),j=source.indexOf(end,i);
-  if(i<0||j<=i)throw Error(start);
-  return source.slice(i,j);
+/** Run the release's worker with a deterministic requestAnimationFrame clock. */
+const {readFileSync} = require("node:fs");
+const {createRequire} = require("node:module");
+const {resolve} = require("node:path");
+const vm = require("node:vm");
+const readline = require("node:readline");
+
+const WIDTH = 720;
+const HEIGHT = 480;
+const FPS = 60;
+const round = x => Math.round(1000 * x) / 1000;
+
+async function launch(page, seed) {
+    const source = readFileSync(page, "utf8").split("<script>").pop().split("</script>")[0];
+    const {createCanvas} = createRequire(resolve(page))("@napi-rs/canvas");
+    const labels = new WeakMap();
+    function OffscreenCanvas(width, height) {
+        const canvas = createCanvas(width, height);
+        const context = canvas.getContext("2d");
+        const text = [];
+        labels.set(canvas, text);
+        const write = context.fillText.bind(context);
+        const clear = context.clearRect.bind(context);
+        context.fillText = (value, ...position) => {
+            text.push([String(value), context.fillStyle]);
+            write(value, ...position);
+        };
+        context.clearRect = (...bounds) => {
+            text.length = 0;
+            clear(...bounds);
+        };
+        return canvas;
+    }
+
+    const math = Object.create(Math);
+    math.random = () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296);
+    let now = 0;
+    let frame;
+    const timers = [];
+    const self = {WorkerGlobalScope:true};
+    const context = vm.createContext({
+        self, Math:math, OffscreenCanvas,
+        performance:{now:() => now},
+        setTimeout(callback, milliseconds) {
+            timers.push({at:now + milliseconds, callback});
+            timers.sort((a,b) => a.at - b.at);
+        },
+        requestAnimationFrame(callback) { frame = callback; },
+    });
+    // Keep references to the existing scene graph for read-only observation.
+    const start = "l.U=Aa(e)";
+    if (!source.includes(start)) throw Error("Unexpected Sails release");
+    vm.runInContext(source.replace(start, "globalThis.scene={game:l,islands:k,ports:d,ship:f}," + start), context);
+    const canvas = new OffscreenCanvas(WIDTH, HEIGHT);
+    await self.onmessage({data:{canvas}});
+    async function advanceTimers() {
+        while (timers.length && timers[0].at <= now) {
+            timers.shift().callback();
+            await new Promise(resolve => setImmediate(resolve));
+        }
+    }
+    // The non-interactive opening story schedules the main loop on completion.
+    while (!frame) {
+        now = timers[0].at;
+        await advanceTimers();
+    }
+    const {game, islands, ports, ship} = context.scene;
+    let frames = 0;
+    const epoch = now;
+    const visited = new Set();
+    const screens = new Set();
+    let bought = 0, sold = 0;
+    let receipt = null;
+    let debt = null;
+    const packet = keys => self.onmessage({data:{input:{keys}}});
+    const menu = () => game.j.B?.[8];
+    function view() {
+        const [x, y] = game.g.position;
+        const [cx, cy] = game.g.anchor[0];
+        const visible = ([u,v]) => Math.abs(u-cx) < WIDTH/2 && Math.abs(v-cy) < HEIGHT/2;
+        const relative = ([u,v]) => [round(u-x), round(v-y)];
+        const sheet = menu();
+        const lines = labels.get(sheet) || [];
+        const text = lines.map(pair => pair[0]);
+        const highlights = lines.filter(pair => pair[1].toUpperCase() === "#FFF").map(pair => pair[0]);
+        const island = islands[6][0];
+        const arrow = game.g.anchor[6][0];
+        const heading = ship[6][0][2];
+        return {
+            frames, remaining:round(game.g.v), cash:game.g.i, cargo:{...game.g.h},
+            heading:round(heading),
+            island:visible(island.J.L) ? relative(island.J.L) : null,
+            bearing:arrow[5] > 0 ? round(arrow[2]) : null,
+            ports:ports[6].filter(p => visible(p[0])).map(p => relative(p[0])),
+            paused:game.g.G, text, highlights, visits:visited.size, islands:screens.size,
+            bought, sold, debt,
+        };
+    }
+    async function step(action) {
+        const [keys, hold] = action.split(":");
+        const pressed = {};
+        const buttons = new Set(keys === "idle" ? [] : keys);
+        receipt = null;
+        const market = menu()?.height === 400 ? game.o.u : null;
+        const before = market && keys.includes("e") ? {
+            cash:game.g.i, cargo:{...game.g.h},
+            stock:Object.fromEntries(Object.entries(market).map(([good, row]) => [good, row.q])),
+        } : null;
+        for (const key of buttons) {
+            pressed[key] = true;
+            await packet({...pressed});
+        }
+        for (let i = 0; i < Number(hold) && !game.S && debt === null; i++) {
+            now = epoch + (++frames * 1000 / FPS);
+            await advanceTimers();
+            frame(now);
+            // Let dialogue continuations schedule their timers before the next frame.
+            await new Promise(resolve => setImmediate(resolve));
+            if (menu()?.height === 400 && game.o.u) {
+                visited.add(game.o.u);
+                screens.add(islands[6][0]);
+            }
+            // Stop at the release's debt decision, before the follow-up
+            // dialogue deducts the loan or hands over the player's ship.
+            if (game.g.v < 1 && labels.get(menu())?.some(([t]) => t.includes("Your time is up!"))) {
+                debt = game.g.i >= 10000;
+            }
+        }
+        for (const key of buttons) {
+            pressed[key] = false;
+            await packet({...pressed});
+        }
+        if (before) {
+            for (const [good, row] of Object.entries(market)) {
+                const units = before.stock[good] - row.q;
+                if (!units) continue;
+                if (units > 0) ++bought;
+                else ++sold;
+                receipt = {
+                    good, units, price:row.p, stock:[before.stock[good], row.q],
+                    cash:[before.cash,game.g.i], cargo:[before.cargo[good] || 0,game.g.h[good]],
+                };
+            }
+        }
+        return view();
+    }
+    return {step, view, receipt:() => receipt, image:() => canvas.toBuffer("image/jpeg", 85).toString("base64")};
 }
-// Run the outpost generator up to sprite creation and the order handler up to painting.
-const factory=vm.runInNewContext([
-  '(function(seed,count){',
-  'const Math=Object.create(globalThis.Math);Math.random=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);',
-  'const qa=null,J='+section('J=(a,c=0)=>',',ba=').slice(2)+';',
-  'function market(k){'+section('b.H=(k,d)=>{const f={};','(d=q([d[0],d[1]]').split('=>{').slice(1).join('=>{')+'return f}',
-  'function order(a,g,c,quantity){let k=Object.keys(g).length,b=0;',
-  'function key(f){'+section('var h=Object.keys(g)[c];',',d.fillStyle=n[4]')+')}',
-  'for(let i=0;i<Math.abs(quantity);i++)key({keys:{[quantity>0?"d":"a"]:true}});key({keys:{e:true}})}',
-  `let ports=[];
-   while(ports.length<count){
-     const m=market("o");
-     delete m.Weapons;
-     if(Object.keys(m).length>=3) ports.push(m);
-   }
-   function start(){return {cash:2000,hold:{},port:0,ports:JSON.parse(JSON.stringify(ports))}}
-   function step(state,action){
-     if(action.startsWith('sail')){
-       if(Number(action.slice(4))<count)state.port=Number(action.slice(4)); return state;
-     }
-     const [good,q]=action.split(':');
-     const shop=state.ports[state.port],i=Object.keys(shop).indexOf(good);
-     if(i!==-1){
-       const g={i:state.cash,h:state.hold};
-       order({g},shop,i,Number(q));state.cash=g.i;
-     }
-     return state;
-   }
-   return {start,step};
-  })`
-].join('\n'),{}, {filename:'market'});
-module.exports=factory;
-if(require.main===module){
-  const game=factory(Number(process.argv[3]),Number(process.argv[4]));
-  const state=game.start();
-  console.log(JSON.stringify(state));
-  require('node:readline').createInterface({input:process.stdin}).on('line',line=>{
-    console.log(JSON.stringify(game.step(state,line)));
-  });
+module.exports = launch;
+
+async function main() {
+    const game = await launch(process.argv[2], Number(process.argv[3]));
+    const send = state => console.log(JSON.stringify({state, receipt:game.receipt(), frame:game.image()}));
+    send(game.view());
+    for await (const action of readline.createInterface({input:process.stdin})) {
+        send(await game.step(action));
+    }
 }
+if (require.main === module) main();

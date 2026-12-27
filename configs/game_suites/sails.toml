@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "9.0.0"
+version = "10.0.0"
 tier = "development"
-name = "games-sails-v9.0.0"
+name = "games-sails-v10.0.0"
 files_images = ["connection-files", "game-files", "sails-files"]
 
 [[tasks]]

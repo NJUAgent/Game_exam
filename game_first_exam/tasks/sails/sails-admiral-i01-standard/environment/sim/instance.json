@@ -1,18 +1,19 @@
 {
   "schema_version": "game-instance/2.2",
+  "early_stop_policy": "trading_objective",
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
     "images": false,
-    "action_mode": "enum",
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
   "benchmark": "sails",
   "env_id": "sails-admiral",
   "family": "admiral",
-  "seed": 42,
-  "max_steps": 45,
+  "seed": 53,
+  "max_steps": 900,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "win",
@@ -20,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "c31800b2081c14115a42fb321fb11981125391f965fcdf18c353efcfb36d2d8d"
+  "initial_state_sha256": "9f4ab5f74de2be6c6271b1bac8c5e16ba4f226c66f8cdf3c954e028b1bb4473e"
 }
