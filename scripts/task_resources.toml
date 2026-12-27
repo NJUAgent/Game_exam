@@ -26,4 +26,4 @@ measured = "Initial CPU-only integration caps; measure during validation"
 match = "^pokerl-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
-measured = "Initial CPU-only game integration caps; measure during validation"
+measured = "CPU-only PokeRL single player emulator"
