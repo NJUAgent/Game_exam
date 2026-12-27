@@ -1,0 +1,87 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "robotcoder-parcel-i01-standard"
+source_task = "Robot Coder-parcel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-pair-i01-standard"
+source_task = "Robot Coder-pair"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-stairs-i01-standard"
+source_task = "Robot Coder-stairs"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-rows-i01-standard"
+source_task = "Robot Coder-rows"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-shelves-i01-standard"
+source_task = "Robot Coder-shelves"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-cluster-i01-standard"
+source_task = "Robot Coder-cluster"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-square-i01-standard"
+source_task = "Robot Coder-square"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-circuit-i01-standard"
+source_task = "Robot Coder-circuit"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-tower-i01-standard"
+source_task = "Robot Coder-tower"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-fullsquare-i01-standard"
+source_task = "Robot Coder-fullsquare"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-corridor-i01-standard"
+source_task = "Robot Coder-corridor"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-race-i01-standard"
+source_task = "Robot Coder-race"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-detour-i01-standard"
+source_task = "Robot Coder-detour"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-spiral-i01-standard"
+source_task = "Robot Coder-spiral"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-loop-i01-standard"
+source_task = "Robot Coder-loop"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-clock-i01-standard"
+source_task = "Robot Coder-clock"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "robotcoder-crazy-i01-standard"
+source_task = "Robot Coder-crazy"
+protocol = "game-standard/2.2"

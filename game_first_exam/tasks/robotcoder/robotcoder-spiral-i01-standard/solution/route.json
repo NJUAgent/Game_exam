@@ -1,0 +1,12 @@
+[
+  "go", "go", "right", "go", "take", "left", "left", "go", "go", "drop",
+  "run", "repeat4", "go", "end", "left", "take", "left", "go", "left", "go",
+  "go", "right", "repeat4", "go", "end", "drop", "left", "left", "go", "go",
+  "left", "go", "right", "go", "go", "go", "left", "go", "go", "take",
+  "left", "left", "go", "go", "drop", "left", "left", "go", "left", "repeat4",
+  "go", "end", "left", "left", "run", "left", "go", "right", "go", "take",
+  "left", "left", "go", "repeat2", "right", "go", "go", "end", "go", "drop",
+  "left", "left", "repeat2", "go", "go", "go", "left", "go", "end", "take",
+  "left", "left", "go", "repeat2", "left", "go", "go", "end", "go", "drop",
+  "left", "left", "repeat2", "go", "go", "go", "right", "end", "run"
+]
