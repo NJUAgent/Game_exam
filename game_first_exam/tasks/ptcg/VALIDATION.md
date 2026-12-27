@@ -1,5 +1,26 @@
 # PTCG integration check
 
+## Restricted Oracle verification on WSL2
+
+Branch suite 0.2.0. The selected 3 exams used native Harbor 0.31.0 with Docker Desktop and a separate network-disabled verifier. Resource enforcement was enabled. The Oracle used the public coding interface with no model host. Only the internal `sim` service was allowed during execution. Setup and grading had no egress.
+
+Run from a clean checkout after preparing the dependencies described in the README. Use a new job name for each run.
+
+```bash
+python ci_checks/check-games.py
+RCB_LIMITS_ENFORCE=1 harbor run --game-suite ptcg --standard -x '*vs-llm*' -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --jobs-dir jobs --job-name ptcg-local -y
+```
+
+Static checks passed for all 52 tasks in this branch. Common tests and the Harbor integration tests passed. Independent regrading used a second Harbor job with `source_jobs` set to `regrade` and the frozen task and environment configuration. We matched source trial IDs and compared reward and metrics files byte for byte. Each row below has a valid grade, a sealed monitor record without reported violations and a video with one initial frame plus one per accepted step. Scores are single reference runs. They do not estimate model performance.
+
+| Exam | Seed | Steps | MP4 frames | Native return | Primary | End | Monitor samples |
+|---|---:|---:|---:|---:|---:|---|---:|
+| `ptcg-vs-first-i01-standard` | 2 | 85 | 86 | 0.995 | 0 | native_terminated | 9 |
+| `ptcg-vs-greedy-i01-standard` | 1 | 76 | 77 | 0.43 | 1 | native_terminated | 8 |
+| `ptcg-vs-random-i01-standard` | 0 | 100 | 101 | 1.31 | 1 | native_terminated | 8 |
+
+An additional offline comparison in `game_first_exam/tests/native_ptcg.py` used two seeded copies of the pinned ptcg-engine. Reset observations, subsequent observations, legal choices, rewards and ending flags agreed for all 143, 191 and 206 engine actions including automatic replies against First, Greedy and Random respectively. Public steps only count Player 1 decisions.
+
 ## Native Harbor 0.31.0 on WSL2
 
 This is the PTCG subset of one seven-task Oracle job across the PTCG and VGC branches. The test used Docker Desktop on kernel `6.6.87.2-microsoft-standard-WSL2` with resource enforcement enabled. API counts include warm-ups. One sample per exam verifies execution and scoring only.
