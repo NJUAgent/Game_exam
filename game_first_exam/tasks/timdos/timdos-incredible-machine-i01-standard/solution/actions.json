@@ -1,0 +1,19 @@
+[
+  "move 605,155",
+  "click",
+  "move 19,262",
+  "click",
+  "move 604,107",
+  "click",
+  "move 54,265",
+  "click",
+  "move 130,266",
+  "click",
+  "move 608,27",
+  "click",
+  "wait 1",
+  "wait 2",
+  "wait 4",
+  "wait 2",
+  "wait 2"
+]

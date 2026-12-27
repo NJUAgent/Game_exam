@@ -1,0 +1,8 @@
+playwright==1.55.0
+pyee==13.0.1
+greenlet==3.5.6
+typing-extensions==4.16.0
+Pillow==13.0.0
+numpy==2.5.5
+imageio==2.37.0
+imageio-ffmpeg==0.6.0

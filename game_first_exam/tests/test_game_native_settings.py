@@ -24,7 +24,10 @@ class NativeSettings(unittest.TestCase):
         for task in tasks:
             cfg = json.loads((task/'tests/instance.json').read_text())
             with self.subTest(task=task.name):
-                a = m.Adapter(cfg, task/'environment/sim')
+                assets = task / "environment/sim"
+                if BENCHMARK == "timdos":
+                    assets = Path(os.environ.get("TIMDOS_ASSETS", assets))
+                a = m.Adapter(cfg, assets)
                 raw = None
                 try:
                     if BENCHMARK == 'minigrid':
@@ -70,6 +73,12 @@ class NativeSettings(unittest.TestCase):
                                         'ENABLE  PRINT   STATE OPTION', 'disable print state option',
                                         'restrict commands', 'look then north']:
                             self.assertIsNone(re.fullmatch(a.spec()['action_schema']['pattern'], command))
+                    elif BENCHMARK == 'timdos':
+                        self.assertEqual(set(a.observe()), {'image_png_base64'})
+                        self.assertIsNotNone(a.spec()['action_schema'])
+                        transition = a.step('wait 0.2')
+                        self.assertEqual(transition.reward, 0.0)
+                        self.assertEqual(a.frame().shape[-1], 3)
                     else:
                         raw = m.baba.make(cfg['env_id']); raw.reset(seed=cfg['seed'])
                         self.assertEqual((raw.max_steps, a.env.max_steps), (100, 100))
