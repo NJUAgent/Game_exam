@@ -32,7 +32,7 @@ class NativeAdapters(unittest.TestCase):
     def construct(self, module, instance, assets):
         # Observe the native reset, rather than trusting a self-reported initialization counter.
         if BENCHMARK == 'timdos':
-            return module.Adapter(instance, assets)
+            return module.Adapter(instance, Path(os.environ.get('TIMDOS_ASSETS', assets)))
         owner, name = {"minihack": (getattr(module, "gym", None), "make"),
                        "minigrid": (getattr(module, "gym", None), "make"),
                        "babaisai": (getattr(module, "baba", None), "make"),

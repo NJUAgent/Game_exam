@@ -24,7 +24,10 @@ class NativeSettings(unittest.TestCase):
         for task in tasks:
             cfg = json.loads((task/'tests/instance.json').read_text())
             with self.subTest(task=task.name):
-                a = m.Adapter(cfg, task/'environment/sim')
+                assets = task / "environment/sim"
+                if BENCHMARK == "timdos":
+                    assets = Path(os.environ.get("TIMDOS_ASSETS", assets))
+                a = m.Adapter(cfg, assets)
                 raw = None
                 try:
                     if BENCHMARK == 'minigrid':
