@@ -3,7 +3,7 @@ from config_schema import validate_engine_versions
 
 SCHEMA_VERSION = '1.0.0'
 BENCHMARK = 'sapai'
-FIELDS = {'opponent', 'opponent_seed', 'target_wins', 'max_losses', 'runs', 'runs_required',
+FIELDS = {'early_stop_policy', 'opponent', 'opponent_seed', 'target_wins', 'max_losses', 'runs', 'runs_required',
           'run_seeds', 'native_max_steps', 'engine_versions', 'engine_commit'}
 METRICS = {'success', 'completion_score', 'native_steps', 'native_max_steps', 'native_return',
            'wins', 'lives', 'turn', 'target_wins', 'losses', 'max_losses',
@@ -22,6 +22,16 @@ ENGINE_COMMIT = 'e4c2496ded1f4f79cba1de9d10f2e7aaea11829a'
 
 
 def validate(value):
+    if value['early_stop_policy'] != 'target_or_loss_limit':
+        raise ValueError('unsupported SAPAI early stop')
+    for key in ('runs', 'runs_required', 'target_wins', 'native_max_steps'):
+        if type(value[key]) is not int:
+            raise ValueError('invalid SAPAI count: ' + key)
+    if value['metric_spec']['primary'] != 'completion_score':
+        raise ValueError('rank by completed objectives only')
+    if value['capabilities'] != dict(images=False, action_mode='text',
+                                     timing='action-stepped', native_truncation=True):
+        raise ValueError('unsupported game interface')
     family = value['family']
     if family not in TASKS:
         raise ValueError('unsupported SAPAI Gym family')

@@ -10,6 +10,20 @@ from game_first_exam.benchmarks.sapai.metric_rules import validate_metrics
 
 
 class Scoring(unittest.TestCase):
+    def test_third_loss_is_a_policy_stop(self):
+        instance = dict(runs=1, runs_required=1, max_losses=2, target_wins=10,
+                        native_max_steps=1000)
+        metrics = dict(success=0, completion_score=0, native_return=0, native_steps=37,
+                       native_max_steps=1000, native_done=False, runs_total=1, runs_played=1,
+                       runs_required_success=1, runs_won=0, wins=2, losses=3, lives=2,
+                       turn=8, target_wins=10, max_losses=2)
+        final = dict(metrics=metrics, success=False, steps=37, terminated=False,
+                     truncated=False, reason='policy_stop', **{'return': 0})
+        validate_metrics(final, instance)
+        metrics['losses'] = 2
+        with self.assertRaises(ValueError):
+            validate_metrics(final, instance)
+
     def test_failed_last_run(self):
         instance = dict(runs=5, runs_required=4, max_losses=None, target_wins=10,
                         native_max_steps=5000)

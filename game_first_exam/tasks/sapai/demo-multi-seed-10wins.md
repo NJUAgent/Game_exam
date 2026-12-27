@@ -5,7 +5,7 @@ Exam folder: `sapai-multi-seed-10wins-i04-standard` (benchmark `SAPAI Gym`).
 - **Task**: Play five consecutive arena runs from fresh shops with frozen hidden seeds; in at least four of the five runs, reach ten wins before losing all lives or exhausting the run budget.
 - **Controls**: This exam runs five independent SAPAI arena runs in one episode, each with its own hidden shop/opponent seed and a 1000-action budget; the seeds are not shown in the observation.
 - **Input → output**: JSON state → text action
-- **Budget**: native 5000; agent wall-clock 600 s; one episode, reset budget 0.
+- **Budget**: native 5000; agent wall-clock 3000 s; one episode, reset budget 0.
 - **Scoring**: 100 if at least 4 of the 5 runs reach 10 wins before losing all lives or exhausting their budgets; else 0.
 
 ## Native example (upstream)

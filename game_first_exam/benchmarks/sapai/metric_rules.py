@@ -54,3 +54,10 @@ def validate_metrics(final, instance):
         raise ValueError('inconsistent SAPAI Gym native-done flag')
     if final['truncated'] and metrics['native_done']:
         raise ValueError('SAPAI Gym truncation with a native ending')
+    if final.get('reason') == 'policy_stop':
+        reached = metrics['wins'] == instance['target_wins']
+        exceeded = instance['max_losses'] is not None and metrics['losses'] > instance['max_losses']
+        if metrics['runs_played'] != runs or not (reached or exceeded):
+            raise ValueError('unjustified SAPAI objective stop')
+    if metrics['runs_played'] > metrics['native_steps']:
+        raise ValueError('SAPAI run without an action')

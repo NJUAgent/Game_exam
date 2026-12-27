@@ -7,9 +7,7 @@ legal action indices; actions are a legal integer action index.
 The live audit frame draws both the agent's own team and the upcoming opponent
 team from the simulator's generated opponent list; the opponent team is display-only
 and is never part of the agent observation.
-The frozen initial_state_sha256 is a calibration placeholder: it is guaranteed to
-mismatch the live fingerprint until the instance is recalibrated against a real
-sapai/sapai-gym installation (fail closed, see the benchmark README).
+The calibrated fingerprint binds the public native shop, team and legal actions.
 """
 import importlib.metadata
 import os
@@ -338,7 +336,7 @@ class Adapter:
             raise ValueError('unsupported SAPAI opponent generator: ' + str(self.opponent))
         opponents = generator(25)
         self.env = self._env_cls(lambda num_turns: opponents, valid_actions_only=False)
-        self.env.reset()
+        self._vector = self.env.reset()
         player = self.env.player
         self._wins = int(getattr(player, 'wins', 0))
         self._lives = int(getattr(player, 'lives', 0))
@@ -373,7 +371,10 @@ class Adapter:
             item = getattr(slot, 'item', None)
             shop.append({'slot_type': getattr(slot, 'slot_type', None),
                           'name': getattr(item, 'name', None),
-                          'cost': getattr(slot, 'cost', None)})
+                          'cost': getattr(slot, 'cost', None),
+                          'attack': _scalar(getattr(item, 'attack', None)),
+                          'health': _scalar(getattr(item, 'health', None)),
+                          'status': getattr(item, 'status', None)})
         return {'gold': int(getattr(player, 'gold', 0)),
                 'wins': int(getattr(player, 'wins', 0)),
                 'lives': int(getattr(player, 'lives', 0)),
@@ -385,11 +386,15 @@ class Adapter:
                 'steps_left': max(0, self.per_run_budget - self.run_steps)}
 
     def observe(self):
-        return {'state': self._snapshot(), 'legal_actions': self._legal(),
+        return {'state': self._snapshot(), 'legal_actions': self._legal() if not self.ended else [],
+                'native_observation': np.asarray(self._vector).tolist(),
                 'run': self.run_index + 1, 'runs_total': self.runs,
                 'runs_required_success': self.runs_required,
                 'completed_runs': [{'won': r['won'], 'wins': r['wins'], 'lives': r['lives']}
                                    for r in self.run_results]}
+
+    def is_legal_action(self, action):
+        return not self.ended and int(action) in self._legal()
 
     def step(self, action):
         if self.ended:
@@ -409,6 +414,7 @@ class Adapter:
         else:
             obs, reward, done, info = res
             done = bool(_scalar(done))
+        self._vector = obs
         self.steps += 1
         self.run_steps += 1
         reward_value = float(_scalar(reward))
@@ -425,21 +431,24 @@ class Adapter:
                        (self._max_losses is None or self._losses <= int(self._max_losses)))
         over_losses = self._max_losses is not None and self._losses > int(self._max_losses)
         run_budget = self.run_steps >= self.per_run_budget
-        run_objective = bool(run_won or self._lives <= 0 or over_losses or done)
-        run_terminated = bool(run_won or self._lives <= 0 or over_losses or (done and not run_budget))
-        run_truncated = bool(not run_terminated and run_budget)
-        if run_objective or run_truncated:
+        # The reduced target and loss ceiling are exam rules. Preserve Gym's
+        # own termination flag even when a target coincides with the budget.
+        policy_stop = bool(not done and (run_won or over_losses))
+        run_terminated = done
+        run_truncated = bool(not done and not policy_stop and run_budget)
+        if run_terminated or policy_stop or run_truncated:
             self.run_results.append({'won': int(run_won), 'wins': self._wins, 'lives': self._lives,
                                      'losses': self._losses, 'steps': self.run_steps,
                                      'terminated': int(run_terminated)})
             if self.run_index + 1 < self.runs:
+                self.env.close()
                 self._start_run(self.run_index + 1)
                 return Transition(reward_value, False, False)
             self.ended = True
             self.native_done = run_terminated
             self.terminated = run_terminated
             self.truncated = run_truncated
-            return Transition(reward_value, run_terminated, run_truncated)
+            return Transition(reward_value, run_terminated, run_truncated, policy_stop=policy_stop)
         return Transition(reward_value, False, False)
 
     def _opponent_team(self):
@@ -502,16 +511,13 @@ class Adapter:
                 'native_done': bool(self.native_done)}
 
     def fingerprint(self):
-        snap = self._snapshot()
-        team = [None if p is None else p.get('name') for p in (snap.get('team') or [])]
+        observation = self.observe()
         return state_hash({'adapter': 'sapai', 'family': self.instance['family'],
                            'seed': self.seed, 'runs': self.runs,
                            'run_seeds': list(self.run_seeds),
                            'target_wins': self.target_wins,
                            'max_losses': self.max_losses,
-                           'obs': {'gold': snap.get('gold'), 'wins': snap.get('wins'),
-                                   'lives': snap.get('lives'), 'turn': snap.get('turn'),
-                                   'team': team}})
+                           'steps': self.steps, 'obs': observation})
 
     def close(self):
         try:

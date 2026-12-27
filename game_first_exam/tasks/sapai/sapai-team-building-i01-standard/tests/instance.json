@@ -26,12 +26,13 @@
     "numpy": "1.26.4"
   },
   "engine_commit": "e4c2496ded1f4f79cba1de9d10f2e7aaea11829a",
-  "initial_state_sha256": "f48cd0874842e8a6b60b8b949c7fa5a3e0d884fba647085dc6e72fd522381172",
+  "initial_state_sha256": "e25f86704ff8dc6ca81fd801c12fceda6c0a0a52c57018d2bb4f1c2f019505be",
   "observation_profile": "state-json-v1",
   "metric_spec": {
     "primary": "completion_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "exam_objective_met"
-  }
+  },
+  "early_stop_policy": "target_or_loss_limit"
 }

@@ -2,7 +2,7 @@
 
 Exam folder: `sapai-team-building-i01-standard` (benchmark `SAPAI Gym`).
 
-- **Task**: Build a legal five-pet team and win one battle against the frozen seeded random opponent lineup before the 100-action budget is exhausted.
+- **Task**: Build a legal team and win one battle against the frozen seeded random opponent lineup before the 100-action budget is exhausted.
 - **Controls**: The player starts with the default team and shop; the opponent lineup is frozen by a seeded random generator.
 - **Input → output**: JSON state → text action
 - **Budget**: native 100; agent wall-clock 600 s; one episode, reset budget 0.
