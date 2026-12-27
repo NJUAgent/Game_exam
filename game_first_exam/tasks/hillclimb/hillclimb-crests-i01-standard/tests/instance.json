@@ -13,6 +13,7 @@
   "family": "crests",
   "seed": 7,
   "max_steps": 158,
+  "early_stop_policy": "finish-line-v1",
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "checkpoints",

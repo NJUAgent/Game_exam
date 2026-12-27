@@ -1,6 +1,6 @@
 BENCHMARK = "hillclimb"
 SCHEMA_VERSION = "1.0.0"
-FIELDS = set()
+FIELDS = {"early_stop_policy"}
 PROFILES = {"native-state-v1"}
 METRICS = {"checkpoints"}
 REDUCERS = {("family_macro", "1.0.0")}
@@ -8,6 +8,8 @@ SCENARIOS = {'meadow': (1, 43), 'bank': (4, 65), 'saddle': (3, 95), 'ravine': (6
 
 
 def validate(value):
+    if value["early_stop_policy"] != "finish-line-v1":
+        raise ValueError("Unknown finish policy")
     family = value["family"]
     if family not in SCENARIOS or value["env_id"] != BENCHMARK + "-" + family:
         raise ValueError("Unknown scenario")

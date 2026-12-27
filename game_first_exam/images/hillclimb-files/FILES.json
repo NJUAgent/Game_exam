@@ -1,10 +1,10 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:hillclimb-files-0.1.1@sha256:ce234188c3d00d5c30d756f424ffb99d4128ff40f4d7d45dd10b9edeeda728e5",
+  "image": "ghcr.io/mll-lab-nu/efe:hillclimb-files-0.1.2@sha256:9f1ac438609c332911729040c73d73ede2aa535ffb250ec7cd1ed7229a0e0c11",
   "source": "game_first_exam/benchmarks/hillclimb",
   "files": {
-    "adapter.py": "239a5c3f39dfab1a9957ee44a1120a53737b148343b36b099d6c39becfd47956",
-    "instance_schema.py": "f377617d888528d63c3f42d0c3eb15cf70f33575d632c7a4c8fcc342436c9821",
-    "metric_rules.py": "86f2c8b3b4585458cff647a65cffe82eed3a3c27ec9aa44e2291b35bb624abe6",
+    "adapter.py": "7ad9200458b7728190b80d54d88471800377228462d41de7f9363c5370ffcf95",
+    "instance_schema.py": "f34ac4a65879213544c8e86a0883e53b3098df8cc62592ad988e4f1e953d38dc",
+    "metric_rules.py": "fdfdc72e372a5988b3b2be921368c3661b4b93f32e1789eff64ff98073b7ed03",
     "requirements.txt": "c24e71ff92fea9620d7c7babf63640cc9bdd295bec2a1690abd0ea99576c40c3",
     "runtime_files.py": "e9ff3a31d0b7810930607bedaabc78ab18c40c626a23a0ba2299824287a6da20"
   }

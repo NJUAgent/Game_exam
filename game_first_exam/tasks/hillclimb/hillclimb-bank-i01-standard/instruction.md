@@ -1,16 +1,20 @@
 # Hill Climb Racing Env · bank
 
-Drive 50 metres along the course without crashing. Each multiple of 20% of the target reached earns 0.2. The final checkpoint requires the driver to be alive. Progress at the limit counts.
+Drive 50 metres without crashing. Pass the checkpoints at 10, 20, 30, 40, 50 metres. Each earns 0.2 once. Reaching the last one alive gives 1.0, including on your last permitted decision. If you crash on the finish tick, you keep at most 0.8. At either limit you keep the checkpoints earned.
 
 ## Rules and controls
 
-Send one string per decision. Each of gas, reverse or coast holds that pedal for up to six native 60 Hz ticks. Gas drives forward and pitches the nose up. Reverse brakes or drives backward and can correct pitch. Coast disengages the motor. Head contact or falling off the track ends the run. Native prolonged lack of progress can truncate it. Reaching the target alive stops the race immediately, including on the last permitted decision.
+Choose one pedal per decision. `gas` drives forward and pitches the nose up, `reverse` brakes or drives backward, and `coast` disengages the motor. These are the engine's three discrete actions. You hold the pedal for six 60 Hz simulation ticks (0.1 s) and cannot switch mid-hold.
 
-The observation contains chassis_position [x,y] in metres with x right and y down, velocity [vx,vy] in m/s, unwrapped nose-up pitch in radians and pitch_rate in rad/s. chassis_angle is pitch in degrees modulo 360 in a one-element list. wheels_speed contains two wheel joint speeds in rad/s and on_ground holds their contact flags. road lists nearby [x,y] terrain samples in metres at 0.5 m spacing. metres is the native farthest whole-metre progress from spawn, target the finish distance, ticks the native frame count and crashed the failure flag. The step reward is the sum of the engine's distance and driving rewards. Only the checkpoints affect the grade.
+A hold ends early if the driver's head hits the ground, the car falls below the screen, or the native stuck timer expires. The engine resets that timer on entry to a different whole-metre multiple of 20 and stops after more than 1,200 ticks without a reset. This exam also ends on the first tick you reach 50 m alive, before the engine's 1,000 m finish.
+
+The native observation gives `chassis_position` [x,y] in metres (right and down), `chassis_angle` [nose-up degrees modulo 360], `wheels_speed` in rad/s and `on_ground` contact flags. Both wheel arrays list the rear wheel first.
+
+The exam adds `velocity` [vx,vy] in m/s, unwrapped nose-up `pitch` in radians, `pitch_rate` in rad/s and `road` with up to 45 [x,y] points at 0.5 m spacing, starting about a metre behind the chassis. `metres` is the farthest whole-metre progress from spawn, `target` the finish distance, `ticks` the native frame count and `crashed` the driver's death flag. The run log sums native rewards over each hold. Only checkpoints affect your grade.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 65 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. Physics pauses between calls while the wall clock keeps running. Each accepted pedal advances one decision. You have 65 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient
@@ -36,4 +40,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 240 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
+The wall-clock budget includes service startup, planning, waiting and tool execution. At the cutoff, the live episode is sealed and graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

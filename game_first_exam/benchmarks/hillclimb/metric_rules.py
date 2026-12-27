@@ -39,9 +39,11 @@ def validate_metrics(final, instance):
     if metrics["win"] != won or metrics["checkpoints"] != credit or final["success"] != won:
         raise ValueError("Inconsistent race progress: checkpoint score")
     if (
-        final["terminated"] != (won or metrics["crashed"])
+        final["terminated"] != metrics["crashed"]
+        or (final["reason"] == "policy_stop") != (won and not final["truncated"])
         or (
-            not final["truncated"] and not final["terminated"] and metrics["ticks"] != 6 * decisions
+            not won and not final["truncated"] and not final["terminated"]
+            and metrics["ticks"] != 6 * decisions
         )
         or (not decisions and (metrics["metres"] or metrics["crashed"]))
     ):

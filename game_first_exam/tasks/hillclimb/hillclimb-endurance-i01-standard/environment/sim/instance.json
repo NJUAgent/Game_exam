@@ -13,6 +13,7 @@
   "family": "endurance",
   "seed": 21,
   "max_steps": 350,
+  "early_stop_policy": "finish-line-v1",
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "checkpoints",

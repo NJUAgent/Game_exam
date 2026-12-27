@@ -58,7 +58,8 @@ class Adapter:
             self.ended = ended or self.success()
             if self.ended or self.stuck:
                 break
-        return Transition(total, self.ended, self.stuck)
+        # The exam finish may precede the native 1,000 m finish.
+        return Transition(total, ended, self.stuck, policy_stop=self.success() and not ended and not self.stuck)
 
     def metrics(self):
         a = self.game.agent

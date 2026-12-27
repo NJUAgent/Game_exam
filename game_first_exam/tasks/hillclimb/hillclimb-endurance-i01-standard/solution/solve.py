@@ -6,4 +6,4 @@ state = game.observe()
 while not state["done"]:
     car = state["observation"]
     pitch = (car["pitch"] + 0.12 * car["pitch_rate"] + 3.14159) % (2 * 3.14159) - 3.14159
-    state = game.step("gas" if pitch < 0.48 else "reverse", state["step"])
+    state = game.step("gas" if pitch < 0.52 else "reverse", state["step"])
