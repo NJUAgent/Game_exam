@@ -1,3 +1,10 @@
+[[cap]]
+match = "^driftline-.*-standard$"
+main = { cpus = 2, memory_gb = 4, pids = 256, disk_gb = 2 }
+sim = { cpus = 2, memory_gb = 2, pids = 256, gpu_memory_gb = 1 }
+recommended_gpu = "NVIDIA GeForce RTX 4090 with Vulkan graphics enabled"
+measured = "One Chromium WebGL2 renderer in sim. The RTX 4090 reference run sampled under 0.3 GiB on the device. The agent and verifier do not require GPU access."
+
 # Game task resource caps; shared rendering and monitor enforcement are inherited from upstream.
 
 [[cap]]

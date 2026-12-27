@@ -1,0 +1,12 @@
+[protocols]
+standard = ["driftline-program/1.1"]
+
+[[tasks]]
+name = "driftline-crossover-i01-standard"
+source_task = "driftline-crossover"
+protocol = "driftline-program/1.1"
+
+[[tasks]]
+name = "driftline-showcase-i01-standard"
+source_task = "driftline-showcase"
+protocol = "driftline-program/1.1"

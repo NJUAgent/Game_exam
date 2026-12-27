@@ -26,3 +26,8 @@ cutoff_notes = { minihack-room-i01-standard = "session" }
 label = "MiniHack"
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.driftline]
+label = "Driftline"
+schema = "game_first_exam/benchmarks/driftline/instance_schema.py"
+contract = "game_first_exam/benchmarks/driftline/contract.py"
