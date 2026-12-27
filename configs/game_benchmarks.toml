@@ -16,6 +16,11 @@ label = "TextWorld"
 schema = "game_first_exam/benchmarks/textworld/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
 
+[benchmarks.ygoenv]
+label = "YGOEnv"
+schema = "game_first_exam/benchmarks/ygoenv/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
+
 [benchmarks.babaisai]
 label = "Baba Is AI"
 schema = "game_first_exam/benchmarks/babaisai/instance_schema.py"

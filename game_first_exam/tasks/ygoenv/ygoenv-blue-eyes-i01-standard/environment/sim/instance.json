@@ -35,7 +35,7 @@
     "flax": "0.8.4"
   },
   "engine_commit": "dbf5142d49aab2e6beb4150788d4fffec39ae3e5",
-  "initial_state_sha256": "5cd489bbc651f355ad7a70d2e7968af565624bbbca2172a8cd24b1bcd81378a9",
+  "initial_state_sha256": "c76dac546b0c9b5cd3722ae80cabd1a889c638b69831e72f811f165e41a3160e",
   "observation_profile": "state-json-v1",
   "metric_spec": {
     "primary": "completion_score",

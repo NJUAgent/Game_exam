@@ -27,6 +27,15 @@ ENGINE_COMMIT = 'dbf5142d49aab2e6beb4150788d4fffec39ae3e5'
 
 
 def validate(value):
+    for key in ('phase_max_steps', 'duels_total', 'duels_required', 'native_max_steps',
+                'n_history_actions', 'max_options'):
+        if type(value[key]) is not int:
+            raise ValueError('invalid YGOEnv count: ' + key)
+    if value['metric_spec']['primary'] != 'completion_score':
+        raise ValueError('rank by completed objectives only')
+    if value['capabilities'] != dict(images=False, action_mode='text',
+                                     timing='action-stepped', native_truncation=True):
+        raise ValueError('unsupported game interface')
     family = value['family']
     if family not in TASKS:
         raise ValueError('unsupported YGOEnv family')

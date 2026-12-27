@@ -43,3 +43,16 @@ def validate_metrics(final, instance):
         raise ValueError('inconsistent YGOEnv native-done flag')
     if final['truncated'] and metrics['native_done']:
         raise ValueError('YGOEnv truncation with a native ending')
+    if metrics['duels_played'] > metrics['native_steps']:
+        raise ValueError('YGOEnv duel without a decision')
+    if metrics['native_done']:
+        if type(metrics['winner']) is not int or not metrics['final_reward']:
+            raise ValueError('missing final native outcome')
+        if instance['play_mode'] != 'self' and (metrics['winner'] == 0) != (metrics['final_reward'] > 0):
+            raise ValueError('native reward disagrees with seat 0 result')
+    elif metrics['winner'] is not None or metrics['final_reward'] is not None:
+        raise ValueError('unfinished duel cannot have a winner')
+    if metrics['duels_played'] == duels:
+        previous = metrics['duels_won'] - int(metrics['winner'] == 0)
+        if not 0 <= previous < duels:
+            raise ValueError('YGOEnv duel results contradict final winner')

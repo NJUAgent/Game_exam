@@ -6,7 +6,7 @@ code list and deck directory (as ygoai's init_ygopro does) and wraps
 `ygoenv.make(task_id='YGOPro-v1', env_type='gymnasium', ...)`.
 `play_mode` freezes the opponent seat inside the native engine: `random` for
 the Blue-Eyes exam, `bot` (the native GreedyAI) for the mirror match. For the
-RL-challenge exam (`play_mode='self'`, `opponent='pretrained'`) the opponent
+multi-duel exams (`play_mode='self'`, `opponent='pretrained'`) the opponent
 seat is driven by the upstream pretrained ygoai agent (release v0.1
 `0546_22750M.flax_model`, RNNAgent in JAX/Flax) and the agent controls seat 0
 through the public client. The observation is the native observation
@@ -828,6 +828,7 @@ class Adapter:
         self._step_reward = 0.0
         self.duel_winner = None
         self.duel_native_done = False
+        self.duel_native_truncated = False
         self.duel_final_reward = None
         self.duel_win_reason = None
         self.ended = False
@@ -885,6 +886,7 @@ class Adapter:
         self.duel_reward = 0.0
         self.duel_winner = None
         self.duel_native_done = False
+        self.duel_native_truncated = False
         self.duel_final_reward = None
         self.duel_win_reason = None
         deck = self.duel_decks[index]
@@ -918,7 +920,7 @@ class Adapter:
 
     def observe(self):
         return {'observation': {k: _jsonable(self.obs[k]) for k in OBS_KEYS if k in self.obs},
-                'legal_actions': list(range(self._num_options())),
+                'legal_actions': [] if self.ended else list(range(self._num_options())),
                 'to_play': self._to_play(), 'agent_seat': 0,
                 'steps_left': max(0, self.phase_max_steps - self.duel_steps),
                 'duel': self.duel_index + 1, 'duels_total': self.duels_total,
@@ -932,7 +934,8 @@ class Adapter:
         res = self.env.step(np.asarray([int(action)], dtype=np.int32))
         if len(res) == 5:
             obs, rewards, terminated, truncated, info = res
-            done = bool(_idx(terminated)) or bool(_idx(truncated))
+            done = bool(_idx(terminated))
+            self.duel_native_truncated = bool(_idx(truncated)) and not done
         else:
             obs, rewards, done, info = res
             done = bool(_idx(done))
@@ -956,11 +959,14 @@ class Adapter:
 
     def _advance_opponent(self):
         guard = 0
-        while not self.duel_native_done and self._to_play() != 0:
+        while not self.duel_native_done and not self.duel_native_truncated and self._to_play() != 0:
             guard += 1
             if guard > 10000:
                 raise RuntimeError('YGOEnv opponent did not yield the turn')
             self._env_step(self._model_action())
+
+    def is_legal_action(self, action):
+        return not self.ended and self._to_play() == 0 and 0 <= int(action) < self._num_options()
 
     def step(self, action):
         if self.ended:
@@ -969,20 +975,19 @@ class Adapter:
             index = int(action)
         except (TypeError, ValueError):
             raise ValueError('action must be a legal option index')
-        if not 0 <= index < self._num_options():
+        if not self.is_legal_action(action):
             raise ValueError('action outside the legal options')
         self._step_reward = 0.0
         self._last_action = action
         labels = self._option_labels()
         self._last_label = labels.get(index, 'Option %d' % index)
-        if self._to_play() != 0:
-            self._advance_opponent()
         self._env_step(index)
         self.steps += 1
         self.duel_steps += 1
         if not self.duel_native_done and self.play_mode == 'self':
             self._advance_opponent()
-        duel_truncated = bool(not self.duel_native_done and self.duel_steps >= self.phase_max_steps)
+        duel_truncated = self.duel_native_truncated or (
+            not self.duel_native_done and self.duel_steps >= self.phase_max_steps)
         if self.duel_native_done or duel_truncated:
             won = int(self.duel_native_done and self.duel_winner == 0)
             self.duel_results.append({'won': won, 'terminated': int(self.duel_native_done),
@@ -1058,19 +1063,13 @@ class Adapter:
                 'duels_required': self.duels_required}
 
     def fingerprint(self):
-        obs = self.obs
-        summary = {}
-        if isinstance(obs, dict):
-            for k in OBS_KEYS:
-                if k in obs:
-                    summary[k] = int(np.asarray(obs[k]).sum())
         return state_hash({'adapter': 'ygoenv', 'family': self.instance['family'],
                            'seed': int(self.instance['seed']),
                            'duel_seeds': list(self.duel_seeds),
                            'duel_decks': list(self.duel_decks),
-                           'steps': 0, 'to_play': self._to_play(),
+                           'steps': self.steps, 'to_play': self._to_play(),
                            'num_options': self._num_options(),
-                           'obs': summary, 'terminated': self.duel_native_done,
+                           'obs': self.observe(), 'terminated': self.duel_native_done,
                            'winner': self.duel_winner})
 
     def close(self):

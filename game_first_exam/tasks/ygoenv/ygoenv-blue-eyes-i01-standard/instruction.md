@@ -1,52 +1,51 @@
-# YGOEnv · YGOEnv-BlueEyes
+# Yu-Gi-Oh! · blue-eyes
 
-You play a Yu-Gi-Oh! duel on the native ygopro engine through the ygoenv environment. You play seat 0 with the BlueEyes deck; the opponent seat is driven inside the native engine by the frozen native RandomAI.
-
-**Task.** Win a Yu-Gi-Oh! duel with the frozen Blue-Eyes deck against the native random-policy opponent. The duel ends on the native win/loss signal.
+Win one duel with Blue-Eyes against the native random opponent using Blue-Eyes. Meeting the objective earns 100 points. All other outcomes earn 0.
 
 ## Rules
-- **Drive the duel with a program.** Use the Python client to read the state observation and submit one legal option index per decision. Your program may run many decisions in one execution.
-- **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
-- **One action = one native decision.** Each accepted action is one legal option index for your seat; the opponent seat plays inside the native environment. Each duel has a native decision budget of 1000 decisions; the episode's total budget is 1000 accepted decisions.
-- The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
-- **Nothing is put into your context automatically.** Observations come back as a JSON dictionary in Python. What you print, inspect and store is your code's decision.
 
-## Scoring
-You earn **100 points** if you win the duel (the native final reward is positive for seat 0). A loss, a decision-budget timeout or any other outcome earns **0 points**.
+- Write a program that controls the game using the Python client. It may make many calls per execution. Inspect the returned JSON in your program. Keep your controller at `/app/output/gen.py` for the record.
+- You have one episode with no reset or undo. Complete 1 duel, with at most 1000 accepted decisions per duel (1000 total). A win on the last allowed decision counts. Reaching the decision limit without winning is a loss.
+- The session has one shared time limit. Waiting consumes time without advancing the game.
 
-## Client (`/app/game_client.py`)
+## Client
+
 ```python
 from game_client import GameClient
 
 game = GameClient()
-spec = game.spec()                            # interface settings
-print(spec["action_schema"])                  # the action format (a legal option index as text)
-print(spec["reset_budget"])                   # 0: no resets
-
-obs = game.observe()                          # current snapshot without spending a decision
-print(obs["step"], obs["done"])               # accepted decisions so far and whether the episode ended
+print(game.spec()["action_schema"])        # static request format
+obs = game.observe()                       # query without taking a turn
 if not obs["done"]:
-    data = obs["observation"]                 # native observation dictionary (JSON lists)
-    print(data["legal_actions"])              # legal option indices for this decision
-    print(data["to_play"])                    # 0 (this is your seat)
-    print(data["duel"], data["duels_total"], data["duels_required"])
-
-# Replace "0" with a legal option index chosen from the observation.
-# if not obs["done"]:
-#     obs = game.step("0", expected_step=obs["step"])  # one native decision
-#     print(obs["step"], obs["done"], obs["observation"].get("legal_actions"))
+    data = obs["observation"]
+    print(data["legal_actions"])           # currently available indices
+    index = data["legal_actions"][0]         # syntax example only
+    obs = game.step(str(index), expected_step=obs["step"])
+    print(obs["step"], obs["done"], obs["time_left_s"])
 ```
 
-### Observations
-`observation` holds `observation` (the native ygoenv observation dictionary, its arrays serialized as JSON lists: `cards_` shape [160, 41], `global_` [23], `actions_` [24, 12], `h_actions_` [32, 14], `mask_` [160, 14]), `legal_actions` (the option indices accepted at this decision), `to_play` (0 is you), `agent_seat` (0), `steps_left` (remaining decisions in this duel), `duel` (1-based current duel), `duels_total`, `duels_required`, `duel_wins` (1/0 for each finished duel) and `completed_duels`.
+## Observations and actions
 
-### Actions and feedback
-Each `step()` applies one legal option index for your seat and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted decisions across all duels; the native budget ends the episode after 1000 accepted decisions. `done` becomes true when the last duel ends or its budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
+You play seat 0. Each decision chooses one integer from `data["legal_actions"]` as a decimal string. It indexes a row in `data["observation"]["actions_"]`. Opponent moves run automatically and do not spend your decisions. While play continues, `to_play` and `agent_seat` are both 0.
 
-Actions are the legal option index as a decimal string (for example `"0"`, `"1"`, `"2"`), chosen from `legal_actions`. Pass the current `step` as `expected_step`. An unknown action, an illegal index or a stale step raises `ValueError` without executing anything; call `observe()` before choosing your next move if a response was lost. A single `observe()` costs nothing; every accepted action advances the duel.
+The native arrays use unsigned bytes. Two-byte numbers store the high byte first.
+
+| Array | Shape | Contents |
+| --- | --- | --- |
+| cards_ | 160 × 41 | Padded card rows in zone order. Columns 2–5 give location, sequence, controller and position. Card identity may be masked. |
+| global_ | 23 | Life point pairs at 0–3, turn and phase at 4–5, zone counts at 8–21 |
+| actions_ | 24 × 12 | Card reference, two ID bytes, prompt type, action, finish, effect, phase, position, number, place and attribute |
+| h_actions_ | 32 × 14 | Recent action history |
+| mask_ | 160 × 14 | Native card feature masks |
+
+`duel` is one-based. `duels_total`, `duels_required`, `duel_wins` and `completed_duels` track results. Each completed duel reports won (0 or 1) and steps. `steps_left` is the current duel's remaining budget. Only a seat 0 victory counts. Native rewards vary with duel length and, in self-play against the frozen policy, are relative to the acting seat.
+
+## Feedback
+
+`step()` returns the same fields as `observe()`. Read progress from the snapshot. There is no reward field in the live response. The top-level `step` counts accepted decisions across the episode. `steps_remaining` is null because limits apply within each game. Illegal indices are rejected without spending a decision. If a response is lost, call `observe()` to check progress before acting. Stop when `done` is true.
 
 ## External material
-You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
+Work offline using the supplied game interface and installed tools. Do not use external services, hidden state, recorded solutions or pretrained policies.
 
 ## Resources
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
@@ -54,4 +53,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
+Native environment initialization finishes before the session monitor starts. The budget includes planning, tool execution and waiting after initialization. At the cutoff, the live episode is sealed and graded as it stands. The client's `time_left_s` is capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

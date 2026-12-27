@@ -5,7 +5,7 @@ Exam folder: `ygoenv-rl-best-of-5-i03-standard` (benchmark `YGOEnv`).
 - **Task**: Play five consecutive duels (one 2000-decision game each) with the frozen Blue-Eyes deck against the frozen pretrained RL opponent; win at least three duels.
 - **Controls**: This exam runs five consecutive duels against the same frozen pretrained RL opponent (upstream ygoai RNNAgent, release v0.1 0546_22750M.flax_model) with frozen hidden duel seeds. Each duel has a 2000-decision budget.
 - **Input → output**: JSON state → text action
-- **Budget**: native 10000; agent wall-clock 600 s; one episode, reset budget 0.
+- **Budget**: native 10000; agent wall-clock 3000 s; one episode, reset budget 0.
 - **Scoring**: 100 if you win at least 3 of the 5 duels against the frozen pretrained RL opponent; else 0.
 
 ## Native example (upstream)

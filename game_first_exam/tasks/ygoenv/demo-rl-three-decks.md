@@ -5,7 +5,7 @@ Exam folder: `ygoenv-rl-three-decks-i04-standard` (benchmark `YGOEnv`).
 - **Task**: Play three consecutive duels (one 2000-decision game each) against the frozen pretrained RL opponent; each duel gives you a different hidden deck with a different mechanism, and you must win at least one duel with every deck.
 - **Controls**: This exam runs three consecutive duels against the same frozen pretrained RL opponent (upstream ygoai RNNAgent, release v0.1 0546_22750M.flax_model); the three deck names and duel seeds are hidden at runtime and are not disclosed in the observation. Your single program must handle whatever deck it is given.
 - **Input → output**: JSON state → text action
-- **Budget**: native 6000; agent wall-clock 600 s; one episode, reset budget 0.
+- **Budget**: native 6000; agent wall-clock 1800 s; one episode, reset budget 0.
 - **Scoring**: 100 if you win at least one duel with each of the three decks (all three duels must be won); else 0.
 
 ## Native example (upstream)
