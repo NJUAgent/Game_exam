@@ -2,6 +2,7 @@
 import asyncio
 import json
 import os
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -40,6 +41,36 @@ class OpponentTests(unittest.TestCase):
                 self.assertEqual(services["sim"]["networks"], ["default", "backend"])
                 self.assertEqual(game_network.policy(task)["allowed_hosts"], ["sim"])
                 self.assertNotIn("opponent", (task / "tests/Dockerfile").read_text())
+
+    def test_oracle_recovers_lost_reply_without_changing_submission(self):
+        # Execute the reference program with a client that loses the first
+        # reply after acceptance. A new ID or payload would be a new action.
+        client = """
+class GameClient:
+    def __init__(self, **kwargs):
+        self.accepted = None
+
+    def observe(self):
+        return {"step": 0, "done": False,
+                "observation": {"observation": {"available_actions": ["0: pass"]}}}
+
+    def step(self, action, expected_step, request_id=None):
+        assert request_id and expected_step == 0
+        request = (request_id, action, expected_step)
+        if self.accepted is None:
+            self.accepted = request
+            raise ConnectionResetError("reply lost")
+        assert request == self.accepted
+        print("same submission")
+        return {"step": 1, "done": True}
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "game_client.py").write_text(client)
+            for path in (ROOT / "game_first_exam/tasks").glob("*/*-vs-llm*-standard/solution/solve.sh"):
+                with self.subTest(task=path.parents[1].name):
+                    result = subprocess.run(["bash", str(path)], cwd=tmp, text=True, timeout=10,
+                                            capture_output=True, check=True)
+                    self.assertIn("same submission", result.stdout)
 
     def test_no_agent_credential_fallback(self):
         with patch.dict(os.environ, {"OPENAI_API_KEY": "agent"}, clear=True):

@@ -4,7 +4,7 @@ You control two active Pokémon at a time. Each side has a fixed team roster. Te
 
 **Task.** Win one VGC doubles battle against the LLM policy (`llm`). Use the Python client to choose a legal action for each active slot.
 
-The opponent uses DeepSeek Flash through a private service. Waiting for its decisions during the scored game counts against your time. Use the game client only.
+The opponent uses DeepSeek Flash through a private service. Waiting for its decisions during the scored game counts against your time. Use the game client only. For each submission, pass a unique `request_id` to `game.step`. If the connection closes before the reply arrives, retry with exactly the same action, expected step and request ID so the server can return the original result without playing twice.
 
 ## Rules
 - **Drive the battle with a program.** Use the Python client to read observations and submit actions. Your program may run many turns in a loop.
@@ -33,7 +33,7 @@ if not obs["done"]:
 
     # One legal submission. Read the returned list again before the next one.
     choice = data["available_actions"][0].split(":")[0]
-    obs = game.step(choice, expected_step=obs["step"])
+    obs = game.step(choice, expected_step=obs["step"], request_id=f"move-{obs['step']}")
 ```
 
 ### Observations
