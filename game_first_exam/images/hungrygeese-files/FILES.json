@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:hungrygeese-files-0.5.1@sha256:d3805fda5f4580fd5b316dfe265dc67b12782d409938e7bd65bedc85076789aa",
+  "source": "game_first_exam/benchmarks/hungrygeese",
+  "files": {
+    "adapter.py": "f72f4badaedb2995b09d732366a2620c131e73cefd5064e467ac729b9886fc2b",
+    "bots.py": "ff349bdde11f0835fb9e55ffb5df20368b7bf706ee13ab490e5971bbc8457aea",
+    "install_engine.py": "c19bd824cf4ca133fa55e2bada46bf6faa944420687e2b316da47b3095df5775",
+    "instance_schema.py": "e9842fba917e48ff89101cfd09e9c3e0ae4048be28a06dc85d89473e67cb11e8",
+    "metric_rules.py": "49e927acd071d36f7a6876887c292a067635494cac413be460ee7fc063a40a6a",
+    "requirements.txt": "2b04d5179d8665de69d25f5578d9e726ad25b592b04c309485e731fba46344fb",
+    "spectator.py": "50233548ad0dddd0d5244c0cac9a3c9a9011bd03339f6c57a1e84f35620f5547"
+  }
+}

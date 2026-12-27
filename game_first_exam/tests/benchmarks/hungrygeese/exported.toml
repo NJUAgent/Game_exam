@@ -1,0 +1,7 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "hungrygeese-league-i01-standard"
+source_task = "Hungry Geese-league"
+protocol = "game-standard/2.2"
