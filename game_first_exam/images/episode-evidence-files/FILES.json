@@ -1,0 +1,7 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:episode-evidence-files-0.1.0@sha256:7b16dc3a955483bb3c1ff513afe63a098510c361ec5972d6674b43a5a656a5c5",
+  "source": "game_first_exam/runtime",
+  "files": {
+    "episode_evidence.py": "7c3de2208dbd38d8fb822e3075b473a536e9da6d61f77d0db1ae0362d716b642"
+  }
+}

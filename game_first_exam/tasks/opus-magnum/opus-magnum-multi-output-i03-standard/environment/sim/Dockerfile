@@ -19,3 +19,4 @@ RUN mkdir -p /data && chown 10001 /data
 USER 10001
 WORKDIR /srv
 CMD ["python3", "/srv/serve.py"]
+COPY --from=ghcr.io/mll-lab-nu/efe:episode-evidence-files-0.1.0@sha256:7b16dc3a955483bb3c1ff513afe63a098510c361ec5972d6674b43a5a656a5c5 /episode_evidence.py /srv/episode_evidence.py
