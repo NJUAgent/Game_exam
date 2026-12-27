@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "wolfridge-landing-i01-standard"
+source_task = "Wolf Ridge Snowboard-landing"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "wolfridge-ridge-i01-standard"
+source_task = "Wolf Ridge Snowboard-ridge"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "wolfridge-forest-i01-standard"
+source_task = "Wolf Ridge Snowboard-forest"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "wolfridge-summit-i01-standard"
+source_task = "Wolf Ridge Snowboard-summit"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "wolfridge-traverse-i01-standard"
+source_task = "Wolf Ridge Snowboard-traverse"
+protocol = "game-standard/2.2"

@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "wolfridge",
+  "env_id": "wolfridge-traverse",
+  "family": "traverse",
+  "seed": 42,
+  "max_steps": 650,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "performance",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "1eb8910a4fc6882cd480002d323990f277955c95dc479173c4f7cb3be1045453"
+}
