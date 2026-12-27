@@ -1,10 +1,13 @@
 """Host contract for explicit, simulator-sealed controller submissions."""
 
-from benchmark_tools.client_exam import validate_instance as validate_instance
-from benchmark_tools.collection import validate_sim_hook
-from game_exams import instance_interface
-
 JOB_PLUGIN = "program_clock:ProgramClock"
+
+
+def validate_instance(value, schema):
+    # The standalone bundle contains config_schema but no host-side scripts.
+    from config_schema import validate_instance as validate
+
+    return validate(value)
 
 
 def cutoff_note(bench, name, mode):
@@ -17,6 +20,8 @@ def cutoff_note(bench, name, mode):
 
 
 def describe_interface(instance, mode):
+    from game_exams import instance_interface
+
     return dict(
         instance_interface(instance, mode),
         protocol=instance["program_protocol"],
@@ -31,6 +36,7 @@ def describe_interface(instance, mode):
 def validate_layout(exam, schema, *, images, schema_file):
     import files_image
     import game_network
+    from benchmark_tools.collection import validate_sim_hook
     from game_registry import ROOT
 
     task, config, instance = exam
