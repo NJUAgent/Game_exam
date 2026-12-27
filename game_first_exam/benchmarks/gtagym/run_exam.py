@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import efe
+from game_selection import MODES, NATIVE_SOURCES
 from game_preflight import validate_task
 from prepare_games import load_suite, prepare, select_tasks
 from rendering import DRIVER_CAPS, WSL_ENV, WSL_LIBS, gpu_copy
@@ -50,6 +51,11 @@ def probe(image):
 def select_renderer(request, sim):
     if request == "cpu":
         return "cpu", "forced"
+    if (Path("/dev/dxg").exists() and Path("/usr/lib/wsl/lib").is_dir()
+            and os.environ.get("GAME_NETWORK", "restricted") == "restricted"):
+        if request == "gpu":
+            raise SystemExit("Restricted WSL jobs cannot mount host GPU libraries. Use --renderer cpu.")
+        return "cpu", "restricted WSL jobs cannot mount host GPU libraries"
     # An image build failure affects both modes and must not turn into a CPU result.
     image = subprocess.check_output(["docker", "build", "-q", "--target", "native", str(sim)],
                                     text=True, timeout=2400).strip()
@@ -73,8 +79,9 @@ def main():
     parser.add_argument("harbor", nargs=argparse.REMAINDER, help="pass Harbor agent options after --")
     args = parser.parse_args()
     rest = args.harbor[1:] if args.harbor[:1] == ["--"] else args.harbor
-    other_sources = (set(efe.SOURCES) - {"-c", "--config"}) | {
-        "--game-suite", "--benchmark", "--all", "--core", "--family", "--list", *efe.MODES}
+    other_sources = (NATIVE_SOURCES - {"--config"}) | {
+        "-t", "-d", "-p", "--path", "--game-suite", "--benchmark", "--all", "--core",
+        "--family", "--list", *MODES}
     if any(arg.split("=", 1)[0] in other_sources for arg in rest):
         parser.error("select GTAVBench tasks before -- and pass only Harbor run options after it")
     if efe.engine_of(rest) != "docker":

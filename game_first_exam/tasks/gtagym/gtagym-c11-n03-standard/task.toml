@@ -55,5 +55,8 @@ cpus = 1
 memory_mb = 2048
 storage_mb = 2048
 
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
+
 [verifier.env]
 RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"

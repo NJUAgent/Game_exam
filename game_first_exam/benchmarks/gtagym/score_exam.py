@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
 import task_conventions as tc
+from benchmark_tools.exam_binding import consistent_jobs, exam_digest
 from game_schemas import load_schema
 from grade import grade
 from metric_rules import validate_metrics
@@ -48,21 +49,29 @@ def _regrade(trial, result, instance):
     return value
 
 
-def _backend(name, digest, expected, backend):
-    if digest == expected[name]:
+def _backend(name, ref, backend):
+    # The renderer field only chooses the trusted reconstruction to try.
+    # Neither the renderer name nor a digest supplied by the job is sufficient.
+    renderer = read(Path(ref["path"]) / "tests/instance.json")["renderer"]
+    if renderer == "cpu":
+        exam_digest(ref, TASKS[name])
         return "cpu"
-    # Never trust a job's prepared files or a label supplied by its launcher.
-    for variant in ("nvidia", "wsl"):
-        if backend is not None and backend != variant:
-            continue
-        with tempfile.TemporaryDirectory() as tmp:
-            task = gpu_copy(TASKS[name], tmp, variant)
-            if digest == (task / "DIGEST").read_text().strip():
+    if renderer == "gpu":
+        for variant in ("nvidia", "wsl"):
+            if backend is not None and backend != variant:
+                continue
+            with tempfile.TemporaryDirectory() as tmp:
+                source = gpu_copy(TASKS[name], tmp, variant)
+                try:
+                    exam_digest(ref, source)
+                except ValueError:
+                    continue
                 return variant
     raise ValueError("job from another task, renderer or edition")
 
 
 def score(jobs, attempts=ATTEMPTS):
+    jobs = consistent_jobs(jobs)
     if attempts != ATTEMPTS:
         raise ValueError("GTAVBench accepts exactly one trial per task")
     if len({job.resolve() for job in jobs}) != len(jobs):
@@ -83,7 +92,7 @@ def score(jobs, attempts=ATTEMPTS):
             name = task["name"]
             if name not in expected:
                 raise ValueError("job from another task or edition")
-            variant = _backend(name, task["digest"], expected, backend)
+            variant = _backend(name, task, backend)
             if backend is not None and variant != backend:
                 raise ValueError("cannot combine GTAVBench rendering backends")
             backend = variant
