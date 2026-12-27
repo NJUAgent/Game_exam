@@ -40,15 +40,29 @@ def compare(instance, actions):
         agent.close()
 
 
+def passive_controls(count, steps):
+    neutral = ' '.join(['1.0'] * count)
+    for target in ('0.6', '1.0', '1.1', '1.6'):
+        yield f'constant {target}', [' '.join([target] * count)] * steps
+    # A fixed asymmetric posture or an initial impulse can cause drift even on flat ground.
+    for phase in (0, 1):
+        action = ' '.join('1.6' if i % 2 == phase else '0.6' for i in range(count))
+        yield f'fixed alternating {phase}', [action] * steps
+        yield f'one impulse {phase}', [action] + [neutral] * (steps - 1)
+
+
 if __name__ == '__main__':
-    for path in sorted(Path('/cases').glob('*/tests/instance.json')):
+    cases = sorted(Path('/cases').glob('*/tests/instance.json'))
+    assert cases, 'mount task instances at /cases'
+    for path in cases:
         data = json.loads(path.read_bytes())
-        count = np.isin(BODIES[data['body_profile']], [3, 4]).sum()
-        targets = ['0.6', '1.0', '1.1', '1.6'] if data['family'] == 'catcher-medium' else ['1.0']
-        for target in targets:
-            passed = compare(data, [' '.join([target] * count)] * data['native_max_steps'])
-            assert not passed, (data['family'], 'constant control passed', target)
+        count = int(np.isin(BODIES[data['body_profile']], [3, 4]).sum())
+        for label, actions in passive_controls(count, data['native_max_steps']):
+            print(label, end=' ')
+            passed = compare(data, actions)
+            assert not passed, (data['family'], 'passive control passed', label)
         replay = Path('/actions') / (data['family'].split('-')[0] + '.txt')
         if replay.exists():
+            print('calibration', end=' ')
             passed = compare(data, replay.read_text().splitlines())
             assert passed, data['family']

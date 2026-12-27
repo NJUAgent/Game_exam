@@ -43,7 +43,7 @@ The table gives one successful local calibration per task using the native servi
 
 ## Harbor 0.31.0 and agent selection
 
-All tasks declare `coding` through `metadata.agent_instructions.by_type` and use `client_exam.py` with `GameClient`. The controller submits 3, 16, 7 or 25 decimal targets per step from numeric state. A program can control hundreds of native steps per episode. These tasks have action-stepped time and no image input, canvas or viewer. No direct model or desktop interface is registered.
+All tasks declare `coding` through `metadata.agent_instructions.by_type` and use `client_exam.py` with `GameClient`. The controller submits 3, 12, 7 or 25 decimal targets per step from numeric state. A program can control hundreds of native steps per episode. These tasks have action-stepped time and no image input, canvas or viewer. No direct model or desktop interface is registered.
 
 Use the default `restricted` launch. The public source template is rewritten by `game_network.stage` before trial execution. Setup and the separate verifier are offline. The agent reaches `sim` and at most the approved model host. The simulator has only an internal bridge. Both main and the resource monitor depend on the simulator's HTTP health check. The check uses `/status` so warm-up spends no game time.
 

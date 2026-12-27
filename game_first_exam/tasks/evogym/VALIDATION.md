@@ -21,6 +21,25 @@ Both trials used the isolated coding interface and collection procedure below. T
 
 In the native comparison the four constant controls 0.6, 1.0, 1.1 and 1.6 all missed. Separate simulator checks also failed for motion in the wrong direction and insufficient travel. [Scoring tests](../../tests/test_evogym_scoring.py) use synthetic geometry for late arrival, loss of support, dropping to the floor and recovering, native failure and altered samples.
 
+## Passive control checks for suite 0.4.0
+
+All three tasks used the frozen instance and the pinned native simulator with networking disabled. Each run went to native termination, truncation or exam completion. The metric validator checked every result.
+
+| Task | Fixed vectors | Single impulse or short prefix | Passes | Furthest COM reached in these probes | Required COM |
+|---|---:|---:|---:|---|---|
+| Walker | 241 | 13 | 0 / 254 | x = 0.2894 m | x ≥ 0.40 m |
+| PlatformJumper | 157 | 13 | 0 / 170 | x = 0.4592 m | x ≥ 2.35 m plus crossing and landing |
+| Climber | 91 | 13 | 0 / 104 | y = 0.5678 m | y ≥ 1.30 m plus wall support |
+
+- Each task used seven uniform targets (0.6, 0.8, 1.0, 1.1, 1.2, 1.4, 1.6) and 24 fixed vectors sampled independently per actuator with Python `Random(20261227)`, rounded to five decimals. The generator restarted for each task.
+- Additional nonuniform fixed inputs covered Walker's three actuators on a six-value grid (the uniform list without 1.1), every low/high assignment for PlatformJumper and every low/high row or column assignment for Climber. The endpoints were 0.6 and 1.6.
+- Ten probes applied one action then held 1.0. They used the two uniform extremes, both alternating extreme patterns and the first six random vectors. Three more switched to 1.0 after 1, 5 or 10 calibration actions.
+- All Walker and Climber probes reached their step limit. PlatformJumper reached the limit 141 times. Replaying the other 29 confirmed 21 overturns and eight native simulator instability stops. All earned zero.
+
+The [native regression test](../../tests/native_evogym.py) keeps eight representative controls per task and checks each step against a second native environment. The broader sweep samples a continuous action space and cannot exclude every possible fixed vector.
+
+Six additional isolated Compose trials exercised the Python client, simulation, monitor, recording and separate network-disabled verifier. Neutral targets of 1.0 scored 0 at steps 500, 1000 and 1000 for Walker, PlatformJumper and Climber respectively. Active inputs scored 100 at steps 307, 719 and 143. The recorded actions matched the submitted prefixes. Accumulated rewards matched the final and verifier records. Every video decoded to the action count plus one initial frame. No resource violations were recorded.
+
 ## Scope
 
 - Merged `NJUAgent/main` at `a95d802`. The registry uses the shared client contract. Each task selects `coding`. Agent rationale and aggregation are in the [benchmark README](README.md).
