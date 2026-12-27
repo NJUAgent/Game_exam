@@ -16,6 +16,11 @@ label = "TextWorld"
 schema = "game_first_exam/benchmarks/textworld/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
 
+[benchmarks.footsies]
+label = "FootsiesGym"
+schema = "game_first_exam/benchmarks/footsies/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
+
 [benchmarks.babaisai]
 label = "Baba Is AI"
 schema = "game_first_exam/benchmarks/babaisai/instance_schema.py"
@@ -25,9 +30,4 @@ contract = "scripts/benchmark_tools/client_exam.py"
 cutoff_notes = { minihack-room-i01-standard = "session" }
 label = "MiniHack"
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
-contract = "scripts/benchmark_tools/client_exam.py"
-
-[benchmarks.footsies]
-label = "FootsiesGym"
-schema = "game_first_exam/benchmarks/footsies/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"

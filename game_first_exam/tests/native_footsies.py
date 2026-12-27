@@ -8,7 +8,7 @@ from adapter import Adapter
 from metric_rules import validate_metrics
 
 
-def compare(instance):
+def compare(instance, actions=None):
     game = Adapter(instance)
     assert game.fingerprint() == instance['initial_state_sha256']
     try:
@@ -35,9 +35,11 @@ def compare(instance):
                     view = game.observe()
                     np.testing.assert_array_equal(view['features'], np.ravel(game.obs['p1']))
                     assert not any(k.startswith(('p2_special_attack', 'p2_would_next_')) for k in view['state'])
-                    game.step('forward_attack')
+                    game.step('forward_attack' if actions is None else actions[game.steps])
             finally:
                 native.close()
+        if actions is not None:
+            assert game.success() and game.steps == len(actions)
         metrics = game.metrics()
         validate_metrics({'success': game.success(), 'metrics': metrics, 'return': game.total['p1'],
                           'steps': game.steps, 'terminated': game.native_done,
@@ -49,4 +51,8 @@ def compare(instance):
 
 if __name__ == '__main__':
     for path in sorted(Path('/cases').glob('*/tests/instance.json')):
-        compare(json.loads(path.read_bytes()))
+        instance = json.loads(path.read_bytes())
+        compare(instance)
+        replay = Path('/actions') / (instance['family'] + '.txt')
+        if replay.is_file():
+            compare(instance, replay.read_text().splitlines())

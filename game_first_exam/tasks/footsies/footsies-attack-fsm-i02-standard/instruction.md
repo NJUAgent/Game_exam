@@ -2,7 +2,7 @@
 
 You control seat p1 in a Footsies duel on the native footsies-gym C backend. Seat p2 is a frozen finite-state opponent that watches the horizontal distance: it closes in when far and attacks in range.
 
-**Task.** Win a Footsies duel against the frozen distance-aware attack FSM opponent: the native round must end with seat p1 reward higher than seat p2 before the 4000-step budget is exhausted.
+**Task.** Win a Footsies duel against the frozen distance-aware attack FSM opponent: the native round must end with seat p1 reward higher than seat p2 by step 4000, inclusive.
 
 ## Rules
 - **Drive the game with a program.** Use the Python client to read the structured state observation and submit one of the 6 discrete actions per step. Your program may run many steps in one execution.
@@ -39,14 +39,14 @@ if not obs["done"]:
 ```
 
 ### Observations
-The 88 values in `features` are the native p1 observation. Only your own charge and dash readiness are visible. The wall clock is shared across the whole episode.
+The 88 values in `features` are the native p1 observation. Among private features, only your own charge and dash readiness are visible. Directions are relative to your facing. A command takes effect after two steps (eight native frames). The wall clock is shared across the whole episode.
 
 `observation` holds `state`, `legal_actions`, `agent` (`p1`), `opponent` (the frozen opponent label, or `hidden` when the exam withholds it), `phase` (1-based current game number), `phases_total`, `phase_wins` (1/0 for each finished game) and `wins_required`. `state` is the native per-agent info dictionary of both fighters as JSON: `p1_position_x`, `p2_position_x`, `p1_velocity_x`, `p2_velocity_x`, `p1_vital_health`, `p2_vital_health`, `p1_guard_health`, `p2_guard_health`, `p1_current_action_id`, `p2_current_action_id` and related action-frame, hit-stun and facing fields, plus `round_states`, `frame_counts`, `dones`, `rewards` and `t` (the step counter).
 
 ### Actions and feedback
-A native win gives p1 +1, a loss gives −1 and a timeout gives 0. The opponent receives the opposite reward. Each `step()` applies one of the 6 discrete actions and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted steps across all games; the native budget ends the episode after 4000 accepted steps. `done` becomes true when the last game ends or its budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
+A native win gives p1 +1, a loss gives −1 and a duel timeout gives 0. An unfinished episode earns 0 points. The opponent receives the opposite reward. Each `step()` applies one of the 6 discrete actions and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted steps across the episode. The total is at most 4000. A KO can end a duel earlier. `done` becomes true when the last game ends or its budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
 
-The 6 actions: `none`, `back`, `forward`, `attack`, `back_attack`, `forward_attack`. Pass the current `step` as `expected_step`. An unknown action or stale step raises `ValueError` without executing anything; call `observe()` before choosing your next move if a response was lost. A single `observe()` costs nothing; every accepted action advances the current duel.
+The 6 actions: `none`, `back`, `forward`, `attack`, `back_attack`, `forward_attack`. Pass the current `step` as `expected_step`. An unknown action or stale step raises `ValueError` without executing anything; call `observe()` before choosing your next move if a response was lost. An `observe()` call uses no game steps; every accepted action advances the current duel.
 
 ## External material
 You may install packages, read installed code, and use public tools and pretrained controllers. Note any external resources used. Do not look up or download a ready-made solution to this exact task, including reference solutions. Network access is open.
