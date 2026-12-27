@@ -1,0 +1,20 @@
+{
+  "engine/analysis/FlightAnalyzer.ts": "4a74779b7dd3c3097c8212e55ff1a2eacf1a873a58daf8f4a18f1d9ee1723762",
+  "engine/analysis/educationalTopics.ts": "6ad252c11e14727ea7db2a9475de3f29b216933766954aacfe3e8625617b70b1",
+  "engine/data/engines.ts": "fa59ef8bba8d83702157601d87d89e5f7baf1cf7105893304894d0a767d9bedb",
+  "engine/data/missions.ts": "99c95dce851849bfb1ef47de5b2f8e4fc1ac8f681a5c79450a58df44e59adcac",
+  "engine/data/parts.ts": "40ebeb7ab1ba7f415688d6dd9b2e7e537a66a88b335faf83ce16e5c0402f4b26",
+  "engine/data/rocketPresets.ts": "3a2b95827a3825d5c158fe34d543f9673d462823805bb875f75ee14020279327",
+  "engine/physics/atmosphere.ts": "1b8d470c492c2c65df37c9b5d1f8fc987d2b3744e7628bf337a04fe716a40295",
+  "engine/physics/bodies.ts": "55d67ed32b69e5ba53dd1900929b843e5c1a82b2e14dca28ad523eb29f31ad6e",
+  "engine/physics/constants.ts": "18fb3ee26c7002a5605d125d04b7945e3e49bd8aa8438f8612897070b2f16b78",
+  "engine/physics/gravity.ts": "8e35111bf42f00d90365d65afa76bb44d7ecd7cb1fb8d3a8aae92f32e1f7897e",
+  "engine/physics/orbit.ts": "259eaf00a1207f7ec6aa1cba968efed116144a9640c758974a5b01db17591dbc",
+  "engine/physics/trajectory.ts": "016692b64aea38ec61a46c1556b573d77f90622ea268b9576bba2631c07f45b8",
+  "engine/physics/tsiolkovsky.ts": "5193d4e5b9b2b43f49d7b3106243bfa2777b0ab106407a493985a62273b76afb",
+  "engine/simulation/FlightSimulator.ts": "4b31918a706a420895512da96a9dde905bcd4d11e7aa1d0cc26a4dda966f01d7",
+  "engine/simulation/Scoring.ts": "a692586cb6da7425a9329df1a5254a32bac022f5aea5b9d5b39fe3eb4ffe1371",
+  "engine/simulation/calculateMissionResult.ts": "4ec4d11efb35596fab928c2e2b9f3e60657e84e145ba9ea320ce6658b87840c3",
+  "lib/math.ts": "e41b99fbcaca1bfb625c4a724135d603c9af3818e87b6c315d247a4a04e7b879",
+  "stores/useBuilderStore.ts": "3f9fbb0486dc57fdd06b001f07963487fdc4c59d861ee35d27a53ffabe844a8a"
+}

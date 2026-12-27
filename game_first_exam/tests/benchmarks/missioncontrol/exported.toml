@@ -1,0 +1,52 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "missioncontrol-firstlight-i01-standard"
+source_task = "Mission Control-firstlight"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "missioncontrol-horizon-i01-standard"
+source_task = "Mission Control-horizon"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "missioncontrol-carrier-i01-standard"
+source_task = "Mission Control-carrier"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "missioncontrol-apex-i01-standard"
+source_task = "Mission Control-apex"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "missioncontrol-bridge-i01-standard"
+source_task = "Mission Control-bridge"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "missioncontrol-sentinel-i01-standard"
+source_task = "Mission Control-sentinel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "missioncontrol-artemis-i01-standard"
+source_task = "Mission Control-artemis"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "missioncontrol-eagle-i01-standard"
+source_task = "Mission Control-eagle"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "missioncontrol-ares-i01-standard"
+source_task = "Mission Control-ares"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "missioncontrol-pathfinder-i01-standard"
+source_task = "Mission Control-pathfinder"
+protocol = "game-standard/2.2"
