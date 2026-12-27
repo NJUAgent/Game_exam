@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        benchmark: [common, minigrid, crafter, textworld, babaisai, minihack]
+        benchmark: [common, minigrid, crafter, textworld, babaisai, minihack, hookwander]
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -43,6 +43,7 @@ jobs:
       - run: python -m pip install -e .
       - run: python -m pip check && test "$(harbor --version)" = "0.31.0"
       - run: harbor run --game-suite minihack-balrog --standard --list
+      - run: harbor run --game-suite hookwander --standard --list
       - run: python game_first_exam/tests/test_game_agent_config.py
       - run: python game_first_exam/tests/test_game_selection.py
       - run: python game_first_exam/tests/test_game_parent_selection.py
@@ -51,6 +52,13 @@ jobs:
       - run: python -m unittest discover -s game_first_exam/tests -p 'test_cua_*.py'
       - run: python game_first_exam/tests/test_game_harbor.py
       - run: python game_first_exam/tests/test_game_offline.py
+      - uses: docker/setup-docker-action@v5
+        with:
+          version: v29.5.2
+          set-host: true
+          daemon-config: '{"features":{"containerd-snapshotter":true}}'
+      - name: Check Wander oracles, losing control and recordings
+        run: python game_first_exam/tests/benchmarks/hookwander/verify_harbor.py
   fresh-clone-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 30

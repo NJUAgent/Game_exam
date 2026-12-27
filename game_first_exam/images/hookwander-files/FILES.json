@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:hookwander-files-0.1.1@sha256:6ba91a508289388aacdd300b2ea6ee50c47e67f8897828daa22afd31c8f26ef0",
+  "source": "game_first_exam/benchmarks/hookwander",
+  "files": {
+    "adapter.py": "94ac15f7e11d7c404d823b680c233011378bed98a70cb88353e08f64c5a8654f",
+    "instance_schema.py": "a1c4391e3f958cc07f70eafa254435537a1d1efa9744b35fc5af30c4e6a3d9f9",
+    "metric_rules.py": "9be0599f6b9b30dac7624e5961113fc305461c0d008cc7d5d682e4199d9d5982",
+    "requirements.txt": "f7b63cd5e9d2d806613a620bb7340f27ce6735ba76c9d5a08f77d48e527d4733",
+    "runtime_files.py": "c64115357acb429d522080b4ee6ff76a1531a70be368b60743259b89ad2291ac",
+    "browser.js": "fad99a7540d5d542925f402be13fcf6c319285f31bec055f8d18fd991833ab1e",
+    "openings.json": "8d99672ecd5c5d9a03dc3a91dc6ac52be53fc4d17ba6055854184775496283c9"
+  }
+}
