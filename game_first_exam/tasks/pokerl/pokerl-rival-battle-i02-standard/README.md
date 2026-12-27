@@ -7,7 +7,7 @@
 | Twin | — (none: PokeRL has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `pokerl` / `game-agent` |
 | Family / instance | `rival-battle` / seed 1 |
-| Oracle | `none` — No solution file shipped (oracle = none). Frozen local calibration controller wins the first rival battle (Charmander vs Squirtle) in 151 steps on the pinned PyBoy 2.6.1 ROM/save-state; the legal ROM is not redistributed; the generated PyBoy 2.6.1 save states are bundled in the task build context. |
+| Oracle | `full` |
 | Agent time budget | 600 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
@@ -30,6 +30,6 @@ Caps per container (PROTOCOL §6).
 |---|---|---|---|---|---|
 | `main` (the agent's) | 1 | 1 GiB | 256 | no GPU | 2 GiB |
 | `sim` | 1 | 1 GiB | 128 | no GPU | — |
-| verifier | 1 | 1 GiB | no cap | no GPU | 2 GiB |
+| verifier (as `main`) | 1 | 1 GiB | no cap | no GPU | 2 GiB |
 
 - GPU: not needed.

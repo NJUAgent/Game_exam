@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "0.2.1"
+version = "0.3.0"
 tier = "smoke"
-name = "games-pokerl-native-smoke-v0.2.1"
+name = "games-pokerl-native-smoke-v0.3.0"
 files_images = ["connection-files", "game-files", "pokerl-files"]
 
 [[tasks]]

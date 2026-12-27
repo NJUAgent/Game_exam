@@ -7,15 +7,14 @@ obtained Pokemon Red (USA, Europe) (SGB Enhanced) ROM (1,048,576 bytes, SHA-256
 5ca7ba01...) and the frozen PyBoy 2.6.1 save state (`<rom>.gb.state`, generated
 with the pinned PyBoy version) are required; the adapter verifies the ROM
 hash/size and the save-state file before constructing the environment and fails
-closed when either is missing or wrong. The ROM and save states are not
-redistributed.
+closed when either is missing or wrong. The pinned save states are bundled. The ROM is supplied locally.
 
 Two compatibility details are handled here and documented in the benchmark
 README: (1) PyBoy 2.6.1 needs direction/button taps held for several frames,
-while the pinned upstream env uses one-frame taps, so the adapter binds a
+while upstream uses two one-tick directional taps or one action tap, so the adapter binds a
 longer-tap `_take_action` to the native env; (2) the pinned upstream env updates
 `previous_map_id`/`battle_started` in reward computation before its termination
-check, so native `terminated` does not fire for house-exit or battle endings;
+check, so some battle endings do not set native `terminated`;
 the adapter records those objective events itself and seals the episode.
 """
 import hashlib
@@ -133,7 +132,7 @@ class Adapter:
         return {'adapter_version': '1.0.0',
                 'capabilities': Capabilities(images=True, action_mode='enum', native_truncation=True).to_dict(),
                 'action_schema': {'type': 'string', 'enum': list(ACTIONS)},
-                'observation': 'Native Pokemon Red game screen as PNG (72x80, 4-frame stacked observation).'}
+                'observation': 'Latest grayscale screen as one 80x72 PNG. No visited mask or stack is returned.'}
 
     def _rgb(self):
         obs = np.asarray(self.obs)
