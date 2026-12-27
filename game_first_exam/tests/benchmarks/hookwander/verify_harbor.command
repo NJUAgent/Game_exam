@@ -10,6 +10,7 @@ for venv in .venv ../Game_exam-main/.venv; do
 done
 export PATH="/Applications/Docker.app/Contents/Resources/bin:$HOME/.docker/bin:$PATH"
 export PYTHONPATH="$PWD/scripts${PYTHONPATH:+:$PYTHONPATH}"
+test "$(harbor --version)" = "0.31.0"
 docker info --format 'Docker {{.ServerVersion}}'
-harbor run --game-suite hookwander --standard --list
+harbor run --game-suite hookwander --standard --for-agent-type coding --list
 python3 game_first_exam/tests/benchmarks/hookwander/verify_harbor.py

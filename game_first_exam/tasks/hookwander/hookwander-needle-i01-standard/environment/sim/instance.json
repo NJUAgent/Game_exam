@@ -3,8 +3,8 @@
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
-    "images": false,
-    "action_mode": "enum",
+    "images": true,
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
@@ -12,13 +12,14 @@
   "env_id": "hookwander-needle",
   "family": "needle",
   "seed": 42,
-  "max_steps": 15,
-  "observation_profile": "native-state-v1",
+  "max_steps": 42,
+  "observation_profile": "wander-rgb-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "checkpoint_share",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "8dbd0ca005ba0770ebe03e89f9e35d5a3ff60d437ba4e1ca8bb3b9bfb96a134a"
+  "initial_state_sha256": "4c8ce4f659b1a794ee3c171349d24b061a65c1d0fb61473f9d719cb8056b6e13",
+  "early_stop_policy": "ordered-crystals-v1"
 }

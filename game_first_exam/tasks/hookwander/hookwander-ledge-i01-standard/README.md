@@ -8,14 +8,14 @@
 | Simulator / robot | `hookwander` / `game-agent` |
 | Family / instance | `ledge` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 170 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 300 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Start at crystal 0. No falls. Record ground contact with island 0. Finish standing on island 0. Do not cast the hook.
+Start at checkpoint 0. Activate crystal 1. You begin at the original spawn. Earn one equal share for each of the 1 required contacts in order. Falling respawns the player. Earned shares are retained.
 
 ## Difficulty
-The decision budget is 14.
+Up to 36 decisions, with 1–60 physics ticks per input. The camera supplies the only observation.
 
 ## Reference solution
 The oracle replays a route through the public client.

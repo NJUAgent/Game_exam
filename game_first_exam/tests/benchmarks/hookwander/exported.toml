@@ -7,23 +7,13 @@ source_task = "Wander-ledge"
 protocol = "game-standard/2.2"
 
 [[tasks]]
-name = "hookwander-runway-i01-standard"
-source_task = "Wander-runway"
-protocol = "game-standard/2.2"
-
-[[tasks]]
-name = "hookwander-staircase-i01-standard"
-source_task = "Wander-staircase"
+name = "hookwander-ravine-i01-standard"
+source_task = "Wander-ravine"
 protocol = "game-standard/2.2"
 
 [[tasks]]
 name = "hookwander-needle-i01-standard"
 source_task = "Wander-needle"
-protocol = "game-standard/2.2"
-
-[[tasks]]
-name = "hookwander-ravine-i01-standard"
-source_task = "Wander-ravine"
 protocol = "game-standard/2.2"
 
 [[tasks]]
@@ -37,11 +27,6 @@ source_task = "Wander-archipelago"
 protocol = "game-standard/2.2"
 
 [[tasks]]
-name = "hookwander-relay-i01-standard"
-source_task = "Wander-relay"
-protocol = "game-standard/2.2"
-
-[[tasks]]
 name = "hookwander-updraft-i01-standard"
 source_task = "Wander-updraft"
 protocol = "game-standard/2.2"
@@ -49,6 +34,21 @@ protocol = "game-standard/2.2"
 [[tasks]]
 name = "hookwander-spire-i01-standard"
 source_task = "Wander-spire"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "hookwander-staircase-i01-standard"
+source_task = "Wander-staircase"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "hookwander-relay-i01-standard"
+source_task = "Wander-relay"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "hookwander-runway-i01-standard"
+source_task = "Wander-runway"
 protocol = "game-standard/2.2"
 
 [[tasks]]

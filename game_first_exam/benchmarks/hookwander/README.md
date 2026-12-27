@@ -1,15 +1,85 @@
 # Wander
 
-[Wander, js13kGames 2018](https://play.js13kgames.com/wander/). Run `python runtime_files.py "$HOOKWANDER_PATH"` in this directory with an empty target directory, Node.js and the Python requirements installed. The Docker build fetches the same published page. Startup verifies its SHA-256 digest. The game code and art stay outside the source tree.
+[Original game](https://play.js13kgames.com/wander/) · [12 tasks and recordings](../../tasks/hookwander/README.md) · [Verification](VALIDATION.md)
 
-There is one continuous course. Each exam places a stationary player at one of its native crystal checkpoints on a fixed terrain seed. The objectives cover all seven subsequent crystals and selected intermediate landings. Some require multiple contacts, a remaining charge threshold or a limit on casts. Reference routes range from five to 66 decisions.
+Wander is a first-person grappling game released for js13kGames 2018.
+One course connects eight crystals numbered 0 through 7. Traverse the
+floating platforms by steering the camera, jumping and attaching the hook
+to visible geometry. Falling returns you to the most recently contacted
+crystal. The game controls momentum, gravity, collision, hook range and
+charge, crystal activation and respawn.
 
-The bridge drives the original movement, gravity, collision, ray intersection, tether flight, energy and checkpoint updates at 60 Hz. Each decision covers 18 frames. Absolute bearings and aiming at island origins or upper sections stand in for mouse movements. Native rays may hit intervening structures. The first fall ends the exam even though the game would let the player respawn. The harness tracks contacts and casts. Audio, cosmetics and WebGL rendering are omitted.
+## What runs
 
-The observation gives numerical state and bounding boxes. Videos use a schematic top-down map and an elevation view near the player's depth. Orange marks the player, gold marks objectives and the cable, and green marks visited terrain. Map labels use the same zero-based IDs as the observation.
+The Docker build downloads the original self-contained page. The image and
+adapter verify SHA-256
+`0798e8f4d409720ea514919c75f45e032d4f68e5f89f2d3e5cf41dcb47b7b79f`.
+At runtime Chromium serves that page from the local copy and rejects other
+requests. The simulator uses Playwright 1.55.0 and software WebGL. The
+recording and GameClient both use the same 640 × 360 RGB view with the
+native reticle and energy bar. The client receives no map, list of islands,
+positions, velocities, hidden target IDs or internal camera angles.
 
-## Standard evaluation
+The following changes make a fixed, action-stepped exam possible.
 
-Each of the [12 exams](../../tasks/hookwander/README.md) starts independently with seed 42. One point requires the full objective by the final permitted action and within the time budget. Each exam contributes 1/12 of the suite score. The standard agent timer starts when the session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
+- Terrain generation receives seed 42 after the page initializes its sound
+  buffers. Otherwise the device sample rate would change the random sequence.
+  The browser audio output is muted.
+- A headless browser acknowledges pointer capture. Each input dispatches
+  one relative mouse event and the changed key presses or releases through
+  the original page listeners. The original camera and ray cast decide the
+  aim and the attachment point. The legacy island selection and absolute
+  headings have been removed.
+- Each command holds keys for 1–60 native ticks at 60 Hz. The adapter runs
+  the original scene update and matrix updates for every tick. It renders
+  at decision boundaries and advances the title animation by the same
+  simulated time. The simulation waits between commands. Planning still
+  consumes wall time. The recording shows one frame per decision plus the
+  opening, so playback speed differs from game time.
+- Later starts replay ordinary inputs from the original spawn before the
+  trial. The starting position, momentum, orientation, charge and checkpoint
+  all come from this run. The setup earns no score and consumes no controller
+  actions. Only the simulator has the setup inputs. Each trial has a fresh
+  browser context. There is no reset action.
+- A private probe records the native checkpoint and respawn events. Ordered
+  progress defines the exam score. Reaching the requested target is a
+  `policy_stop`, since the native world can continue running.
 
-Run `bash game_first_exam/tests/benchmarks/hookwander/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all 12 wins, a losing control and recordings without a model call.
+## Interface
+
+All tasks use the public coding entry. A controller decodes the PNG from
+`observation["image_png_base64"]` and submits a string `dx dy keys frames`
+through GameClient. Both mouse deltas must be integers from -2048 to 2048.
+Positive x turns right, positive y looks down. Use an ordered subset of
+`wasdjg` (W, A, S, D, Space, Left Shift), or `-` to release all keys.
+The last field is the hold duration in ticks. For example, `0 -6 wg 12`
+looks slightly up and holds forward and grapple for 0.2 seconds.
+
+The current direct vision entry requires an enumerated action set. The
+desktop entries require a real-time canvas. This contract pairs RGB with
+relative numeric input and a paused clock, so it declares only `coding`.
+
+## Scoring
+
+The game has no normalized score for a segment. For a start at crystal S
+and a target T, the exam counts the consecutive required contacts from
+S + 1 through T. Divide the number credited by T − S. Earlier, repeated or
+out-of-order contacts never add progress. Revisit a skipped crystal when
+its turn comes. A fall or a budget stop keeps the fraction earned. The
+native respawn location and the highest credited checkpoint may differ.
+The full suite averages all twelve shares equally.
+
+## Local setup
+
+From the repository root, install the pinned requirements and Chromium
+in the test environment. Set `HOOKWANDER_PATH` to a directory for the
+release, then run the commands below. The Docker test image installs the
+same dependencies and stores the page in `/opt/hookwander`.
+
+```sh
+python -m pip install -r game_first_exam/benchmarks/hookwander/requirements.txt
+python -m playwright install --only-shell chromium
+python game_first_exam/benchmarks/hookwander/runtime_files.py "$HOOKWANDER_PATH"
+python game_first_exam/tests/test_hookwander.py
+python game_first_exam/tests/benchmarks/hookwander/compare_native.py
+```

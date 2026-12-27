@@ -3,8 +3,8 @@
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
-    "images": false,
-    "action_mode": "enum",
+    "images": true,
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
@@ -12,13 +12,14 @@
   "env_id": "hookwander-relay",
   "family": "relay",
   "seed": 42,
-  "max_steps": 31,
-  "observation_profile": "native-state-v1",
+  "max_steps": 112,
+  "observation_profile": "wander-rgb-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "checkpoint_share",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "a8d2a0d0b83cc7766f812430176af555c60d84359a74a885aad6709519e4f683"
+  "initial_state_sha256": "92ecd1448c56a5abf3d5b9beae835f0a2feb4f09c57219289a3c15805f98a861",
+  "early_stop_policy": "ordered-crystals-v1"
 }

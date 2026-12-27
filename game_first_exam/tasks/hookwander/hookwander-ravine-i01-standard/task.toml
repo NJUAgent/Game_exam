@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/hookwander-ravine-i01-standard"
-description = "Start at crystal 1. No falls. Activate crystal 2 in order. Finish standing on island 5. Use at most 1 hook casts. Finish with charge >= 45."
+description = "Reach crystal 2 from checkpoint 1 in Wander using relative mouse input and the native keyboard controls."
 keywords = ["game", "hookwander", "action", "standard-mode"]
 
 [metadata]
@@ -22,6 +22,9 @@ protocol = "game-standard/2.2"
 oracle = "full"
 instance_seed = 42
 expert_time_estimate_hours = 0.5
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
 
 [verifier]
 timeout_sec = 120.0
@@ -45,7 +48,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 130.0
+timeout_sec = 300.0
 network_mode = "public"
 
 [environment]

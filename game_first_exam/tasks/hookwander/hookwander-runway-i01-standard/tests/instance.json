@@ -3,8 +3,8 @@
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
-    "images": false,
-    "action_mode": "enum",
+    "images": true,
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
@@ -12,13 +12,14 @@
   "env_id": "hookwander-runway",
   "family": "runway",
   "seed": 42,
-  "max_steps": 14,
-  "observation_profile": "native-state-v1",
+  "max_steps": 240,
+  "observation_profile": "wander-rgb-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "checkpoint_share",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "32ecebbbe70ff72964e4d452d36dfa7ccc466c7d25cf8eb432f5e3ad14c839e5"
+  "initial_state_sha256": "d3a2bede90d1cd591527307b074cb818bc43e7563cc21637bf5f075c90445f10",
+  "early_stop_policy": "ordered-crystals-v1"
 }

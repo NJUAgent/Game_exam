@@ -1,4 +1,10 @@
 [
-  "aim22", "hold", "hold", "hold", "hold", "hold", "hold", "hold", "hold", "hold",
-  "hold", "hold", "run4", "run8", "run8"
+  "0 0 w 18",
+  "0 0 - 36",
+  "46 -11 g 60",
+  "0 0 g 60",
+  "0 0 g 60",
+  "0 0 g 36",
+  "416 11 w 16",
+  "500 0 w 45"
 ]

@@ -8,14 +8,14 @@
 | Simulator / robot | `hookwander` / `game-agent` |
 | Family / instance | `viaduct` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 120 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 300 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Start at crystal 3. No falls. Record ground contact with island 8. Activate crystal 4 in order. Finish standing on island 9. Use at most 1 hook casts. Finish with charge >= 85.
+Start at checkpoint 3. Activate crystal 4. The game has already reached crystal 3 through normal play. You inherit the camera, momentum and hook charge at that point. The first command replaces the held keys. Earn one equal share for each of the 1 required contacts in order. Falling respawns the player. Earned shares are retained.
 
 ## Difficulty
-The decision budget is 24.
+Up to 48 decisions, with 1–60 physics ticks per input. The camera supplies the only observation.
 
 ## Reference solution
 The oracle replays a route through the public client.

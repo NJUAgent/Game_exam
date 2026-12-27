@@ -3,8 +3,8 @@
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
-    "images": false,
-    "action_mode": "enum",
+    "images": true,
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
@@ -12,13 +12,14 @@
   "env_id": "hookwander-ravine",
   "family": "ravine",
   "seed": 42,
-  "max_steps": 21,
-  "observation_profile": "native-state-v1",
+  "max_steps": 48,
+  "observation_profile": "wander-rgb-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "checkpoint_share",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "0356b1eb7b16fab9136575e8c7c084a6d3461dcda3b76322ad9ce98227fc7850"
+  "initial_state_sha256": "b6d631cef613c408503bae7800287e5a0372d87bb547bdafee590d68f5e7c880",
+  "early_stop_policy": "ordered-crystals-v1"
 }

@@ -1,32 +1,39 @@
 # Wander · runway
 
-Start at crystal 5. No falls. Record ground contact with island 15. Finish standing on island 15. Use at most 2 hook casts. Finish with charge >= 65. Full completion scores 1. Any other outcome scores 0.
+Start at checkpoint 3. Activate the following crystals in order, 4 → 5 → 6 → 7. The game has already reached crystal 3 through normal play. You inherit the camera, momentum and hook charge at that point. The first command replaces the held keys.
 
-## Rules and controls
+## Scoring
 
-Each decision holds keys for 18 native frames (0.30 seconds). Observation includes position and velocity as [x,y,z]. +y is up. Horizontal bearings 0..15 turn clockwise in 22.5 degree steps: 0 toward -z, 4 toward +x, 8 toward +z, 12 toward -x.
+The starting checkpoint earns no credit. Each of the 4 required crystals contributes 1/4 of the task score when touched in order. A contact before its turn needs to be repeated. Returning to a previous crystal earns no extra credit. Each step reward is the increase in this share. The task stops after the command that completes the sequence. Only a full share counts as success.
 
-runN moves forward on bearing N. hopN also holds jump. Both release the hook. wait releases all keys. Ground speed is 320 units/sec and gravity is 800. Jump starts at 270 upward. Momentum persists in air. Release jump before the next hop.
+Falling sends you back to the game's most recent checkpoint. You keep your earned credit and can continue within the remaining budget. If you stop early or reach a budget limit, the earned fraction stands. These goals and limits are part of the exam. The original course allows continued play.
 
-aimK turns toward the native origin of island K and presses Shift to fire. topK aims higher on that island. Both use the native ray, which can miss or hit closer terrain. hold keeps the current hook. towN moves forward on bearing N while holding it. When no hook is active, hold and towN act like wait and runN. To fire again, first release the hook. Flight speed is 1024 and tether pull speed is about 800. Charge starts at 100 and drains at 16.67/sec on the hook, then refills at 12.5/sec. Flight counts toward the drain. The current anchor is shown, even before the tether pulls. Each aimK or topK started without an active hook counts as a cast.
+## View and input
 
-islands rows are [id,minX,minY,minZ,maxX,maxY,maxZ], rounded collision bounds. Aim rays hit the actual mesh. platform is the current supporting island or -1. Your center stands 28 above the surface. landings records islands contacted on foot, including during a decision. crystals lists crystal centers indexed from 0. Passing within 64 units activates one. visited records the first activation of each crystal starting with your spawn. A fall below -2048 ends the attempt. You may activate intermediate crystals unless the goal specifies their order.
+Read the 640 × 360 first-person screenshot in `observation["image_png_base64"]`. Look for the floating crystals. The circle at the center is the reticle. The bar shows grappling energy. You can turn, walk, jump and grapple simultaneously. Momentum continues in the air.
+
+Send one string `dx dy keys frames` with single spaces. Each accepted command uses one of your 240 decisions.
+
+- `dx` and `dy` are integer mouse deltas from -2048 through 2048, applied once before movement. Positive x turns right. Positive y looks down. Use plain decimal integers without a plus sign or leading zeroes.
+- `keys` is a nonempty subset of `wasdjg` in that order, or `-` to release all keys. The letters mean forward, left, backward, right, jump (Space) and grapple (Shift). Release jump before jumping again. Hold grapple to pull toward a surface, release to detach and recharge. A shot can miss or hit an obstacle.
+- `frames` is a decimal integer from 1 through 60. The game advances this many ticks at 60 Hz and then waits for the next command. The wall clock continues while you plan.
+
+For example, `12 -4 wj 8` makes a small right and upward adjustment and holds forward and jump for eight ticks. `0 0 - 1` releases all keys for one tick. You cannot reset.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 14 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
+from base64 import b64decode
+from pathlib import Path
 from game_client import GameClient
 
 game = GameClient()
-spec = game.spec()
 state = game.observe()
-print(spec["action_schema"], state["observation"])
-# Syntax example only. Use the latest step number for each action.
+Path("/tmp/view.png").write_bytes(b64decode(state["observation"]["image_png_base64"]))
 if not state["done"]:
-    state = game.step("run0", expected_step=state["step"])
-    print(state["step"], state["done"], state["observation"])
+    state = game.step("0 0 - 1", expected_step=state["step"])
 ```
 
 Requests including JSON escaping must fit 4096 bytes. After a lost response, call `observe()` before sending another command.
@@ -38,6 +45,6 @@ The network is open. You may install packages (pip, apt), and you may search for
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
-You have 160 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
+The wall-clock budget includes service startup, planning, waiting and tool execution. At the cutoff, the live episode is sealed and graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

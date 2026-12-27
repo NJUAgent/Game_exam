@@ -3,8 +3,8 @@
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
-    "images": false,
-    "action_mode": "enum",
+    "images": true,
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
@@ -12,13 +12,14 @@
   "env_id": "hookwander-ledge",
   "family": "ledge",
   "seed": 42,
-  "max_steps": 14,
-  "observation_profile": "native-state-v1",
+  "max_steps": 36,
+  "observation_profile": "wander-rgb-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "checkpoint_share",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "4f569a828e50038e3d464714c3ee202aeb8eb7350a69e4241723d8f9c8f244dd"
+  "initial_state_sha256": "d45c434a94c9324739f66f583acd76a6cd8eeb56d3fdd2d96ce1680d2b8048c2",
+  "early_stop_policy": "ordered-crystals-v1"
 }

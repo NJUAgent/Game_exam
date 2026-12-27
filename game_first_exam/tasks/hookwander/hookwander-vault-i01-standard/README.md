@@ -8,14 +8,14 @@
 | Simulator / robot | `hookwander` / `game-agent` |
 | Family / instance | `vault` / seed 42 |
 | Oracle | `full` |
-| Agent time budget | 80 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 900 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Start at crystal 6. No falls. Record ground contact with islands 40, 17, 41. Activate crystal 7 in order. Use at most 2 hook casts. Finish with charge >= 25.
+Start at checkpoint 0. Activate the following crystals in order, 1 → 2 → 3 → 4 → 5 → 6 → 7. You begin at the original spawn. Earn one equal share for each of the 7 required contacts in order. Falling respawns the player. Earned shares are retained.
 
 ## Difficulty
-The decision budget is 68.
+Up to 320 decisions, with 1–60 physics ticks per input. The camera supplies the only observation.
 
 ## Reference solution
 The oracle replays a route through the public client.

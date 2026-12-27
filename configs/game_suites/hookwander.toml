@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "1.0.0"
+version = "2.0.0"
 tier = "development"
-name = "games-hookwander-v1.0.0"
+name = "games-hookwander-v2.0.0"
 files_images = ["connection-files", "game-files", "hookwander-files"]
 
 [[tasks]]
@@ -10,24 +10,14 @@ benchmark = "hookwander"
 family = "ledge"
 
 [[tasks]]
-name = "hookwander-runway-i01-standard"
+name = "hookwander-ravine-i01-standard"
 benchmark = "hookwander"
-family = "runway"
-
-[[tasks]]
-name = "hookwander-staircase-i01-standard"
-benchmark = "hookwander"
-family = "staircase"
+family = "ravine"
 
 [[tasks]]
 name = "hookwander-needle-i01-standard"
 benchmark = "hookwander"
 family = "needle"
-
-[[tasks]]
-name = "hookwander-ravine-i01-standard"
-benchmark = "hookwander"
-family = "ravine"
 
 [[tasks]]
 name = "hookwander-viaduct-i01-standard"
@@ -40,11 +30,6 @@ benchmark = "hookwander"
 family = "archipelago"
 
 [[tasks]]
-name = "hookwander-relay-i01-standard"
-benchmark = "hookwander"
-family = "relay"
-
-[[tasks]]
 name = "hookwander-updraft-i01-standard"
 benchmark = "hookwander"
 family = "updraft"
@@ -53,6 +38,21 @@ family = "updraft"
 name = "hookwander-spire-i01-standard"
 benchmark = "hookwander"
 family = "spire"
+
+[[tasks]]
+name = "hookwander-staircase-i01-standard"
+benchmark = "hookwander"
+family = "staircase"
+
+[[tasks]]
+name = "hookwander-relay-i01-standard"
+benchmark = "hookwander"
+family = "relay"
+
+[[tasks]]
+name = "hookwander-runway-i01-standard"
+benchmark = "hookwander"
+family = "runway"
 
 [[tasks]]
 name = "hookwander-summit-i01-standard"

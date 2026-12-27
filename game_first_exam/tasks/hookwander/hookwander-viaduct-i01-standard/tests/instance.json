@@ -3,8 +3,8 @@
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
-    "images": false,
-    "action_mode": "enum",
+    "images": true,
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
@@ -12,13 +12,14 @@
   "env_id": "hookwander-viaduct",
   "family": "viaduct",
   "seed": 42,
-  "max_steps": 24,
-  "observation_profile": "native-state-v1",
+  "max_steps": 48,
+  "observation_profile": "wander-rgb-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "checkpoint_share",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "b96dd27278a1c34d012b66f20bca94a44ab5b962d03e1cd194f19f42669156cd"
+  "initial_state_sha256": "59ac7d97f077ad05d7f9dbef1fd2439b81c25c09069cdca275e74913a404322c",
+  "early_stop_policy": "ordered-crystals-v1"
 }

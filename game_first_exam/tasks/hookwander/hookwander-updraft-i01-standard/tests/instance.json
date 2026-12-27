@@ -3,8 +3,8 @@
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
-    "images": false,
-    "action_mode": "enum",
+    "images": true,
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
@@ -12,13 +12,14 @@
   "env_id": "hookwander-updraft",
   "family": "updraft",
   "seed": 42,
-  "max_steps": 37,
-  "observation_profile": "native-state-v1",
+  "max_steps": 120,
+  "observation_profile": "wander-rgb-v1",
   "metric_spec": {
-    "primary": "win",
+    "primary": "checkpoint_share",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "c2af7aa5cc3947a01088c60d466fdd7de72378881a0a1b82abfa02f31a79d0c7"
+  "initial_state_sha256": "19a09d276c6886045021264552c43dde14695fb096a14c31eb2ff7dd6d642415",
+  "early_stop_policy": "ordered-crystals-v1"
 }

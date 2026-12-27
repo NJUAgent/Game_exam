@@ -1,120 +1,111 @@
-"""Exercise the native engine, public HTTP protocol, recording and isolated grade."""
+"""Check Wander input, native observations, respawns and sealed progress scores."""
 
+from copy import deepcopy
 import json
-import subprocess
+from pathlib import Path
 import sys
 import tempfile
 import unittest
-from http.server import HTTPServer
-from pathlib import Path
-from threading import Thread
-import runpy
-from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[2]
-EXAM = ROOT / "game_first_exam"
+EXAM = Path(__file__).resolve().parents[1]
 TASKS = EXAM / "tasks/hookwander"
-sys.path[:0] = [str(EXAM / "benchmarks/hookwander"), str(EXAM / "runtime"), str(ROOT / "shared/connection")]
+sys.path[:0] = [str(EXAM / "benchmarks/hookwander"), str(EXAM / "runtime")]
 
 import instance_schema
-from adapter import Adapter
-from config_schema import register_instance_schema, validate_instance
-from game_client import GameClient
+from adapter import Adapter, parse
+from config_schema import register_instance_schema, validate_instance, validate_spec
 from grade import grade
-from metric_rules import validate_metrics
-from server import Game, Handler
+from metric_rules import TARGETS, validate_metrics
+from server import Game
 
 register_instance_schema(instance_schema)
-CONTROL = TASKS / "hookwander-ledge-i01-standard"
 
 
-def load(task):
-    return json.loads((task / "tests/instance.json").read_text())
+def task(family):
+    return TASKS / f"hookwander-{family}-i01-standard"
 
 
-def play(task, script, output):
-    config = load(task)
-    game = Game.open(Adapter, config, None, output)
-    with HTTPServer(("127.0.0.1", 0), Handler) as server:
-        server.game = game
-        worker = Thread(target=server.serve_forever, args=(0.02,))
-        worker.start()
-        try:
-            client = GameClient(f"http://127.0.0.1:{server.server_port}", startup_timeout=3)
-            with patch("game_client.GameClient", return_value=client):
-                runpy.run_path(str(script), run_name="__main__")
-        finally:
-            server.shutdown()
-            worker.join()
-            game.close()
-    return json.loads((output / "final.json").read_text())
+def instance(family):
+    return json.loads((task(family) / "tests/instance.json").read_text())
 
 
-class NativeTests(unittest.TestCase):
-    def test_opening(self):
-        config = load(CONTROL)
-        game = Adapter(config)
-        self.addCleanup(game.close)
-        game.spec()
-        game.observe()
-        self.assertEqual(game.frame().shape[2], 3)
-        self.assertEqual(game.fingerprint(), config["initial_state_sha256"])
-        config["seed"] += 1
-        with self.assertRaises(ValueError):
-            validate_instance(config)
+def route(family):
+    return json.loads((task(family) / "solution/route.json").read_text())
 
-    def test_islands_and_tether(self):
-        game = Adapter(load(CONTROL))
-        self.addCleanup(game.close)
-        observation = game.observe()
-        self.assertEqual(len(observation["crystals"]), 8)
-        observation["islands"].clear()
-        self.assertEqual(len(game.observe()["islands"]), 47)
-        game.step("aim3")
-        state = game.observe()
-        self.assertEqual(state["casts"], 1)
-        self.assertEqual(state["rope"], "flying")
-        self.assertIsNotNone(state["anchor"])
-        self.assertLess(state["charge"], 100)
-        game.step("wait")
-        self.assertEqual(game.observe()["rope"], "free")
-        self.assertGreater(game.observe()["charge"], state["charge"])
-        with self.assertRaises(ValueError):
-            game.step("aim47")
 
-    def test_expired_session_cannot_win(self):
-        task = sorted(TASKS.glob("*-standard"))[-1]
-        with tempfile.TemporaryDirectory() as directory:
-            config = load(task)
-            game = Game.open(Adapter, config, None, Path(directory), wall_clock=1)
-            try:
-                game.observe()
-                game.started -= 2
-                self.assertTrue(game.observe()["done"])
-                self.assertEqual(game.final["reason"], "time_limit")
-                verdict = grade(game.final, config, validate_metrics)
-                self.assertTrue(verdict["result_valid"])
-                self.assertEqual(verdict["primary_score"], 0)
-            finally:
-                game.close()
+def submit(game, action):
+    return game.submit({"action": action, "request_id": str(game.steps), "expected_step": game.steps})
 
-    def test_oracles_and_control(self):
-        cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
-        self.assertEqual(len(cases), 12)
-        cases.append((CONTROL, EXAM / "tests/benchmarks/hookwander/loss.py", 0))
-        for task, script, expected in cases:
-            with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:
-                output = Path(directory)
-                final = play(task, script, output)
-                self.assertIn(final["reason"], ("native_terminated", "step_limit"), final.get("error"))
-                result = grade(final, load(task), validate_metrics)
-                self.assertEqual(result["primary_score"], expected)
-                self.assertTrue(result["result_valid"])
-                self.assertGreater((output / "replay.mp4").stat().st_size, 0)
-                self.assertFalse(json.loads((output / "recording.json").read_text())["render_error"])
-                final["metrics"]["win"] = 1 - expected
+
+class InputTests(unittest.TestCase):
+    def test_relative_mouse_and_key_chords(self):
+        self.assertEqual(parse("-2048 2048 wasdjg 60"), [-2048, 2048, "wasdjg", 60])
+        self.assertEqual(parse("0 0 - 1"), [0, 0, "-", 1])
+        for command in ["aim3", "top2", "run0", "wait", "0 0  1", "1 1 ww 12", "1 2 gw 18",
+                        "0 0 g 61", "2049 0 - 60", "0 -2049 w 1", "0 0 w 0", "0 0 7 1", None]:
+            with self.subTest(command=command), self.assertRaises(ValueError):
+                parse(command)
+
+    def test_tasks(self):
+        self.assertEqual(len(TARGETS), 12)
+        for family, (start, goal, limit) in TARGETS.items():
+            cfg = instance(family)
+            validate_instance(cfg)
+            self.assertTrue(0 <= start < goal <= 7)
+            self.assertEqual(cfg["max_steps"], limit)
+            self.assertLess(len(route(family)), limit)
+            for key, value in (("seed", 43), ("max_steps", limit + 1),
+                               ("early_stop_policy", "reset-on-fall")):
                 with self.assertRaises(ValueError):
-                    grade(final, load(task), validate_metrics)
+                    validate_instance(dict(cfg, **{key: value}))
+
+
+class GameTests(unittest.TestCase):
+    def open_game(self, name):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.config = instance(name)
+        game = Game.open(Adapter, self.config, None, Path(folder.name))
+        self.addCleanup(game.close)
+        validate_spec(game.adapter.spec(), self.config)
+        self.assertEqual(list(game.observe()["observation"]), ["image_png_base64"])
+        self.assertEqual(game.adapter.fingerprint(), self.config["initial_state_sha256"])
+        return game
+
+    def test_respawn_preserves_progress(self):
+        game = self.open_game("vault")
+        controls = route("ledge") + ["0 0 w 60"] * 3 + ["40 5 dj 12", "0 60 g 12", "-40 -65 - 1"]
+        for action in controls:
+            self.assertFalse(submit(game, action)["done"])
+        self.assertEqual(game.adapter.state["falls"], 1)
+        self.assertEqual(game.adapter.state["checkpoint"], 1)
+        self.assertAlmostEqual(game.reward, 1 / 7)
+        game.finalize("agent_finished")
+        result = grade(game.final, self.config, validate_metrics)
+        self.assertEqual(result["primary_score"], 1 / 7)
+        self.assertFalse(result["success"])
+        for name, value in (("checkpoint_share", 1), ("hits", [[2, 1]]), ("hits", [[1, 1], [1, 2]]),
+                            ("hits", [[1, 9999]]), ("frames", 0), ("falls", -1)):
+            altered = deepcopy(game.final)
+            altered["metrics"][name] = value
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                grade(altered, self.config, validate_metrics)
+
+    def test_native_input_and_exam_finish(self):
+        game = self.open_game("ledge")
+        for action in route("ledge"):
+            result = submit(game, action)
+        self.assertTrue(result["done"])
+        self.assertEqual(game.final["reason"], "policy_stop")
+        self.assertFalse(game.final["terminated"])
+        self.assertEqual(grade(game.final, self.config, validate_metrics)["primary_score"], 1)
+
+    def test_wall_clock(self):
+        game = self.open_game("ledge")
+        game.started -= 601
+        self.assertTrue(game.observe()["done"])
+        self.assertEqual(game.final["reason"], "time_limit")
+        self.assertEqual(grade(game.final, self.config, validate_metrics)["primary_score"], 0)
 
 
 if __name__ == "__main__":
