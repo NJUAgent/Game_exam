@@ -1,0 +1,122 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "witnessbench-tw08-i01-standard"
+source_task = "tw08"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-tw11-i01-standard"
+source_task = "tw11"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-tw12-i01-standard"
+source_task = "tw12"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-tw13-i01-standard"
+source_task = "tw13"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-fv01-i01-standard"
+source_task = "fv01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-fv02-i01-standard"
+source_task = "fv02"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-fv03-i01-standard"
+source_task = "fv03"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-fv04-i01-standard"
+source_task = "fv04"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-series-tw08-tw11-i01-standard"
+source_task = "tw08-tw11"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-series-fv04-fv02-i01-standard"
+source_task = "fv04-fv02"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-series-tw13-tw12-i01-standard"
+source_task = "tw13-tw12"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-series-fv03-fv01-i01-standard"
+source_task = "fv03-fv01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-series-tw12-fv03-tw08-i01-standard"
+source_task = "tw12-fv03-tw08"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-series-fv01-tw13-fv04-i01-standard"
+source_task = "fv01-tw13-fv04"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-plan-fv03-tw12-i01-standard"
+source_task = "fv03-tw12"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-plan-fv03-tw13-i01-standard"
+source_task = "fv03-tw13"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-plan-fv04-tw12-i01-standard"
+source_task = "fv04-tw12"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-plan-fv04-tw13-i01-standard"
+source_task = "fv04-tw13"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-plan-tw12-fv03-i01-standard"
+source_task = "tw12-fv03"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-plan-tw12-fv04-i01-standard"
+source_task = "tw12-fv04"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-plan-tw13-fv03-i01-standard"
+source_task = "tw13-fv03"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-plan-tw13-fv04-i01-standard"
+source_task = "tw13-fv04"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-maps-tw08-tw11-i01-standard"
+source_task = "tw08-tw11"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "witnessbench-maps-fv01-fv02-i01-standard"
+source_task = "fv01-fv02"
+protocol = "game-standard/2.2"

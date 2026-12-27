@@ -1,0 +1,31 @@
+{
+  "game_id": "tw12",
+  "benchmark": "witnessbench",
+  "env_id": "tw12",
+  "family": "tw",
+  "seed": 0,
+  "max_steps": 1500,
+  "engine_versions": {
+    "arcengine": "0.9.3",
+    "numpy": "2.5.5",
+    "pyyaml": "6.0.4",
+    "Pillow": "13.0.0"
+  },
+  "observation_profile": "board-text-v1",
+  "metric_spec": {
+    "primary": "map_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "won"
+  },
+  "initial_state_sha256": "674eead7c1e9976dc54a5e8c171e3a22cbb9d7788f533fbc184aaf2a952648d8",
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  }
+}

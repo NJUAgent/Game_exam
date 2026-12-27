@@ -24,13 +24,30 @@ BENCHMARK = os.environ.get('GAME_TEST_BENCHMARK', 'minigrid')
 def module(name, filename):
     spec = importlib.util.spec_from_file_location(name, filename)
     loaded = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(loaded)
+    # Simulators import siblings from /srv in the deployed service.
+    with patch.object(sys, "path", [str(Path(filename).parent), *sys.path]):
+        spec.loader.exec_module(loaded)
     return loaded
 
 
 class NativeAdapters(unittest.TestCase):
     def construct(self, module, instance, assets):
         # Observe the native reset, rather than trusting a self-reported initialization counter.
+        if BENCHMARK == 'witnessbench':
+            created = [0]
+            original = module.LocalGameClient
+
+            class Guarded(original):
+                def reset(self):
+                    created[0] += 1
+                    if created[0] > 1:
+                        raise AssertionError("environment was reset more than once")
+                    return super().reset()
+
+            with patch.object(module, "LocalGameClient", Guarded):
+                adapter = module.Adapter(instance, assets)
+            self.assertEqual(created[0], 1)
+            return adapter
         owner, name = {"minihack": (getattr(module, "gym", None), "make"),
                        "minigrid": (getattr(module, "gym", None), "make"),
                        "babaisai": (getattr(module, "baba", None), "make"),
@@ -75,6 +92,7 @@ class NativeAdapters(unittest.TestCase):
                 game = Game(adapter, instance, out)
                 self.assertIsNone(game.final)
                 native_env = adapter.env
+                set_index = 0
                 self.assert_read_only(adapter)
                 initial = adapter.fingerprint()
                 for _ in range(4):
@@ -89,6 +107,12 @@ class NativeAdapters(unittest.TestCase):
                 for action in json.loads((task / 'solution/actions.json').read_text()):
                     if game.final is not None: break
                     game.submit({'action': action, 'expected_step': game.steps, 'request_id': str(game.steps)})
+                    if BENCHMARK == 'witnessbench' and adapter.index != set_index:
+                        self.assertEqual(adapter.index, set_index + 1)
+                        self.assertEqual(adapter.completed, adapter.index * 5)
+                        self.assertEqual(action, 'ACTION5')
+                        self.assertIsNot(adapter.env, native_env)
+                        set_index, native_env = adapter.index, adapter.env
                     self.assertIs(adapter.env, native_env)
                     self.assert_read_only(adapter)
                     if BENCHMARK == 'textworld':
