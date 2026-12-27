@@ -10,8 +10,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd0
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:science-birds-novelty-files-0.2.8@sha256:4baad1cc5d347ccfe622ec15db83dc3cd8da3f9243b394a22f163b0cd621eeda /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:science-birds-novelty-files-0.2.8@sha256:4baad1cc5d347ccfe622ec15db83dc3cd8da3f9243b394a22f163b0cd621eeda /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:science-birds-novelty-files-0.2.9@sha256:bcbdaffde2a1be49affcb90a29c77020587f10f8f3f183b77a38d349ad9602ad /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:science-birds-novelty-files-0.2.9@sha256:bcbdaffde2a1be49affcb90a29c77020587f10f8f3f183b77a38d349ad9602ad /instance_schema.py /srv/instance_schema.py
 COPY instance.json /srv/instance.json
 RUN mkdir -p /data && chown sciencebirds /data
 USER sciencebirds

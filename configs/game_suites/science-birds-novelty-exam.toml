@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "1.2.6"
+version = "1.2.7"
 tier = "evaluation"
-name = "games-science-birds-novelty-exam-v1.2.6"
+name = "games-science-birds-novelty-exam-v1.2.7"
 files_images = ["connection-files", "episode-evidence-files", "game-files", "live-replay-files", "science-birds-novelty-files"]
 
 [[tasks]]

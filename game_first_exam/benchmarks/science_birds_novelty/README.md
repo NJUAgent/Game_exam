@@ -1,4 +1,4 @@
-# Science Birds Novelty Exam v1.2.6
+# Science Birds Novelty Exam v1.2.7
 
 [标准试卷](../../../configs/game_suites/science-birds-novelty-exam.toml)从 Science Birds Novelty α0.6.6 的 competition 关卡中选取三张地图。每局在独立进程中完成一关，目标是消灭关卡中的所有猪。试卷评测根据画面规划投射的能力，不覆盖完整的 novelty 检测赛程。
 
@@ -37,7 +37,7 @@ docker build --platform linux/amd64 --build-context "science_upstream=$science_u
   -t game-exam-science-birds-novelty:1bc38e50-rgb-ws game_first_exam/benchmarks/science_birds_novelty
 ```
 
-[Dockerfile](Dockerfile)校验两份输入的 SHA-256，并编译 [ExamServer.java](ExamServer.java)。它启动原生 Java GPI，将容器内 GPI 与 Unity 的 WebSocket 连接丢失检查周期设为 600 秒。作答时限由各任务的 `task.toml` 独立指定。Xvfb 和 Mesa 提供软件渲染。遇到空白画面时，适配器会重试，连续 12 次空白按环境故障处理。
+[Dockerfile](Dockerfile)校验两份输入的 SHA-256，并编译 [ExamServer.java](ExamServer.java)。它启动原生 Java GPI，将容器内 GPI 与 Unity 的 WebSocket 连接丢失检查周期设为 600 秒。作答时限由各任务的 `task.toml` 独立指定。Xvfb 和 Mesa 提供软件渲染。Java 端口开始监听时 Unity 可能仍在载入。赛题首次握手可使用 90 秒启动预算中的剩余时间，完成后恢复每次通信 30 秒的超时设置。该调整不改变发射动作、物理推进、判终或计分。遇到空白画面时，适配器会重试，连续 12 次空白按环境故障处理。
 
 [适配器](adapter.py)把发布包默认配置的首关路径替换成当前题目的路径，保留原始关卡文件。`BASE_LEVEL` 标识该默认路径，恰好与 Medium 相同。试卷仅使用 `easy`、`medium` 和 `hard` 三个实例标识。
 
@@ -71,7 +71,7 @@ python game_first_exam/benchmarks/science_birds_novelty/score_exam.py \
 
 ## Harbor 0.31.0 接入
 
-本卷 v1.2.6 的 3 个任务声明 `coding`。程序读取原生竞赛视图后构造射击文本。600 秒、最多 8 条，需区分无效格式和坐标越界。 画面由程序读取，动作是游戏专用文本指令，当前未绑定直接视觉或桌面控制入口。
+本卷 v1.2.7 的 3 个任务声明 `coding`。程序读取原生竞赛视图后构造射击文本。600 秒、最多 8 条，需区分无效格式和坐标越界。 画面由程序读取，动作是游戏专用文本指令，当前未绑定直接视觉或桌面控制入口。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 

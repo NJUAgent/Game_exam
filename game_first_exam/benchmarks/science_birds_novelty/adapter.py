@@ -43,6 +43,21 @@ def native_session(instance, client_path: Path, host: str, port: int):
         yield client
 
 
+def _ready_for_new_set(client, deadline):
+    # Unity can still be loading after the Java listener accepts the connection.
+    # Only the initial handshake may use the remainder of the startup budget.
+    conn = client.server_socket
+    previous = conn.gettimeout()
+    remaining = deadline - monotonic()
+    if remaining <= 0:
+        raise TimeoutError("GPI startup deadline expired")
+    try:
+        conn.settimeout(remaining)
+        return client.ready_for_new_set()
+    finally:
+        conn.settimeout(previous)
+
+
 def read_scene(client):
     """Reject blank GPI placeholders, allowing a short delay for Unity's first render."""
     import numpy as np
@@ -127,7 +142,7 @@ class Adapter:
                 if state == "PLAYING" and loaded:
                     break
                 if state in ("NEWTRIAL", "NEWTRAININGSET", "NEWTESTSET"):
-                    self.client.ready_for_new_set()
+                    _ready_for_new_set(self.client, deadline)
                 elif not loaded and state in ("MAIN_MENU", "EPISODE_MENU", "LEVEL_SELECTION"):
                     loaded = self.client.load_next_available_level() > 0
                 sleep(.25)
