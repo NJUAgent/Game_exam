@@ -3,22 +3,22 @@
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
-    "images": false,
-    "action_mode": "enum",
+    "images": true,
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
   "benchmark": "sortdock",
   "env_id": "sortdock-freight",
   "family": "freight",
-  "seed": 42,
-  "max_steps": 63,
-  "observation_profile": "native-state-v1",
+  "seed": 230,
+  "max_steps": 1875,
+  "observation_profile": "warehouse-rgb-v1",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "3b76ee6bf60d3709cf7127629c2ec0eee4b85bb2630037ab82568cc2727c107b"
+  "initial_state_sha256": "361c9eff6f85cffde04ca8ebec673fab234e17cbc64fcd1c0b5d1339eab79183"
 }

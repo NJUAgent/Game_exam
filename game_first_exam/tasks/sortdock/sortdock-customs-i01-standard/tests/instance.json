@@ -3,22 +3,22 @@
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
-    "images": false,
-    "action_mode": "enum",
+    "images": true,
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
   "benchmark": "sortdock",
   "env_id": "sortdock-customs",
   "family": "customs",
-  "seed": 42,
-  "max_steps": 51,
-  "observation_profile": "native-state-v1",
+  "seed": 184,
+  "max_steps": 1875,
+  "observation_profile": "warehouse-rgb-v1",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "8d924ab22d483cff08bda5a4c13852bf1f736d34eeeaee504d19ab4734141b11"
+  "initial_state_sha256": "b69415a986605a46b3b20248ece8c6c511d25269303af3b018b415c49fd61a94"
 }

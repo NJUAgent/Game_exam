@@ -10,6 +10,6 @@ The distribution excludes robot task trees, robot adapters/services/images/asset
 
 Native environments are MiniGrid, Crafter, TextWorld/Jericho, Baba Is AI, MiniHack/NLE and Backorder Storehouse. Pinned dependencies and source provenance live under `game_first_exam/benchmarks/`, task README files and Docker recipes. Preserve included third-party license notices and inspect the upstream terms before redistributing additional assets. Package/source downloads are not bundled or relicensed merely because the integration code is MIT.
 
-[Backorder Storehouse integration notes](game_first_exam/benchmarks/sortdock/README.md) — Levels 1 and 2 use native order sequence. The adapter adds four-order scheduling from level 3 and a mandatory rack survey from level 4. After the survey each parcel location must be recalled. The last three manifests add dock closures. The pinned release handles packages, selection, dock checks, scoring and the live dispatch timer.
+[Backorder Storehouse integration notes](game_first_exam/benchmarks/sortdock/README.md) — The original browser game runs with its pinned A-Frame and font dependencies. The player walks, aims and clicks in the warehouse. The page drives its order queue, score and 120-second game clock.
 
 The website is maintained in a separate private repository. This public repository includes no site frontend, deployment configuration, private website history or personal experiment logs.

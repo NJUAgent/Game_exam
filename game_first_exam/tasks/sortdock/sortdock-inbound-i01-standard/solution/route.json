@@ -1,4 +1,18 @@
 [
-  "rack1", "rack2", "rack3", "rack4", "rack5", "rack0", "rack1", "pick2", "italy", "pick1",
-  "italy", "rack5", "pick1", "germany", "rack2", "pick0", "germany"
+  "drag 795 5 10 5",
+  "click 482 294",
+  "drag 5 5 790 5",
+  "click 279 360",
+  "drag 5 5 790 5",
+  "click 217 377",
+  "drag 795 5 10 5",
+  "click 521 360",
+  "drag 795 5 10 5",
+  "click 354 184",
+  "drag 5 5 790 5",
+  "click 521 360",
+  "drag 795 5 10 5",
+  "click 482 175",
+  "drag 5 5 790 5",
+  "click 400 360"
 ]

@@ -6,22 +6,22 @@
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Backorder Storehouse has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `sortdock` / `game-agent` |
-| Family / instance | `transfer` / seed 42 |
+| Family / instance | `transfer` / seed 276 |
 | Oracle | `full` |
-| Agent time budget | 41 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Agent time budget | 600 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Adapter survey and scheduling variant, level 6. Inspect all racks and return to rack 0. Deliver all 24 parcels for 480 points. Meet all time windows and change racks at most 15 times during dispatch. Respect dock spacing. No three consecutive deliveries may come from the same rack.
+Complete all 24 orders in sequence on level 6 with a final score of at least 480.
 
 ## Difficulty
-The decision budget is 76.
+Navigate the warehouse, read the parcel labels and choose the correct loading dock. The game allows 120 seconds, equivalent to 1,875 actions of 64 ms each.
 
 ## Reference solution
-The oracle replays a route through the public client.
+The reference uses the public client to replay mouse drags and clicks. [Input sequence](solution/route.json)
 
 ## Verification
-The verifier checks the sealed episode and the game-specific metrics.
+The verifier checks the native delivery count, dock penalties, end condition and remaining time. The task scores 1 for a completed queue that meets the minimum score. All other results earn 0.
 
 ## Resources
 Caps per container (PROTOCOL §6).

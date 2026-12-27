@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/sortdock-rush-i01-standard"
-description = "Adapter survey and scheduling variant, level 7. Inspect all racks and return to rack 0. Deliver all 28 parcels for 560 points. Meet all time windows and change racks at most 18 times during dispatch. Respect dock spacing. No three consecutive deliveries may come from the same rack."
+description = "Find the requested parcels by moving and aiming in the original warehouse. Dispatch them in queue order within the native game clock."
 keywords = ["game", "sortdock", "simulation", "standard-mode"]
 
 [metadata]
@@ -20,8 +20,11 @@ family = "rush"
 dynamics = "dynamic"
 protocol = "game-standard/2.2"
 oracle = "full"
-instance_seed = 42
+instance_seed = 322
 expert_time_estimate_hours = 0.5
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
 
 [verifier]
 timeout_sec = 120.0
@@ -45,7 +48,7 @@ command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collectio
 timeout_sec = 40
 
 [agent]
-timeout_sec = 39.0
+timeout_sec = 600.0
 network_mode = "public"
 
 [environment]

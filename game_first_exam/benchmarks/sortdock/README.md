@@ -1,36 +1,34 @@
 # Backorder Storehouse
 
-The image fetches the [browser release](https://play.js13kgames.com/backorder-storehouse/) and checks its SHA-256 digest. For local tests, install Node and the Python requirements, set SORTDOCK_PATH to an empty directory and run `python runtime_files.py "$SORTDOCK_PATH"` from this directory.
+[Backorder Storehouse](https://play.js13kgames.com/backorder-storehouse/) is a 2019 js13kGames warehouse game. Each task loads the original HTML and A-Frame 0.9.2 in Chromium. The page generates 36 parcels, chooses orders without replacement and handles all aiming, movement, picking, penalties and deliveries. The [12 exams](../../tasks/sortdock/README.md) cover levels 1 through 9, with four seeds for the last level.
 
-The bridge runs the original parcel generation, level setup, selection, dock handlers and timer with fixed random streams. A minimal event and attribute host replaces A-Frame, disables sound and lets the agent focus a rack directly instead of navigating in VR. Replays use a schematic rack and queue view.
+## Reproduction
 
-## Exam progression
+The release is distributed as a webpage. [runtime_files.py](runtime_files.py) records the URLs and SHA-256 digests of the HTML, the original A-Frame bundle, and both Roboto MSDF resources. The simulator downloads and verifies them at build time. At runtime it fulfills only those four browser requests from verified local files. No game assets need to be installed in the agent container.
 
-Levels 1 and 2 retain the native first-in, first-out rule. The agent sees one rack and a four-order preview. Only the first order can ship. Level 3 introduces the adapter's scheduling variant with all locations shown on the manifest.
+The harness sets the starting level before clicking Play. It gives the inline game script a seeded random stream during level generation. A-Frame's asynchronous object IDs use their own randomness so a difference in asset timing cannot change the packing list. After the original five-second countdown the harness restores ordinary browser randomness. Score, queue contents, geometry, collisions and timers are never set by the adapter.
 
-Levels 4 through 9 and three additional level 9 scenarios require a **rack survey**. The first observation shows rack 0. Only the focused rack's six labels and slots are visible at once. Agents can inspect racks in any order. When all racks have been visited, selecting rack 0 starts dispatch. Before this transition the order list stays hidden, picking and dock clicks are inert, and the native timer is paused. Survey actions consume decisions and wall-clock time. After the survey the manifest contains labels and timing windows only. Remembered locations can be verified by returning to a rack.
+This is the desktop view. WASD presses and left-button drags operate the original camera. A-Frame's mouse raycaster selects the hit object. There are no rack selectors or object-ID actions. Every step runs the browser for 64 ms. Time pauses between requests. The native 120-second clock allows at most 1,875 inputs. Harbor also limits wall time to 600 seconds. VR controller input and audio are outside this interface.
 
-## Dispatch
+The player gets the 800 × 500 RGB view. The coding entry uses the standard GameClient so a program can inspect the pixels and submit a mouse or keyboard action. The release initially displays a “Bad country” overlay and “RGB 123” placeholder boxes before any shipment. These appear in the unmodified HTML on desktop. The initial score is zero and the hand is empty.
 
-The adapter promotes a requested order from the first four remaining labels to the front for one native dock click. The native handler checks its ID, label and country, modifies the score and consumes a successful order. A rejection restores the original queue. Other orders keep their relative order.
+## Scoring
 
-Dispatch actions start at 1. The native clock advances by one second per live action until the final delivery, which stops it immediately. Actual rack changes count toward the movement limit. Selecting the current rack can be used to wait. A held parcel stays in hand while changing racks, so the next pickup rack can be reached before dispatch. A timing or movement violation permanently rules out success, even if the player earns the maximum native score.
+The first outstanding order must ship first. A correct shipment adds 20 points. Sending a held parcel out of order or to a wrong country costs 10 points, and the parcel stays in hand. The final shipment cancels the countdown. Expiry ends the level with the outstanding orders still unfilled.
 
-- Level 4 adds inclusive dispatch windows. Level 5 adds a minimum separation between successive uses of each country dock.
-- From level 6, at most two consecutive deliveries may originate on the same rack. Moving or waiting between pickups does not reset this count.
-- From level 8, specified pairs of consecutive deliveries require a minimum cleanup interval. These pairs are directional and the interval is measured between dispatch actions.
-- The three extra scenarios add scheduled closures.
+Each step's reward is the native score change. The independent verifier checks every positive and negative dock event, the minimum number of inputs required between them, score, delivery count, remaining time and termination. A completed queue at or above the task's target earns 1. Any other outcome earns 0. The 12 task scores have equal weight. Equal means tie.
 
-## Reference routes and verification
+## Checking the release
 
-Reference routes inspect the six racks before dispatch in every survey scenario. The scheduler tracks the first four remaining labels, the current rack, the previous dock and rack streak, switch usage and dock availability. It considers picking each available parcel and waiting until dispatch is permitted. It prunes missed deadlines and routes exceeding the switch limit. Reference files contain public actions only.
+For a local run, install the pinned Python requirements and the matching Playwright Chromium headless shell. From the repository root, run the following commands.
 
-The verifier checks the survey history, the native outcome, the ordered dispatch log and the published bounds. It tracks feasible rack positions and switch counts at each dispatch, including movement while carrying a parcel. It also checks that the remaining actions can account for any wrong dock clicks, which require a parcel in hand. Tests cover survey privacy, time accounting, rejected orders, rack changes before dispatch, repeated pickups, timing boundaries and a perfect native score that exceeds the movement limit.
+```sh
+export SORTDOCK_PATH="$(mktemp -d)"
+python3 game_first_exam/benchmarks/sortdock/runtime_files.py "$SORTDOCK_PATH"
+python3 -m unittest discover -s game_first_exam/tests -p test_sortdock.py
+python3 game_first_exam/tests/benchmarks/sortdock/compare_native.py inbound warehouse
+```
 
-## Standard evaluation
+The comparison opens a second, clean release page with matching launch settings. It applies the same physical inputs to both pages and compares the entire private snapshot, score change and end flag at every step. The inbound control sends the first parcel to the wrong dock three times before completing the orders. Its native score is 50 and it misses the target of 60.
 
-Version 6.0.0 sets the agent deadlines to 202 / 194 / 100 / 48 / 43 / 41 / 39 / 37 / 35 / 33 / 31 / 29 seconds in exam order. The simulator retains the same challenges, initial states, action caps and win conditions. Wall-clock deadlines include planning, model latency and tool calls. Allow for machine and network differences when comparing results.
-
-Each of the [12 exams](../../tasks/sortdock/README.md) starts independently with seed 42. Finish within both the action and time limits to earn 1 point. Otherwise the score is 0. Each exam contributes 1/12 of the suite score. The time limit starts when the agent session begins. The simulator also checks time from its first observation or action. Agent setup, image build and post-run verification are outside the agent budget.
-
-Run `bash game_first_exam/tests/benchmarks/sortdock/verify_harbor.command` with the project Harbor environment active and Docker running. This checks all 12 wins, a losing control and recordings without a model call.
+With Docker and the project's Harbor environment ready, run `bash game_first_exam/tests/benchmarks/sortdock/verify_harbor.command`. It exercises the reference sequences and the losing control, then checks the final results and live recordings.
