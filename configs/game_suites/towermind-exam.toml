@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "1.3.2"
+version = "1.3.3"
 tier = "evaluation"
-name = "games-towermind-exam-v1.3.2"
-files_images = ["connection-files", "game-files", "live-replay-files", "towermind-files"]
+name = "games-towermind-exam-v1.3.3"
+files_images = ["connection-files", "episode-evidence-files", "game-files", "live-replay-files", "towermind-files"]
 
 [[tasks]]
 name = "towermind-level-4-i01-standard"

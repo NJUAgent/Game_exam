@@ -29,3 +29,4 @@ COPY instance.json /srv/instance.json
 USER 65534:65534
 COPY --from=ghcr.io/mll-lab-nu/efe:live-replay-files-1.0.1@sha256:0ad20131fd9eb975bba03458b410628b059f174ed0e236b5456837d98cfc0973 /capture.py /serve.py /srv/
 CMD ["xvfb-run", "-a", "-s", "-screen 0 1400x900x24", "python", "/srv/serve.py"]
+COPY --from=ghcr.io/mll-lab-nu/efe:episode-evidence-files-0.1.0@sha256:7b16dc3a955483bb3c1ff513afe63a098510c361ec5972d6674b43a5a656a5c5 /episode_evidence.py /srv/episode_evidence.py

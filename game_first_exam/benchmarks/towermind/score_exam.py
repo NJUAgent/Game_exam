@@ -15,7 +15,7 @@ from benchmark_tools.exam_binding import consistent_jobs, exam_digest, sample_co
 from write_task_results import classify
 
 SUITE = "towermind-exam"
-VERSION = "1.3.2"
+VERSION = "1.3.3"
 ATTEMPTS = 1
 
 
