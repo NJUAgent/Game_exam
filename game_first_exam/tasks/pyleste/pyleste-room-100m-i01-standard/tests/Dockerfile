@@ -3,8 +3,8 @@ COPY test.sh instance.json /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.4@sha256:8d548f577f7601bd81f1f25e277a75393f9fa16f1ad40b3c1af59525d9800eec /grade.py /tests/grade.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.4@sha256:8d548f577f7601bd81f1f25e277a75393f9fa16f1ad40b3c1af59525d9800eec /reducers.py /tests/reducers.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.4@sha256:8d548f577f7601bd81f1f25e277a75393f9fa16f1ad40b3c1af59525d9800eec /config_schema.py /tests/config_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:pyleste-files-0.2.0@sha256:cb6f57bd34d511a41ab1942c2c41efcf867641613c97505907994ea72fef77a2 /instance_schema.py /tests/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:pyleste-files-0.2.0@sha256:cb6f57bd34d511a41ab1942c2c41efcf867641613c97505907994ea72fef77a2 /metric_rules.py /tests/metric_rules.py
+COPY --from=ghcr.io/mll-lab-nu/efe:pyleste-files-0.3.0@sha256:f3c6a1a7ee464f0b2ade0b5795e75d1cf4d4bbc187cbc1f9b541f22886f98731 /instance_schema.py /tests/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:pyleste-files-0.3.0@sha256:f3c6a1a7ee464f0b2ade0b5795e75d1cf4d4bbc187cbc1f9b541f22886f98731 /metric_rules.py /tests/metric_rules.py
 RUN chmod +x /tests/test.sh
 # resources (PROTOCOL §6) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py

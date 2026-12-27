@@ -6,7 +6,8 @@ a frame budget. The agent sees the room map, the live objects and the character
 state as JSON and submits combined PICO-8 button states; one action is one 1/30 s
 native frame. Leaving the room through the top edge ends the episode as success;
 the character dying (spikes or the pit) ends it as a failure; the frame budget
-ends it as a native truncation.
+is an exam step limit. The cart would otherwise advance to the next room
+or respawn the player. Neither event terminates the native emulator.
 
 The engine is deterministic: the same setup and inputs give the same state, so
 the pinned initial_state_sha256 is a real calibrated digest, not a placeholder.
@@ -28,13 +29,16 @@ from encoding import state_hash
 
 # The 15 combined PICO-8 button states used by the upstream search examples
 # (l=1, r=2, u=4, d=8, z=jump=16, x=dash=32).
-ACTIONS = {
+ALIASES = {
     'none': 0, 'left': 1, 'right': 2,
     'jump': 16, 'jump_left': 17, 'jump_right': 18,
     'dash': 32, 'dash_left': 33, 'dash_right': 34,
     'dash_up': 36, 'dash_up_left': 37, 'dash_up_right': 38,
     'dash_down': 40, 'dash_down_left': 41, 'dash_down_right': 42,
 }
+
+# The shared client accepts strings. Decimal masks expose all native inputs.
+ACTIONS = {str(mask): mask for mask in range(64)} | ALIASES
 
 PALETTE = [
     (0, 0, 0), (29, 43, 83), (126, 37, 83), (0, 135, 81),
@@ -61,7 +65,6 @@ class Adapter:
             'PYLESTE_COMMIT_FILE', str(Path(assets or '/srv') / 'pyleste_commit.txt')))
         if not commit_file.is_file() or commit_file.read_text().strip() != instance['engine_commit']:
             raise ValueError('pyleste source commit pin mismatch; start with the pinned simulator source')
-        self._utils = utils
         self._assets = Path(assets) if assets else Path('/srv')
         self.p8 = PICO8(Celeste)
         level = instance['level_id']
@@ -70,7 +73,7 @@ class Adapter:
         utils.load_room(self.p8, level)
         utils.skip_player_spawn(self.p8)
         self.frames = 0
-        self.max_frames = instance['native_max_steps']
+        self.max_frames = instance['max_steps']
         self.outcome = None
         # audit-video renderer state (never part of the fingerprint)
         self._gfx = None
@@ -80,14 +83,14 @@ class Adapter:
         self._last_mask = 0
         player = self.p8.game.get_player()
         if player is not None and type(player).__name__ == 'player':
-            self._hair = [[player.x, player.y, max(1, min(2, 3 - i))] for i in range(5)]
+            self._advance_hair(player)
 
     def spec(self):
         return {'adapter_version': '1.0.0',
-                'capabilities': Capabilities(images=False, action_mode='enum', native_truncation=True).to_dict(),
+                'capabilities': Capabilities(images=False, action_mode='enum', native_truncation=False).to_dict(),
                 'action_schema': {'type': 'string', 'enum': list(ACTIONS)},
                 'observation': 'Decoded room map (16x16 semantic characters), objects and character state as JSON '
-                               '(map-state-v1).'}
+                               '(map-state-v2).'}
 
     def _tiles(self):
         g = self.p8.game
@@ -115,45 +118,81 @@ class Adapter:
             rows.append(''.join(row))
         return rows
 
+    # Explicit native field selection. Include timers even before the cart lazily
+    # creates them, so a newly spawned spring and a spent spring are unambiguous.
+    _OBJECT_FIELDS = {
+        'player_spawn': ('state', 'target', 'delay'),
+        'balloon': ('timer',),
+        'spring': ('delay', 'hide_in', 'hide_for'),
+        'fall_floor': ('state', 'delay'),
+        'platform': ('dir', 'last'),
+        'chest': ('timer',),
+        'fruit': ('start', 'off'),
+        'fly_fruit': ('fly', 'step'),
+    }
+
     def _objects(self):
-        out = []
-        for o in self.p8.game.objects:
-            if o is None or type(o).__name__ == 'player':
+        result = []
+        for obj in self.p8.game.objects:
+            if obj is None or type(obj).__name__ == 'player':
                 continue
-            out.append({'type': type(o).__name__, 'x': int(o.x), 'y': int(o.y)})
-        return out
+            kind = type(obj).__name__
+            h = obj.hitbox
+            entry = {'type': kind, 'x': obj.x, 'y': obj.y, 'sprite': obj.spr,
+                     'hitbox': [h.x, h.y, h.w, h.h], 'collidable': bool(obj.collideable),
+                     'spd_x': obj.spd.x, 'spd_y': obj.spd.y,
+                     'rem_x': obj.rem.x, 'rem_y': obj.rem.y}
+            for field in self._OBJECT_FIELDS.get(kind, ()):
+                entry[field] = getattr(obj, field, 0)
+            result.append(entry)
+        return result
 
     def _player(self):
         p = self.p8.game.get_player()
         if p is None or type(p).__name__ != 'player':
             return None
-        return {'x': int(p.x), 'y': int(p.y), 'rem_x': float(p.rem.x), 'rem_y': float(p.rem.y),
-                'spd_x': float(p.spd.x), 'spd_y': float(p.spd.y), 'grace': int(p.grace),
-                'djump': int(p.djump), 'dash_time': int(p.dash_time), 'p_jump': bool(p.p_jump),
-                'dash_target_x': float(p.dash_target.x), 'dash_target_y': float(p.dash_target.y)}
+        return {'x': p.x, 'y': p.y, 'rem_x': p.rem.x, 'rem_y': p.rem.y,
+                'spd_x': p.spd.x, 'spd_y': p.spd.y, 'grace': p.grace,
+                'p_jump': p.p_jump, 'p_dash': p.p_dash, 'jbuffer': p.jbuffer,
+                'facing_left': p.flip.x, 'on_ground': bool(p.is_solid(0, 1)),
+                'djump': p.djump, 'dash_time': p.dash_time, 'dash_effect_time': p.dash_effect_time,
+                'dash_target_x': p.dash_target.x, 'dash_target_y': p.dash_target.y,
+                'dash_accel_x': p.dash_accel.x, 'dash_accel_y': p.dash_accel.y}
 
     def observe(self):
         g = self.p8.game
-        return {'level_id': int(g.room.x + g.room.y * 8), 'outcome': self.outcome,
+        return {'level_id': g.level_index(), 'outcome': self.outcome,
+                'freeze': g.freeze, 'delay_restart': g.delay_restart,
+                'max_djump': g.max_djump, 'has_dashed': g.has_dashed, 'has_key': g.has_key,
                 'map': self._map_symbols(), 'objects': self._objects(), 'player': self._player()}
 
     def step(self, action):
         if self.outcome is not None or self.frames >= self.max_frames:
             raise ValueError('episode closed')
+        if not isinstance(action, str) or action not in ACTIONS:
+            raise ValueError('unknown Pyleste button mask or alias')
         self._last_mask = ACTIONS[action]
-        self.p8.set_btn_state(ACTIONS[action])
+        self.p8.set_btn_state(self._last_mask)
         self.p8.step()
         self.frames += 1
-        player = self.p8.game.get_player()
-        if player is not None and type(player).__name__ == 'player':
-            self._spr_off += 0.25
-        if player is not None and type(player).__name__ == 'player_spawn':
-            self.outcome = 'exited'
-        elif player is None:
+        game = self.p8.game
+        level = game.level_index()
+        start = self.instance['level_id']
+        if level not in (start, start + 1):
+            raise RuntimeError('unexpected Pyleste room transition')
+        # The cart schedules a restart on death. A spawn in the same room
+        # cannot establish an exit. A simultaneous death takes priority.
+        if game.delay_restart > 0:
             self.outcome = 'dead'
-        terminated = self.outcome is not None
-        truncated = not terminated and self.frames >= self.max_frames
-        return Transition(1.0 if self.outcome == 'exited' else 0.0, terminated, truncated)
+        elif level == start + 1:
+            self.outcome = 'exited'
+        player = game.get_player()
+        if type(player).__name__ == 'player':
+            self._spr_off += 0.25
+            self._advance_hair(player)
+        # Pyleste has no native done flag. The common server checks the
+        # one-room stop policy first, then the public max_steps budget.
+        return Transition(float(self.success()), policy_stop=self.outcome is not None)
 
     def success(self):
         return self.outcome == 'exited'
@@ -162,18 +201,29 @@ class Adapter:
         success = int(self.success())
         player = self._player()
         return {'success': success, 'completion_score': 100 * success,
-                'native_frames': self.frames, 'native_max_frames': self.max_frames,
-                'outcome': self.outcome,
+                'native_frames': self.frames, 'exam_frame_limit': self.max_frames,
+                'room_source': 'custom' if self.instance['custom_map'] else 'native',
+                'start_level_id': self.instance['level_id'],
+                'final_level_id': self.p8.game.level_index(),
+                'delay_restart': self.p8.game.delay_restart, 'outcome': self.outcome,
+                'exit_frames': self.frames if success else None,
                 'final_x': None if player is None else player['x'],
                 'final_y': None if player is None else player['y']}
 
     def fingerprint(self):
-        g = self.p8.game
-        return state_hash({'adapter': 'pyleste', 'level_id': int(g.room.x + g.room.y * 8),
-                           'tiles': self._tiles(), 'objects': self._objects(),
-                           'player': self._player(), 'outcome': self.outcome,
-                           'freeze': int(g.freeze), 'delay_restart': int(g.delay_restart),
-                           'max_djump': int(g.max_djump), 'frames': self.frames})
+        return state_hash({'adapter': 'pyleste', 'tiles': self._tiles(),
+                           'state': self.observe(), 'frames': self.frames})
+
+    def _advance_hair(self, player):
+        # Rendering can be requested repeatedly without advancing animation.
+        if self._hair is None:
+            self._hair = [[player.x, player.y, max(1, min(2, 3 - i))] for i in range(5)]
+        facing = -1 if player.flip.x else 1
+        last = [player.x + 4 - facing * 2, player.y + (4 if self._last_mask & 8 else 3)]
+        for h in self._hair:
+            h[0] += (last[0] - h[0]) / 1.5
+            h[1] += (last[1] + 0.5 - h[1]) / 1.5
+            last = h
 
     # --- audit video: the native PICO-8 Celeste screen -------------------------------
 
@@ -285,16 +335,9 @@ class Adapter:
             if n == 'platform':
                 continue
             if n == 'player':
-                facing = -1 if o.flip.x else 1
                 col = 8 if o.djump == 1 else (7 + int((g.frames / 3) % 2) * 4 if o.djump == 2 else 12)
-                if self._hair is None:
-                    self._hair = [[o.x, o.y, max(1, min(2, 3 - i))] for i in range(5)]
-                last = [o.x + 4 - facing * 2, o.y + (4 if self._last_mask & 8 else 3)]
-                for h in self._hair:
-                    h[0] += (last[0] - h[0]) / 1.5
-                    h[1] += (last[1] + 0.5 - h[1]) / 1.5
-                    self._circfill(P, h[0], h[1], h[2], col)
-                    last = [h[0], h[1]]
+                for x, y, radius in self._hair:
+                    self._circfill(P, x, y, radius, col)
                 self._spr(P, self._player_spr(g, o, self._last_mask), o.x, o.y,
                           flip_x=o.flip.x, over=col)
             elif n == 'player_spawn':

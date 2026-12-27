@@ -1,53 +1,51 @@
 # Pyleste · Pyleste-100m
 
-You control Maddy in the native 100 m room (the game's first room) of Celeste Classic, running at 30 frames per second on the native Pyleste PICO-8 emulator.
+Clear the original 100 m room in Pyleste. Start at the spawn point after the arrival animation. Leave through the top edge so the game advances to the next room. You have one life and at most **900 frames** of input.
 
-**Task.** Use the Python client below to read the room map and the character state, then submit one combined button action per native frame. Leave the room through the top edge before the native frame budget ends; if the character dies first the attempt fails. The character starts ready at the room's spawn point.
+## Rules and scoring
 
-## Rules
-- **Drive the room with a program.** Use the Python client to read observations and execute actions. Your program may run many frames in one execution.
-- **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
-- **One action = one native frame.** Each accepted action advances the emulator by one 1/30 s frame. The native frame budget is 900 native frames (30 s of game time at 30 frames per second). Spikes or leaving through the bottom kill the character and end the episode as a failure.
-- The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
-- **Nothing is put into your context automatically.** Observations come back as JSON in a Python dictionary. What you print, inspect and store is your code's decision.
+- Use a program to read the game and submit inputs through the Python client. One execution can make many calls. Keep the main control script at `/app/output/gen.py`. Scoring uses the live episode.
+- Each accepted action advances one native update, including during a dash freeze. At 30 updates per simulated second, the frame budget spans 30 seconds of game time. Waiting costs wall time but never advances the emulator.
+- Crossing the top edge (character y below −4) and entering the next room alive earns **100 points**, even on frame 900. The exit contributes 1 to the recorded return. Other steps contribute 0. There is no speed bonus.
+- Spikes or falling below the room kill the character. The exam stops immediately before any respawn. A death, an incomplete run, a frame cutoff or a wall-clock cutoff earns **0 points**. There is no reset or undo.
 
-## Scoring
-You earn **100 points** if the character leaves the room through the top edge on or before the last allowed frame. A death, a frame-budget timeout or any other outcome earns **0 points**.
+## Client
 
-## Client (`/app/game_client.py`)
 ```python
 from game_client import GameClient
 
 game = GameClient()
-spec = game.spec()                            # interface settings
-print(spec["action_schema"]["enum"])          # the 15 combined button action names
-print(spec["reset_budget"])                   # 0: no resets
-
-obs = game.observe()                          # current snapshot without spending a frame
-print(obs["step"], obs["done"])               # accepted frames so far and whether the episode ended
+spec = game.spec()
+print(spec["action_schema"]["enum"], spec["max_steps"])
+obs = game.observe()  # snapshot without a frame of input
+print(obs["observation"]["player"])
 if not obs["done"]:
-    data = obs["observation"]                 # room map, objects and character state as JSON
-    for row in data["map"]:                   # 16 rows of 16 characters, top row first
-        print(row)
-    print(data["player"])                     # character state (None on room exit or death)
-
-# Replace "right" with an action chosen from the observation.
-# if not obs["done"]:
-#     obs = game.step("right", expected_step=obs["step"])  # one native frame
-#     print(obs["step"], obs["done"], obs["observation"]["outcome"])
+    mask = 2 | 16  # example only, right and jump in the same update
+    obs = game.step(str(mask), expected_step=obs["step"])
+    print(obs["done"], obs["step"], obs["steps_remaining"])
 ```
 
-### Observations
-`observation` holds `level_id`, `outcome` (`None` while running, `"exited"` after leaving the room through the top, `"dead"` after a death), `map`, `objects` and `player`.
+The program receives JSON snapshots. Use your tools to inspect them. `observe()` and `step()` return `observation`, the accepted frame count `step`, unused frames `steps_remaining`, remaining wall seconds `time_left_s` and `done`. Stop on `done`. Invalid input or a stale step raises `ValueError` without advancing the game. If a reply is lost, call `observe()` before proceeding.
 
-- `map` is the decoded 16x16 room layout as 16 rows of 16 characters: `#` solid terrain, `~` ice, `^`/`v`/`<`/`>` spikes pointing up/down/left/right, `s` spring, `b` balloon, `c` crumble block, `p` spawn, `=` moving platform, `f` fake wall, `k` key, `C` chest, `*` fruit, `F` flying fruit, `.` empty, `?` other.
-- `objects` lists the live entities other than the character as `{"type", "x", "y"}` in pixels from the room's top-left: `balloon`, `spring`, `fall_floor`, `platform`, `fruit`, `fly_fruit`, `fake_wall`, `player_spawn`, `key`, `chest`.
-- `player` is `None` after room exit or death; otherwise `x`, `y` pixels from the room's top-left (hitbox 6x5 at offset (1, 3)), `rem_x`/`rem_y` subpixel remainders, `spd_x`/`spd_y` pixels per frame, `grace` coyote frames, `djump` remaining dashes, `dash_time` dash frames left, `p_jump` whether jump was held last frame, `dash_target_x`/`dash_target_y` the active dash target direction.
+## Actions
 
-Tiles are 8 px and the room is 128x128 px; x grows right and y grows down. The room exit triggers when the character's y goes below -4.
+Pass one decimal **string** from `"0"` through `"63"`, with no spaces or leading zeros. Add the bits for all buttons held this frame. Zero releases all buttons.
 
-### Actions and feedback
-`step()` applies one of the 15 action names for one native frame and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). The actions are `none`, `left`, `right`, `jump`, `jump_left`, `jump_right`, `dash`, `dash_left`, `dash_right`, `dash_up`, `dash_up_left`, `dash_up_right`, `dash_down`, `dash_down_left`, `dash_down_right` (jump is Z, dash is X; a dash keeps its direction for its 4 native frames). `done` becomes true on the room exit (`outcome` `"exited"`), on death (`"dead"`) or at the frame budget; `steps_remaining` is `None` because the service adds no cap beyond the native frame budget. Pass the current `step` as `expected_step`; an unknown action or a stale step raises `ValueError` without advancing the game. If a reply is lost, call `observe()` to check progress. Waiting consumes wall time but no game frames. The exit reward is 1, otherwise 0. Rewards are recorded for grading and are not returned in snapshots.
+| Left | Right | Up | Down | Jump (Z) | Dash (X) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 2 | 4 | 8 | 16 | 32 |
+
+Opposite directions are legal. The engine gives right priority over left for movement and dashing. Up takes priority over down for dashes. Jump and dash trigger on new presses. During a freeze the game skips character updates, so the remembered buttons need not equal the last submitted mask.
+
+The aliases `none`, `left`, `right`, `jump`, `jump_left`, `jump_right`, `dash`, `dash_left`, `dash_right`, `dash_up`, `dash_up_left`, `dash_up_right`, `dash_down`, `dash_down_left` and `dash_down_right` remain valid.
+
+## Observation
+
+- `level_id` is the current room. `outcome` is `"exited"` after a successful room change, `"dead"` after death and `None` otherwise, including a cutoff. `freeze` and `delay_restart` are native countdowns in frames. `max_djump`, `has_dashed` and `has_key` describe room state.
+- `map` is a static 16 by 16 tile grid of strings, top row first. Tiles are 8 pixels wide and high. Pixel coordinates increase to the right and down from the upper left. The symbols are `#` terrain, `~` ice, `^ v < >` spikes, `s` spring, `b` balloon, `c` crumble block, `p` spawn, `=` moving platform, `f` fake wall, `k` key, `C` chest, `*` fruit, `F` flying fruit, `.` empty and `?` other.
+- `player` is absent as a live character on death or during a new spawn (`None`). Otherwise it gives `x`, `y`, fractional motion remainders `rem_x`, `rem_y`, velocities `spd_x`, `spd_y` in pixels per update, `facing_left` and `on_ground`. The hitbox is 6 by 5 pixels at offset (1, 3).
+- `p_jump` and `p_dash` are remembered button states. `grace` and `jbuffer` count remaining jump grace and buffered jump updates. `djump` counts remaining dashes. `dash_time` and `dash_effect_time` are active while positive. `dash_target_x`, `dash_target_y`, `dash_accel_x` and `dash_accel_y` give each axis of the native dash target and acceleration.
+- `objects` lists other live entities by `type`, including position, speed and motion remainder, `sprite`, `collidable` and `hitbox` (x offset, y offset, width, height). Use this list for dynamic state. Balloons and chests have `timer`. Springs have `delay`, `hide_in`, `hide_for`. Crumble blocks have `state` and `delay`. Platforms have direction `dir` and prior x `last`. Timers count native updates.
 
 ## External material
 You may install packages, read installed code, and use public tools and pretrained controllers. Note any external resources used. Do not look up or download a ready-made solution to this exact task, including reference solutions. Network access is open.

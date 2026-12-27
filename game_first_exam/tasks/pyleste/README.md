@@ -1,93 +1,74 @@
-# Pyleste native integration
+# Pyleste single-room exams
 
-The `pyleste` suite freezes four Celeste Classic room exams on the native
-[Pyleste](https://github.com/CelesteClassic/Pyleste) PICO-8 emulator at its pinned
-commit (unmodified): the native 100 m room, the native 2100 m room, and two custom
-16x16 maps (a seven-step platform tower and a spring-and-balloon spire). Pyleste is
-a pure-Python, deterministic emulator of Celeste Classic, so the tasks run entirely
-inside the standard sim container: no game files, GPU or external deployment are
-needed.
+Suite 0.3.0 uses [Pyleste at db213e9](https://github.com/CelesteClassic/Pyleste/tree/db213e980908fb69c9ba7ddd3d4f215a450bc50f).
+The simulator uses the unchanged `PICO8`, `Carts/Celeste.py` and `CelesteUtils`
+modules. Each exam allows one life in one room. The two original levels and two
+custom layouts use the same physics. Custom rooms use `replace_room` before
+`load_room`. All starts use `skip_player_spawn` once.
 
-## Native settings and mode differences
+| Family | Room source | Initial level | Exam cap | Reference exit frames | Frames left |
+|---|---|---:|---:|---:|---:|
+| room-100m | Native 100 m | 0 | 900 | 67 | 833 |
+| room-2100m | Native 2100 m | 20 | 600 | 34 | 566 |
+| custom-tower | Custom platform tower | 0 | 900 | 147 | 753 |
+| custom-spire | Custom spring and balloons | 0 | 300 | 79 | 221 |
 
-- The adapter is a thin wrapper over `PICO8` + `Carts/Celeste.py`: one action is
-  one native 1/30 s frame; the 15 combined button states of the upstream search
-  examples form the action enum.
-- Observation profile `map-state-v1`: the decoded 16x16 room map (semantic
-  characters), the live objects and the character state as JSON. No image
-  observation is provided. The simulator writes a live audit video (`/data/replay.mp4`,
-  `/data/replay.last.png`), rendered by the adapter from the cart sprite sheet; it is
-  evidence, not an observation.
-- A room exit through the top edge (`y < -4`) ends the episode as success; a spike
-  or pit death ends it as a failure; the frame budget truncates natively.
-- The native engine is deterministic, so each instance pins a real, calibrated
-  `initial_state_sha256` (the adapter fingerprint of the spawn-ready state), not a
-  placeholder; the calibration was replay-verified against the pinned emulator.
-- Custom rooms use the upstream `replace_room` tile alphabet (`w ^ v < > b c s p .`).
-- All four tasks select `coding`. The public GameClient exposes typed state and
-  one button combination per call. It has no window or automatic screenshot
-  channel. No direct model or CUA binding has been validated.
-- Use Harbor 0.31.0 with the default restricted policy. The Oracle uses only
-  `sim`. The simulation has no external route. Monitoring and independent
-  verification are offline. Readiness gates the monitor and main container.
-  Waiting consumes session time, never frames.
-- Each single-player room awards 100 for exiting the top, including the final
-  permitted frame, and 0 otherwise. The emulator supplies no numeric return.
-  The adapter records 1 on exit, 0 otherwise. The suite uses the unweighted
-  mean of the four family scores (`family_macro`). Equal scores tie.
-- Source check at `db213e980908fb69c9ba7ddd3d4f215a450bc50f` used
-  `game_first_exam/tests/native_pyleste.py` offline. Replay the direct cart
-  first because the upstream implementation stores its active game in module
-  globals. All four initial fingerprints, tile grids, entity positions, player
-  state and exit frames matched at each input. The upstream simulator itself
-  removes balloon oscillation RNG and enlarges its hitbox. This comparison
-  targets that emulator, not the original console game.
+## Rules and ranking
 
-## Exam matrix
+- One accepted input advances one cart update at 30 Hz of simulated time.
+  A dash freeze still consumes frames. Waiting only consumes session time.
+- The emulator switches rooms through `next_room` after the player passes
+  y = −4. Success requires a native level index of the starting index plus one
+  and no scheduled restart. A spawn object alone cannot earn a win.
+- Death schedules a restart after 15 updates. The exam stops before respawn.
+  Death takes priority if the same update also changes rooms. Both room exit
+  and death use `policy_stop` because the upstream game would continue.
+  No native terminal or truncation flag is fabricated.
+- An event on the last allowed frame takes priority over the frame budget.
+  Exhaustion alone uses the shared `max_steps` and `step_limit`. A wall-clock
+  cutoff or incomplete submission without a room transition earns zero.
+- The cart provides no numeric reward. The exam records an increment of 1
+  for exiting alive and 0 otherwise. Completion is worth 100 points and all
+  other valid outcomes score 0. The suite averages the four families equally
+  with `family_macro`. Equal scores tie. `room_source` separates original
+  and custom rooms for reporting. `exit_frames` counts accepted frames on
+  successful exits only. Lower values mean faster clears in the same room.
+  These efficiency diagnostics do not alter the grade or break ties.
 
-| Task | Family | Room | Objective | Frame budget |
-|---|---|---|---|---|
-| pyleste-room-100m-i01-standard | room-100m | native 100 m (level 0) | leave through the top edge | 900 frames (30 s) |
-| pyleste-room-2100m-i01-standard | room-2100m | native 2100 m (level 20) | leave through the top edge | 600 frames (20 s) |
-| pyleste-custom-tower-i01-standard | custom-tower | custom platform tower | leave through the top edge | 900 frames (30 s) |
-| pyleste-custom-spire-i01-standard | custom-spire | custom spring-and-balloon spire | leave through the top edge | 300 frames (10 s) |
+## Interaction
 
-Replay-verified solutions used for calibration: 100 m room 67 frames, 2100 m room
-34 frames, custom tower 147 frames, custom spire 79 frames; a spike death is detected
-in 10 frames. All four tasks ship that replay under `solution/`
-(`oracle = full`).
+All four exams select `coding`. The shared GameClient accepts strings and
+delivers structured state to a program. There is no live desktop, automatic
+image delivery or validated direct model binding. Numeric strings `"0"`
+through `"63"` map directly to the six bits of `PICO8.set_btn_state`. Bits
+from least to most significant mean left, right, up, down, Z and X.
+All 15 prior action names remain valid aliases. The engine handles opposing
+directions, simultaneous jump and dash, and button edges.
 
-## Calibration and provenance
+Profile `map-state-v2` exposes the semantic map, live object hitboxes, motion
+and timers, remembered jump and dash input, remaining jump buffer, dash
+effect and acceleration, facing, ground contact and freeze countdown.
+All fields are read from the current cart. The custom audit renderer reads
+the original sprite sheet because Pyleste has no pixel renderer. Its frames are available
+only for audit. Repeated inspection
+leaves both physics and the next rendered frame unchanged. The shared MP4
+writer uses six frames per playback second, slower than the simulated game.
+Pyleste itself removes balloon oscillation randomness and expands the
+hitbox. These upstream emulator differences remain unchanged.
 
-- The frame budgets follow the exam design (suggested, not from the upstream paper)
-  and the custom rooms were verified with offline controllers, not with a full
-  search; recalibrate budgets if stricter thresholds are wanted.
-- The pinned `pillow==10.4.0` matches the sim image requirements; update
-  `ENGINE_VERSIONS` together with the image pin when the dependency moves.
-- Upstream Pyleste declares no license file; the simulator is fetched at the pinned
-  commit during the image build and is not redistributed in this repository. The audit
-  video's sprite sheet is fetched from the public Celeste Classic cart at image build
-  (sha256 pinned) and is not redistributed either.
+Sim readiness gates the main and monitor containers. The default restricted
+Oracle uses only the internal `sim` service. External routes are unavailable
+to the simulator, monitor and independent verifier. The upstream project
+declares no license. Its source and pinned cart sheet are fetched during
+the image build and are not bundled here. See [provenance](../../benchmarks/pyleste/SOURCE.json).
 
-## Coding-agent interface audit
-
-| Boundary | Native behavior / public evaluation behavior |
-|---|---|
-| Environment | Pyleste (PICO8 + Celeste cart) at the pinned commit; emulator unmodified |
-| Initialization | Frozen room (native level id or custom map), frame budget and spawn point |
-| Observation | Room map, live objects and character state as JSON (`map-state-v1`) |
-| Action | 15-name enum of combined PICO-8 button states |
-| Feedback | observe/step return observation, step, done, steps_remaining, time_left_s |
-| Score | completion_score 100/0; success only on a native room exit through the top edge |
-| Ending | Native room exit (success) / death (failure) / native frame budget; wall-clock seals the episode |
+[Local conformance results and historical Harbor verification](VALIDATION.md)
 
 ## Demo
 
-The upstream README's demo runs on the pinned emulator exactly as it does there: load a
-room, print its ASCII render with `print(p8.game)` and replay inputs. The 2100 m exam's
-34-frame calibration solution, run from a clone of
-[CelesteClassic/Pyleste](https://github.com/CelesteClassic/Pyleste) at commit
-`db213e980908fb69c9ba7ddd3d4f215a450bc50f`:
+Reproduce the 34-frame native 2100 m exit in the pinned checkout.
+The direct emulator accepts integers. The public GameClient uses the decimal
+string of the same integer.
 
 ```python
 from PICO8 import PICO8
@@ -97,17 +78,22 @@ import CelesteUtils as utils
 p8 = PICO8(Celeste)
 utils.load_room(p8, 20)          # 2100 m
 utils.skip_player_spawn(p8)      # skip the spawn animation (the exam's frozen start)
-print(p8.game)                   # the room, ASCII-rendered
+print(p8.game)
+player = p8.game.get_player()
+print("[player] start:", player.x, player.y)
 
 solution = [2, 2, 2, 2, 2, 2, 18, 2, 2, 2, 2, 2, 2, 2, 38, 0, 0, 0, 0, 0, 0,
             2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]   # 34 frames, room exit
-for a in solution:
+for frame, a in enumerate(solution, 1):
     p8.set_btn_state(a)
     p8.step()
-    p = p8.game.get_player()
-    if p is None or type(p).__name__ == "player_spawn":
-        print("room exit -> next room's spawn")
+    if p8.game.delay_restart:
+        raise RuntimeError("death")
+    if p8.game.level_index() == 21:
+        print(f"[frame {frame}] room exit -> next room")
         break
+else:
+    raise RuntimeError("room not cleared")
 ```
 
 Recorded output of that snippet (the room render, then the start position and the exit
@@ -129,7 +115,7 @@ line):
         ()          ()
                             ()
 [player] start: 8 56
-[frame 34] room exit -> next room's spawn
+[frame 34] room exit -> next room
 ```
 
 Four solved exams rendered from the emulator's own `print(p8.game)` room text (first
@@ -145,5 +131,3 @@ Sample Usage shows. The upstream README's animated GIFs (hosted on
 `celesteclassic.github.io` and imgur) are screen recordings of the original PICO-8 game
 itself; Pyleste's `_draw` is a stub and has no pixel renderer. The adapter's audit
 video frames are rendered by the adapter itself from the cart sprite sheet.
-
-[Isolated Harbor run and regrade results](VALIDATION.md)
