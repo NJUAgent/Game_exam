@@ -37,6 +37,8 @@ The fixed-input smoke test chose the first listed move or the first legal action
 
 On the isolated coding run, the accepted sequence matched the step events. Adding the reward increments in order reproduced the final return and the independent grade. Rejected commands were logged separately and produced no video frame. The monitor found no violations. No paid model or interactive agent was run.
 
+The shared report aggregator was checked with the calibration rows. Removing a task or marking a trial as an environment fault suppressed the full macro. An empty report had no observed score. Duplicate attempts were rejected and different observation profiles formed separate groups. The 16 runnable families had an observed macro of 0.0875 in this batch. The full 18-family macro was absent. The two LLM instances were checked for explicit offline refusal. The held-out sampler matched the native team builder for seeds 0, 1 and 17.
+
 ## Scope
 
 - Merged `NJUAgent/main` at `a95d802`. The registry uses the shared client contract. Each task selects `coding`. Agent rationale and aggregation are in the [benchmark README](README.md).
