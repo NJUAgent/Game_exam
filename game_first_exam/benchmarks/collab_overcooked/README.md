@@ -107,3 +107,15 @@ harbor run --game-suite collab-overcooked-exam --standard -l 1 -a codex --show-i
 ### 收卷与独立验分
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
+
+### 固定输入复核（v5.0.3）
+
+基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 10/10 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
+
+两个席位各提交 6 次 `wait(1)`。将双通道输入与原生厨房日志的订单、时间戳、动作和得分逐步比对。本例未调用语义服务。
+
+| 任务 | 种子 | 过程 | 判分字段与结果 | 录像 |
+|---|---:|---|---|---|
+| `collab-overcooked-mashed-broccoli-and-bean-patty-i01-standard` | 0 | 6 步，固定输入后收卷 | `exam_score` = 0 | 实录 7 帧 |
+
+本地有 1 题出现监控采样时间戳回拨，按记录顺序核对了样本数和容器配额。
