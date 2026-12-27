@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
 import task_conventions as tc
+from benchmark_tools.exam_binding import consistent_jobs, exam_digest
 from game_schemas import load_schema
 from grade import grade
 from instance_schema import SCENARIOS
@@ -48,6 +49,7 @@ def _regrade(trial, result, instance):
 
 
 def score(jobs, attempts=ATTEMPTS):
+    jobs = consistent_jobs(jobs)
     if attempts != ATTEMPTS:
         raise ValueError("FM-Bench accepts exactly one trial per task")
     if len({job.resolve() for job in jobs}) != len(jobs):
@@ -66,7 +68,7 @@ def score(jobs, attempts=ATTEMPTS):
         for lock in read(job / "lock.json")["trials"]:
             task = lock["task"]
             name = task["name"]
-            if name not in expected or task["digest"] != expected[name]:
+            if name not in expected or exam_digest(task, TASKS[name]) != expected[name]:
                 raise ValueError("job from another task or edition")
             if name in scheduled:
                 raise ValueError("duplicate task in jobs")

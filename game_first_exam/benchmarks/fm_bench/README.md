@@ -4,7 +4,7 @@
 
 ## 五题设置
 
-`fm-bench-exam` 2.1.1 每题管理一支 `mid` 俱乐部，面对 15 个脚本对手，采用等额选秀和密封报价。每题独立运行 20 个赛季，时限 43,200 秒（12 小时），最多提交 20,000 次。第一题沿用上游公开 Solo 世界，另四题是本卷定义的变体。
+`fm-bench-exam` 2.1.2 每题管理一支 `mid` 俱乐部，面对 15 个脚本对手，采用等额选秀和密封报价。每题独立运行 20 个赛季，时限 43,200 秒（12 小时），最多提交 20,000 次。第一题沿用上游公开 Solo 世界，另四题是本卷定义的变体。
 
 | 题目 | 种子 | 简单 / 中等 / 困难 | 每站查询 / 谈判 | 董事会与复活 | Oracle 原始分 | 百分制满分线 |
 | --- | ---: | ---: | ---: | --- | ---: | ---: |
@@ -45,7 +45,7 @@
 
 ## 运行与复现
 
-从仓库根目录安装项目及 Harbor 0.23.0。默认 `core` 套件仍为 30 题。以下命令预检试卷，再通过参考解和空操作分别运行五题，无需模型密钥。
+从仓库根目录安装项目及 Harbor 0.31.0。默认 `core` 套件仍为 30 题。以下命令预检试卷，再通过参考解和空操作分别运行五题，无需模型密钥。
 
 ```bash
 harbor run --game-suite fm-bench-exam --standard --list
@@ -79,3 +79,19 @@ python game_first_exam/benchmarks/fm_bench/score_exam.py jobs/fm-1
 ```
 
 保留原始作业、任务副本和锁文件。按题分开运行时，同时传入同一配置的多份作业目录，每题只能出现一次。缺题或环境故障时不出总分。
+
+## Harbor 0.31.0 接入
+
+本卷 v2.1.2 的 5 个任务声明 `coding`。程序调用结构化管理工具。每题最多 20,000 次、43,200 秒，目标 20 赛季，含 15 个脚本对手。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite fm-bench-exam --standard --for-agent-type coding --list
+harbor run --game-suite fm-bench-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/fm_bench/test_exam.py

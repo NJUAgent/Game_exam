@@ -1,5 +1,5 @@
 schema_version = "game-suite/2.1"
-version = "2.1.1"
+version = "2.1.2"
 tier = "evaluation"
 name = "fm-bench-exam"
 files_images = ["connection-files", "game-files", "fm-bench-files"]
