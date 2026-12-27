@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:tactics13-files-0.2.1@sha256:1cfaaafc7242be3d6d075b3bd492cc7c5583e0188ce9fd4c157b61a667ad93ba",
+  "source": "game_first_exam/benchmarks/tactics13",
+  "files": {
+    "adapter.py": "d0d36d72360077e1f93a74e6349b20addd6ce8275b430c767608b983ae7d54a5",
+    "instance_schema.py": "b5f3c00755e581bbb38baaf07f1d9ced3ca3c6d008ea2098677cab18da88e5ad",
+    "metric_rules.py": "bf38a6dd50b2234515e5e553bb41ea30087d040ef65dea408973f85289dd90a6",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "f1752f0002bd102ae60bf93f4e79eb6bfce739297e871450efc5c6a921d05fd2",
+    "spectator.py": "eaac2264d73f29a63ddb6336a5a264e0e3b35f91315dae6a6acc12647322dbaf",
+    "turn.cjs": "1035559356ede2e116dd9d22ae453942f357c4233d84f07622e882814d4d04e9"
+  }
+}
