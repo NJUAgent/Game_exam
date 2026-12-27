@@ -104,7 +104,7 @@ def initial_fingerprint(instance):
         fields = ('team_source', 'team_pool_sha256', 'heldout_reg', 'num_heldout_teams')
     else:
         fields = ('team1', 'team2')
-    keys = fields + ('opponent_policy', 'seed', 'games_per_episode')
+    keys = fields + ('observation_profile', 'battle_format', 'opponent_policy', 'seed', 'games_per_episode')
     return state_hash({key: instance[key] for key in keys})
 
 
@@ -147,7 +147,7 @@ class Adapter:
             battle_format=instance["battle_format"],
             accept_open_team_sheet=True,
             team=self._agent_team,
-            choose_on_teampreview=False,  # random auto team-preview; the agent only decides battle turns
+            choose_on_teampreview=True,
             strict=True,
             open_timeout=None,          # the Showdown server warms up asynchronously; do not time out the websocket open
             challenge_timeout=600.0,    # generous battle-setup window: parallel sims contend for the loopback Showdown
@@ -184,21 +184,16 @@ class Adapter:
         self._completed = 0
         self._results = []
         self._fingerprint = initial_fingerprint(instance)
-        self._wait_for_battle()
+        self._start_preview()
 
-    def _wait_for_battle(self, timeout: float = 60.0):
-        # The random team preview (choose_on_teampreview=False) resolves on the
-        # poke-env loop asynchronously; block until the battle is past the team
-        # preview AND the first turn has started (active Pokemon on the field),
-        # otherwise the agent's first move hits a half-constructed battle.
-        import time
-        deadline = time.monotonic() + timeout
-        while (
-            self.battle.teampreview or not any(self.battle.active_pokemon or [])
-        ):
-            if time.monotonic() >= deadline:
-                raise TimeoutError("Showdown did not finish team preview")
-            time.sleep(0.2)
+    def _start_preview(self):
+        # reset() blocks on both native decision queues. Polling for turn 1
+        # here would deadlock: both pairs must be submitted by the player.
+        self._draft = []
+        if not self.battle.teampreview or len(self.battle.team) != 6:
+            raise ValueError("expected a six-member VGC team preview")
+        if not self._legal_actions():
+            raise ValueError("no compatible VGC leads")
 
     def spec(self):
         return {
@@ -223,6 +218,11 @@ class Adapter:
             if first or second:
                 raise ValueError("only pass is allowed while waiting")
             return joint
+        if self.battle.teampreview:
+            picks = self._draft + [first, second]
+            if (len(picks) > 4 or len(set(picks)) != len(picks)
+                    or not all(1 <= i <= len(self.battle.team) for i in picks)):
+                raise ValueError("invalid team preview pair")
         self._DoublesEnv.action_to_order(joint, self.battle, strict=True)
         return joint
 
@@ -246,6 +246,8 @@ class Adapter:
                 if enabled and any(self._compatible(i, j) for j in seconds)]
 
     def _describe_action(self, index):
+        if self.battle.teampreview:
+            return "select " + list(self.battle.team.values())[index - 1].base_species
         if not self.env.env.agent1_to_move:
             return "pass (opponent decision)"
         try:
@@ -277,7 +279,12 @@ class Adapter:
             self._slot = 1
             return Transition(0.0, False, False)
         joint = self._joint(self._pending[0], index)
+        preview = self.battle.teampreview
         self.obs, reward, terminated, truncated, self.info = self.env.step(joint)
+        if preview:
+            self._draft.extend(joint.tolist())
+            if self.battle.teampreview != (len(self._draft) == 2):
+                raise ValueError("native preview out of sync")
         self._pending = []
         self._slot = 0
         self.steps += 1
@@ -286,7 +293,7 @@ class Adapter:
         if terminated or truncated:
             outcome = 'win' if self.battle.won else 'loss' if self.battle.lost else 'draw'
             self._results.append({'end_step': self.steps, 'outcome': outcome,
-                                  'truncated': bool(truncated)})
+                                  'truncated': bool(truncated), 'team_order': list(self._draft)})
             self._completed += 1
             self._wins += int(outcome == 'win')
             if self._game < self._games_per_episode:
@@ -295,7 +302,7 @@ class Adapter:
                 self._game += 1
                 self.obs, self.info = self.env.reset(seed=self.instance["seed"] + self._game)
                 self.battle = self.env.env.battle1
-                self._wait_for_battle()
+                self._start_preview()
                 return Transition(reward, False, False)
         self.ended = bool(terminated or truncated)
         return Transition(reward, bool(terminated), bool(truncated))
@@ -339,7 +346,7 @@ class Adapter:
             moves = "/".join(p.get("moves") or []) or "no moves"
             return f"{p['species']} {hp}{status} | {item} | {moves}"
 
-        lines = [f"VGC | {self.instance['battle_format']} | turn {state['turn']} | step {self.steps}"]
+        lines = [f"VGC | {self.instance['battle_format']} | {state['phase']} {state['team_order']} | turn {state['turn']} | step {self.steps}"]
         if state.get("won") is True:
             lines.append("RESULT: WON")
         elif state.get("lost") is True:
@@ -378,11 +385,21 @@ class Adapter:
 
     # ------------------------------------------------------------------ serialization
 
-    def _pokemon(self, p):
+    @staticmethod
+    def _counters(mapping):
+        return {key.name: int(count) for key, count in mapping.items()}
+
+    def _pokemon(self, p, *, own=False):
         if p is None:
             return None
-        return {
-            "species": p.base_species,
+        state = {
+            "species": p.species,
+            "base_species": p.base_species,
+            "boosts": dict(p.boosts),
+            "effects": self._counters(p.effects),
+            "status_counter": p.status_counter,
+            "revealed": bool(p.revealed),
+            "terastallized": bool(p.is_terastallized),
             "hp_fraction": round(float(p.current_hp_fraction), 4),
             "status": p.status.name if p.status is not None else None,
             "ability": p.ability,
@@ -392,20 +409,46 @@ class Adapter:
             "tera_type": p.tera_type.name if p.tera_type is not None else None,
             "fainted": bool(p.fainted),
         }
+        if own:
+            state.update(
+                stats=dict(p.stats),
+                hp=p.current_hp, max_hp=p.max_hp,
+                pp={m.id: [m.current_pp, m.max_pp] for m in p.moves.values()},
+            )
+        return state
 
-    def _team(self, team):
-        states = [self._pokemon(p) for p in team.values() if p is not None]
-        return sorted(states, key=lambda s: s["species"])
+    def _phase(self):
+        if self.ended:
+            return "finished"
+        if self.battle.teampreview:
+            return "select_reserves" if self._draft else "select_leads"
+        if not self.env.env.agent1_to_move:
+            return "wait"
+        return "replacement" if any(self.battle.force_switch) else "battle"
 
     def _battle_state(self):
+        # Only read the player-side battle. Never serialize the opponent's
+        # private selection flags, PP, stats or native team ordering.
         b = self.battle
         return {
             "turn": int(b.turn),
-            "team": self._team(b.team),
-            "opponent_team": self._team(b.opponent_team),
+            "phase": self._phase(),
+            "team_order": list(self._draft),
+            "team": [dict(self._pokemon(p, own=True), team_index=i)
+                     for i, p in enumerate(b.team.values(), 1)],
+            "opponent_team": sorted((self._pokemon(p) for p in b.opponent_team.values()),
+                                    key=lambda p: p["species"]),
             "weather": sorted(w.name for w in b.weather),
             "fields": sorted(f.name for f in b.fields),
-            "active": [self._pokemon(p) for p in b.active_pokemon],
+            "weather_start": self._counters(b.weather),
+            "field_start": self._counters(b.fields),
+            "side_conditions": self._counters(b.side_conditions),
+            "opponent_side_conditions": self._counters(b.opponent_side_conditions),
+            "force_switch": list(b.force_switch),
+            "trapped": list(b.trapped),
+            "can_mega_evolve": list(b.can_mega_evolve),
+            "can_tera": list(b.can_tera),
+            "active": [self._pokemon(p, own=True) for p in b.active_pokemon],
             "opponent_active": [self._pokemon(p) for p in b.opponent_active_pokemon],
         }
 

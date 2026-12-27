@@ -12,7 +12,7 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Win one VGC doubles battle against the random policy (random). Teams are drawn from the held-out pool. Win the battle to earn **100 points**. A loss, draw or unfinished battle earns **0 points**. The primary win metric is 1 for a win and 0 otherwise.
+Select two leads and two reserves per battle. Win one VGC doubles battle against the random policy (random). Teams are drawn from the held-out pool. Win the battle to earn **100 points**. A loss, draw or unfinished battle earns **0 points**. The primary win metric is 1 for a win and 0 otherwise.
 
 ## Difficulty
 Piloting a doubles team under partial information and stochastic battle mechanics (damage rolls, speed ties), with the opponent policy fixed but its in-battle RNG unseeded.

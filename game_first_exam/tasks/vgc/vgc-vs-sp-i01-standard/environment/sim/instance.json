@@ -13,8 +13,8 @@
   "family": "vs-sp",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "8a603a4162754a167e6f5357f01deeb8d3d7db9d4761af6e6ed6190a6e96bb9f",
-  "observation_profile": "state-json-v1",
+  "initial_state_sha256": "14b9cdb4b9b2e0fed66b2d441c8e82e5e59657c48987089cd8e047a8abe60f83",
+  "observation_profile": "state-json-v2",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",

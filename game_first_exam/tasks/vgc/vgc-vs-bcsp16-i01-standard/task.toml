@@ -11,7 +11,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/vgc-vs-bcsp16-i01-standard"
-description = "Win at least three of five VGC doubles battles against the 16-team self-play initialized from behavior cloning policy (bcsp16). Both teams are fixed."
+description = "Select two leads and two reserves per battle. Win at least three of five VGC doubles battles against the 16-team self-play initialized from behavior cloning policy (bcsp16). Both teams are fixed."
 keywords = ["game", "vgc", "pokemon", "doubles", "standard-mode"]
 
 [metadata]

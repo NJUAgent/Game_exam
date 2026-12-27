@@ -27,6 +27,60 @@ class Scoring(unittest.TestCase):
                 self.assertEqual(instance, json.loads(sim.read_bytes()))
                 self.assertEqual(initial_fingerprint(instance), instance['initial_state_sha256'])
 
+    def test_repeated_schedule(self):
+        from scripts.vgc_repeated import aggregate, catalog
+
+        self.assertEqual(len(catalog(False)), 18)
+        self.assertEqual(len(catalog(True)), 16)
+        tasks = {"single": ("original", {"games_per_episode": 1}),
+                 "series": ("original", {"games_per_episode": 5})}
+        reports = []
+        for name, (_, instance) in tasks.items():
+            n = instance["games_per_episode"]
+            for i in range(20 // n):
+                won = i % 2
+                battle = dict(team_order=[1, 3, 4, 6], truncated=False,
+                              outcome="win" if won else "loss")
+                metrics = dict(games_played=n, wins=won*n, win=won, completion_score=100*won,
+                               native_steps=3*n, native_return=0,
+                               battle_results=[dict(battle, end_step=3*(j+1)) for j in range(n)])
+                trial = dict(trial=f"{name}-{i}", task=name, digest="staged", benchmark="vgc",
+                             agent_type="coding", agent_info={}, conditions={"mode": "standard"},
+                             primary_metric="win", primary_score=won, observation_profile="state-json-v2",
+                             valid=True, score_valid=True, evidence_complete=True, steps=n*6,
+                             success=won, native_metrics=metrics, **{"return": 0})
+                record = dict(digest="staged", instruction=dict(exam_digest="original"))
+                reports.append(dict(harbor_version="0.31.0", expected_trials=1, trials=[trial],
+                                    agent="oracle", model=None, complete=True, score_complete=True,
+                                    require_isolation=True, evidence_complete=True, tasks={name: record}))
+        result = aggregate(reports, tasks)
+        self.assertEqual(result["macro"], 0.5)
+        self.assertEqual(result["tasks"]["series"]["wins"], 10)
+        self.assertAlmostEqual(result["tasks"]["single"]["wilson95"][0], 0.2993, places=4)
+        for rows in (reports[:-1], reports + reports[:1],
+                     [*reports[:-1], dict(reports[-1], model="changed")],
+                     [*reports[:-1], dict(reports[-1], complete=False)]):
+            with self.assertRaises(ValueError):
+                aggregate(rows, tasks)
+
+    def test_sources(self):
+        import hashlib
+        import zipfile
+        bench = ROOT / "game_first_exam/benchmarks/vgc"
+        source = json.loads((bench / "SOURCE.json").read_bytes())
+        self.assertEqual(set(source["models"]), {p.name for p in (bench / "models").glob("*.zip")})
+        for name, spec in source["models"].items():
+            self.assertEqual(hashlib.sha256((bench / "models" / name).read_bytes()).hexdigest(),
+                             spec["sha256"])
+            with zipfile.ZipFile(bench / "models" / name) as archive:
+                metadata = json.loads(archive.read("data"))
+            self.assertIs(metadata["policy_kwargs"]["choose_on_teampreview"], True)
+            spaces = metadata["observation_space"]["spaces"]
+            self.assertIn("(6936,), float32", spaces)
+            self.assertIn("(214,), int64", spaces)
+        self.assertEqual(hashlib.sha256((bench / "vgc_bench/src/policy_player.py").read_bytes()).hexdigest(),
+                         "3c8cefbdea8d68a6504d9dd5fbf97a2d689b80cecb3e7522d67138b8b129d86f")
+
     def test_series(self):
         a = Adapter.__new__(Adapter)
         a._games_per_episode = 5
@@ -35,7 +89,7 @@ class Scoring(unittest.TestCase):
         a._write_replay_log = lambda: None
         for a._completed, a._wins in [(0, 0), (3, 2), (3, 3), (5, 2), (5, 3), (5, 5)]:
             with self.subTest(played=a._completed, wins=a._wins):
-                a._results = [dict(end_step=2 * (i + 1), truncated=False,
+                a._results = [dict(end_step=2 * (i + 1), team_order=[3, 2, 5, 6], truncated=False,
                                    outcome='win' if i < a._wins else 'loss')
                               for i in range(a._completed)]
                 final = dict(success=a.success(), terminated=a._completed == 5,
@@ -49,13 +103,13 @@ class Scoring(unittest.TestCase):
                     validate_metrics(final, {'games_per_episode': 5})
 
     def test_native_draw_and_incomplete_joint_order(self):
-        final = dict(success=False, terminated=False, truncated=True, steps=2,
-                     metrics=dict(native_steps=1, native_return=0.0, wins=0, games_played=1,
+        final = dict(success=False, terminated=False, truncated=True, steps=4,
+                     metrics=dict(native_steps=2, native_return=0.0, wins=0, games_played=1,
                                   win=0, completion_score=0,
-                                  battle_results=[dict(end_step=1, outcome='draw', truncated=True)]))
+                                  battle_results=[dict(end_step=2, team_order=[1, 2, 3, 4], outcome='draw', truncated=True)]))
         final['return'] = 0.0
         validate_metrics(final, {'games_per_episode': 1})
-        final['steps'] = 3
+        final['steps'] = 5
         with self.assertRaises(ValueError):
             validate_metrics(final, {'games_per_episode': 1})
 
@@ -72,7 +126,7 @@ class Scoring(unittest.TestCase):
         a._DoublesEnv = SimpleNamespace(get_action_mask_individual=lambda b, i: [0, 1, 1],
                                          action_to_order=order)
         a.env = SimpleNamespace(env=SimpleNamespace(agent1_to_move=True), step=Mock())
-        a.battle, a._pending, a._slot, a.steps, a.ended = object(), [], 0, 0, False
+        a.battle, a._pending, a._slot, a.steps, a.ended = SimpleNamespace(teampreview=False), [], 0, 0, False
         a.step('1')
         self.assertEqual(a._legal_actions(), [2])
         self.assertFalse(a.is_legal_action('1'))
@@ -87,13 +141,15 @@ class Scoring(unittest.TestCase):
         a.env.step.assert_not_called()
 
     def test_single_battle(self):
-        final = dict(success=True, terminated=True, truncated=False, steps=2, **{'return': 0.0},
-                     metrics=dict(native_steps=1, native_return=0.0, wins=1, games_played=1,
+        final = dict(success=True, terminated=True, truncated=False, steps=4, **{'return': 0.0},
+                     metrics=dict(native_steps=2, native_return=0.0, wins=1, games_played=1,
                                   win=1, completion_score=100,
-                                  battle_results=[dict(end_step=1, outcome='win', truncated=False)]))
+                                  battle_results=[dict(end_step=2, team_order=[1, 2, 3, 4], outcome='win', truncated=False)]))
         validate_metrics(final, {'games_per_episode': 1})
         row = final['metrics']['battle_results'][0]
-        for key, value in [('outcome', 'loss'), ('end_step', 2), ('truncated', True)]:
+        for key, value in [('outcome', 'loss'), ('end_step', 1), ('truncated', True),
+                           ('team_order', [1, 2, 2, 4]), ('team_order', [0, 2, 3, 4]),
+                           ('team_order', [True, 2, 3, 4]), ('team_order', [1, 2])]:
             original = row[key]
             row[key] = value
             with self.assertRaises(ValueError):

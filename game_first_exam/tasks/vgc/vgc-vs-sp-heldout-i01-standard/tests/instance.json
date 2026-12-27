@@ -13,8 +13,8 @@
   "family": "vs-sp-heldout",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "011e40e31f822ea2d91fcced7c6759d080a5990606bd24e4f3a46ead89e87952",
-  "observation_profile": "state-json-v1",
+  "initial_state_sha256": "ab57317cce3f06ee0f6749f0ad9f13b8bde4534ffa34fb4aed2357700db95510",
+  "observation_profile": "state-json-v2",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",

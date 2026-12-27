@@ -30,7 +30,7 @@ TEAM_SOURCES = {'fixed', 'heldout'}
 METRICS = {'win', 'completion_score', 'native_return', 'native_steps', 'wins', 'games_played', 'battle_results'}
 
 # One observation profile for now: player-visible battle fields and compatible action indices.
-PROFILES = {'state-json-v1'}
+PROFILES = {'state-json-v2'}
 
 REDUCERS = {('family_macro', '1.0.0')}
 

@@ -22,5 +22,33 @@
     "path": "teams/reg_ma",
     "license_note": "Team text files are redistributed research data; verify upstream license before publication."
   },
-  "note": "Only the native battle environment (poke-env + Pokemon Showdown) is reused. VGC-Bench RL/BC training, LLM agent and evaluation tools are not migrated."
+  "note": "Native doubles and two-pair team preview. Vendored upstream policy encoder, local table paths and legal-action guards. LLM inference uses the private host bridge. No training or paper leaderboard replication.",
+  "commit": "d79f9532947ac114dce1dda2456a590afcd375b2",
+  "models": {
+    "bc_100.zip": {
+      "sha256": "57f5edcab415cf6ccc1b6231923c8b66d3b1b7249b6b2562b97531471e4ca60b",
+      "introduced": "b68af43c4bade24b811736ce6908a13e46875e7f",
+      "source": "cameronangliss/vgc-bench-models@204c76741829ca0681629e41382043c385850d5c/results/saves_bc/seed1/100.zip"
+    },
+    "bcsp16.zip": {
+      "sha256": "20f6c25e121e189fe2ae7af5cd9440ee9d20f83ea6309830a169de041219d199",
+      "introduced": "7be63f9ccf2fd335871f2a27d83139e7fec02533",
+      "source": "frozen local fixture, upstream training run unverified"
+    },
+    "bcsp2.zip": {
+      "sha256": "9475cc7fa01eccd557b849848b2965611de3dc5116944bc09a85259cbb73e130",
+      "introduced": "7be63f9ccf2fd335871f2a27d83139e7fec02533",
+      "source": "frozen local fixture, upstream training run unverified"
+    },
+    "sp16.zip": {
+      "sha256": "0c45b75fc53b3e5ce7df1b963c29b0329263ce5936caa2cfa0709bcbda33751e",
+      "introduced": "7be63f9ccf2fd335871f2a27d83139e7fec02533",
+      "source": "frozen local fixture, upstream training run unverified"
+    },
+    "sp2.zip": {
+      "sha256": "763d23695293d0cab639d89f5c054a57729ab12f71f9116eaaa446c471c67ce7",
+      "introduced": "7be63f9ccf2fd335871f2a27d83139e7fec02533",
+      "source": "frozen local fixture, upstream training run unverified"
+    }
+  }
 }

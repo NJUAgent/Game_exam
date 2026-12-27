@@ -2,17 +2,18 @@
 
 You control two active Pokémon at a time. Teams are drawn from the held-out pool.
 
-**Task.** Win one VGC doubles battle against the maximum base power policy (`max_base_power`). Use the Python client to choose a legal action for each active slot.
+**Task.** Win one VGC doubles battle against the maximum base power policy (`max_base_power`). Use the Python client to select your four team members and play both slots.
 
 ## Rules
 - **Drive the battle with a program.** Use the Python client to read observations and submit actions. Your program may run many turns in a loop.
 - **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
+- **Choose four of six before each battle.** During `select_leads` pick your first two active members in order. During `select_reserves` pick the two backups. Use the displayed 1-based team indices. Each choice must be distinct. Each completed pair updates `team_order`. Your opponent drafts independently.
 - **Two submissions per decision.** Choose slot 0 first. Read the new legal list before choosing slot 1. The same teammate cannot switch into both positions. A forced replacement may leave the turn number unchanged. If only the opponent acts, submit the listed pass for each slot.
 - The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
 - **Nothing is put into your context automatically.** Observations come back as JSON in a Python dictionary. What you print, inspect and store is your code's decision.
 
 ## Scoring
-Win the battle to earn **100 points**. A loss, draw or unfinished battle earns **0 points**. The primary win metric is 1 for a win and 0 otherwise.
+Win the battle to earn **100 points**. A loss, draw or unfinished battle earns **0 points**. The primary win metric is 1 for a win and 0 otherwise. No points are awarded just for selecting a team. Only native battle wins count.
 
 ## Client (`/app/game_client.py`)
 ```python
@@ -37,13 +38,14 @@ if not obs["done"]:
 ### Observations
 Read `obs["observation"]["observation"]` for the current battle.
 
-- `active` and `opponent_active` hold the two slots on each side. A vacant slot may be null. `team` and `opponent_team` list known Pokémon sorted by species.
-- Each entry shows species, HP fraction, status, ability, item, types, Tera type, fainted status and known moves. Known moves can be unavailable this turn. Use only the indices in `available_actions`, each formatted as `"<index>: <order>"`.
-- `weather` and `fields` describe field effects. `turn` is the Showdown turn. `slot` is 0 or 1 and `pending` is the first choice while selecting slot 1.
+- `phase` is `select_leads`, `select_reserves`, `battle`, `replacement`, `wait` or `finished`. `team` lists your roster in native order with `team_index`. `team_order` lists committed preview picks for the current battle. `opponent_team` lists known members sorted by species. An open sheet does not tell you which four were chosen.
+- `active` and `opponent_active` show both slots. Empty slots are null. Each entry includes species, base species, HP fraction, status and counter, ability, item, types, Tera type, transformation, revealed and fainted flags, boosts, effect counters and known moves. Your entries also show stats, HP, max HP and `pp` by move ID as [current, maximum]. Values follow the engine's player view and can be unknown.
+- `weather` and `fields` name effects. `weather_start` and `field_start` give start turns. `side_conditions` and `opponent_side_conditions` hold native start turns or layer counts for stackable hazards. `turn` is the Showdown turn. `force_switch`, `trapped`, `can_mega_evolve` and `can_tera` are per-slot flags.
+- `slot` is 0 or 1. `pending` is the first choice while selecting slot 1. Use only the current `available_actions`, formatted as `"<index>: <order>"`. A known move or member may be unavailable.
 - `game` starts at 1. `games_played` and `wins` count completed battles and victories. `won` and `lost` refer to the current battle, which changes automatically between games.
 
 ### Actions and feedback
-Send one listed index as a decimal string. Slot 0 updates the pending choice. Slot 1 submits the pair. The inner `obs["observation"]["step"]` counts pairs. Use the outer `obs["step"]` for `expected_step`, which counts accepted submissions. A stale or illegal submission raises `ValueError` without spending a step or clearing a pending choice. After a lost response, call `observe()` to check progress.
+Send one listed index as a decimal string. Slot 0 updates the pending choice. Slot 1 submits the pair. The inner `obs["observation"]["step"]` counts pairs, including two preview pairs per battle. Use the outer `obs["step"]` for `expected_step`, which counts accepted submissions. A stale or illegal submission raises `ValueError` without spending a step or clearing a pending choice. After a lost response, call `observe()` to check progress.
 
 There is no extra action cap (`steps_remaining` is None). Observing does not advance the battle. The service reports seconds left in `time_left_s`. The native wrapper supplies no incremental reward, so cumulative return is zero. Stop when the episode ends (`done`) or time expires.
 

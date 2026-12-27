@@ -1,6 +1,39 @@
 # Integration check
 
-## Restricted Oracle verification on WSL2
+## Suite 0.5.0 local checks
+
+This release changes team selection, the player view and verifier evidence.
+Older Harbor results below apply only to the versions shown. No Docker, live
+Showdown, learned policy inference, DeepSeek or Harbor job was run for 0.5.0.
+The rematch statistics test uses synthetic reports and cannot establish a win rate.
+
+The WSL2 Git snapshot passed 62/62 frozen task checks and 125/125 common tests,
+including seven VGC tests. Restricted staging succeeded for all 18 VGC tasks.
+Each staged agent had a restricted network policy, an offline verifier, a
+matching task digest and an updated external-material paragraph. These are
+configuration checks only. The generated files image digest matched the
+pinned reference without loading or publishing an image.
+
+- Run `python ci_checks/check-games.py` and `bash game_first_exam/tests/run.sh common`
+  in a Linux checkout. The latter includes `test_vgc_scoring.py` for the 18
+  instance pairs, scheduled denominators, draft validation, strict switches,
+  per-battle evidence, source hashes and repeated evaluation.
+- Run `python game_first_exam/tests/native_vgc_preview.py` with the pinned
+  poke-env fork. This network-free check parses six-member native requests.
+  The four legal lists had lengths 6, 5, 4 and 3. Picks 6, 2, 4 and 1 produced
+  `/team 6241` through the native asynchronous draft builder. A stub returning
+  the first option four times produced two opponent pairs [1, 2] and [3, 4]
+  through SingleAgentWrapper. A forced double replacement rejected a duplicate
+  reserve without submitting the pair. The check also covers player-only PP
+  and stats, boosts, effects, field starts and side conditions.
+- The policy encoder matched the upstream file by SHA-256. Comparing the pure
+  NumPy embedding functions from both files on the same native preview fixture
+  at zero, two and four selections yielded identical 6,936-element arrays
+  in all three cases. The last fixture also set Trick Room and an attack boost.
+  All five checkpoint archives declare preview support and the same input sizes.
+  The full live comparison in `native_vgc.py` still requires a Showdown service.
+
+## Historical restricted Oracle verification on WSL2
 
 Branch suite 0.4.1. The selected 16 exams used native Harbor 0.31.0 with Docker Desktop and a separate network-disabled verifier. Resource enforcement was enabled. The Oracle used the public coding interface with no model host. Only the internal `sim` service was allowed during execution. Setup and grading had no egress.
 

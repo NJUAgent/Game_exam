@@ -13,8 +13,8 @@
   "family": "vs-random-heldout",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "3e216a92d49502fbb03f8b52a120051e44a5713f58d1e87acacc8be63cf8081a",
-  "observation_profile": "state-json-v1",
+  "initial_state_sha256": "51cd28eb6105fb0a43c4a87b9fa1794efe93790b2fb8f05a8b75976979f5ae6a",
+  "observation_profile": "state-json-v2",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",

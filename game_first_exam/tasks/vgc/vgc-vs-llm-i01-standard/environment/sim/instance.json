@@ -13,8 +13,8 @@
   "family": "vs-llm",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "6a6735d557639cbda1beeb6d14b27067ec6f8b366f28dea5f1c4fb23f40306b7",
-  "observation_profile": "state-json-v1",
+  "initial_state_sha256": "c0a354488de8e259693f473d6d57e569f3431bf41473e6dcbde2410ef369a748",
+  "observation_profile": "state-json-v2",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",

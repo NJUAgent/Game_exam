@@ -13,8 +13,8 @@
   "family": "vs-simple-heuristics",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "ee39daa9f9a5c3daee3075dc8b30b8a0533228a0a02511e8fb373557e771c1fa",
-  "observation_profile": "state-json-v1",
+  "initial_state_sha256": "631785cf3d63fa1cbb77f0d2588c9f722aae09f10ea3f1d2d2d99cdb5a754523",
+  "observation_profile": "state-json-v2",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",

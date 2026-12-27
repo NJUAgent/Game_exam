@@ -13,8 +13,8 @@
   "family": "vs-bc-heldout",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "39ced549f30bc15a41ff90a29a873137b3126a02d01bcc2b3d113404f6b58af2",
-  "observation_profile": "state-json-v1",
+  "initial_state_sha256": "abbddf2b7bd1b568f30d0eeb831c985149f00df6be22780c59aeacc658311caf",
+  "observation_profile": "state-json-v2",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",

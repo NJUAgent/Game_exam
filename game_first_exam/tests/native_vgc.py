@@ -28,6 +28,12 @@ def check():
                 state = before['observation']
                 battle = wrapped.env.battle1
                 assert state['turn'] == battle.turn and state['slot'] == slot
+                if game.steps < 2:
+                    assert battle.teampreview
+                    assert state['phase'] == ('select_leads' if not game.steps else 'select_reserves')
+                    assert len(state['team_order']) == 2 * game.steps
+                else:
+                    assert len(set(state['team_order'])) == 4 and not battle.teampreview
                 for p, entry in zip(battle.active_pokemon, state['active']):
                     if p is not None:
                         assert entry['hp_fraction'] == round(float(p.current_hp_fraction), 4)
@@ -40,7 +46,7 @@ def check():
                         game.step(str(first))
                     except ValueError:
                         assert before == game.observe() and len(results) == game.steps
-                        switches += 1
+                        switches += int(not battle.teampreview)
                     else:
                         raise AssertionError('duplicate switch was accepted')
                 choices = [i for i in legal if 1 <= i <= 6 and game.steps < 15]

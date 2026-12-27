@@ -11,7 +11,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/vgc-vs-bc-heldout-i01-standard"
-description = "Win one VGC doubles battle against the behavior cloning policy (bc). Teams are drawn from the held-out pool."
+description = "Select two leads and two reserves per battle. Win one VGC doubles battle against the behavior cloning policy (bc). Teams are drawn from the held-out pool."
 keywords = ["game", "vgc", "pokemon", "doubles", "standard-mode"]
 
 [metadata]

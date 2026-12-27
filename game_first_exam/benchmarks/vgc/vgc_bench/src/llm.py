@@ -59,10 +59,7 @@ class LLMPlayer(Player):
         action_names = [
             self.explain_battle_order(battle, o, pos) for o in order_space if o is not None
         ]
-        # The wrapper may auto-handle team preview (choose_on_teampreview=False), so
-        # the LLMPlayer.teampreview override is never called and _teampreview_drafts
-        # can be empty; fall back to the full team order then.
-        draft = self._teampreview_drafts.get(battle.battle_tag, list(range(1, len(battle.team) + 1)))
+        draft = self._teampreview_drafts[battle.battle_tag]
         prompt = self.explain_battle(battle, draft, action_names, ally_order, pos)
         response = self.get_response(prompt)
         try:
@@ -97,7 +94,8 @@ class LLMPlayer(Player):
                 i for i, p in enumerate(battle.team.values(), start=1) if p == bench[-1]
             ]
         draft = self._teampreview_drafts[battle.battle_tag]
-        order = ",".join([str(i) for i in draft])
+        # SingleAgentWrapper consumes exactly four digits after "/team ".
+        order = "".join(str(i) for i in draft)
         return f"/team {order}"
 
     def teampreview_individual(
@@ -108,6 +106,8 @@ class LLMPlayer(Player):
         response = self.get_response(prompt)
         try:
             action_index = int(response) - 1
+            if action_index < 0:
+                raise ValueError("non-positive selection")
             mon = remaining_pokemon[action_index]
         except (IndexError, ValueError):
             mon = random.choice(remaining_pokemon)

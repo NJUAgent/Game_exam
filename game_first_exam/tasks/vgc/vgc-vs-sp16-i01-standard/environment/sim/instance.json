@@ -13,8 +13,8 @@
   "family": "vs-sp16",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "8da05de72283e299a05344a5235bec8a49238112bfb624670c95ff0b17bf8110",
-  "observation_profile": "state-json-v1",
+  "initial_state_sha256": "d33d47934b58bde5e008a8aa40b304348d8814c4db793cab40b0ffd2d885e6ad",
+  "observation_profile": "state-json-v2",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",

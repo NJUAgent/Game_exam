@@ -13,8 +13,8 @@
   "family": "vs-bc",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "0b384b319ffa81f2cf1c864ebc0300430554dd6ac84c3395b37fa52401e4451a",
-  "observation_profile": "state-json-v1",
+  "initial_state_sha256": "7afe396bc084cc8da936259b8d965f19e698f1060a53a2887fc2aee91fe6dbbd",
+  "observation_profile": "state-json-v2",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",

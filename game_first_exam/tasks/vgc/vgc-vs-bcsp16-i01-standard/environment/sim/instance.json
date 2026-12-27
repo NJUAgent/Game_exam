@@ -13,8 +13,8 @@
   "family": "vs-bcsp16",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "89eac570cd48de8e491451fc324e357f3b4dac3aeb411d02f10d7f025e545e61",
-  "observation_profile": "state-json-v1",
+  "initial_state_sha256": "f7b4d90923e5e85e4fc6338fcbac2222db180020a3941e4733d3b0fcfaf7073d",
+  "observation_profile": "state-json-v2",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",

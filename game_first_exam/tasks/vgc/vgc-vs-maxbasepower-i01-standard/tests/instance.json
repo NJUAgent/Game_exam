@@ -13,8 +13,8 @@
   "family": "vs-max-base-power",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "4e9aafc185cdbc151fa2fdedd2f056560b2bc22c52439d746c1b24ed8bc57a0d",
-  "observation_profile": "state-json-v1",
+  "initial_state_sha256": "af82bee06121e21cb0ce37e0588dcd3800fd98d6aa7ac2c7bdc25b2155ca5f24",
+  "observation_profile": "state-json-v2",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",

@@ -41,6 +41,11 @@ def validate_metrics(final, instance):
                 or row.get('outcome') not in ('win', 'loss', 'draw')
                 or type(row.get('truncated')) is not bool):
             raise ValueError('invalid VGC battle result')
+        draft = row.get('team_order')
+        if (not isinstance(draft, list) or len(draft) != 4
+                or not all(type(i) is int and 1 <= i <= 6 for i in draft)
+                or len(set(draft)) != 4 or row['end_step'] - previous < 2):
+            raise ValueError('invalid VGC team selection')
         previous = row['end_step']
         counted += int(row['outcome'] == 'win')
     if counted != wins:

@@ -1,6 +1,6 @@
 # VGC doubles exams
 
-The 18 standard tasks pair nine opponents with fixed and held-out team settings. The pinned poke-env fork and Pokémon Showdown run in the simulator. Team preview is automatic. Showdown randomness prevents bit-for-bit reproduction of battle outcomes.
+The 18 standard tasks pair nine opponents with fixed and held-out team settings. The pinned poke-env fork and Pokémon Showdown run in the simulator. The player selects two leads and two reserves in each battle. Showdown randomness prevents bit-for-bit reproduction of battle outcomes.
 
 | Opponent policies | Battles per episode | Primary metric | Success |
 |---|---:|---|---|
@@ -9,18 +9,49 @@ The 18 standard tasks pair nine opponents with fixed and held-out team settings.
 
 SP uses self-play. BCSP uses self-play initialized from behavior cloning. The 16 suffix identifies the 16-team checkpoint. The adapter starts the next battle automatically. All battles share the episode deadline. Unfinished battles contribute no wins. `games_played` counts completed battles, while the denominator stays fixed. `completion_score` equals 100 times the win fraction. Report the mean win fraction and the proportion of successful episodes separately.
 
-The agent submits one legal index per active slot. Two submissions form one joint decision. Replacements can keep the current turn number. The outer step counter counts submissions. The battle state is in `obs["observation"]["observation"]`. The verifier recounts wins from sealed per-battle outcomes, checks strictly increasing end steps and checks the score, success, paired decisions and zero native return. The observation profile is `state-json-v1`. No training is performed.
+The agent submits one legal index per slot, starting with four distinct team indices. Two submissions form one joint decision. Replacements can keep the current turn number. The outer step counter counts submissions. The battle state is in `obs["observation"]["observation"]`. The verifier recounts wins from sealed per-battle outcomes. It checks four distinct draft slots, at least two paired decisions per completed battle, increasing end steps, the win fraction, success and zero native return. The observation profile is `state-json-v2`. No training is performed.
 
 
-The simulator installs [poke-env 0.15.0](https://github.com/cameronangliss/poke-env/tree/379a04628e42b2a2c94790c0788204b652f7ae1b) and [Pokémon Showdown](https://github.com/cameronangliss/pokemon-showdown/tree/913da3602a3aa1db79f9fdc5d5222eaf8d39569d) from checksum-pinned source archives. The frozen checkpoints and teams are part of the files image. Team preview is automatic. The player sees the serialized battle fields and legal actions. The video shows a text summary of the live battle.
+The simulator installs [poke-env 0.15.0](https://github.com/cameronangliss/poke-env/tree/379a04628e42b2a2c94790c0788204b652f7ae1b) and [Pokémon Showdown](https://github.com/cameronangliss/pokemon-showdown/tree/913da3602a3aa1db79f9fdc5d5222eaf8d39569d) from checksum-pinned source archives. The frozen checkpoints and teams are part of the files image. The player sees the serialized battle fields and legal actions. The video shows a text summary of the live battle.
 
 For slot 0 we require at least one continuation. Slot 1 is filtered with native strict joint conversion. Submission repeats that check before changing the pending order. When Showdown requests only an opponent decision, the two exposed passes are placeholders. The native engine skips P1 order conversion in that case. Learned opponents keep the frozen policy and filter nonconvertible indices from its input mask, including spurious moves for an empty forced-switch slot. No random replacement is requested. Native `calc_reward` returns `None`, recorded as zero. Battle results come from Showdown. A completed native draw earns no win and the next battle proceeds if due.
 
+## Team preview and public information
+
+Suite 0.5.0 enables `choose_on_teampreview` in the pinned doubles environment.
+Reset waits for the native decision queues. The first decision is team preview.
+Waiting for turn one here would prevent the player from picking a team.
+The native wrapper obtains the opponent draft independently. Learned opponents use
+their own policy, while the built-in players retain their native random preview.
+Both preview pairs count toward decision and submission totals. No score is earned
+until Showdown reports a win. Neither the opponent draft nor its private PP, stats
+or team order is exposed. The player gets the open sheet, known field effects,
+boosts, status and effect counters, side conditions, own PP and slot flags from P1.
+Start turns and layer counts preserve native semantics without inferring hidden
+durations. V1 and V2 results must be reported separately.
+
+## Repeated evaluation
+
+The 1/5-battle suite is a smoke check. A win on it is weak evidence of playing
+strength. For a balanced local comparison run `python scripts/vgc_repeated.py [--offline] <job>/game-report/summary.json ...` with complete restricted reports.
+Include all 18 tasks, or exactly the 16 non-LLM tasks with `--offline`. Use the
+same model, agent settings and prompt. Schedule at least 20 battles per task and
+the same total per task, for example 20 single episodes and four five-game
+episodes for their respective tasks. Collect these as separate Harbor jobs.
+The helper checks the source exam lock, rejects duplicate trial IDs, incompatible
+conditions and missing results, verifies each episode score and reports scheduled
+and completed games, wins, win rate, across-episode sample SD and a 95% Wilson
+interval per task. Unfinished scheduled games retain zero credit. The macro gives
+each of the 18 (or 16) families one vote. Never mix the two scopes. The interval
+is descriptive under a binomial approximation. Within-series correlation and a
+fixed team pool limit interpretation. This is a local comparison protocol, not
+a replication of upstream training seeds or its published evaluation.
+
 ## Source and differences
 
-The [upstream tree](https://github.com/cameronangliss/vgc-bench/tree/d79f9532947ac114dce1dda2456a590afcd375b2) pins the same Showdown submodule. All 1,496 team files match after line-ending normalization. The three lookup tables, team builder and policy network also match. The local utilities resolve tables relative to the package. The opponent encoder caps each roster at six entries before padding to the checkpoint shape. The player's JSON roster does not use that cap.
+The [upstream tree](https://github.com/cameronangliss/vgc-bench/tree/d79f9532947ac114dce1dda2456a590afcd375b2) pins the same Showdown submodule. All 1,496 team files match after line-ending normalization. The three lookup tables, team builder and policy network also match. The local utilities resolve tables relative to the package. The policy encoder is byte-identical to the pinned upstream source. It no longer silently discards entries after slot six. All five checkpoint metadata records enable team preview and expect 6,936 features plus a 214-element action mask.
 
-The BC weights match [upstream seed 1, epoch 100](https://huggingface.co/cameronangliss/vgc-bench-models/blob/204c76741829ca0681629e41382043c385850d5c/results/saves_bc/seed1/100.zip) by SHA-256. The four SP and BCSP checkpoints are repository fixtures from commits `b68af43` and `7be63f9`. They are pinned in `FILES.json` and do not appear in that upstream model manifest.
+The BC weights match [upstream seed 1, epoch 100](https://huggingface.co/cameronangliss/vgc-bench-models/blob/204c76741829ca0681629e41382043c385850d5c/results/saves_bc/seed1/100.zip) by SHA-256. The four SP and BCSP checkpoints are repository fixtures from commits `b68af43` and `7be63f9`. These four local fixtures lack verified upstream training provenance. See [checkpoint hashes and origins](../../benchmarks/vgc/SOURCE.json). Do not attribute their scores to the paper models.
 
 The [mirror test](../../tests/native_vgc_mirror.cjs) is loaded only in test runs. Start the pinned Showdown worker with `NODE_OPTIONS=--require=/audit/compare.cjs` after mounting that file at the specified path. Each completed match must emit one `VGC_MIRROR_OK` and no `VGC_MIRROR_FAILURE`. It captures the actual server seed on battle construction and feeds the same team and order messages to a second native BattleStream. It compares battle events excluding clock stamps, turn, PRNG state, ending and winner after each input. The Python test checks the public state, submission grouping, wrapper rewards and native termination. No server seed or second battle is exposed to the player.
 
@@ -42,4 +73,4 @@ These exams require restricted mode and a trusted host with HTTPS access to Deep
 
 Only the host calls `api.deepseek.com/chat/completions` with `deepseek-flash` (thinking disabled), over direct verified TLS without redirects. The host initiates a Docker exec pipe to the unprivileged opponent service. This service only accepts simulator decisions on the internal backend. It has no Docker socket, external route, published port or API key. The player cannot reach that network. The separate verifier has no opponent service or model dependency. Provider failures invalidate play. An invalid model choice may still use the harness's legal-action fallback.
 
-The original local Llama player is replaced with remote inference. The Showdown fork checks both slots jointly before submission, including forced switches and missing active slots. Automatic team preview remains enabled.
+The original local Llama player is replaced with remote inference. The Showdown fork checks both slots jointly before submission, including forced switches and missing active slots. The host opponent now chooses four team members. These calls use the existing restricted service and share the episode budget. The wrapper requires four digits without commas.

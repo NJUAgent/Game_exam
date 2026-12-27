@@ -295,7 +295,6 @@ class PolicyPlayer(Player):
             )
             for i, p in enumerate(battle.team.values())
         ]
-        pokemons = pokemons[:6]
         pokemons += [np.zeros(pokemon_obs_len, dtype=np.float32)] * (6 - len(pokemons))
         opp_pokemons = [
             PolicyPlayer.embed_pokemon(
@@ -307,7 +306,6 @@ class PolicyPlayer(Player):
             )
             for i, p in enumerate(battle.opponent_team.values())
         ]
-        opp_pokemons = opp_pokemons[:6]
         opp_pokemons += [np.zeros(pokemon_obs_len, dtype=np.float32)] * (
             6 - len(opp_pokemons)
         )

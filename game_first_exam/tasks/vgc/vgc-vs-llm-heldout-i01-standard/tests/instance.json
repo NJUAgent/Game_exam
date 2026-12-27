@@ -13,8 +13,8 @@
   "family": "vs-llm-heldout",
   "seed": 0,
   "max_steps": null,
-  "initial_state_sha256": "c2b1856933978c60f980c389af8d9dcfdf0eba7de1f91cb4c558e9db84d1e376",
-  "observation_profile": "state-json-v1",
+  "initial_state_sha256": "df3a24ee74104faee41ae343951aea563b86416dde77927291ff3b0b2367caf6",
+  "observation_profile": "state-json-v2",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",
