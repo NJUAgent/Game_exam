@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "halite",
+  "env_id": "halite-league",
+  "family": "league",
+  "seed": 101,
+  "max_steps": 1440,
+  "observation_profile": "native-league-v3",
+  "metric_spec": {
+    "primary": "league_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "1706997e583e4b4a63b411baae97f749a88caa0305a71d20c639267cf4fffa17"
+}

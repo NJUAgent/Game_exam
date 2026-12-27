@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:halite-files-0.7.1@sha256:29914d2835a2d01fbae90895fac836c03565f2b4e3f7596b4e03c7c4a3d0cefb",
+  "source": "game_first_exam/benchmarks/halite",
+  "files": {
+    "adapter.py": "fbf4b099cabcfad901b900d0888b4c16d8ae2f07c2f15eb39131c2d46c228ebd",
+    "install_engine.py": "fff1eec0fa6951495612b4e2d29f0bb4e8a9d7702ca7a4eeab3e064329ec07fd",
+    "instance_schema.py": "d4efd99bde132d54c095cb9e940affc3ebb9573df18a8a96c57fcc9fb3eae9b6",
+    "metric_rules.py": "1aa59b8a15ee302206fb1f351070a8f372327569f6551f1943ee839097866623",
+    "opponents.py": "dd35608cd83579167bf940d6ecfb613d26f511e3ff94f4429aa4cb8ea01991f0",
+    "requirements.txt": "2b04d5179d8665de69d25f5578d9e726ad25b592b04c309485e731fba46344fb",
+    "spectator.py": "34a9448a3ac2c57769a04133d321d374c7f3501cc02668962c602fcb559739eb"
+  }
+}
