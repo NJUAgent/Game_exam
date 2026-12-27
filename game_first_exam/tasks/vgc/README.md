@@ -18,7 +18,7 @@ For slot 0 we require at least one continuation. Slot 1 is filtered with native 
 
 ## Team preview and public information
 
-Suite 0.5.1 enables `choose_on_teampreview` in the pinned doubles environment.
+Suite 0.5.2 uses `choose_on_teampreview` in the pinned doubles environment.
 Reset waits for the native decision queues. The first decision is team preview.
 Waiting for turn one here would prevent the player from picking a team.
 The native wrapper obtains the opponent draft independently. Learned opponents use
@@ -34,6 +34,16 @@ or team order is exposed. The player gets the open sheet, known field effects,
 boosts, status and effect counters, side conditions, own PP and slot flags from P1.
 Start turns and layer counts preserve native semantics without inferring hidden
 durations. V1 and V2 results must be reported separately.
+
+## Reference player
+
+The partial Oracle selects four distinct entries in native order and reads
+the legal list again after every submission. It prioritizes moves aimed at a
+live opposing slot, then untargeted moves, switches or passes, then own-side
+targets. Ties on the opposing side favor the lower visible HP fraction.
+This is a heuristic. The engine still allows deliberate ally targeting, and
+spread moves can hit allies. The Oracle has no extra submission cap or
+access to private battle objects. Its outcomes are smoke tests only.
 
 ## Repeated evaluation
 

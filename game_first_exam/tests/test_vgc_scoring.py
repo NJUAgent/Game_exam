@@ -31,6 +31,38 @@ class Scoring(unittest.TestCase):
                 self.assertEqual(instance, json.loads(sim.read_bytes()))
                 self.assertEqual(initial_fingerprint(instance), instance['initial_state_sha256'])
 
+    def test_oracle_targets(self):
+        import ast
+
+        solutions = list((ROOT / "game_first_exam/tasks/vgc").glob("*/solution/solve.sh"))
+        self.assertEqual(len(solutions), 18)
+        scripts = {p.read_text(encoding="utf-8") for p in solutions}
+        self.assertEqual(len(scripts), 1)
+        # Exercise only the reference player's pure ordering function.
+        program = scripts.pop().split("<<'PYCODE'\n")[1].split("\nPYCODE")[0]
+        module = ast.parse(program)
+        module.body = [node for node in module.body if isinstance(node, ast.FunctionDef)
+                       and node.name == "priority"]
+        scope = {}
+        exec(compile(module, "<reference priority>", "exec"), scope)
+        foes = [dict(hp_fraction=1.0, fainted=False), dict(hp_fraction=0.3, fainted=False)]
+
+        def choose(options):
+            return min(options, key=lambda a: scope["priority"](a, foes))
+
+        ally = "7: /choose move crunch -2"
+        enemy = "10: /choose move crunch 1"
+        weak = "11: /choose move crunch 2"
+        other = "14: /choose move protect"
+        switch = "3: /choose switch Rotom"
+        self.assertEqual(choose([ally, switch, other, enemy, weak]), weak)
+        foes[1] = None
+        self.assertEqual(choose([ally, weak, enemy]), enemy)
+        self.assertEqual(choose([ally, other]), other)
+        self.assertEqual(choose([ally, switch]), switch)
+        self.assertEqual(choose([ally]), ally)
+        self.assertEqual(choose(["1: select rotom", "2: select milotic"]), "1: select rotom")
+
     def test_repeated_schedule(self):
         from scripts.vgc_repeated import aggregate, catalog
 
