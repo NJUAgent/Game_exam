@@ -18,12 +18,17 @@ For slot 0 we require at least one continuation. Slot 1 is filtered with native 
 
 ## Team preview and public information
 
-Suite 0.5.0 enables `choose_on_teampreview` in the pinned doubles environment.
+Suite 0.5.1 enables `choose_on_teampreview` in the pinned doubles environment.
 Reset waits for the native decision queues. The first decision is team preview.
 Waiting for turn one here would prevent the player from picking a team.
 The native wrapper obtains the opponent draft independently. Learned opponents use
 their own policy, while the built-in players retain their native random preview.
-Both preview pairs count toward decision and submission totals. No score is earned
+For fixed matchups the native environment's second client receives `team2`
+explicitly. The wrapper uses the opponent object to choose orders only.
+A builder passes through the native packed team unchanged. This lets Showdown
+populate form details during preview instead of preloading empty ones, which
+duplicated Rotom-Heat and Tauros-Paldea-Aqua. Both sides must have six distinct
+base species. No entry is discarded to fit the policy. Both preview pairs count toward decision and submission totals. No score is earned
 until Showdown reports a win. Neither the opponent draft nor its private PP, stats
 or team order is exposed. The player gets the open sheet, known field effects,
 boosts, status and effect counters, side conditions, own PP and slot flags from P1.

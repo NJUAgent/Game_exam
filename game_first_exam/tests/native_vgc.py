@@ -9,6 +9,18 @@ from adapter import Adapter
 def check():
     game = Adapter(json.loads(Path('/srv/instance.json').read_bytes()))
     wrapped = game.env
+    # The wrapper's policy does not install its team on the second client.
+    # Compare each actual Showdown side with its own frozen roster, including forms.
+    if game.instance['team_source'] == 'fixed':
+        from poke_env.battle import Pokemon
+        from poke_env.teambuilder import ConstantTeambuilder
+
+        for side, field in ((wrapped.env.battle1, 'team1'), (wrapped.env.battle2, 'team2')):
+            builder = ConstantTeambuilder(game.instance[field])
+            expected = [Pokemon(gen=9, teambuilder=mon).species for mon in builder.team]
+            assert [p.species for p in side.team.values()] == expected
+            assert len(side.team) == len(side.opponent_team) == 6
+        assert game._legal_actions() == [1, 2, 3, 4, 5, 6]
     native_step = wrapped.step
     results = []
 

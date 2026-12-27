@@ -139,8 +139,21 @@ class Adapter:
                 take_from_end=True,
             )
         else:
-            self._agent_team = instance["team1"]
-            self._opp_team = instance["team2"]
+            # The fork prepopulates previews for ConstantTeambuilder with
+            # empty details. On open sheets Rotom-Heat and Tauros-Paldea-Aqua
+            # can then be registered twice. Send the same packed bytes via
+            # the regular builder path so Showdown supplies the form details.
+            from poke_env.teambuilder import ConstantTeambuilder, Teambuilder
+
+            class FixedTeam(Teambuilder):
+                def __init__(self, text):
+                    self.packed = ConstantTeambuilder(text).yield_team()
+
+                def yield_team(self):
+                    return self.packed
+
+            self._agent_team = FixedTeam(instance["team1"])
+            self._opp_team = FixedTeam(instance["team2"])
 
         env = DoublesEnv(
             server_configuration=server,
@@ -153,6 +166,9 @@ class Adapter:
             challenge_timeout=600.0,    # generous battle-setup window: parallel sims contend for the loopback Showdown
             save_replays="/data/replays",  # poke-env writes a self-contained HTML replay when the battle ends
         )
+        # SingleAgentWrapper uses the opponent for decisions only. Both
+        # Showdown clients otherwise receive the first builder from DoublesEnv.
+        env.agent2.update_team(self._opp_team)
         opponent = _make_opponent(
             instance["opponent_policy"],
             battle_format=instance["battle_format"],
@@ -190,8 +206,10 @@ class Adapter:
         # reset() blocks on both native decision queues. Polling for turn 1
         # here would deadlock: both pairs must be submitted by the player.
         self._draft = []
-        if not self.battle.teampreview or len(self.battle.team) != 6:
-            raise ValueError("expected a six-member VGC team preview")
+        for side in (self.battle, self.env.env.battle2):
+            if (not side.teampreview or len(side.team) != 6
+                    or len({p.base_species for p in side.team.values()}) != 6):
+                raise ValueError("expected a six-member VGC team preview")
         if not self._legal_actions():
             raise ValueError("no compatible VGC leads")
 

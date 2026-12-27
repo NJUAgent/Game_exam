@@ -21,6 +21,10 @@ class Scoring(unittest.TestCase):
                 instance = json.loads(path.read_bytes())
                 sim = path.parents[1] / 'environment/sim/instance.json'
                 validate(instance)
+                instruction = (path.parents[1] / 'instruction.md').read_text(encoding='utf-8')
+                self.assertNotIn('Team preview is automatic', instruction)
+                self.assertIn('select_leads', instruction)
+                self.assertIn('select_reserves', instruction)
                 for field, value in [('family', 'vs-unknown'), ('num_heldout_teams', 0)]:
                     with self.assertRaises(ValueError):
                         validate({**instance, field: value})

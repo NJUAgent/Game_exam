@@ -1,6 +1,6 @@
 # VGC · gen9championsvgc2026regma
 
-You control two active Pokémon at a time. Each side has a fixed team roster. Team preview is automatic.
+You control two active Pokémon at a time. Each side has a fixed team roster. You choose two leads and two reserves during team preview.
 
 **Task.** Win at least three of five VGC doubles battles against the 16-team self-play initialized from behavior cloning policy (`bcsp16`). Use the Python client to select your four team members and play both slots.
 

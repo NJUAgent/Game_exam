@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends bash curl git n
 
 ENV PYTHONUNBUFFERED=1 MPLBACKEND=Agg
 # Native poke-env fork (VGC doubles support) and pinned runtime deps.
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.0@sha256:beb118a9c85c8deffbd9c8e58fb90b52d709215fbcda95a76c5b06674e0d52a6 /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.1@sha256:15dc2749e63177a848a1677e2f8f2ceef8355363acfed902adf5192d6beeb525 /requirements.txt /srv/requirements.txt
 RUN pip install --no-cache-dir -r /srv/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu torch==2.12.0+cpu stable-baselines3==2.8.0
 
 # Pin the native Pokemon Showdown simulator to the vgc-bench submodule commit.
@@ -23,13 +23,13 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.4@sha256:8d548f577f7601bd81f1f
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.4@sha256:8d548f577f7601bd81f1f25e277a75393f9fa16f1ad40b3c1af59525d9800eec /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.4@sha256:8d548f577f7601bd81f1f25e277a75393f9fa16f1ad40b3c1af59525d9800eec /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.4@sha256:8d548f577f7601bd81f1f25e277a75393f9fa16f1ad40b3c1af59525d9800eec /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.0@sha256:beb118a9c85c8deffbd9c8e58fb90b52d709215fbcda95a76c5b06674e0d52a6 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.0@sha256:beb118a9c85c8deffbd9c8e58fb90b52d709215fbcda95a76c5b06674e0d52a6 /instance_schema.py /srv/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.0@sha256:beb118a9c85c8deffbd9c8e58fb90b52d709215fbcda95a76c5b06674e0d52a6 /vgc_bench /srv/vgc_bench
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.0@sha256:beb118a9c85c8deffbd9c8e58fb90b52d709215fbcda95a76c5b06674e0d52a6 /data /srv/data
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.0@sha256:beb118a9c85c8deffbd9c8e58fb90b52d709215fbcda95a76c5b06674e0d52a6 /models /srv/models
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.0@sha256:beb118a9c85c8deffbd9c8e58fb90b52d709215fbcda95a76c5b06674e0d52a6 /teams /srv/teams
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.1@sha256:15dc2749e63177a848a1677e2f8f2ceef8355363acfed902adf5192d6beeb525 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.1@sha256:15dc2749e63177a848a1677e2f8f2ceef8355363acfed902adf5192d6beeb525 /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.1@sha256:15dc2749e63177a848a1677e2f8f2ceef8355363acfed902adf5192d6beeb525 /vgc_bench /srv/vgc_bench
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.1@sha256:15dc2749e63177a848a1677e2f8f2ceef8355363acfed902adf5192d6beeb525 /data /srv/data
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.1@sha256:15dc2749e63177a848a1677e2f8f2ceef8355363acfed902adf5192d6beeb525 /models /srv/models
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.1@sha256:15dc2749e63177a848a1677e2f8f2ceef8355363acfed902adf5192d6beeb525 /teams /srv/teams
 COPY instance.json /srv/instance.json
 WORKDIR /srv
-COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.0@sha256:beb118a9c85c8deffbd9c8e58fb90b52d709215fbcda95a76c5b06674e0d52a6 /start.sh /srv/start.sh
+COPY --from=ghcr.io/mll-lab-nu/efe:vgc-files-0.5.1@sha256:15dc2749e63177a848a1677e2f8f2ceef8355363acfed902adf5192d6beeb525 /start.sh /srv/start.sh
 CMD ["bash", "/srv/start.sh"]
