@@ -30,6 +30,13 @@ class Transition:
     policy_stop: bool = False  # Evaluation policy, independent of native flags.
 
 
+class LegalActionCheck(Protocol):
+    """Optional, read-only adapter hook. Return False for an illegal player
+    choice without changing state or RNG. Exceptions indicate engine faults.
+    """
+    def is_legal_action(self, action: str) -> bool: ...
+
+
 class Adapter(Protocol):
     def __init__(self, instance: dict[str, Any], assets: Path | None = None) -> None: ...
     def spec(self) -> dict[str, Any]: ...
