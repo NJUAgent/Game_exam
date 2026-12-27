@@ -25,6 +25,8 @@ The [engine source](https://github.com/como-research/FootsiesGym/tree/f0c36a8168
 
 On the isolated coding run, the accepted sequence matched the step events. Adding the reward increments in order reproduced the final return and the independent grade. Rejected commands were logged separately and produced no video frame. The monitor found no violations. No paid model or interactive agent was run.
 
+The shared report aggregator was checked with the calibration rows. Removing a task or marking a trial as an environment fault suppressed the full macro. An empty report had no observed score. Duplicate attempts were rejected and different observation profiles formed separate groups. The four positive calibration rows produced a macro of 100. This checks the scoring path and does not measure agent performance.
+
 ## Scope
 
 - Merged `NJUAgent/main` at `a95d802`. The registry uses the shared client contract. Each task selects `coding`. Agent rationale and aggregation are in the [benchmark README](README.md).
