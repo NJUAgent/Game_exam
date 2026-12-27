@@ -1,0 +1,17 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:neverball-files-0.4.1@sha256:575df897db59e95ca989cfafd3a7f3bcaff978aac9f95392035ca058c68110e3",
+  "source": "game_first_exam/benchmarks/neverball",
+  "files": {
+    "GPL-2.0.txt": "ca5a7b95a1571d05db7a5244569554d6b30ba550fc15d5fb1771636658b21cec",
+    "GPL-3.0.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    "adapter.py": "8aeeb9a84d9fe6c6ebeb93c8c42c32e38184cf9e0c942f4f133932f986e262fb",
+    "build.py": "d85aca599b662ee23cfd05f9075cf3072b89eaf5bc11edd1eec6ee42315a1f3e",
+    "dimensions.json": "3e540abb0ff4f9b2dbb128ab28555d490bc3a248871fbbcfef57f1621f698235",
+    "driver.c": "0d0a9db2677eca6718507a3cb579467e54e443d9e91f6edea44b6895a77cf939",
+    "instance_schema.py": "933d83a9033459749f5a441d4d2ec9bd9031515c3b561f408d962b08f873f594",
+    "metric_rules.py": "fb420a85c28e37304e32c1b4faee356eeaff74d3e478dcfc255ba6be66c8ca5d",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "source.tar.gz": "a4e527551c67b292e91a42e05e53da4cece179ccbaf3d342c5445a20a9c3d323",
+    "spectator.py": "be5a1f167772eb422fa11a899d6d86abb752a67d3c72908fb72d3ee0ccb4f734"
+  }
+}
