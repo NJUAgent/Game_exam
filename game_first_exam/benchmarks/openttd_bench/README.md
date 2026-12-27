@@ -142,3 +142,13 @@ harbor run --game-suite openttd-exam --standard -l 1 -a codex --show-instruction
 ### 收卷与独立验分
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
+
+### 固定输入复核（v2.0.3）
+
+基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 13/13 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
+
+运行 `solution/solve.sh` 查询公司和城镇，随后自动结算至 1960 年。复核原生城镇指纹和终局账目。13 个存档均完整解压并由原生客户端载入，录像展示暂停的终局地图。
+
+| 任务 | 种子 | 过程 | 判分字段与结果 | 录像 |
+|---|---:|---|---|---|
+| `openttd-bench-o2-i01-standard` | 2002 | 1 次结算，原生终局 | `exam_score` = 0 | 终局地图 120 帧 |
