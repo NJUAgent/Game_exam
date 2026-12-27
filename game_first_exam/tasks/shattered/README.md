@@ -1,4 +1,6 @@
-# Shattered Pixel Dungeon · Scouting
+# Shattered Pixel Dungeon · Static scouting
+
+This single-floor variant measures route planning with partial visibility. The hero flies and the actor scheduler is paused. Enemies, hunger, combat and ground traps pose no risk. The symbolic map uses native field of view. You are graded only on sampling distinct piles and reaching the stairs, independent of campaign survival.
 
 See the [native integration](../../benchmarks/shattered/README.md) for scoring, verification and limitations.
 

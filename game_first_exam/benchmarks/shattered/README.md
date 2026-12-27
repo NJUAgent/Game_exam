@@ -1,4 +1,6 @@
-# Shattered Pixel Dungeon · scouting expeditions
+# Shattered Pixel Dungeon · Static scouting
+
+This single-floor variant measures route planning with partial visibility. The hero flies and the actor scheduler is paused. Enemies, hunger, combat and ground traps pose no risk. The symbolic map uses native field of view. You are graded only on sampling distinct piles and reaching the stairs, independent of campaign survival.
 
 Six single-floor expeditions use the original [Shattered Pixel Dungeon 3.2.3](https://github.com/00-Evan/shattered-pixel-dungeon/tree/v3.2.3) Java engine, licensed under [GPL-3.0](https://github.com/00-Evan/shattered-pixel-dungeon/blob/v3.2.3/LICENSE.txt). The Docker build downloads the release archive and Maven dependencies and checks each SHA-256 in build.sh. It compiles the original core, services and SPD-classes sources unchanged with Java 17 targeting Java 11. It uses the stable libGDX 1.13.5 for desktop headless operation in place of the Android snapshot. No upstream art, levels or binaries are checked in.
 

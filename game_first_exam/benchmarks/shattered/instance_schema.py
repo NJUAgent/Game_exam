@@ -1,6 +1,6 @@
 BENCHMARK = "shattered"
 SCHEMA_VERSION = "1.0.0"
-FIELDS = set()
+FIELDS = {"early_stop_policy"}
 PROFILES = {"native-state-v1"}
 METRICS = {"expedition_score"}
 REDUCERS = {("family_macro", "1.0.0")}
@@ -8,6 +8,8 @@ SCENARIOS = {'drain': (42, 31), 'reservoir': (42, 39), 'stockade': (42, 35), 'ce
 
 
 def validate(value):
+    if value["early_stop_policy"] != "scouting_exit":
+        raise ValueError("Unexpected evaluation stop rule")
     family = value["family"]
     if family not in SCENARIOS or value["env_id"] != BENCHMARK + "-" + family:
         raise ValueError("Unknown scenario")

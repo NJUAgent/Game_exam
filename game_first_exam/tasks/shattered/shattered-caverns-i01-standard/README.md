@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | Shattered Pixel Dungeon · Scouting |
+| Benchmark | Shattered Pixel Dungeon · Static scouting |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Shattered Pixel Dungeon · Scouting has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `shattered` / `game-agent` |

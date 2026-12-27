@@ -66,7 +66,7 @@ class Adapter:
         self.proc.stdin.write(action + "\n")
         self.proc.stdin.flush()
         self.read()
-        return Transition(self.score() - old, self.success())
+        return Transition(self.score() - old, policy_stop=self.success())
 
     def metrics(self):
         return dict(family=self.family, tick=self.tick, depth=self.depth, quota=self.quota,
