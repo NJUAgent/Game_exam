@@ -1,6 +1,6 @@
 # Sails verification
 
-All 12 voyages use the original Worker and Canvas with unfiltered ports and commodities. Keyboard holds drive steering, anchoring and order entry. Direct travel and batch orders are gone. The final voyage reaches the first debt collection in 634 actions and 55,229 frames. A separate comparison replayed identical keys at all 12 seeds against an untouched Worker. Its 263 sampled images matched across 10,612 animation frames. The ship clock advances with the controls. Planning still counts against the session budget.
+All 12 voyages use the original Worker and Canvas with unfiltered ports and commodities. Keyboard holds drive steering, anchoring and order entry. Direct travel and batch orders are gone. The final voyage reaches the first debt collection in 634 actions and 55,229 frames. The terminal comparison at seed 53 matched all 635 sampled images on the original Worker. The route visited 16 islands and made 22 trades, with 17,959 cash at collection. The original page displayed the positive verdict after dismissing the dialog. A separate comparison replayed identical keys at all 12 seeds against an untouched Worker. Its 263 sampled images matched across 10,612 animation frames. The ship clock advances with the controls. Planning still counts against the session budget.
 
 ## Entry points
 
