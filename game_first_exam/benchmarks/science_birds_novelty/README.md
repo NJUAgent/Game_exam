@@ -1,4 +1,4 @@
-# Science Birds Novelty Exam v1.2.4
+# Science Birds Novelty Exam v1.2.5
 
 [标准试卷](../../../configs/game_suites/science-birds-novelty-exam.toml)从 Science Birds Novelty α0.6.6 的 competition 关卡中选取三张地图。每局在独立进程中完成一关，目标是消灭关卡中的所有猪。试卷评测根据画面规划投射的能力，不覆盖完整的 novelty 检测赛程。
 
@@ -24,7 +24,7 @@
 
 ## 本地准备
 
-按[仓库说明](../../../README.md)安装 Python 3.12 和 Harbor 0.23.0。从仓库根目录列出三项任务，无需调用模型。
+按[仓库说明](../../../README.md)安装 Python 3.12 和 Harbor 0.31.0。从仓库根目录列出三项任务，无需调用模型。
 
 ```bash
 harbor run --game-suite science-birds-novelty-exam --standard --list
@@ -68,3 +68,19 @@ python game_first_exam/benchmarks/science_birds_novelty/score_exam.py \
 ```
 
 保留三轮的原始作业、锁文件和任务副本。只汇总同一模型、同一版任务的作业。缺少有效成绩时查看 `missing`。
+
+## Harbor 0.31.0 接入
+
+本卷 v1.2.5 的 3 个任务声明 `coding`。程序读取原生竞赛视图后构造射击文本。600 秒、最多 8 条，需区分无效格式和坐标越界。 画面由程序读取，动作是游戏专用文本指令，当前未绑定直接视觉或桌面控制入口。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite science-birds-novelty-exam --standard --for-agent-type coding --list
+harbor run --game-suite science-birds-novelty-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/science_birds_novelty/test_exam.py
