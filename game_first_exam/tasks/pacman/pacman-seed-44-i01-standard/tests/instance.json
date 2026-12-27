@@ -21,5 +21,6 @@
     "reducer_version": "1.0.0",
     "success_label": "native_2000_points"
   },
-  "initial_state_sha256": "ed78ac073258465b9e2719296c39da8db0cec38f1aa7d79ef58819b641aa0a6d"
+  "initial_state_sha256": "ed78ac073258465b9e2719296c39da8db0cec38f1aa7d79ef58819b641aa0a6d",
+  "early_stop_policy": "score-at-least-2000"
 }

@@ -13,7 +13,11 @@ def validate_metrics(final, instance):
     score_fraction = min(10, score // 200) / 10
     if type(metrics["score_fraction"]) is not float or metrics["score_fraction"] != score_fraction:
         raise ValueError("Native score and score band disagree")
-    if final["terminated"] != bool(success or deaths):
+    # Upstream latches its game_over event on the first reported death.
+    # Reaching 2,000 while the game is live is a benchmark stop.
+    if (final["reason"] == "policy_stop") != bool(success and not deaths):
+        raise ValueError("Inconsistent score-cap stop")
+    if final["terminated"] != bool(deaths):
         raise ValueError("Terminal flag disagrees with native result")
     if final["success"] != bool(success) or final["return"] != score:
         raise ValueError("Score increments disagree with native result")

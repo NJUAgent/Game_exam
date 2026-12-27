@@ -21,7 +21,12 @@ dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "full"
 instance_seed = 43
+instruction_sources_sha256 = "4a151d768e5c441f745d44e8c4d2498420c53271b39a1d31276e8b5892e13c58"
 expert_time_estimate_hours = 0.5
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
+direct_vlm = "instructions/direct_vlm.md"
 
 [verifier]
 timeout_sec = 120.0

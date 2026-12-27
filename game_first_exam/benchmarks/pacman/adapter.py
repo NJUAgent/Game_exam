@@ -50,7 +50,9 @@ class Adapter:
         opening = datetime(2025, 1, 1, tzinfo=timezone.utc)
         self.page.clock.install(time=opening)
         self.page.clock.pause_at(opening + timedelta(seconds=1))
-        self.page.goto(ORIGIN + "/index.html", wait_until="domcontentloaded")
+        # The native refresh interval starts only after local assets load.
+        # Keep virtual time paused until the browser has no pending requests.
+        self.page.goto(ORIGIN + "/index.html", wait_until="networkidle")
         for _ in range(1000):
             self.page.clock.run_for(50)
             self.state = self.page.evaluate("() => window.gameAPI?.getState()")
@@ -91,7 +93,9 @@ class Adapter:
             if key:
                 self.page.keyboard.up(key)
         self.capture()
-        return Transition(float(self.state["game_state"]["score"] - before), self.done())
+        native_stop = self.state["terminal"]["isTerminal"]
+        return Transition(float(self.state["game_state"]["score"] - before),
+                          terminated=native_stop, policy_stop=self.success() and not native_stop)
 
     def metrics(self):
         score = self.state["game_state"]["score"]

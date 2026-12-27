@@ -1,12 +1,14 @@
 SCHEMA_VERSION = "1.0.0"
 BENCHMARK = "pacman"
-FIELDS = {"engine_commit"}
+FIELDS = {"engine_commit", "early_stop_policy"}
 METRICS = {"score_fraction"}
 PROFILES = {"native-rgb-v1"}
 REDUCERS = {("family_macro", "1.0.0")}
 
 
 def validate(value):
+    if value["early_stop_policy"] != "score-at-least-2000":
+        raise ValueError("Unexpected score cap")
     if value["engine_commit"] != "e5ddb16df85b91a1d17bb0577621cc7c5e65d738":
         raise ValueError("unknown GameWorld-Games version")
     if (value["env_id"], value["max_steps"]) != ('pacman', 240):
