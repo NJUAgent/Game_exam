@@ -1,10 +1,11 @@
 """Run each practice match against the sealed opponent; accept only player orders."""
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 import socketserver
 import sys
 import threading
 
-from baseline_protocol import IO_TIMEOUT, PLAYER_LIMIT, PORT, read, send, start_fields
+from baseline_protocol import IO_TIMEOUT, PLAYER_LIMIT, PORT, encode, read_body, start_fields
 
 KIT = Path("/srv/kit")
 sys.path.insert(0, str(KIT))
@@ -23,11 +24,11 @@ class ClientSeat(LOCAL_BOT):
         self.faults, self.used, self.stderr = [], [], []
 
     def send(self, text, turn):
-        send(self.stream, {"turn": turn, "state": text})
+        self.stream.respond({"turn": turn, "state": text})
         return True
 
     def receive(self, started, turn):
-        reply = read(self.stream, PLAYER_LIMIT)
+        reply = self.stream.receive("/orders")
         self.used.append(None)
         if set(reply) == {"orders"} and isinstance(reply["orders"], str):
             if len(reply["orders"]) <= core.MAX_LINE and "\n" not in reply["orders"]:
@@ -67,27 +68,50 @@ def strip_private_fields(replay, seat):
                 fault["detail"] = "practice opponent fault"
 
 
-class PracticeHandler(socketserver.StreamRequestHandler):
+class PracticeHandler(BaseHTTPRequestHandler):
+    """One match per HTTP/1.1 connection. Each POST advances only its own match."""
+
+    protocol_version = "HTTP/1.1"
+    timeout = IO_TIMEOUT
+    disable_nagle_algorithm = True
+
+    def log_message(self, *args):
+        pass
+
+    def receive(self, path):
+        self.raw_requestline = self.rfile.readline(256)
+        if not self.raw_requestline.endswith(b"\r\n") or not self.parse_request():
+            raise ValueError("malformed practice request")
+        if self.command != "POST" or self.path != path or Path("/tmp/practice-closed").exists():
+            raise ValueError("unexpected practice request")
+        return read_body(self.rfile, self.headers, PLAYER_LIMIT)
+
+    def respond(self, message, *, final=False):
+        data = encode(message)
+        self.send_response_only(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        if final:
+            self.send_header("Connection", "close")
+        self.end_headers()
+        self.wfile.write(data)
+
     def handle(self):
-        self.connection.settimeout(IO_TIMEOUT)
         try:
-            with self.connection.makefile("rwb") as stream:
-                seed, style, seat = start_fields(read(stream, PLAYER_LIMIT))
-                commands = [BASELINE, BASELINE]
-                names = ["baseline", "baseline"]
-                if seat is not None:
-                    commands[seat] = ClientSeat(stream)
-                    names[seat] = "candidate"
-                _, replay = core.run_match(
-                    engine.Game, commands, names, seed, style=engine.style_number(style),
-                )
-                strip_private_fields(replay, seat)
-                send(stream, {"replay": replay})
+            seed, style, seat = start_fields(self.receive("/practice"))
+            commands = [BASELINE, BASELINE]
+            names = ["baseline", "baseline"]
+            if seat is not None:
+                commands[seat] = ClientSeat(self)
+                names[seat] = "candidate"
+            _, replay = core.run_match(
+                engine.Game, commands, names, seed, style=engine.style_number(style),
+            )
+            strip_private_fields(replay, seat)
+            self.respond({"replay": replay}, final=True)
         except (OSError, ValueError, core.MatchError):
-            try:
-                send(self.wfile, {"error": "practice game could not be completed"})
-            except OSError:
-                pass
+            # Never expose process errors, baseline output or tracebacks over the wire.
+            return
 
 
 class PracticeServer(socketserver.ThreadingTCPServer):

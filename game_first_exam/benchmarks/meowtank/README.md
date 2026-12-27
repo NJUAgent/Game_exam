@@ -17,9 +17,10 @@ loop, RGB input or mouse/keyboard interface. The HTML viewer is for replay.
   `judge/referee.cpp` and `tank.hpp`. There is no frame sampling, real-time
   rendering or change to movement, damage, tiebreaks or the 300-turn cap.
 * Practice uses a separate read-only `sim` service. The baseline source and
-  executable stay out of the participant image. The bounded protocol accepts
+  executable stay out of the participant image. The bounded HTTP/1.1 protocol accepts
   a practice seed, style, seat and turn replies. It returns public states and
-  replays with opponent diagnostics and CPU timings removed. The CLI, service
+  replays with opponent diagnostics and CPU timings removed. One connection
+  carries a single match. The HTTP host identifies `sim` to Harbor. The CLI, service
   and development copy of the generator enforce seeds in [0, 2^32). The four
   styles are available explicitly or by seed modulo four. Practice is unscored.
 * The suite runs with `--game-network restricted`. The framework stages the
@@ -92,6 +93,7 @@ python "$tank/series.py" develop "$run" \
 python "$tank/series.py" official "$run"
 ```
 
+The oracle stores practice JSON and HTML under the trial’s `agent/` directory.
 Each slot retains its Harbor job, `game-provenance.json`, `runtime-images.json`,
 resource records, verifier verdict and artifacts. The trusted host retains
 `official/match.json`, `games.csv`, `games/*.json`, hashes and the revealed

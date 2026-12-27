@@ -51,6 +51,18 @@ def verify_upstream():
     return digest(evidence.read_bytes())
 
 
+def oracle_completed(job):
+    # Harbor can exit zero for a recorded agent failure. An Oracle smoke run
+    # must finish its practice script and submit a buildable entry.
+    trials = list(job.glob("*/result.json"))
+    if len(trials) != 1:
+        return False
+    record = read(trials[0])
+    rewards = (record.get("verifier_result") or {}).get("rewards") or {}
+    return (record.get("exception_info") is None and rewards.get("success") == 1
+            and rewards.get("graded_by_submission") == 1 and rewards.get("infra_error") == 0)
+
+
 def develop_slot(run, side, profile, harbor):
     agents = read(profile).get("agents", [])
     if len(agents) != 1 or not isinstance(agents[0], dict):
@@ -65,6 +77,10 @@ def develop_slot(run, side, profile, harbor):
     with (slot / "harbor.log").open("w") as log:
         result = subprocess.run(command, cwd=REPO, env=dict(os.environ, RCB_LIMITS_ENFORCE="1"),
                                 stdout=log, stderr=subprocess.STDOUT)
+        if (not result.returncode and agents[0].get("name") == "oracle"
+                and not oracle_completed(slot / "jobs" / side)):
+            print("Oracle did not complete practice and submission.", file=log)
+            return side, 1
     return side, result.returncode
 
 
@@ -82,7 +98,7 @@ def develop(run, args):
         results = [develop_slot(run, side, profile, args.harbor)
                    for side, profile in entrants]
     for side, code in results:
-        print(f"{side}: Harbor exit {code}; log {run / side / 'harbor.log'}")
+        print(f"{side}: development exit {code}; log {run / side / 'harbor.log'}")
     if any(code != 0 for _, code in results):
         print("Review the trial records before running the official stage.", file=sys.stderr)
         return 1

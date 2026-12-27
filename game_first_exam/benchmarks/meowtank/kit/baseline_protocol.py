@@ -1,4 +1,4 @@
-"""Bounded line transport for the private practice service."""
+"""Bounded HTTP message bodies for the private practice service."""
 import json
 
 PRACTICE_STOP = 1 << 32
@@ -9,16 +9,21 @@ PLAYER_LIMIT = 8192
 REPLAY_LIMIT = 4 << 20
 
 
-def send(stream, message):
-    stream.write(json.dumps(message, ensure_ascii=True, separators=(",", ":")).encode() + b"\n")
-    stream.flush()
+def encode(message):
+    return json.dumps(message, ensure_ascii=True, separators=(",", ":")).encode()
 
 
-def read(stream, limit):
-    line = stream.readline(limit + 1)
-    if not line.endswith(b"\n") or len(line) > limit:
-        raise ValueError("invalid message framing")
-    result = json.loads(line)
+def read_body(stream, headers, limit):
+    lengths = headers.get_all("Content-Length", [])
+    if len(lengths) != 1 or "Transfer-Encoding" in headers:
+        raise ValueError("expected a single bounded body")
+    size = int(lengths[0])
+    if not 0 < size <= limit:
+        raise ValueError("invalid body size")
+    raw = stream.read(size)
+    if len(raw) != size:
+        raise ValueError("incomplete body")
+    result = json.loads(raw)
     if not isinstance(result, dict):
         raise ValueError("expected an object")
     return result

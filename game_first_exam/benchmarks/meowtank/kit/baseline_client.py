@@ -1,11 +1,11 @@
 """Play a local candidate against the isolated opponent."""
+from http.client import HTTPConnection, HTTPException
 import json
 import os
 from pathlib import Path
-import socket
 import sys
 
-from baseline_protocol import IO_TIMEOUT, PORT, REPLAY_LIMIT, read, send
+from baseline_protocol import IO_TIMEOUT, PORT, REPLAY_LIMIT, encode, read_body
 
 KIT = Path("/app/kit")
 sys.path.insert(0, str(KIT))
@@ -16,35 +16,42 @@ import engine
 
 def play(command, seed, style, seat):
     bot = None
-    host = os.environ.get("TANK_BASELINE_HOST", "baseline")
+    # Harbor grants access to the simulator by HTTP host name, not by container IP.
+    host = os.environ.get("TANK_BASELINE_HOST", "sim")
+    connection = HTTPConnection(host, PORT, timeout=IO_TIMEOUT)
+    path, request = "/practice", {"seed": seed, "style": style, "seat": seat}
     try:
-        with socket.create_connection((host, PORT), timeout=IO_TIMEOUT) as connection:
-            with connection.makefile("rwb") as stream:
-                send(stream, {"seed": seed, "style": style, "seat": seat})
-                while True:
-                    message = read(stream, REPLAY_LIMIT)
-                    if set(message) == {"replay"}:
-                        replay = message["replay"]
-                        if bot:
-                            replay["stderr"][seat] = bot.stderr
-                            replay["stderr_dropped"][seat] = bot.stderr_dropped
-                            replay["result"]["bots"][seat]["stderr_tail"] = bot.report()["stderr_tail"]
-                            for index, usage in enumerate(bot.used):
-                                replay["used_ms"][index][seat] = usage
-                        return replay
-                    if set(message) != {"turn", "state"} or seat is None:
-                        raise ValueError("practice service did not return a game")
-                    turn = message["turn"]
-                    if bot is None:
-                        bot = core.Bot([command], (2000, 50), (4000, 2000))
-                    line = bot.receive(bot.send(message["state"], turn), turn)
-                    if line is None:
-                        kind = bot.faults[-1]["kind"]
-                        send(stream, {"fault": kind})
-                    else:
-                        bot.ok()
-                        send(stream, {"orders": line.rstrip("\r\n")})
+        while True:
+            connection.request("POST", path, encode(request), {"Content-Type": "application/json"})
+            with connection.getresponse() as response:
+                if response.status != 200:
+                    raise ValueError(f"practice service returned HTTP {response.status}")
+                message = read_body(response, response.headers, REPLAY_LIMIT)
+            if set(message) == {"replay"}:
+                replay = message["replay"]
+                if bot:
+                    replay["stderr"][seat] = bot.stderr
+                    replay["stderr_dropped"][seat] = bot.stderr_dropped
+                    replay["result"]["bots"][seat]["stderr_tail"] = bot.report()["stderr_tail"]
+                    for index, usage in enumerate(bot.used):
+                        replay["used_ms"][index][seat] = usage
+                return replay
+            if set(message) != {"turn", "state"} or seat is None or connection.sock is None:
+                raise ValueError("practice service did not return a game")
+            turn = message["turn"]
+            if bot is None:
+                bot = core.Bot([command], (2000, 50), (4000, 2000))
+            line = bot.receive(bot.send(message["state"], turn), turn)
+            path = "/orders"
+            if line is None:
+                request = {"fault": bot.faults[-1]["kind"]}
+            else:
+                bot.ok()
+                request = {"orders": line.rstrip("\r\n")}
+    except HTTPException as exc:
+        raise ValueError("invalid practice response") from exc
     finally:
+        connection.close()
         if bot is not None:
             bot.close()
 

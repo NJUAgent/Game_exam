@@ -9,7 +9,7 @@
 | Family / instance | `bot-development` / seed 8 |
 | Oracle | `full` |
 | Agent time budget | 1800 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
-| Base image | `docker.io/library/python:3.12-slim@sha256:b43b9458e29ec22e8501296b519acd128e7b94377192e95501e7378577f710e9` |
+| Base image | `docker.io/library/python:3.12.13-slim-trixie@sha256:d764629ce0ddd8c71fd371e9901efb324a95789d2315a47db7e4d27e78f1b0e9` |
 
 ## Task
 Develop one C++20 entry for a two-player Tank Battle series.

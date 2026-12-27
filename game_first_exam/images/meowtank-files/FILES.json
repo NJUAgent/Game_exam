@@ -1,13 +1,13 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:meowtank-files-1.0.0@sha256:0d1c55c5805a808f258fea7cbb64dcb0a9d5ac2e822ecfd3a2ccd478df28f172",
+  "image": "ghcr.io/mll-lab-nu/efe:meowtank-files-1.0.1@sha256:278435805cc85abdb3cfdbf33a60ff9b8d920a80acb236afcad032ae0631e11a",
   "source": "game_first_exam/benchmarks/meowtank",
   "files": {
     "adapter.py": "b6f4dd74f21cd74dd6d2dfe865e31324aa14a86e87f809265a051080556a9dfd",
     "instance_schema.py": "22a8393e4efcc169c503babe0bfd58dadd344eb7649ac793435c4af9336d0334",
     "kit/UPSTREAM.sha256": "936318c5e55ebb8db4a6855ff44dc4f145943a73324a05f291454ba94b8def68",
-    "kit/baseline_client.py": "b4ad85e7ce3cac7d7e2f2b6218596cdb1ac7ff449a1d4ce7ef15d4958bfe4d4e",
-    "kit/baseline_protocol.py": "956d6b7af2182361a35e3dc80a4cb4f0234228c774f5a9b1d8ec64b578de5337",
-    "kit/baseline_service.py": "cd2ee90fcb74ef366b0eb50b8eed3403f186095b13d50d6f1d0519894182348c",
+    "kit/baseline_client.py": "afb469741170633ebb582f9423abd61c851d415f41d433c2dd0755749fca962c",
+    "kit/baseline_protocol.py": "baeb0a1939607285254a60e43a76ddc0e76eccd01c5ec11c2bd051c4a9564055",
+    "kit/baseline_service.py": "c7e31963500acd4bf7e5e0177bf539ce75c9019da8bf2981f0b19ab47e16e7fa",
     "kit/practice.py": "73f3b7c5e8e95d920b8dfca37a3dbf75b773f873d5e0aaaec7f73979645f8068",
     "kit/restrict_practice.py": "8ff531a890c7bfe5d3f1887b2b910e4b2098e89f934d9944e1e172936d85ba57",
     "kit/starter.cpp": "08715287f91f232a1ca48594666c2253a032ac9c89cf08f8b97b3d92a9aa31e4",

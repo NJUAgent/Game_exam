@@ -1,5 +1,6 @@
 from collections import Counter
 from contextlib import closing
+from http.client import HTTPMessage
 from io import BytesIO
 import json
 import queue
@@ -30,20 +31,29 @@ class BotRepliesTests(unittest.TestCase):
 class BaselineProtocolTests(unittest.TestCase):
     def test_only_practice_seed_style_and_seat_are_accepted(self):
         request = {"seed": 8, "style": "auto", "seat": 1}
-        wire = BytesIO()
-        baseline_protocol.send(wire, request)
-        wire.seek(0)
-        self.assertEqual(baseline_protocol.start_fields(baseline_protocol.read(wire, 128)),
-                         (8, "auto", 1))
+        raw = baseline_protocol.encode(request)
+        headers = HTTPMessage()
+        headers["Content-Length"] = str(len(raw))
+        body = baseline_protocol.read_body(BytesIO(raw), headers, 128)
+        self.assertEqual(baseline_protocol.start_fields(body), (8, "auto", 1))
         for invalid in ({**request, "seed": 1 << 32}, {**request, "seat": True},
                         {**request, "style": "unknown"}, {**request, "metadata": "extra"}):
             with self.subTest(request=invalid), self.assertRaises(ValueError):
                 baseline_protocol.start_fields(invalid)
 
     def test_frame_size_and_shape(self):
-        for raw in (b'[]\n', b'{"seed":1}', b'{"seed":123456789}\n'):
-            with self.subTest(frame=raw), self.assertRaises(ValueError):
-                baseline_protocol.read(BytesIO(raw), 12)
+        for raw, sizes in ((b"[]", [2]), (b"{}", []), (b"{}", [2, 2]), (b"{}", [4]),
+                           (b"{}", [-1]), (b'{"seed":123456789}', [18])):
+            headers = HTTPMessage()
+            for size in sizes:
+                headers["Content-Length"] = str(size)
+            with self.subTest(frame=raw, sizes=sizes), self.assertRaises(ValueError):
+                baseline_protocol.read_body(BytesIO(raw), headers, 12)
+        headers = HTTPMessage()
+        headers["Content-Length"] = "2"
+        headers["Transfer-Encoding"] = "chunked"
+        with self.assertRaises(ValueError):
+            baseline_protocol.read_body(BytesIO(b"{}"), headers, 12)
 
 
 class StagedTaskTests(unittest.TestCase):
@@ -60,6 +70,22 @@ class StagedTaskTests(unittest.TestCase):
             self.assertNotIn("baseline.cpp", dev)
             self.assertNotIn("baseline_service.py", dev)
             self.assertIn("baseline.cpp", (task / "environment/sim/Dockerfile").read_text())
+
+    def test_failed_oracle_is_not_a_successful_smoke_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            job = Path(tmp)
+            path = job / "trial/result.json"
+            path.parent.mkdir()
+            self.assertFalse(series.oracle_completed(job))
+            rewards = {"success": 1, "graded_by_submission": 1, "infra_error": 0}
+            record = {"exception_info": None, "verifier_result": {"rewards": rewards}}
+            series.dump(path, record)
+            self.assertTrue(series.oracle_completed(job))
+            series.dump(path, {**record, "exception_info": {"exception_type": "NonZeroAgentExitCodeError"}})
+            self.assertFalse(series.oracle_completed(job))
+            rewards["success"] = 0
+            series.dump(path, record)
+            self.assertFalse(series.oracle_completed(job))
 
     def test_only_verified_bytes_enter_the_series(self):
         with tempfile.TemporaryDirectory() as tmp:
