@@ -1,0 +1,22 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "textcraft-rush-i01-standard"
+source_task = "TextCraft-simple_2p-rush"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "textcraft-rush-i02-standard"
+source_task = "TextCraft-bottleneck_2p-rush"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "textcraft-defensive-i01-standard"
+source_task = "TextCraft-simple_2p-defensive"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "textcraft-defensive-i02-standard"
+source_task = "TextCraft-bottleneck_2p-defensive"
+protocol = "game-standard/2.2"
