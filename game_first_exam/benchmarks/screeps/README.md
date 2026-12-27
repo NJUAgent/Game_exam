@@ -1,6 +1,6 @@
 # Screeps
 
-[screeps-exam](../../../configs/game_suites/screeps-exam.toml) v6.0.1 共 9 题，每题 3 局。每轮每题一次，三轮共 27 局。每局是一个独立的 900 秒会话，按原生 tick 推进。出生点位于 (25, 25)，控制器从 1 级开始。两名工人合计贡献 200 点升级时控制器达到 2 级，当步立即结束，不能补交。用尽步数、到时或提前结束时按当时状态计分。
+[screeps-exam](../../../configs/game_suites/screeps-exam.toml) v6.0.2 共 9 题，每题 3 局。每轮每题一次，三轮共 27 局。每局是一个独立的 900 秒会话，按原生 tick 推进。出生点位于 (25, 25)，控制器从 1 级开始。两名工人合计贡献 200 点升级时控制器达到 2 级，当步立即结束，不能补交。用尽步数、到时或提前结束时按当时状态计分。
 
 ## 任务和权重
 
@@ -93,3 +93,19 @@ python game_first_exam/benchmarks/screeps/score_exam.py \
 评分脚本校验任务摘要、模型配置、排期和轮次，逐步核对 `room.jsonl` 和 `episode.jsonl` 的状态摘要、任务下达时点、第 299 步计数以及 `final.json` 和验证器记录。原生证据缺失、提前下达或错用任务均不计入有效样本。单独的视频文件不参与验分。
 
 `questions` 和 `families` 给出观测均分、有效数、通关数和成功率。`missing_rounds` 列出待补轮次，`excluded` 列出无效或缺失的记录。如需补测，仅在对应轮次加 `--only <任务包名>`，置于 `--` 前，给作业取新名称。保留原作业并把补测目录追加到验分命令。有效的失败和超时均占用该题该轮名额，重复有效结果会被拒绝。
+
+## Harbor 0.31.0 接入
+
+本卷 v6.0.2 的 11 个任务声明 `coding`。每个 tick 组合多个单位命令，900 秒。各图动作上限不同，含第 299 步阶段约束。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite screeps-exam --standard --for-agent-type coding --list
+harbor run --game-suite screeps-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/screeps/test_exam.py

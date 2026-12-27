@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
 import task_conventions as tc
+from benchmark_tools.exam_binding import consistent_jobs, exam_digest
 from game_schemas import load_schema
 from grade import grade
 from metric_rules import validate_metrics
@@ -31,7 +32,7 @@ def check_binding(task):
     expected = tc.digest(original)
     if expected != (original / "DIGEST").read_text().strip():
         raise ValueError(f"{name}: stale digest")
-    if task["digest"] != expected:
+    if exam_digest(task, original) != expected:
         raise ValueError(f"{name}: trial from another edition or task package")
     instance = json.loads((original / "tests/instance.json").read_bytes())
     if instance["family"] != PACKAGES[name] or instance["benchmark"] != "screeps":
@@ -106,6 +107,7 @@ def summary(values, planned):
 
 
 def score(jobs, schedule):
+    jobs = consistent_jobs(jobs)
     digest = commitment(schedule)
     load_schema("screeps")
     if (Counter(QUESTIONS.values()) != {group: 3 for group in WEIGHTS}
