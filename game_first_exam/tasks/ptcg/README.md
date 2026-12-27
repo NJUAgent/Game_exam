@@ -11,4 +11,14 @@ The reference solution is a protocol smoke test. It does not establish a winning
 ## Reference
 
 - Engine source: `https://github.com/gemelom/ptcg-engine` (commit `92c3cc4fe85a26f102d7bb6b3e8be7678512d2e5`, version `0.1.0`).
-- Benchmark wrapper (not migrated): `https://github.com/zjunet/PTCG-Bench`.
+- ReAct prompts and tool definitions (adapted): `https://github.com/zjunet/PTCG-Bench`.
+
+## Remote opponents
+
+These exams require restricted mode and a trusted host with HTTPS access to DeepSeek. Export a dedicated `GAME_OPPONENT_DEEPSEEK_KEY` in the launcher environment only. Never forward this variable through agent or task configuration. Build the pinned files images in the suite before running. Each trial may incur model charges.
+
+Only the host calls `api.deepseek.com/chat/completions` with `deepseek-flash` (thinking disabled), over direct verified TLS without redirects. The host initiates a Docker exec pipe to the unprivileged opponent service. This service only accepts simulator decisions on the internal backend. It has no Docker socket, external route, published port or API key. The player cannot reach that network. The separate verifier has no opponent service or model dependency. Provider failures invalidate play. An invalid model choice may still use the harness's legal-action fallback.
+
+All eight tasks declare coding. A program parses structured states and submits changing legal indices through GameClient. No image or desktop control is required. Reflexion and ExpeL each learn over five unscored seeded games against the basic harness. Reflexion retains lessons. ExpeL also retains heuristics. Only learned skills carry into the scored match. The memory layer uses a compact JSON reflection prompt, bounded history and at most 300 actions per warm-up. The service and monitor wait for warm-up. The separate verifier checks the sealed native outcome, action count and reward accounting without replaying inference.
+
+See [remote trial results and launcher limitations](VALIDATION.md).

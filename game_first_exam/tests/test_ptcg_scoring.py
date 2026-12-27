@@ -36,5 +36,36 @@ class Scoring(unittest.TestCase):
             validate_metrics(final, {})
 
 
+class OpponentRegression(unittest.TestCase):
+    def test_memory_layers(self):
+        from game_first_exam.benchmarks.ptcg.react_agent import ReActOpponent
+
+        for harness, expected in (("react", 0), ("reflexion", 1), ("expel", 2)):
+            player = ReActOpponent(harness=harness)
+            player._chat = lambda *args, **kwargs: {
+                "content": '{"lessons":[{"lesson":"lesson"}],"heuristics":[{"heuristic":"strategy"}]}'}
+            player.reflect("history")
+            player.reset()
+            self.assertEqual(len(player._skills), expected)
+            self.assertEqual("strategy" in player._skills_text(), harness == "expel")
+
+    def test_failed_inference_is_not_a_local_move(self):
+        from game_first_exam.benchmarks.ptcg.react_agent import ReActOpponent
+
+        player = ReActOpponent(harness="reflexion")
+
+        def failure(*args, **kwargs):
+            raise RuntimeError("provider unavailable")
+
+        player._chat = failure
+        with self.assertRaises(RuntimeError):
+            player.reflect("history")
+        adapter = Adapter.__new__(Adapter)
+        adapter._react_opponent = SimpleNamespace(predict=failure)
+        adapter.info = {"full_state": {}}
+        with self.assertRaises(RuntimeError):
+            adapter._react_action(["move"])
+
+
 if __name__ == '__main__':
     unittest.main()

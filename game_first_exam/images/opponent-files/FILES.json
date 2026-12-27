@@ -1,0 +1,7 @@
+{
+ "source": "shared/opponent",
+ "files": {
+  "opponent.py": "3de3d4f6b337a7e110c0dbd352a5c25231e918d3a611f3be20d2779c9154149a"
+ },
+ "image": "ghcr.io/mll-lab-nu/efe:opponent-files-0.1.0@sha256:52913bb95736faec0c23e90e4de77b7b6aafa334ffc94b557d63de47fb433ee1"
+}

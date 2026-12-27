@@ -7,6 +7,11 @@
    "memory_gb": 1.0,
    "pids": 256
   },
+  "opponent": {
+   "cpus": 0.25,
+   "memory_gb": 0.125,
+   "pids": 32
+  },
   "sim": {
    "cpus": 1.0,
    "memory_gb": 1.0,

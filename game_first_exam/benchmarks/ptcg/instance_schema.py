@@ -20,8 +20,13 @@ def validate(value):
         raise ValueError('unsupported ptcg-engine source')
     if value['opponent_policy'] not in OPPONENT_POLICIES:
         raise ValueError('unsupported opponent policy')
-    if value.get('llm_harness') is not None and value['llm_harness'] not in LLM_HARNESSES:
-        raise ValueError('unsupported llm harness')
-    warmup = value.get('llm_warmup_games')
-    if warmup is not None and (type(warmup) is not int or warmup < 0):
-        raise ValueError('llm_warmup_games must be a non-negative integer')
+    if value["opponent_policy"] != "llm":
+        if value.get("llm_harness") is not None or value.get("llm_warmup_games") is not None:
+            raise ValueError("local opponent cannot configure inference")
+        return
+    harness = value.get("llm_harness")
+    if harness not in LLM_HARNESSES:
+        raise ValueError("unsupported llm harness")
+    expected = 5 if harness in ("reflexion", "expel") else 0
+    if type(value.get("llm_warmup_games")) is not int or value["llm_warmup_games"] != expected:
+        raise ValueError("warm-up count does not match the frozen opponent")

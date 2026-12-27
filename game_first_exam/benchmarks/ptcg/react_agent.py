@@ -1,7 +1,7 @@
 """Vendored ReAct LLM opponent for PTCG, ported from zjunet/PTCG-Bench.
 
 The upstream ReAct agent (react_agent.py + the observer/executor/tools) is adapted to
-run inside the game sim: the OpenAI SDK is replaced by urllib, the Pydantic models by
+run inside the game sim: the OpenAI SDK is replaced by private opponent RPC, the Pydantic models by
 plain dicts, the toon_format encoding by a JSON dump, and the profile/trace bookkeeping
 is dropped. The system prompt is the upstream `prompts/system/react.md`, inlined below.
 """
@@ -9,7 +9,6 @@ import json
 import os
 import random
 import re
-import urllib.request
 
 # ---------------------------------------------------------------------------
 # The upstream system prompt (ptcgbench/agents/prompts/system/react.md)
@@ -463,10 +462,8 @@ class ReActOpponent:
     lessons), "expel" (reflection plus heuristics as a reusable skill list).
     """
 
-    def __init__(self, provider="deepseek", model="deepseek-chat", cache_path=None,
+    def __init__(self, cache_path=None,
                  temperature=0.7, max_retries=3, max_messages=40, harness="react"):
-        self.provider = provider
-        self.model = model
         self.cache_path = cache_path
         self.temperature = temperature
         self.max_retries = max_retries
@@ -499,76 +496,33 @@ class ReActOpponent:
         if self.harness not in ("reflexion", "expel"):
             return None
         prompt = REFLECTION_PROMPT.replace("{{ history_text }}", history_text)
+        resp = self._chat([{"role": "user", "content": prompt}], tools=None)
         try:
-            resp = self._chat(
-                [{"role": "user", "content": prompt}], tools=None)
             text = resp["content"] or ""
             m = re.search(r"\{.*\}", text, re.DOTALL)
             if m:
                 data = json.loads(m.group(0))
-                for lesson in data.get("lessons") or []:
-                    self._skills.append(lesson)
-                for heuristic in data.get("heuristics") or []:
-                    self._skills.append(heuristic)
+                if not isinstance(data, dict):
+                    return None
+                fields = ["lesson"] if self.harness == "reflexion" else ["lesson", "heuristic"]
+                for field in fields:
+                    for entry in data.get(field + "s") or []:
+                        if not isinstance(entry, dict) or not isinstance(entry.get(field), str):
+                            continue
+                        cards = entry.get("card_names")
+                        if not isinstance(cards, list) or not all(isinstance(c, str) for c in cards):
+                            cards = []
+                        self._skills.append({field: entry[field], "card_names": cards})
                 return data
-        except Exception:
+        except (ValueError, TypeError):
             pass
         return None
 
-    # -- LLM client (urllib, provider-routed, function calling) --------------
     def _chat(self, messages, tools=None):
-        key = os.environ.get("OPENAI_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "")
-        if self.provider == "gemini":
-            return self._chat_gemini(messages, tools)
-        if self.provider == "claude":
-            return self._chat_claude(messages, tools)
-        url = os.environ.get("LLM_API_URL", "https://api.deepseek.com/chat/completions")
-        payload = {"model": self.model, "messages": messages, "temperature": self.temperature}
-        if tools:
-            payload["tools"] = tools
-            payload["tool_choice"] = "auto"
-        req = urllib.request.Request(
-            url, data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
-        )
-        with urllib.request.urlopen(req, timeout=180) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        msg = data["choices"][0]["message"]
-        return {"content": msg.get("content") or "", "tool_calls": msg.get("tool_calls") or []}
+        from opponent import complete
 
-    def _chat_gemini(self, messages, tools):
-        key = os.environ.get("GEMINI_API_KEY", "")
-        url = (f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}"
-               f":generateContent?key={key}")
-        parts = [{"text": messages[0]["content"] + "\n\n" + messages[-1]["content"]}]
-        payload = {"contents": [{"role": "user", "parts": parts}],
-                   "generationConfig": {"temperature": self.temperature}}
-        req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"),
-                                     headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=180) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        text = data["candidates"][0]["content"]["parts"][0]["text"]
-        return {"content": text, "tool_calls": []}
+        return complete(messages, tools=tools, max_tokens=2048, temperature=self.temperature)
 
-    def _chat_claude(self, messages, tools):
-        key = os.environ.get("ANTHROPIC_API_KEY", "")
-        url = "https://api.anthropic.com/v1/messages"
-        system = messages[0]["content"]
-        convo = [{"role": m["role"], "content": m["content"]} for m in messages[1:]
-        ]
-        payload = {"model": self.model, "max_tokens": 1024, "system": system,
-                   "messages": convo, "temperature": self.temperature}
-        req = urllib.request.Request(
-            url, data=json.dumps(payload).encode("utf-8"),
-            headers={"x-api-key": key, "anthropic-version": "2023-06-01",
-                     "Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=180) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        text = data["content"][0]["text"]
-        return {"content": text, "tool_calls": []}
-
-    # -- the ReAct loop ------------------------------------------------------
     def predict(self, state, info):
         available = info.get("raw_available_actions") or []
         if not available:
@@ -583,6 +537,8 @@ class ReActOpponent:
         self._messages.append({"role": "user", "content": user_msg})
         while len(self._messages) > self.max_messages:
             self._messages.pop(1)
+            while len(self._messages) > 1 and self._messages[1]["role"] == "tool":
+                self._messages.pop(1)
 
         attempt = 0
         while attempt < self.max_retries:
@@ -600,18 +556,22 @@ class ReActOpponent:
             history_assistant = {"role": "assistant", "content": thought or "", "tool_calls": tool_calls}
             self._messages.append(history_assistant)
 
-            for tool_call in tool_calls:
+            for i, tool_call in enumerate(tool_calls):
                 tool_name, arguments = parse_tool_call_arguments(tool_call)
                 call_id = tool_call.get("id", "") if isinstance(tool_call, dict) else getattr(tool_call, "id", "")
 
                 if tool_name in GENERAL_TOOLS:
                     result_text = self._dispatch_general(tool_name, arguments, state)
                     self._messages.append({"role": "tool", "tool_call_id": call_id, "content": result_text})
+                    attempt += 1
                     continue
 
                 action, level, reason = _match_action(tool_name, arguments, available)
                 if action is not None:
                     self._messages.append({"role": "tool", "tool_call_id": call_id, "content": f"OK: {action.to_nl()}"})
+                    for extra in tool_calls[i + 1:]:
+                        self._messages.append({"role": "tool", "tool_call_id": extra["id"],
+                                               "content": "Skipped after first legal action"})
                     return action
                 attempt += 1
                 self._messages.append({"role": "tool", "tool_call_id": call_id,

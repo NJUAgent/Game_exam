@@ -60,6 +60,8 @@ class Adapter:
         self.steps = 0
         self._opponent_rng = random.Random(instance["seed"] + 1)
         self._observations = [self.env.observe(self.PlayerId.PLAYER1)]
+        if instance.get("llm_warmup_games"):
+            self._prepare_react()
         self._autoplay_opponent()  # Opening moves precede the first public action.
 
     # ------------------------------------------------------------- native loop helpers
@@ -112,27 +114,21 @@ class Adapter:
             return self._llm_action_reasoning(actions, obs)
         return self._llm_action_basic(actions, obs)
 
-    def _react_action(self, actions):
+    def _prepare_react(self):
         # Full PTCG-Bench ReAct harness: the vendored ReActOpponent keeps a
         # conversation history and drives the game through function-calling tools.
         if self._react_opponent is None:
             import react_agent
 
-            provider, model = self._llm_provider_model()
             self._react_opponent = react_agent.ReActOpponent(
-                provider=provider,
-                model=model,
                 cache_path=os.path.join(_BENCH_DIR, "card_images.json"),
                 harness=self.instance.get("llm_harness", "react"),
             )
             self._llm_warmup(self._react_opponent)
-        state = self.info.get("full_state")
-        if state is None:
-            return self._greedy_action(actions)
-        try:
-            return self._react_opponent.predict(state, self.info)
-        except Exception:
-            return self._greedy_action(actions)
+
+    def _react_action(self, actions):
+        self._prepare_react()
+        return self._react_opponent.predict(self.info["full_state"], self.info)
 
     def _llm_warmup(self, opponent):
         # Learn-then-test ablation (reflexion/expel): play llm_warmup_games games
@@ -161,20 +157,15 @@ class Adapter:
                     break
                 if info.get("turn") == self.PlayerId.PLAYER1:
                     # warmup opponent: the basic LLM harness from PLAYER1's view
-                    try:
-                        obs1 = env.observe(self.PlayerId.PLAYER1)
-                        action = self._llm_action_basic(acts, obs1)
-                    except Exception:
-                        action = acts[0]
+                    action = self._llm_action_basic(acts, env.observe(self.PlayerId.PLAYER1))
                 else:
-                    try:
-                        action = opponent.predict(info["full_state"], info)
-                    except Exception:
-                        action = acts[0]
+                    action = opponent.predict(info["full_state"], info)
                 obs, reward, done, info = env.step(action)
                 trace.append(self._warmup_trace_line(info["full_state"], action))
                 steps += 1
             opponent.reflect("\n".join(trace[-100:]))
+            print(f"Completed opponent warm-up {i + 1}/{warmup} ({steps} actions)", flush=True)
+        opponent.reset()
         self._llm_warmed = True
 
     @staticmethod
@@ -240,6 +231,8 @@ class Adapter:
         response = self._llm_call("\n".join(lines), max_tokens=8)
         try:
             index = int(response.strip()) - 1
+            if index < 0:
+                raise ValueError("non-positive selection")
             return actions[index]
         except (ValueError, IndexError):
             return self._greedy_action(actions)
@@ -255,99 +248,19 @@ class Adapter:
         m = re.search(r'"action"\s*:\s*(\d+)', response)
         if m:
             try:
-                return actions[int(m.group(1)) - 1]
+                if int(m.group(1)) > 0:
+                    return actions[int(m.group(1)) - 1]
             except IndexError:
                 pass
         return self._greedy_action(actions)
 
     def _llm_call(self, prompt, max_tokens=8):
-        provider, model = self._llm_provider_model()
-        if provider in ("deepseek", "openai"):
-            return self._chat_openai_compat(prompt, model, max_tokens)
-        if provider == "gemini":
-            return self._chat_gemini(prompt, model, max_tokens)
-        if provider == "claude":
-            return self._chat_claude(prompt, model, max_tokens)
-        raise ValueError(f"unknown llm_provider: {provider}")
+        from opponent import complete
 
-    @staticmethod
-    def _llm_provider_model():
-        # The LLM provider/model are runtime configuration (env vars), not frozen
-        # instance fields: LLM_PROVIDER / LLM_MODEL, with the provider auto-detected
-        # from the model name when LLM_PROVIDER is unset.
-        model = os.environ.get("LLM_MODEL", "deepseek-chat")
-        provider = os.environ.get("LLM_PROVIDER", "").strip()
-        if not provider:
-            lower = model.lower()
-            if "gemini" in lower:
-                provider = "gemini"
-            elif "claude" in lower:
-                provider = "claude"
-            else:
-                provider = "deepseek"
-        return provider, model
-
-    def _chat_openai_compat(self, prompt, model, max_tokens):
-        import json
-        import urllib.request
-
-        key = os.environ.get("OPENAI_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "")
-        url = os.environ.get("LLM_API_URL", "https://api.deepseek.com/chat/completions")
-        payload = {
-            "model": model,
-            "messages": [
-                {"role": "system", "content": self._LLM_SYSTEM},
-                {"role": "user", "content": prompt},
-            ],
-            "temperature": 0.2,
-            "max_tokens": max_tokens,
-        }
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
-        )
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        return data["choices"][0]["message"]["content"].strip()
-
-    def _chat_gemini(self, prompt, model, max_tokens):
-        import json
-        import urllib.request
-
-        key = os.environ.get("GEMINI_API_KEY", "")
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
-        payload = {
-            "contents": [{"role": "user", "parts": [{"text": f"{self._LLM_SYSTEM}\n\n{prompt}"}]}],
-            "generationConfig": {"temperature": 0.2, "maxOutputTokens": max_tokens},
-        }
-        req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"),
-                                     headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        return data["candidates"][0]["content"]["parts"][0]["text"].strip()
-
-    def _chat_claude(self, prompt, model, max_tokens):
-        import json
-        import urllib.request
-
-        key = os.environ.get("ANTHROPIC_API_KEY", "")
-        url = "https://api.anthropic.com/v1/messages"
-        payload = {
-            "model": model,
-            "max_tokens": max_tokens,
-            "system": self._LLM_SYSTEM,
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.2,
-        }
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"x-api-key": key, "anthropic-version": "2023-06-01", "Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        return data["content"][0]["text"].strip()
+        return complete([
+            {"role": "system", "content": self._LLM_SYSTEM},
+            {"role": "user", "content": prompt},
+        ], max_tokens=max_tokens)["content"]
 
     def _autoplay_opponent(self):
         # Auto-play PLAYER2 until it is PLAYER1's turn (or the game ends). Each
@@ -386,6 +299,10 @@ class Adapter:
             return []
         actions = self.info["raw_available_actions"]
         return [f"{i}: {a.to_nl()}" for i, a in enumerate(actions)]
+
+    def is_legal_action(self, action):
+        return (not self.done and self._is_agent_turn() and bool(re.fullmatch(ACTION_PATTERN, action))
+                and int(action) < len(self.info["raw_available_actions"]))
 
     def step(self, action):
         if self.done:

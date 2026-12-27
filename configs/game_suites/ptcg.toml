@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "0.1.1"
+version = "0.2.0"
 tier = "smoke"
-name = "ptcg-smoke-v0.1.1"
-files_images = ["connection-files", "game-files", "ptcg-files"]
+name = "ptcg-smoke-v0.2.0"
+files_images = ["connection-files", "game-files", "opponent-files", "ptcg-files"]
 
 [[tasks]]
 name = "ptcg-vs-random-i01-standard"

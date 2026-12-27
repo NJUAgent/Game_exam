@@ -19,7 +19,7 @@ from game_schemas import register_schemas
 register_schemas()
 from contracts import Capabilities, Transition
 from grade import grade
-from server import Game, Handler, HTTPServer
+from server import EnvironmentFault, InvalidAction, Game, Handler, HTTPServer, compress_response, restore_response
 
 
 class Backend:
@@ -112,6 +112,45 @@ class ServiceTests(unittest.TestCase):
                 self.game.submit({**body, **change})
         self.assertEqual(self.game.steps, 1)
 
+    def test_compressed_retry_preserves_original_snapshot_and_isolation(self):
+        body = {"action": "forward", "expected_step": 0, "request_id": "saved-first"}
+        first = self.game.submit(body)
+        original = copy.deepcopy(first)
+        self.game.submit({"action": "forward", "expected_step": 1, "request_id": "second"})
+        self.assertIsInstance(self.game.requests['saved-first'][1], bytes)
+        first['observation'].clear()
+        replay = self.game.submit(body)
+        self.assertEqual(replay, original)
+        self.assertEqual(self.game.steps, 2)
+        replay['observation'].clear()
+        self.assertEqual(self.game.submit(body), original)
+        with self.assertRaises(ValueError):self.game.submit({**body, 'action': 'noop'})
+
+    def test_large_array_snapshot_cache_does_not_retain_python_lists(self):
+        response={'step':1,'time_left_s':599.123456789,'observation':np.zeros((240,320,3),np.uint8).tolist(),'native':{1:('a',True,None,-0.0)}}
+        cached=compress_response(response)
+        self.assertLess(len(cached),100000)
+        self.assertEqual(restore_response(cached),response)
+        restored=restore_response(cached);restored['observation'][0][0][0]=10
+        self.assertEqual(restore_response(cached)['observation'][0][0][0],0)
+
+    def test_observation_snapshots_detach_reused_native_arrays_and_client_mutations(self):
+        # Engines can reuse/mutate a returned buffer. Neither that mutation nor
+        # callers changing their response may rewrite a captured observation.
+        pixels=np.random.default_rng(4).integers(0,256,(240,320,3),np.uint8).tolist()
+        native={'pixels':pixels,'feedback':{1:('native',None,True,-0.0)}}
+        self.backend.observe=lambda:native
+        self.game.capture_observation()
+        expected=copy.deepcopy(native)
+        pixels[0][0][0]^=255
+        first=self.game.observe()
+        self.assertEqual(first['observation'],expected)
+        self.assertIsInstance(first['observation']['feedback'][1],tuple)
+        first['observation']['pixels'][0][0][1]^=255
+        first['observation']['feedback'].clear()
+        self.assertEqual(self.game.observe()['observation'],expected)
+        self.assertEqual((self.game.steps,self.backend.position),(0,0))
+
     def test_invalid_actions_and_reads_do_not_advance(self):
         for _ in range(3):
             self.game.observe()
@@ -120,6 +159,30 @@ class ServiceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.send(action)
         self.assertEqual((self.game.steps, self.backend.position), (0, 0))
+
+    def test_dynamic_rejection_preserves_turn_and_retry(self):
+        self.backend.is_legal_action = lambda action: action == "forward"
+        before = self.game.observe()
+        with self.assertRaises(InvalidAction):
+            self.send("noop")
+        self.assertEqual((self.game.steps, self.game.invalid_actions), (0, 1))
+        self.assertEqual(self.game.observe()["observation"], before["observation"])
+        self.assertIsNone(self.game.final)
+        response = self.send("forward", "ok")
+        self.backend.is_legal_action = lambda action: False
+        self.assertEqual(response, self.game.submit(
+            {"action": "forward", "expected_step": 0, "request_id": "ok"}))
+        self.assertEqual((self.game.steps, self.backend.position), (1, 1))
+
+    def test_action_check_failure_is_an_environment_fault(self):
+        def broken(action):
+            raise ValueError("engine failure")
+
+        self.backend.is_legal_action = broken
+        with self.assertRaises(EnvironmentFault):
+            self.send("forward")
+        self.assertEqual((self.game.steps, self.game.invalid_actions), (0, 0))
+        self.assertFalse(self.game.final["result_valid"])
 
     def test_final_is_immutable_and_grade_binds_instance(self):
         self.send("forward")
