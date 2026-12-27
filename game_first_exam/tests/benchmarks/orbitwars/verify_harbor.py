@@ -54,6 +54,10 @@ def main():
 
     run("wins", ["--game-suite", "orbitwars", "--standard"], {row["name"] for row in suite["tasks"]}, 1)
 
+    handicap, _ = load_suite("orbitwars-handicap")
+    run("handicap", ["--game-suite", "orbitwars-handicap", "--standard"],
+        {row["name"] for row in handicap["tasks"]}, 1)
+
     # Replace only the staged oracle. The original task and its opponent stay fixed.
     rows = [row for row in suite["tasks"] if row["name"] == CONTROL]
     config = prepare(suite, plans, rows, batch / "control.json")

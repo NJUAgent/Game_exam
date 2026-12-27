@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "5.0.0"
+version = "5.1.0"
 tier = "development"
-name = "games-orbitwars-v5.0.0"
+name = "games-orbitwars-v5.1.0"
 files_images = ["connection-files", "game-files", "orbitwars-files"]
 
 [[tasks]]
@@ -48,38 +48,3 @@ family = "supply"
 name = "orbitwars-hegemony-i01-standard"
 benchmark = "orbitwars"
 family = "hegemony"
-
-[[tasks]]
-name = "orbitwars-frontier-i01-standard"
-benchmark = "orbitwars"
-family = "frontier"
-
-[[tasks]]
-name = "orbitwars-economy-i01-standard"
-benchmark = "orbitwars"
-family = "economy"
-
-[[tasks]]
-name = "orbitwars-duress-i01-standard"
-benchmark = "orbitwars"
-family = "duress"
-
-[[tasks]]
-name = "orbitwars-scramble-i01-standard"
-benchmark = "orbitwars"
-family = "scramble"
-
-[[tasks]]
-name = "orbitwars-encircled-i01-standard"
-benchmark = "orbitwars"
-family = "encircled"
-
-[[tasks]]
-name = "orbitwars-outnumbered-i01-standard"
-benchmark = "orbitwars"
-family = "outnumbered"
-
-[[tasks]]
-name = "orbitwars-gauntlet-i01-standard"
-benchmark = "orbitwars"
-family = "gauntlet"

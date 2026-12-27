@@ -13,6 +13,13 @@ Finish first outright while meeting the objectives of each match or series.
 | [sectors](orbitwars-sectors-i01-standard/) | 33 | 100 | Finish first and meet all 4 control windows during this 100-turn match. Expand into all four quadrants and maintain control as planets rotate. [Win](../../../docs/demos/orbitwars/sectors-win.mp4) |
 | [supply](orbitwars-supply-i01-standard/) | 30 | 100 | Finish first and meet all 7 control windows during this 100-turn match. Build up garrisons on rotating planets while maintaining fleet strength and quadrant coverage. [Win](../../../docs/demos/orbitwars/supply-win.mp4) |
 | [hegemony](orbitwars-hegemony-i01-standard/) | 24 | 100 | Finish first and meet all 7 control windows during this 100-turn match. Hold specified rotating planets, then coordinate production, reserves, expansion and four-quadrant control. [Win](../../../docs/demos/orbitwars/hegemony-win.mp4) |
+
+## Handicap series
+
+Report two separate family means. The orbitwars suite contains the nine single games with native openings. The orbitwars-handicap suite contains seven series with adjusted garrisons. Do not pool those scores. Ties and unplayed matches earn zero. Each series receives one vote regardless of its match count.
+
+| Exam | Seed | Decisions | Goal and Oracle replay |
+|---|---:|---:|---|
 | [frontier](orbitwars-frontier-i01-standard/) | 120, 121 | 150 | Win 2 matches of up to 75 turns each. Start with 7 ships against starter (22 ships). [Reference](./orbitwars-frontier-i01-standard/solution/route.json) |
 | [economy](orbitwars-economy-i01-standard/) | 810, 812, 813 | 255 | Win 3 matches of up to 85 turns each. Start with 8 ships against navigator (17 ships). [Reference](./orbitwars-economy-i01-standard/solution/route.json) |
 | [duress](orbitwars-duress-i01-standard/) | 867, 868, 891 | 261 | Win 3 matches of up to 87 turns each. Start with 6 ships against vanguard (22 ships). [Reference](./orbitwars-duress-i01-standard/solution/route.json) |
