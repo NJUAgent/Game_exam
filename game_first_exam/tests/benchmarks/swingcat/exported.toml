@@ -1,0 +1,72 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "swingcat-pocket-i01-standard"
+source_task = "Swing A Cat-pocket"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "swingcat-stairs-i01-standard"
+source_task = "Swing A Cat-stairs"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "swingcat-finish-i01-standard"
+source_task = "Swing A Cat-finish"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "swingcat-crossing-i01-standard"
+source_task = "Swing A Cat-crossing"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "swingcat-clover-i01-standard"
+source_task = "Swing A Cat-clover"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "swingcat-descent-i01-standard"
+source_task = "Swing A Cat-descent"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "swingcat-hanging-i01-standard"
+source_task = "Swing A Cat-hanging"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "swingcat-terrace-i01-standard"
+source_task = "Swing A Cat-terrace"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "swingcat-cavern-i01-standard"
+source_task = "Swing A Cat-cavern"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "swingcat-orchard-i01-standard"
+source_task = "Swing A Cat-orchard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "swingcat-summit-i01-standard"
+source_task = "Swing A Cat-summit"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "swingcat-expedition-i01-standard"
+source_task = "Swing A Cat-expedition"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "swingcat-ravine-i01-standard"
+source_task = "Swing A Cat-ravine"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "swingcat-ridge-i01-standard"
+source_task = "Swing A Cat-ridge"
+protocol = "game-standard/2.2"

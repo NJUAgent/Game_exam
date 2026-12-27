@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "swingcat",
+  "env_id": "swingcat-ravine",
+  "family": "ravine",
+  "seed": 42,
+  "max_steps": 44,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "f0f22ec6b0e6bab7c1f6fabd851a313dcb34c38995e09ab52892655dd7f5b42b"
+}
