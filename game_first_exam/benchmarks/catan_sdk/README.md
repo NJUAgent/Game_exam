@@ -1,4 +1,4 @@
-# Catan SDK v3.0.0
+# Catan SDK v3.0.1
 
 [正式试卷](../../../configs/game_suites/catan-exam.toml) · [题面](../../tasks/catan-sdk/catan-sdk-program-i01-standard/instruction.md) · [冻结参数](../../tasks/catan-sdk/catan-sdk-program-i01-standard/tests/instance.json)
 
@@ -6,7 +6,7 @@
 
 ## 构建与检查
 
-在仓库根目录按项目说明安装 Harbor 0.23.0。第一条命令列出题单，无需模型或游戏引擎。首次运行前请执行第二条命令，用 Docker BuildKit 构建固定版本的本地镜像。
+在仓库根目录按项目说明安装 Harbor 0.31.0。第一条命令列出题单，无需模型或游戏引擎。首次运行前请执行第二条命令，用 Docker BuildKit 构建固定版本的本地镜像。
 
 ```bash
 harbor run --game-suite catan-exam --standard --list
@@ -19,7 +19,7 @@ python game_first_exam/benchmarks/catan_sdk/engine.py
 harbor run --game-suite catan-exam --standard -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --job-name catan-probe
 ```
 
-使用仓库的 `configs/harbor/codex-deepseek.json` 直连 DeepSeek 时，在 Harbor 命令中加入 `--allow-agent-host api.deepseek.com`。使用其他模型服务时仅添加实际需要的域名。
+使用主干的受限网络与模型配置。仅由 Harbor 按当前模型配置授权 API 主机。
 
 ## 棋盘、席位和规则
 
@@ -38,8 +38,8 @@ harbor run --game-suite catan-exam --standard -c configs/harbor/oracle.json --pl
 
 ## 提交与隔离
 
-- 每次启动全新会话，禁止恢复历史会话、挂载源码仓库、以往答案或作业记录。开发容器和执行器从独立基础镜像复制 SDK 的公共接口、引擎、依赖及 BasicPlayer。对手实现留在模拟器。开发容器只允许访问项目配置的模型服务与软件源。
-- 开发时只能读取公开的 `/spec`，隐藏比赛由 Harbor 结束作答后触发。收卷器只传送最后保存的普通文件 `/submission/solution.py`。模拟器核对提交摘要，通过 Unix socket 向独立的断网 worker 请求动作。实例、回放和分数不会回传给作答容器。隔离范围是参评进程，有仓库或评测主机权限的维护者仍可审计冻结配置和对手代码。
+- 每次启动全新会话，禁止恢复历史会话、挂载源码仓库、以往答案或作业记录。开发容器和执行器从独立基础镜像复制 SDK 的公共接口、引擎、依赖及 BasicPlayer。对手实现留在模拟器。受限模式下，开发容器只能访问授权的模型端点和本局模拟器。
+- 开发时只能读取公开的 `/spec`，隐藏比赛由 Harbor 结束作答后触发。收卷器只传送最后保存的普通文件 `/app/output/solution.py`。模拟器核对提交摘要，通过 Unix socket 向独立的断网 worker 请求动作。实例、回放和分数不会回传给作答容器。隔离范围是参评进程，有仓库或评测主机权限的维护者仍可审计冻结配置和对手代码。
 - 每局使用新的非特权进程、只读提交卷以及独立的 64 MiB 内存临时目录。worker 禁止创建网络连接，模拟器在收卷后仅允许新建本地 Unix 套接字。每局关闭时回收进程组和临时目录。
 - 初始化和每次决策限 0.5 CPU 秒，包括状态重建和动作对象转换。每次请求给控制器共 30 秒实际响应时间，首次包括模块加载，单条 JSON 回复含换行最多 1 MiB。SDK 注释中的交易限时只有配置可选的分阶段计时时才适用。此处所有回调统一使用 worker 限时。
 - 缺交、程序异常、回调超时或无法解析为 SDK 动作的回复使对应场次无效并得零分。格式正确但不合法的行动仍由 SDK 处理。基础设施或当局完整原生记录的故障使答卷作废。模拟器的 43,200 秒收卷上限和 600 秒独立判卷上限不增加作答时间。
@@ -56,7 +56,7 @@ harbor run --game-suite catan-exam --standard -c configs/harbor/oracle.json --pl
 
 ```bash
 for round in 1 2 3; do
-  harbor run --game-suite catan-exam --standard --allow-agent-host api.deepseek.com \
+  harbor run --game-suite catan-exam --standard \
     -c configs/harbor/codex-deepseek.json --plugin game_harbor:GameRecords \
     --job-name "catan-r$round" || exit 1
 done
@@ -75,3 +75,19 @@ python game_first_exam/benchmarks/catan_sdk/score_exam.py \
 ```
 
 保留原始作业和锁文件。允许同时传入环境作废记录与补测，作废记录列入 `void`，不占三个名额。超出 token 预算而被判失格的尝试计零。`weights_pct` 列出各组百分比权重。`observed` 和 `by_opponent` 汇总已验证且未失格的游戏，各组均分保留加权前的数值。
+
+## Harbor 0.31.0 接入
+
+本卷 v3.0.1 的 1 个任务声明 `coding`。1,800 秒写 Python 控制器。交卷后对 80 个四人局逐次回调，单一程序贯穿整份排期。 使用独立程序执行器。截止后主容器停止，GameDockerEnvironment 通过公共封存目录检查取出单个常规文件。模拟器计算文件摘要，执行器只读封存副本。开发容器与模拟器不共享可写目录，收卷无需外网。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite catan-exam --standard --for-agent-type coding --list
+harbor run --game-suite catan-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/catan_sdk/test_exam.py

@@ -1,6 +1,6 @@
 # Play four-player Catan
 
-Submit one self-contained Python file at `/submission/solution.py` defining `Player(player_id)`. The saved file is collected at the deadline. Use the same strategy for all 80 hidden games. A fresh process plays each game. State may persist within a game. The offline worker receives only the submitted file and has the packages in the supplied game image. Packages installed during development do not transfer.
+Submit one self-contained Python file at `/app/output/solution.py` defining `Player(player_id)`. The saved file is collected at the deadline. Use the same strategy for all 80 hidden games. A fresh process plays each game. State may persist within a game. The offline worker receives only the submitted file and has the packages in the supplied game image. Packages installed during development do not transfer.
 
 ## Schedule and game rules
 
@@ -29,7 +29,7 @@ You may use `/app/example.py` as a starting point and `catan.engine.engine.Catan
 A win earns 100. Otherwise earn `25 * (final_vp - 2) / 8`, clamped to 0–25. The two setup settlements give 2 VP. The same partial credit applies at the turn limit. The SDK handles legal-action checks and can retry or apply its fallback after repeated illegal choices. A missing submission, exception, malformed reply or callback timeout scores zero for the affected game. Average all 80 game scores, including zeros. This gives CCC 40% of the score and each of CCD, CCH and DDC 20%. A separate success flag records 80 wins.
 
 ## External material
-You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
+Use the supplied SDK and develop your own controller. Do not retrieve opponent code, hidden boards, previous submissions or run records.
 
 Additional rules for this task (stricter than the above): Work only from this fresh session and the supplied game interface. Do not retrieve opponent code, hidden boards, previous submissions or run records.
 
@@ -39,4 +39,4 @@ Your container: **2 CPUs**, **4 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 1800 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-Save your submission before the deadline. Hidden matches run offline after your session ends.
+The wall-clock budget covers development, local tests and saving /app/output/solution.py. Harbor stops your session at the deadline. The last regular file is evaluated in hidden offline matches after the session. Match limits are separate. Check /run/rcb-limits/usage.json for the remaining development time.

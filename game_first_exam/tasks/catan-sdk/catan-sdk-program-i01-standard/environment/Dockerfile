@@ -21,8 +21,7 @@ COPY --from=sdk /sdk/catan/player.py /sdk/catan/game.py /sdk/catan/config.py /sd
 ENV PYTHONPATH=/sdk
 ENTRYPOINT []
 WORKDIR /app
-RUN mkdir -p /submission /app/output && chmod 777 /submission /app/output
+RUN mkdir -p /app/output && chmod 777 /app/output
 COPY example.py /app/example.py
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /game_client.py /app/
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /game_client.py /app/
 COPY --from=ghcr.io/mll-lab-nu/efe:connection-files-0.1.0@sha256:6d1002dea6ca507b4148d3196e233838e645b33bcfa9a27ae4a43027ae519999 /service_connection.py /app/
-COPY --from=ghcr.io/mll-lab-nu/efe:catan-sdk-files-0.6.1@sha256:ac542cb02e77934367b1b00ffd4bf6e53c0a8b825bbddb532b0f3180edbda934 /collect.py /app/

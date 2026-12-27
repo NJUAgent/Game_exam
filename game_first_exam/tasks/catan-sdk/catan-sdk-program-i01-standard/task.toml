@@ -28,8 +28,7 @@ network_mode = "no-network"
 
 [agent]
 timeout_sec = 1800.0
-network_mode = "allowlist"      # model APIs and package registries (scripts/set_agent_egress.py); PROTOCOL Appendix H.6
-allowed_hosts = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com", "api.anthropic.com", "*.anthropic.com", "openrouter.ai", "*.openai.azure.com", "*.cognitiveservices.azure.com", "pypi.org", "files.pythonhosted.org", "deb.debian.org", "security.debian.org", "archive.ubuntu.com", "security.ubuntu.com", "snapshot.ubuntu.com"]
+network_mode = "public"
 
 [environment]
 build_timeout_sec = 1200.0
@@ -45,12 +44,15 @@ timeout_sec = 120
 
 [[verifier.collect]]
 service = "main"
-command = "kill -9 -1 2>/dev/null || true; exec python /app/collect.py"
+command = "kill -9 -1 2>/dev/null; exit 0"
 timeout_sec = 30
 [[verifier.collect]]
 service = "sim"
-command = 'kill -USR1 "$(cat /data/server.pid)" && flock -s /data/server.pid test -f /data/collection.ready'
+command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 43190 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json"
 timeout_sec = 43200
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
 
 [verifier.env]
 RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"

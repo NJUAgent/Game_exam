@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime"), str(HERE)]
 import task_conventions as tc
+from benchmark_tools.exam_binding import consistent_jobs, exam_digest
 from instance_schema import GROUPS, MATCHES, PER_GROUP, WEIGHTS_PCT
 from metric_rules import COUNTS, SUMMARY, check_summary, grade_rows, number
 from write_task_results import classify
@@ -57,6 +58,7 @@ def aggregate(rows, prefix, count):
 
 
 def score(jobs):
+    jobs = consistent_jobs(jobs)
     original = tc.task_dir(NAME, TASKS)
     digest = tc.digest(original)
     if digest != (original / "DIGEST").read_text().strip():
@@ -75,7 +77,7 @@ def score(jobs):
         if agent is None:
             agent = entry["agent"]
         if (entry["agent"] != agent or entry["task"]["name"] != NAME
-                or entry["task"]["digest"] != digest):
+                or exam_digest(entry["task"], original) != digest):
             raise ValueError("Different agent, task or edition")
         paths = list(job.glob("*/result.json"))
         if not paths:
@@ -88,7 +90,7 @@ def score(jobs):
         result = json.loads(paths[0].read_bytes())
         trial_id = result.get("id") or trial.name
         if (locked["agent"] != agent or locked["task"]["name"] != NAME
-                or locked["task"]["digest"] != digest or result["task_name"].split("/")[-1] != NAME
+                or locked["task"] != entry["task"] or result["task_name"].split("/")[-1] != NAME
                 or trial_id in seen):
             raise ValueError("Duplicate or mismatched trial")
         seen.add(trial_id)

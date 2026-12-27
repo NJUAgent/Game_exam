@@ -10,5 +10,5 @@ COPY --from=sdk /sdk/catan/player.py /sdk/catan/game.py /sdk/catan/config.py /sd
 ENV PYTHONPATH=/sdk
 ENTRYPOINT []
 USER root
-COPY --from=ghcr.io/mll-lab-nu/efe:catan-sdk-files-0.6.1@sha256:ac542cb02e77934367b1b00ffd4bf6e53c0a8b825bbddb532b0f3180edbda934 /worker.py /offline.py /
+COPY --from=ghcr.io/mll-lab-nu/efe:catan-sdk-files-0.6.4@sha256:0ece1800e7b4e552a9c7aa442653b3284d1c6c0ed182711b67e098e49c18f6c4 /worker.py /offline.py /
 ENV CALLBACK_CPU=0.5
