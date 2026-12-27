@@ -20,8 +20,7 @@ robot = "game-agent"
 family = "walker-easy"
 dynamics = "static"
 protocol = "game-standard/2.2"
-oracle = "none"
-oracle_evidence = "Local EvoGym 2.0.0 calibration passed Walker, Catcher, PlatformJumper and Climber at steps 307, 198, 719 and 143 respectively. No solution file is shipped."
+oracle = "full"
 instance_seed = 0
 expert_time_estimate_hours = 0.5
 

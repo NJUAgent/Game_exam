@@ -2,7 +2,7 @@
 
 Source: `https://github.com/EvolutionGym/evogym` at commit `f63c649c688adda1accad5f86731aad96606388a` (MIT; PyPI release `evogym==2.0.0`, installed inside the sim image).
 
-## Exams in suite 0.5.0
+## Exams in suite 0.5.1
 
 Each trial has one episode and 600 seconds. Passing earns 100 points and any other valid result earns 0. Native return is reported separately. A native failure ends the attempt.
 
@@ -13,7 +13,7 @@ Each trial has one episode and 600 seconds. Passing earns 100 points and any oth
 | [PlatformJumper](demo-platformjumper-hard.md) | `PlatformJumper-v0` | `jumper3x3` | 7 | Clear the first gap and land on the next platform for 20 consecutive steps | 1000 | 719 |
 | [Climber](demo-climber-expert.md) | `Climber-v2` | `climber5x5` | 25 | Climb the pipe and brace against both walls for 30 consecutive steps | 1000 | 143 |
 
-Suite 0.5.0 rejects invalid actuator counts and values before charging a step. Suite 0.4.0 replaced the passive Catcher platform. Its scores are incompatible with earlier Catcher scores. See [validation](VALIDATION.md).
+Suite 0.5.1 rejects invalid actuator counts and values before charging a step. Suite 0.4.0 replaced the passive Catcher platform. Its scores are incompatible with earlier Catcher scores. See [validation](VALIDATION.md).
 
 ## Geometry and scoring
 
@@ -30,7 +30,7 @@ The adapter preserves EvoGym 2.0.0 dynamics, native rewards, failure conditions 
 
 The agent receives the numeric native observation, COM, progress and remaining steps. Submit one space-separated decimal per actuator in [0.6, 1.6]. The simulator records the live episode under Xvfb. Video is for inspection only.
 
-The table gives one successful local calibration per task using the native service, Python client and separate verifier in network-disabled containers. These are feasibility checks, not model success rates. No controller is shipped (`oracle = none`). The instance files pin the engine, body, thresholds and initial state hash.
+The table gives one successful local calibration per task using the native service, Python client and separate verifier in network-disabled containers. These are feasibility checks, not model success rates. The instance files pin the engine, body, thresholds and initial state hash.
 
 ## Tasks
 
@@ -52,3 +52,7 @@ Rank by descending mean primary score per family, then average families equally 
 The shared `Game` service validates the public grammar before it counts a submission. An optional read-only `is_legal_action` check handles state-dependent constraints. A rejected action leaves the observation and step intact. A simulator exception invalidates the trial. The monitor starts after the simulator becomes healthy. The service timer starts on first observation or accepted action. The client caps its displayed time by the remaining session budget.
 
 See [validation and limitations](VALIDATION.md).
+
+## Reference runs
+
+Suite 0.5.1 includes a fixed-seed control sequence for each task. Harbor uploads it to the Oracle only. The script uses the same public GameClient and decision budget as a coding submission. These trajectories check reproducibility and grading, not generalization.
