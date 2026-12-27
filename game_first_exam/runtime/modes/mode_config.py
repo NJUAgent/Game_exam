@@ -3,6 +3,16 @@ import hashlib
 import json
 import math
 
+ACTION_SCHEMA = 'game-actions/1.0'
+
+
+def validate_actions(actions, allowed, maximum):
+    """Use the same trajectory bounds and action vocabulary for local and graded replay."""
+    if (not isinstance(actions, list) or len(actions) > maximum
+            or any(not isinstance(a, str) or a not in allowed for a in actions)):
+        raise ValueError('invalid trajectory actions')
+    return actions
+
 
 def validate_mode(config):
     if not isinstance(config, dict):

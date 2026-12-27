@@ -12,6 +12,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime"), str(ROOT)]
 import task_conventions as tc
+from benchmark_tools.exam_binding import consistent_jobs, exam_digest, sample_count
 from game_schemas import load_schema
 from grade import grade
 from game_first_exam.benchmarks.openttd_bench.metric_rules import checked_snapshot, check_seal
@@ -161,6 +162,7 @@ def trial_row(trial, result, entry, job_id, instance):
 
 
 def score(jobs):
+    jobs = consistent_jobs(jobs)
     frozen = frozen_tasks()
     profile = None
     seen_jobs, seen_trials = set(), set()
@@ -172,7 +174,7 @@ def score(jobs):
         configured, = config["agents"]
         check_budget({"agent": configured})
         job_id = read(job / "result.json")["id"]
-        if config.get("n_attempts", 1) != ATTEMPTS or (config.get("retry") or {}).get("max_retries", 0) != 0:
+        if sample_count(config) != ATTEMPTS or (config.get("retry") or {}).get("max_retries", 0) != 0:
             raise ValueError("Use one attempt per task without automatic retries")
         if not job_id or job_id in seen_jobs:
             raise ValueError("A job can only be used once")
@@ -183,7 +185,7 @@ def score(jobs):
             name = task["name"]
             check_budget(entry)
             if (name in locked or name not in frozen or task.get("type") != "local"
-                    or task["digest"] != frozen[name][0] or tc.digest(Path(task["path"])) != task["digest"]):
+                    or exam_digest(task) != frozen[name][0]):
                 raise ValueError(f"{name}: duplicate, unknown or stale task")
             if (not agent.get("model_name") or any(configured.get(k) != agent.get(k)
                     for k in ("name", "model_name", "import_path"))

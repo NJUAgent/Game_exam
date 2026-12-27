@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "3.2.1"
+version = "3.2.5"
 tier = "development"
-name = "games-crafter-v3.2.1"
+name = "games-crafter-v3.2.5"
 files_images = ["connection-files", "game-files", "game-modes-files", "crafter-files"]
 
 [[tasks]]
