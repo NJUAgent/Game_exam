@@ -51,8 +51,12 @@ class EvoGymScoring(unittest.TestCase):
         a = self.robot
         m = a.metrics()
         self.assertEqual(m['completion_score'], expected)
-        final = dict(metrics=m, steps=a.steps, success=a.success(), truncated=False,
-                     terminated=a.success() or a.native_terminated)
+        reason = ('native_terminated' if a.native_terminated else
+                  'native_truncated' if a.native_truncated else
+                  'policy_stop' if a.success() else
+                  'step_limit' if a.steps == a.max_steps else 'agent_finished')
+        final = dict(metrics=m, steps=a.steps, success=a.success(), truncated=a.native_truncated,
+                     terminated=a.native_terminated, reason=reason)
         final['return'] = a.total_reward
         validate_metrics(final, self.instance)
         return final
@@ -66,6 +70,44 @@ class EvoGymScoring(unittest.TestCase):
             a.steps += 1
             a._update_progress()
             a.success_flag = a._success_condition() and not a.native_terminated
+
+    def test_last_step_and_native_flags(self):
+        from unittest.mock import Mock
+
+        for failure, cutoff, landed, reason in (
+                (False, False, True, 'policy_stop'),
+                (False, False, False, 'step_limit'),
+                (False, True, True, 'native_truncated'),
+                (False, True, False, 'native_truncated'),
+                (True, False, True, 'native_terminated'),
+                (True, True, True, 'native_terminated')):
+            with self.subTest(failure=failure, cutoff=cutoff, landed=landed):
+                self.start('climber')
+                a = self.robot
+                self.sample(0.35, 1.3, 0.10, 0.60, 0.95, 29)
+                a.steps = a.max_steps - 1
+                a.ended = False
+                a.env = Mock()
+                a.env.step.return_value = ([], 0.1, failure, cutoff, {})
+                if not landed:
+                    a._bounds = lambda: (0.10, 0.60, 0.94)
+                result = a.step(' '.join(['1'] * a.action_dim))
+                self.assertEqual((result.terminated, result.truncated), (failure, cutoff))
+                self.assertEqual(result.policy_stop, reason == 'policy_stop')
+                self.assertTrue(a.ended)
+                final = self.check(100 if landed and not failure else 0)
+                self.assertEqual(final['reason'], reason)
+                with self.assertRaises(ValueError):
+                    validate_metrics(dict(final, reason='time_limit'), self.instance)
+                final['metrics']['native_done'] = not a.native_done
+                with self.assertRaises(ValueError):
+                    validate_metrics(final, self.instance)
+
+    def test_frozen_stop_policy(self):
+        self.start('catcher')
+        for changed in (dict(max_steps=None), dict(early_stop_policy='other')):
+            with self.assertRaises(ValueError):
+                validate({**self.instance, **changed})
 
     def test_bad_targets_are_rejected_before_stepping(self):
         self.start('platform')

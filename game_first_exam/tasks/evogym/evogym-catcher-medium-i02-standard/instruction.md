@@ -9,6 +9,8 @@
 - **Action format.** Send a string of at most 512 characters with 12 finite decimal targets separated by single spaces in [0.6, 1.6]. Use the six vertical targets from left to right, then the six horizontal targets from left to right. A target of 1.0 is neutral. Values below 1 shorten an actuator and values above 1 lengthen it along its axis.
 
 ## Scoring
+An objective reached on the final permitted action counts, including at native time-limit truncation. Native failure on that same action takes precedence.
+
 You earn **100 points** for completing all three conditions without a native failure. Otherwise you earn **0 points**. Native return tracks reduction in horizontal separation, with a vertical displacement term for a low package and penalties for instability. It is reported separately.
 
 1. When the package COM first falls below y = 1.00 m, robot COM x must already be at least 2.70 m. This approach check happens once. Standing still or moving after impact cannot qualify.
@@ -35,7 +37,7 @@ Inside `observation`, the 87-number native vector is `observation`. The service 
 `descended` indicates that the approach check has occurred. `in_position` records whether it passed and `dropped` records any floor violation. Track `hold_streak` and `best_hold_streak` against `hold_steps`. The approach and height thresholds are `target_x` and `min_height`. A failed approach or floor violation prevents success but does not stop physics.
 
 ### Actions and feedback
-Each `step()` applies one native EvoGym step and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted actions; the native episode limit is 400 steps. `done` becomes true when the objective succeeds, the native simulator fails/truncates, or the budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
+Each `step()` applies one native EvoGym step and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted actions; the exam action limit is 400 steps. `done` becomes true when the objective succeeds, the native simulator fails/truncates, or the budget is exhausted. `steps_remaining` counts unused exam actions.
 
 An unknown action format, wrong actuator count, out-of-range value or stale step raises `ValueError` without executing anything; call `observe()` before choosing your next move if a response was lost. A single `observe()` costs nothing; every accepted action advances the simulator.
 

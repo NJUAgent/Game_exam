@@ -3,7 +3,7 @@ from config_schema import validate_engine_versions
 
 SCHEMA_VERSION = '1.0.0'
 BENCHMARK = 'evogym'
-FIELDS = {'native_env_id', 'native_max_steps', 'body_profile', 'target_x',
+FIELDS = {'early_stop_policy', 'native_env_id', 'native_max_steps', 'body_profile', 'target_x',
           'target_height', 'min_height', 'hold_steps', 'engine_versions', 'engine_commit'}
 METRICS = {'success', 'completion_score', 'native_steps', 'native_max_steps', 'native_return',
            'action_dim', 'robot_com_x', 'robot_com_y', 'max_com_x', 'max_com_y',
@@ -30,14 +30,16 @@ def validate(value):
     env_id, budget, body, tx, th, mh, hs = TASKS[family]
     if value['native_env_id'] != env_id:
         raise ValueError('unsupported EvoGym native env')
-    if value['native_max_steps'] != budget:
+    if type(value['native_max_steps']) is not int or value['native_max_steps'] != budget:
         raise ValueError('unsupported EvoGym step budget')
     if value['body_profile'] != body:
         raise ValueError('unsupported EvoGym robot body')
     if (value['target_x'], value['target_height'], value['min_height'], value['hold_steps']) != (tx, th, mh, hs):
         raise ValueError('unsupported EvoGym thresholds')
-    if value['max_steps'] is not None:
-        raise ValueError('preserve the native EvoGym episode limit without an extra cap')
+    if value['max_steps'] != budget or value['early_stop_policy'] != 'objective_reached':
+        raise ValueError('unsupported EvoGym exam limit or early stop policy')
+    if value['capabilities']['native_truncation'] is not True:
+        raise ValueError('EvoGym reports native Gymnasium truncation')
     if value['capabilities']['action_mode'] != 'text' or value['capabilities']['images']:
         raise ValueError('EvoGym uses a textual continuous action vector and numeric observations')
     validate_engine_versions(value['engine_versions'], ENGINE_VERSIONS)

@@ -137,18 +137,23 @@ def validate_metrics(final, instance):
                        and (not platform or metrics['min_com_y'] >= 0.4))
     else:
         raise ValueError('unsupported EvoGym family')
-    if success == 1:
-        if metrics['native_terminated']:
-            raise ValueError('EvoGym success with a native failure termination')
-        if final['truncated'] or not final['terminated']:
-            raise ValueError('EvoGym success without objective termination')
-        if metrics['native_steps'] < 1:
-            raise ValueError('EvoGym success without actions')
-    if metrics['native_terminated'] and success:
-        raise ValueError('EvoGym native failure marked as success')
-    if success != expected:
+    if success != expected or (success and final['steps'] == 0):
         raise ValueError('EvoGym success disagrees with the extra validators')
-    if final['truncated'] and metrics['native_done']:
-        # The native env may truncate exactly at the episode limit; this is allowed only with success=0.
-        if success:
-            raise ValueError('EvoGym truncation with success')
+    if (metrics['native_terminated'] != final['terminated']
+            or metrics['native_truncated'] != final['truncated']
+            or metrics['native_done'] != (final['terminated'] or final['truncated'])):
+        raise ValueError('EvoGym native ending disagrees with the final record')
+    # Preserve the service precedence on the last step: native termination,
+    # native truncation, exam objective, then the public action cap.
+    if final['terminated']:
+        reasons = {'native_terminated'}
+    elif final['truncated']:
+        reasons = {'native_truncated'}
+    elif success:
+        reasons = {'policy_stop'}
+    elif final['steps'] == instance['max_steps']:
+        reasons = {'step_limit'}
+    else:
+        reasons = {'time_limit', 'agent_finished'}
+    if final['reason'] not in reasons:
+        raise ValueError('EvoGym end reason disagrees with native state or exam objective')

@@ -25,12 +25,14 @@ def compare(instance, actions):
             state, reward, terminated, truncated, _ = native.step(np.fromstring(action, sep=' '))
             np.testing.assert_array_equal(state, agent.observe()['observation'])
             assert result.reward == reward
-            assert (agent.native_terminated, agent.native_truncated) == (terminated, truncated)
+            assert (result.terminated, result.truncated) == (terminated, truncated)
+            assert result.policy_stop == (agent.success() and not (terminated or truncated))
+            assert agent.ended == (terminated or truncated or agent.success()
+                                   or agent.steps == instance['max_steps'])
             for name in (['robot', 'package'] if agent.mode == 'catcher' else ['robot']):
                 expected = native.unwrapped.object_pos_at_time(native.unwrapped.get_time(), name)
                 np.testing.assert_array_equal(agent._com(name), expected.mean(axis=1))
             if agent.ended:
-                assert terminated or truncated or agent.success()
                 break
         assert agent.ended
         print(instance['family'], agent.steps, agent.total_reward, agent.success(), terminated, truncated)
@@ -61,8 +63,6 @@ if __name__ == '__main__':
             print(label, end=' ')
             passed = compare(data, actions)
             assert not passed, (data['family'], 'passive control passed', label)
-        replay = Path('/actions') / (data['family'].split('-')[0] + '.txt')
-        if replay.exists():
-            print('calibration', end=' ')
-            passed = compare(data, replay.read_text().splitlines())
-            assert passed, data['family']
+        replay = path.parents[1] / 'solution/actions.txt'
+        print('calibration', end=' ')
+        assert compare(data, replay.read_text().splitlines()), data['family']

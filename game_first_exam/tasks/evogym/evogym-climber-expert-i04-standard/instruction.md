@@ -7,9 +7,11 @@ Your robot starts at COM (0.35, 0.35). All positions are in metres. The top and 
 ## Rules
 - Write your controller in `/app/output/gen.py`. Use the Python client to read observations and submit actions. Your program chooses what to print.
 - You have one episode, 1000 native steps. There is no reset or undo.
-- Each accepted action advances one native step. Stop when `done` is true. Success, native termination or exhaustion of the budget ends the episode.
+- Each accepted action advances one native step. Stop when `done` is true. Success, native termination or truncation, or exhaustion of the budget ends the episode.
 
 ## Scoring
+An objective reached on the final permitted action counts, including at native time-limit truncation. Native failure on that same action takes precedence.
+
 Earn **100 points** by meeting the following requirements without a native failure. Otherwise you earn **0 points**. A missed hold step resets the streak.
 
 For 30 consecutive steps, meet all three conditions.
@@ -34,7 +36,7 @@ if not obs["done"]:
 ```
 
 ### Observations
-The snapshot includes `step`, `done`, `time_left_s`, `steps_remaining` (None because there is no extra service cap) and `observation`. Inside `observation` you receive the 82-number native vector `observation`, `action_dim`, `steps_left`, `time`, `robot_com` ([x, y]), `max_com_x` and `max_com_y`. The vertex extremes are `robot_left`, `robot_right` and `robot_bottom`. Compare `hold_streak` with `hold_steps`. `target_height` is the COM threshold and `min_height` is the minimum height of the lowest vertex.
+The snapshot includes `step`, `done`, `time_left_s`, `steps_remaining` (the number of exam actions remaining) and `observation`. Inside `observation` you receive the 82-number native vector `observation`, `action_dim`, `steps_left`, `time`, `robot_com` ([x, y]), `max_com_x` and `max_com_y`. The vertex extremes are `robot_left`, `robot_right` and `robot_bottom`. Compare `hold_streak` with `hold_steps`. `target_height` is the COM threshold and `min_height` is the minimum height of the lowest vertex.
 
 ### Actions and feedback
 Send exactly 25 finite decimal values in [0.6, 1.6] in row order from top to bottom and left to right, skipping empty cells, separated by single spaces, at most 512 characters total. `step()` returns an updated snapshot. The native reward tracks vertical displacement plus 0.2 times horizontal displacement with native failure penalties. Only the objective above determines the grade.

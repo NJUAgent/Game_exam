@@ -102,8 +102,6 @@ class Adapter:
         self.native_done = False
         self.native_terminated = False
         self.native_truncated = False
-        self.terminated = False
-        self.truncated = False
         self._last_action = None
         self._last_frame = None
 
@@ -269,14 +267,12 @@ class Adapter:
         self._update_progress()
         self._last_frame = None
         self.success_flag = bool(self._success_condition()) and not self.native_terminated
-        objective_terminal = self.success_flag
-        terminated_flag = bool(objective_terminal or self.native_terminated)
-        truncated_flag = bool(not terminated_flag and (self.native_truncated or self.steps >= self.max_steps))
-        self.terminated = terminated_flag
-        self.truncated = truncated_flag
-        if terminated_flag or truncated_flag:
-            self.ended = True
-        return Transition(reward, terminated_flag, truncated_flag)
+        # Native failure beats success. A time-limit truncation still credits
+        # an objective reached by that final physics step.
+        policy_stop = self.success_flag and not self.native_done
+        self.ended = self.native_done or policy_stop or self.steps >= self.max_steps
+        return Transition(reward, self.native_terminated, self.native_truncated,
+                          policy_stop=policy_stop)
 
     def _fallback_frame(self):
         img = Image.new('RGB', (600, 300), (18, 22, 32))

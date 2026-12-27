@@ -2,7 +2,7 @@
 
 Source: `https://github.com/EvolutionGym/evogym` at commit `f63c649c688adda1accad5f86731aad96606388a` (MIT; PyPI release `evogym==2.0.0`, installed inside the sim image).
 
-## Exams in suite 0.5.1
+## Exams in suite 0.5.2
 
 Each trial has one episode and 600 seconds. Passing earns 100 points and any other valid result earns 0. Native return is reported separately. A native failure ends the attempt.
 
@@ -26,7 +26,7 @@ All distances are in metres. One native cell is 0.10 m. Suite 0.2.0 changes the 
 
 ## Interface and calibration
 
-The adapter preserves EvoGym 2.0.0 dynamics, native rewards, failure conditions and time limits. It adds early termination on objective completion. Bodies are fixed in `adapter.py`. In `jumper3x3` the top row has three horizontal actuators and the two legs have two vertical actuators each. In `climber5x5` the top and bottom rows act horizontally and the three middle rows act vertically.
+The adapter preserves EvoGym 2.0.0 dynamics, native rewards, failure conditions and time limits. Suite 0.5.2 separates the exam stop from Gymnasium termination. Native failure (`native_terminated`) earns zero. A native time limit (`native_truncated`) still credits an objective met on that action. Otherwise meeting the objective ends play via `policy_stop`, before the `max_steps` budget check. Exhausting the exam budget alone yields `step_limit`. The bodies, trajectories and objective thresholds are unchanged. Bodies are fixed in `adapter.py`. In `jumper3x3` the top row has three horizontal actuators and the two legs have two vertical actuators each. In `climber5x5` the top and bottom rows act horizontally and the three middle rows act vertically.
 
 The agent receives the numeric native observation, COM, progress and remaining steps. Submit one space-separated decimal per actuator in [0.6, 1.6]. The simulator records the live episode under Xvfb. Video is for inspection only.
 

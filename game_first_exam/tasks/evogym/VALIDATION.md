@@ -1,5 +1,11 @@
 # Integration check
 
+## Suite 0.5.2 end reasons
+
+`python ci_checks/check-games.py` passed 48/48 on the branch including the four EvoGym exams. `python game_first_exam/tests/test_evogym_scoring.py` passed all 11 tests. Cases include a final-step hold coincident with native truncation, neither native flag at the exam budget, simultaneous native termination and truncation, and an altered end reason.
+
+An offline transition comparison exercised all 16 combinations of objective completion, native termination, native truncation and exam budget exhaustion against the preceding adapter. Stop decisions, success and returns agreed in all 16 cases. Only the source of the stop changed. The four control traces are identical to 0.5.1. The earlier native and passive-control measurements below refer to their original suites.
+
 ## Suite 0.5.0 verification
 
 Catcher, seed 1, Python client in offline Compose. The simulator ran with `init: true`, Xvfb and a live server PID. The monitor started 6.23 seconds after simulator container creation, following successful health checks. A short vector and an out-of-range vector both returned `invalid_action` at step zero. The initial state remained unchanged. The next 198 actions passed with a return of 0.649089 and a primary score of 100. The video decoded to 199 frames. The observation lengths for Walker, Catcher, PlatformJumper and Climber were 26, 87, 46 and 82. Native EvoGym did not declare a playback FPS. The service records at 6 fps without changing physics.

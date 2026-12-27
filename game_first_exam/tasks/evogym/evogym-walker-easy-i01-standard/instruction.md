@@ -14,6 +14,8 @@ You control a soft robot in the native Evolution Gym simulator. Walker-v0 starts
 - **Nothing is put into your context automatically.** Observations come back as a Python dictionary with the native numeric vector and task-progress fields; what you print, inspect and store is your code's decision.
 
 ## Scoring
+An objective reached on the final permitted action counts, including at native time-limit truncation. Native failure on that same action takes precedence.
+
 You earn **100 points** if the robot centre-of-mass x coordinate reaches the frozen target_x threshold (0.40 m) within the step budget without a native failure. A native failure or missing the objective earns **0 points**. Rejected actions do not consume steps.
 
 ## Client (`/app/game_client.py`)
@@ -39,7 +41,7 @@ if not obs["done"]:
 Inside `observation`, read the native 26-number vector `observation`, `action_dim`, `steps_left`, simulator `time`, `robot_com` ([x, y] in metres), `max_com_x`, `max_com_y` and `target_x`. The native reward measures horizontal displacement with native termination adjustments. Only the objective above determines the grade.
 
 ### Actions and feedback
-Each `step()` applies one native EvoGym step and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted actions; the native episode limit is 500 steps. `done` becomes true when the objective succeeds, the native simulator fails/truncates, or the budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
+Each `step()` applies one native EvoGym step and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted actions; the exam action limit is 500 steps. `done` becomes true when the objective succeeds, the native simulator fails/truncates, or the budget is exhausted. `steps_remaining` counts unused exam actions.
 
 An unknown action format, wrong actuator count, out-of-range value or stale step raises `ValueError` without executing anything; call `observe()` before choosing your next move if a response was lost. A single `observe()` costs nothing; every accepted action advances the simulator.
 
