@@ -1,0 +1,25 @@
+{
+  "schema_version": "game-instance/2.2",
+  "early_stop_policy": "scouting_exit",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "shattered",
+  "env_id": "shattered-drain",
+  "family": "drain",
+  "seed": 42,
+  "max_steps": 31,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "expedition_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "0e18bbc84412249c8379492cae511a468d3e01db847e32c5cd67fb4d57f84bea"
+}
