@@ -5,15 +5,34 @@ services:
       - rcb_limits:/run/rcb-limits:ro   # rcb-monitor
     depends_on:
       sim: {condition: service_healthy}
+  opponent:
+    cpus: 0.25   # rcb-monitor
+    mem_limit: 128m   # rcb-monitor
+    pids_limit: 32   # rcb-monitor
+    volumes:   # rcb-monitor
+      - rcb_observe:/run/rcb-observe:ro   # rcb-monitor
+    build:
+      context: opponent
+    command: ["sleep", "infinity"]
+    cap_drop: [ALL]
+    read_only: true
+    user: "65534:65534"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket; socket.create_connection(('127.0.0.1',8091),2).close()"]
+      interval: 2s
+      timeout: 4s
+      retries: 65
   sim:
     cpus: 1   # rcb-monitor
     mem_limit: 2048m   # rcb-monitor
     pids_limit: 256   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_observe:/run/rcb-observe:ro   # rcb-monitor
+    depends_on:
+      opponent: {condition: service_healthy}
     init: true
     healthcheck:
-      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/status', timeout=2).close()"]
+      test: ["CMD", "python3", "-c", "import os,pathlib,urllib.request; p=pathlib.Path('/tmp/game-ready'); os.kill(int(pathlib.Path('/data/server.pid').read_text()),0); p.exists() or (urllib.request.urlopen('http://127.0.0.1:8000/status',timeout=2).close(),p.touch())"]
       interval: 2s
       timeout: 4s
       retries: 60

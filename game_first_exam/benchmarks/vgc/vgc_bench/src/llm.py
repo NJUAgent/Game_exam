@@ -1,25 +1,13 @@
-"""LLM-based player for VGC-Bench, adapted to call a DeepSeek (OpenAI-compatible) API.
-
-The original vgc-bench LLMPlayer loads Meta-Llama-3.1-8B locally via transformers.
-Here `setup_llm`/`get_response` are swapped for a stateless HTTP call to DeepSeek,
-so the sim needs no GPU and only an OpenAI-compatible endpoint + API key (read from
-`OPENAI_API_KEY`, never committed). The prompt-building and response-parsing logic is
-kept from the upstream module.
-"""
-import json
-import os
+"""VGC-Bench battle prompts with a private, host-mediated DeepSeek opponent."""
 import random
-import urllib.request
 from typing import Any
 
 import numpy as np
-import torch
 from poke_env.battle import AbstractBattle, DoubleBattle, Move, Pokemon
 from poke_env.environment import DoublesEnv
 from poke_env.player import BattleOrder, DefaultBattleOrder, Player
 
-from vgc_bench.src.policy import MaskedActorCriticPolicy
-from vgc_bench.src.utils import act_len
+from opponent import complete
 
 _SYSTEM_PROMPT = (
     "You are the strongest player of all time in competitive Pokemon VGC, the official "
@@ -30,69 +18,40 @@ _SYSTEM_PROMPT = (
 
 
 class LLMPlayer(Player):
-    def __init__(self, device: str, *args: Any, **kwargs: Any):
+    def __init__(self, *args: Any, **kwargs: Any):
         super().__init__(*args, **kwargs)
-        self.device = device
         self._teampreview_drafts = {}
-        self.setup_llm()
-
-    def setup_llm(self):
-        """Configure the DeepSeek (OpenAI-compatible) endpoint from the environment."""
-        self.api_key = os.environ.get("OPENAI_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "")
-        self.api_url = os.environ.get("LLM_API_URL", "https://api.deepseek.com/chat/completions")
-        self.model = os.environ.get("LLM_MODEL", "deepseek-chat")
 
     def get_response(self, prompt: str) -> str:
-        """Query DeepSeek with the battle prompt and return the generated text."""
-        if not self.api_key:
-            raise RuntimeError("OPENAI_API_KEY is not set in the sim environment")
-        payload = {
-            "model": self.model,
-            "messages": [
-                {"role": "system", "content": _SYSTEM_PROMPT},
-                {"role": "user", "content": prompt},
-            ],
-            "temperature": 0.2,
-            "max_tokens": 8,
-        }
-        req = urllib.request.Request(
-            self.api_url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {self.api_key}",
-            },
-        )
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        return data["choices"][0]["message"]["content"].strip()
+        return complete([
+            {"role": "system", "content": _SYSTEM_PROMPT},
+            {"role": "user", "content": prompt},
+        ])["content"].strip()
 
     def choose_move(self, battle: AbstractBattle) -> BattleOrder:
         assert isinstance(battle, DoubleBattle)
-        action1 = self.choose_move_individual(battle, 0, None)
-        if action1 < 0:
+        if battle.wait:
             return DefaultBattleOrder()
-        action2 = self.choose_move_individual(battle, 1, action1)
-        action = np.array([action1, action2])
-        return DoublesEnv.action_to_order(action, battle)
+        masks = [DoublesEnv.get_action_mask_individual(battle, i) for i in (0, 1)]
+        pairs = {}
+        for first in np.flatnonzero(masks[0]):
+            for second in np.flatnonzero(masks[1]):
+                try:
+                    DoublesEnv.action_to_order(np.array([first, second]), battle, strict=True)
+                except ValueError:
+                    continue
+                pairs.setdefault(first, []).append(second)
+        if not pairs:
+            raise ValueError("no legal joint opponent action")
+        first = self.choose_move_individual(battle, 0, None, list(pairs))
+        second = self.choose_move_individual(battle, 1, first, pairs[first])
+        return DoublesEnv.action_to_order(np.array([first, second]), battle, strict=True)
 
-    def choose_move_individual(
-        self, battle: DoubleBattle, pos: int, ally_action: np.int64 | None
-    ) -> np.int64:
-        if pos == 0:
-            mask = torch.tensor(DoublesEnv.get_action_mask_individual(battle, 0))
-            ally_order = None
-        else:
-            assert ally_action is not None
-            mask = torch.tensor(DoublesEnv.get_action_mask(battle)).unsqueeze(0)
-            ally_action_tensor = torch.tensor([[ally_action]])
-            mask = MaskedActorCriticPolicy._update_mask(mask, ally_action_tensor)[0, act_len:]
-            ally_order = DoublesEnv._action_to_order_individual(ally_action, battle, False, 0)
-        action_space = [i for i, m in enumerate(mask.tolist()) if m == 1]
-        if not action_space:
-            return np.int64(0)
-        elif len(action_space) == 1:
-            return np.int64(action_space[0])
+    def choose_move_individual(self, battle, pos, ally_action, action_space):
+        if len(action_space) == 1:
+            return action_space[0]
+        ally_order = (None if pos == 0 else
+                      DoublesEnv._action_to_order_individual(ally_action, battle, False, 0))
         order_space = [
             DoublesEnv._action_to_order_individual(np.int64(a), battle, False, pos)
             for a in action_space
@@ -108,10 +67,11 @@ class LLMPlayer(Player):
         response = self.get_response(prompt)
         try:
             action_index = int(response) - 1
+            if action_index < 0:
+                raise ValueError("non-positive selection")
             action = action_space[action_index]
         except (IndexError, ValueError):
-            print(f"INVALID RESPONSE: {response}", flush=True)
-            action = -2
+            action = random.choice(action_space)
         return np.int64(action)
 
     def teampreview(self, battle: AbstractBattle) -> str:
@@ -162,16 +122,16 @@ class LLMPlayer(Player):
         pos: int,
     ) -> str:
         active_mon = battle.active_pokemon[pos]
-        a1 = battle._active_pokemon[f"{battle.player_role}a"]
-        a2 = battle._active_pokemon[f"{battle.player_role}b"]
-        o1 = battle._opponent_active_pokemon[f"{battle.opponent_role}a"]
-        o2 = battle._opponent_active_pokemon[f"{battle.opponent_role}b"]
+        a1, a2 = battle.active_pokemon
+        o1, o2 = battle.opponent_active_pokemon
         benched_pokemon = [
             p
             for i, p in enumerate(battle.team.values(), start=1)
             if i in teampreview_draft and p not in [a1, a2]
         ]
         opp_benched_pokemon = [p for p in battle.opponent_team.values() if p not in [o1, o2]]
+        benched_pokemon += [None] * 2
+        opp_benched_pokemon += [None] * 4
         listed_action_space = "\n".join(f"{i + 1}. {name}" for i, name in enumerate(action_names))
         weather_str = (
             ", ".join(
@@ -397,7 +357,9 @@ Here are your available actions:
         return remain_str
 
     @staticmethod
-    def explain_pokemon(pokemon: Pokemon) -> str:
+    def explain_pokemon(pokemon: Pokemon | None) -> str:
+        if pokemon is None:
+            return "empty"
         if pokemon.fainted:
             return f"{pokemon.base_species} | fainted"
         elif not pokemon.active:

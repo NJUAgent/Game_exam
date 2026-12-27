@@ -23,7 +23,14 @@ sim = { cpus = 1, memory_gb = 1, pids = 128 }
 measured = "Initial CPU-only integration caps; measure during validation"
 
 [[cap]]
-match = "^vgc-.*-standard$"
+match = "^vgc-(?!vs-llm).*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 2, pids = 256 }
+measured = "Showdown workers and live FFmpeg encoder exhausted the 128 PID limit on Docker Desktop"
+
+[[cap]]
+match = "^vgc-vs-llm.*-standard$"
+main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
+sim = { cpus = 1, memory_gb = 2, pids = 256 }
+opponent = { cpus = 0.25, memory_gb = 0.125, pids = 32 }
 measured = "Showdown workers and live FFmpeg encoder exhausted the 128 PID limit on Docker Desktop"

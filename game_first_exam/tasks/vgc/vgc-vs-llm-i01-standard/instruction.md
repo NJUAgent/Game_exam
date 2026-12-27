@@ -1,10 +1,10 @@
 # VGC · gen9championsvgc2026regma
 
-**Unavailable offline.** The frozen opponent requires a remote API. The isolated simulator has no access to it.
-
 You control two active Pokémon at a time. Each side has a fixed team roster. Team preview is automatic.
 
 **Task.** Win one VGC doubles battle against the LLM policy (`llm`). Use the Python client to choose a legal action for each active slot.
+
+The opponent uses DeepSeek Flash through a private service. Waiting for its decisions during the scored game counts against your time. Use the game client only.
 
 ## Rules
 - **Drive the battle with a program.** Use the Python client to read observations and submit actions. Your program may run many turns in a loop.
@@ -20,7 +20,7 @@ Win the battle to earn **100 points**. A loss, draw or unfinished battle earns *
 ```python
 from game_client import GameClient
 
-game = GameClient()
+game = GameClient(request_timeout=600)
 spec = game.spec()                         # interface settings and action grammar
 print(spec["action_schema"])               # the accepted action format for this task
 print(spec["opponent"])                    # the fixed native opponent
@@ -53,7 +53,7 @@ There is no extra action cap (`steps_remaining` is None). Observing does not adv
 You may install packages, read installed code, and use public tools and pretrained controllers. Note any external resources used. Do not look up or download a ready-made solution to this exact task, including reference solutions. Network access is open.
 
 ## Resources
-Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
+Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator (`sim`) and `opponent` run in containers of their own and do not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
 You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.

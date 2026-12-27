@@ -1,9 +1,9 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:vgc-files-0.3.0@sha256:1d002be081889eaa9e58e6f8196db8776d3c71f46d653e2ae766005ac6c756b5",
+ "image": "ghcr.io/mll-lab-nu/efe:vgc-files-0.4.0@sha256:ceb205b8830b823a4ee7b06de5476d3e99d74e6cd6517b5703890bbd944b93ee",
  "source": "game_first_exam/benchmarks/vgc",
  "files": {
   "SOURCE.json": "a59bcd6e97d2b68bc67228b4e380eab2c738e02fe424983ee6495fdaeae54b01",
-  "adapter.py": "995974a983c4620759ce5c8669dad748908d71ac4eece08f7bd730dcaf6e077f",
+  "adapter.py": "5203d9599e65a8db67359d8ce1513af15ce159bb4792a77397ea5f2b428d93ff",
   "data/abilities.json": "c6110d7963365d44d5741b204df8a92aa543db1d2a20a6e96233815c96d09d68",
   "data/items.json": "0bdc97131a61608de77cc1de8e4142d39561895d9cfc796d9f6a1fb576624c9b",
   "data/moves.json": "f0cb56065ec93cdf028f4ca187df0b9943a25a75812cd8a89d2c90e2ce24373e",
@@ -1513,7 +1513,7 @@
   "teams/reg_mb/MB99.txt": "074d8e736658b887fce830cffa0434479b94e1bacd84c0c806abd64f62fd8b92",
   "vgc_bench/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "vgc_bench/src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "vgc_bench/src/llm.py": "08f24f948a7f6cbfebf8b3bb1ee9aecea4acce6bd11b7273972c7a58f0bde9be",
+  "vgc_bench/src/llm.py": "40c45220109835f3bf01d73274e53ea6da1d390de7d03c018bcd08c299ff8bcb",
   "vgc_bench/src/policy.py": "ab8969ebe18f88be955b19d1b9f77157a65ee23f38f9e8d1d5d601ae12f822a4",
   "vgc_bench/src/policy_player.py": "3587c5a9cdf5525135bfff0bc321fcb7d2065f9a9994ad285b3b85fd458ea9b7",
   "vgc_bench/src/teams.py": "74ba13b18666e0cde2bb90f78bc0b9da6f83041d86bd2de5d61b68c0ff94a674",

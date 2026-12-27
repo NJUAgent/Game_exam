@@ -11,6 +11,7 @@ from harbor.environments.docker.docker import DockerEnvironment
 from harbor.models.task.config import NetworkMode
 
 from game_network import PRIVATE, check_agent_hosts, phase_records
+from game_opponent import MODEL, Opponent
 from game_offline import SIDECAR, audit, prepared, validate_rendered
 
 
@@ -112,7 +113,42 @@ class GameDockerEnvironment(DockerEnvironment):
                 data = merged.stdout or ""
                 validate_rendered(json.loads(data[data.index("{"):]), self._offline_images, self._model_route)
                 command = [*command, "--pull", "never", "--no-build"]
+                if self._opponent and not self._opponent_task:
+                    self._opponent_task = asyncio.create_task(self._opponent.serve())
+                    startup = asyncio.create_task(super()._run_docker_compose_command(command, *args, **kwargs))
+                    try:
+                        done, _ = await asyncio.wait([startup, self._opponent_task],
+                                                     return_when=asyncio.FIRST_COMPLETED)
+                        if self._opponent_task in done:
+                            self._opponent_task.result()
+                            raise RuntimeError("opponent exited during setup")
+                        return startup.result()
+                    finally:
+                        if not startup.done():
+                            startup.cancel()
+                            await asyncio.gather(startup, return_exceptions=True)
         return await super()._run_docker_compose_command(command, *args, **kwargs)
+
+    _opponent = None
+    _opponent_task = None
+
+    async def _close_opponent(self):
+        if self._opponent_task:
+            if getattr(self, "_isolation", None) is not None:
+                self._isolation["opponent"] = {
+                    "model": MODEL, "requests": self._opponent.calls,
+                    "failed": self._opponent.failed,
+                }
+            self._opponent_task.cancel()
+            await asyncio.gather(self._opponent_task, return_exceptions=True)
+            await self._opponent.close()
+            self._opponent_task = None
+
+    async def stop(self, delete: bool):
+        try:
+            await self._close_opponent()
+        finally:
+            await super().stop(delete=delete)
 
     async def start(self, force_build: bool):
         images = prepared.get()
@@ -130,7 +166,15 @@ class GameDockerEnvironment(DockerEnvironment):
             self.task_env_config = self.task_env_config.model_copy(update={"docker_image": image})
             self._env_vars.prebuilt_image_name = image
             force_build = False
-        await super().start(force_build=force_build)
+        if self._offline_images and "opponent" in self._offline_images:
+            if self._game_role != "agent":
+                raise ValueError("opponent is forbidden during verification")
+            self._opponent = Opponent(self.session_id.lower(), self._offline_images["opponent"])
+        try:
+            await super().start(force_build=force_build)
+        except BaseException:
+            await self._close_opponent()
+            raise
         if self._offline_images:
             evidence = await asyncio.to_thread(audit, self.session_id.lower(), self._offline_images, self._model_route)
             self._isolation = evidence

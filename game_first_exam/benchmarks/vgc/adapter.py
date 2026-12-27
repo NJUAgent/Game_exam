@@ -37,6 +37,9 @@ def _make_opponent(policy, *, battle_format, team, server_configuration):
         server_configuration=server_configuration,
         open_timeout=60.0,  # loopback can accept TCP before Showdown finishes websocket warm-up
     )
+    if policy == "llm":
+        from vgc_bench.src.llm import LLMPlayer
+        return LLMPlayer(**common)
     if policy == "random":
         return RandomPlayer(**common)
     if policy == "max_base_power":
@@ -107,8 +110,6 @@ def initial_fingerprint(instance):
 
 class Adapter:
     def __init__(self, instance, assets=None):
-        if instance["opponent_policy"] == "llm":
-            raise RuntimeError("vs-llm requires a remote opponent and is unavailable in the offline simulator")
         self.instance = instance
         for name, version in instance["engine_versions"].items():
             if importlib.metadata.version(name) != version:

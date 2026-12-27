@@ -11,7 +11,6 @@ SP uses self-play. BCSP uses self-play initialized from behavior cloning. The 16
 
 The agent submits one legal index per active slot. Two submissions form one joint decision. Replacements can keep the current turn number. The outer step counter counts submissions. The battle state is in `obs["observation"]["observation"]`. The verifier recounts wins from sealed per-battle outcomes, checks strictly increasing end steps and checks the score, success, paired decisions and zero native return. The observation profile is `state-json-v1`. No training is performed.
 
-**Offline availability.** Both `vs-llm` and `vs-llm-heldout` remain registered. Their opponent requires a remote API, so initialization fails explicitly in the offline simulator. No credentials are forwarded and no local opponent replaces them. Report the other 16 tasks as a subset.
 
 The simulator installs [poke-env 0.15.0](https://github.com/cameronangliss/poke-env/tree/379a04628e42b2a2c94790c0788204b652f7ae1b) and [Pokémon Showdown](https://github.com/cameronangliss/pokemon-showdown/tree/913da3602a3aa1db79f9fdc5d5222eaf8d39569d) from checksum-pinned source archives. The frozen checkpoints and teams are part of the files image. Team preview is automatic. The player sees the serialized battle fields and legal actions. The video shows a text summary of the live battle.
 
@@ -21,7 +20,7 @@ For slot 0 we require at least one continuation. Slot 1 is filtered with native 
 
 The [upstream tree](https://github.com/cameronangliss/vgc-bench/tree/d79f9532947ac114dce1dda2456a590afcd375b2) pins the same Showdown submodule. All 1,496 team files match after line-ending normalization. The three lookup tables, team builder and policy network also match. The local utilities resolve tables relative to the package. The opponent encoder caps each roster at six entries before padding to the checkpoint shape. The player's JSON roster does not use that cap.
 
-The BC weights match [upstream seed 1, epoch 100](https://huggingface.co/cameronangliss/vgc-bench-models/blob/204c76741829ca0681629e41382043c385850d5c/results/saves_bc/seed1/100.zip) by SHA-256. The four SP and BCSP checkpoints are repository fixtures from commits `b68af43` and `7be63f9`. They are pinned in `FILES.json` and do not appear in that upstream model manifest. The unused LLM code differs from upstream's local Llama opponent. It expects a remote endpoint. The adapter refuses these two tasks before loading a model or connecting.
+The BC weights match [upstream seed 1, epoch 100](https://huggingface.co/cameronangliss/vgc-bench-models/blob/204c76741829ca0681629e41382043c385850d5c/results/saves_bc/seed1/100.zip) by SHA-256. The four SP and BCSP checkpoints are repository fixtures from commits `b68af43` and `7be63f9`. They are pinned in `FILES.json` and do not appear in that upstream model manifest.
 
 The [mirror test](../../tests/native_vgc_mirror.cjs) is loaded only in test runs. Start the pinned Showdown worker with `NODE_OPTIONS=--require=/audit/compare.cjs` after mounting that file at the specified path. Each completed match must emit one `VGC_MIRROR_OK` and no `VGC_MIRROR_FAILURE`. It captures the actual server seed on battle construction and feeds the same team and order messages to a second native BattleStream. It compares battle events excluding clock stamps, turn, PRNG state, ending and winner after each input. The Python test checks the public state, submission grouping, wrapper rewards and native termination. No server seed or second battle is exposed to the player.
 
@@ -29,10 +28,18 @@ The [mirror test](../../tests/native_vgc_mirror.cjs) is loaded only in test runs
 
 All tasks declare `coding` through `metadata.agent_instructions.by_type` and use `client_exam.py` with `GameClient`. A program must parse a structured battle snapshot and choose a text index from a changing list for each slot. The direct text template expects a fixed enum and a different observation profile. These tasks have action-stepped time and no image input, canvas or viewer. No direct model or desktop interface is registered.
 
-Use the default `restricted` launch. The public source template is rewritten by `game_network.stage` before trial execution. Setup and the separate verifier are offline. The agent reaches `sim` and at most the approved model host. The simulator has only an internal bridge. Both main and the resource monitor depend on the simulator's HTTP health check. The check uses `/status` so warm-up spends no game time.
+Use the default `restricted` launch. The launcher applies the restricted policy to staging copies and rejects public mode for remote tasks. Setup and the separate verifier are offline. The agent reaches `sim` and at most the approved model host. The simulator has only internal bridges. Both main and the resource monitor depend on the simulator's HTTP health check. The check uses `/status` so warm-up spends no game time.
 
 Rank by descending mean primary score per family, then average families equally within one complete suite and observation mode. Equal scores tie. The report exposes a partial observed macro when families are missing. Each planned task contributes one valid result. The report rejects duplicate attempts for the same task. A selected subset can be complete for its own report, so compare the selected task list with the frozen suite before publishing a full-suite score. Never count missing infrastructure results as losses. Keep native returns and binary success rates separate.
 
 The shared `Game` service validates the public grammar before it counts a submission. An optional read-only `is_legal_action` check handles state-dependent constraints. A rejected action leaves the observation and step intact. A simulator exception invalidates the trial. The monitor starts after the simulator becomes healthy. The service timer starts on first observation or accepted action. The client caps its displayed time by the remaining session budget.
 
 See [validation and limitations](VALIDATION.md).
+
+## Remote opponents
+
+These exams require restricted mode and a trusted host with HTTPS access to DeepSeek. Export a dedicated `GAME_OPPONENT_DEEPSEEK_KEY` in the launcher environment only. Never forward this variable through agent or task configuration. Build the pinned files images in the suite before running. Each trial may incur model charges.
+
+Only the host calls `api.deepseek.com/chat/completions` with `deepseek-flash` (thinking disabled), over direct verified TLS without redirects. The host initiates a Docker exec pipe to the unprivileged opponent service. This service only accepts simulator decisions on the internal backend. It has no Docker socket, external route, published port or API key. The player cannot reach that network. The separate verifier has no opponent service or model dependency. Provider failures invalidate play. An invalid model choice may still use the harness's legal-action fallback.
+
+The original local Llama player is replaced with remote inference. The Showdown fork checks both slots jointly before submission, including forced switches and missing active slots. Automatic team preview remains enabled.

@@ -14,6 +14,8 @@
 ## Task
 Win one VGC doubles battle against the LLM policy (llm). Both teams are fixed. Win the battle to earn **100 points**. A loss, draw or unfinished battle earns **0 points**. The primary win metric is 1 for a win and 0 otherwise.
 
+Remote opponent inference requires the private backend and a host credential. The separate verifier never calls a model.
+
 ## Difficulty
 Piloting a doubles team under partial information and stochastic battle mechanics (damage rolls, speed ties), with the opponent policy fixed but its in-battle RNG unseeded.
 
@@ -29,6 +31,7 @@ Caps per container (PROTOCOL §6).
 | Container | CPUs | Memory | Processes | GPU memory | Disk |
 |---|---|---|---|---|---|
 | `main` (the agent's) | 1 | 1 GiB | 256 | no GPU | 2 GiB |
+| `opponent` | 0.25 | 0.125 GiB | 32 | no GPU | — |
 | `sim` | 1 | 2 GiB | 256 | no GPU | — |
 | verifier (as `main`) | 1 | 1 GiB | no cap | no GPU | 2 GiB |
 
@@ -37,9 +40,7 @@ Caps per container (PROTOCOL §6).
 ## Details
 
 ### Compatibility and deviations
-- Only the native battle environment (poke-env fork + Pokemon Showdown) is reused. VGC-Bench's RL/BC training, LLM agent, and evaluation tools are not migrated.
+- Only the native battle environment (poke-env fork + Pokemon Showdown) is reused. The VGC-Bench prompts use a remote model. Training and evaluation tools are excluded.
 - The two-player battle is reduced to a single-agent episode by fixing the opponent at construction.
 - The Showdown engine PRNG is not seeded from Python; single-battle outcomes are therefore not bit-reproducible. `win` is the primary metric; the framework's `mean_primary_score` (win rate over frozen instances) aggregates a family rather than claiming a single-seed binary score.
 - Isolation: the Showdown server and the adapter run inside the `sim` container; the agent reaches the game only through the `server.py` HTTP protocol. Showdown must bind loopback only.
-
-**Unavailable offline.** This frozen matchup needs a remote opponent. The isolated simulator refuses to start it.

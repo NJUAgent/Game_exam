@@ -3,7 +3,7 @@ set -euo pipefail
 python3 - <<'PYCODE'
 from game_client import GameClient
 
-client = GameClient()
+client = GameClient(request_timeout=600)
 obs = client.observe()
 submissions = 0
 while not obs["done"] and submissions < 400:
