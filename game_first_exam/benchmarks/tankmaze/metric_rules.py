@@ -25,7 +25,15 @@ def schedule(seed):
     return result
 
 
-TARGETS = schedule(42)
+# Additional maps have an independent suite. IDs 0–3 still refer to the
+# original catalog, in the same order and with the same streams as before.
+EXTRA_MAPS = ("SLALOM", "VIADUCT", "CITADEL", "FORK")
+EXPANSION = {
+    f"{name.lower()}-{tier.lower()}": (mode, len(MAPS) + index, 101 + 10 * mode + index)
+    for mode, tier in enumerate(MODES)
+    for index, name in enumerate(EXTRA_MAPS)
+}
+TARGETS = {**schedule(42), **EXPANSION}
 
 
 def score_share(state):
@@ -41,7 +49,7 @@ def validate_metrics(final, instance):
     if (
         metrics["family"] != family
         or metrics["mode"] != MODES[mode]
-        or metrics["maze"] != MAPS[layout]
+        or metrics["maze"] != (MAPS + EXTRA_MAPS)[layout]
     ):
         raise ValueError("Invalid duel outcome: opponent or map")
     if (

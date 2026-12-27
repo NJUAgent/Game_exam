@@ -11,7 +11,7 @@ Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏�
 | TextWorld | 9 | 文字冒险、收集与烹饪 |
 | Baba Is AI | 2 | 移动文字块改变规则 |
 | MiniHack | 11 | 房间导航、迷宫与解谜，包含 1 道特权任务 |
-| [Tank Maze Duel](game_first_exam/tasks/tankmaze/README.md) | 12 | 三档对手、每档四图无放回随机抽取 |
+| [Tank Maze Duel](game_first_exam/tasks/tankmaze/README.md) | 24 | 原版 4 图和扩展 4 图，各对战三档对手，分榜计分 |
 
 ## 跑通第一局
 

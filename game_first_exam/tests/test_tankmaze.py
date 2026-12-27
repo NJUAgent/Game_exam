@@ -1,5 +1,6 @@
 """Exercise the native engine, public HTTP protocol, recording and isolated grade."""
 
+from collections import deque
 import json
 import subprocess
 import sys
@@ -21,7 +22,7 @@ from adapter import Adapter
 from config_schema import register_instance_schema, validate_instance
 from game_client import GameClient
 from grade import grade
-from metric_rules import schedule, score_share, validate_metrics
+from metric_rules import EXPANSION, EXTRA_MAPS, schedule, score_share, validate_metrics
 from server import Game, Handler
 
 register_instance_schema(instance_schema)
@@ -58,6 +59,49 @@ class NativeTests(unittest.TestCase):
                          [2, 1, 3, 0, 3, 2, 0, 1, 1, 3, 2, 0])
         self.assertEqual({(m, a) for m, a, _ in fixtures},
                          {(mode, layout) for mode in range(3) for layout in range(4)})
+
+    def test_expansion_draw(self):
+        self.assertEqual(len(EXPANSION), 12)
+        self.assertEqual({(m, a) for m, a, _ in EXPANSION.values()},
+                         {(m, a) for m in range(3) for a in range(4, 8)})
+        self.assertFalse(EXPANSION.keys() & schedule(42).keys())
+        for family, (_, _, seed) in EXPANSION.items():
+            config = load(TASKS / f"tankmaze-{family}-i01-standard")
+            self.assertEqual(config["seed"], seed)
+            validate_instance(config)
+            with self.assertRaises(ValueError):
+                validate_instance(dict(config, seed=42))
+
+    def test_expansion_maps(self):
+        maps = json.loads((EXAM / "benchmarks/tankmaze/arenas.json").read_text())
+        self.assertEqual(tuple(m["name"] for m in maps), EXTRA_MAPS)
+        self.assertEqual(len({tuple(m["rows"]) for m in maps}), 4)
+        for arena in maps:
+            with self.subTest(maze=arena["name"]):
+                grid = arena["rows"]
+                self.assertEqual(len(grid), 13)
+                self.assertTrue(all(len(row) == 21 and row[0] == row[-1] == "#" for row in grid))
+                self.assertEqual(grid[0], "#" * 21)
+                cells = "".join(grid)
+                self.assertFalse(set(cells) - set("#.*12"))
+                self.assertEqual(cells, cells[::-1].translate(str.maketrans("12", "21")))
+                self.assertEqual(cells.count("1"), 1)
+                self.assertEqual(cells.count("2"), 1)
+
+                # Require a route that also avoids cells immediately beside a mine.
+                start, goal = cells.index("1"), cells.index("2")
+                unsafe = {i + d for i, cell in enumerate(cells) if cell == "*"
+                          for d in (0, -1, 1, -21, 21)}
+                self.assertNotIn(start, unsafe)
+                queue = deque([start])
+                visited = {start}
+                while queue:
+                    pos = queue.popleft()
+                    for nxt in (pos - 1, pos + 1, pos - 21, pos + 21):
+                        if cells[nxt] != "#" and nxt not in visited and nxt not in unsafe:
+                            visited.add(nxt)
+                            queue.append(nxt)
+                self.assertIn(goal, visited)
 
     def test_score_share(self):
         for own, opponent, finished, expected in [
@@ -128,8 +172,9 @@ class NativeTests(unittest.TestCase):
 
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
-        self.assertEqual(len(cases), 12)
-        cases.append((CONTROL, EXAM / "tests/benchmarks/tankmaze/loss.py", 0))
+        self.assertEqual(len(cases), 24)
+        for task in (CONTROL, TASKS / "tankmaze-slalom-rookie-i01-standard"):
+            cases.append((task, EXAM / "tests/benchmarks/tankmaze/loss.py", 0))
         for task, script, expected in cases:
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:
                 output = Path(directory)
@@ -140,6 +185,10 @@ class NativeTests(unittest.TestCase):
                 self.assertTrue(result["result_valid"])
                 self.assertGreater((output / "replay.mp4").stat().st_size, 0)
                 self.assertFalse(json.loads((output / "recording.json").read_text())["render_error"])
+                wrong_map = "CROSSROADS" if final["metrics"]["family"] in EXPANSION else "SLALOM"
+                tampered = dict(final, metrics=dict(final["metrics"], maze=wrong_map))
+                with self.assertRaises(ValueError):
+                    grade(tampered, load(task), validate_metrics)
                 final["metrics"]["win"] = 1 - expected
                 with self.assertRaises(ValueError):
                     grade(final, load(task), validate_metrics)

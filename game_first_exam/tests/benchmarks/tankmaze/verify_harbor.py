@@ -1,4 +1,4 @@
-"""Run all oracle matches and one losing control without calling a model."""
+"""Run all oracle matches and a losing control per suite without calling a model."""
 
 import json
 import os
@@ -15,7 +15,10 @@ import stamp_mtimes
 import task_conventions
 from prepare_games import load_suite, prepare
 
-CONTROL = "tankmaze-debut-i01-standard"
+CONTROLS = {
+    "tankmaze": "tankmaze-debut-i01-standard",
+    "tankmaze-expansion": "tankmaze-slalom-rookie-i01-standard",
+}
 
 
 def verify(job, expected, score):
@@ -36,35 +39,45 @@ def verify(job, expected, score):
             raise ValueError(f"Unexpected result for {name}")
         if recording["render_error"] or not (data / "replay.mp4").stat().st_size:
             raise ValueError(f"Recording failed for {name}")
-        print(f"{name}  score {score}  {final['steps']} ticks")
+        print(f"{name}  score {score}  {final['steps']} decisions")
     if seen != expected:
         raise ValueError(f"Unexpected or missing tasks: {expected ^ seen}")
+
+
+def run(batch, label, args, expected, score):
+    concurrency = int(os.environ.get("GAME_ORACLE_WORKERS", "1"))
+    subprocess.run([
+        "harbor", "run", *args, "--n-concurrent", str(concurrency),
+        "-c", "configs/harbor/oracle.json", "--plugin", "game_harbor:GameRecords",
+        "--jobs-dir", str(batch), "--job-name", label, "-y",
+    ], cwd=ROOT, check=True)
+    verify(batch / label, expected, score)
+
+
+def run_control(batch, name, suite, plans):
+    control = CONTROLS[name]
+    rows = [row for row in suite["tasks"] if row["name"] == control]
+    config = prepare(suite, plans, rows, batch / f"{name}-control.json")
+    task = Path(json.loads(config.read_text())["tasks"][0]["path"])
+    shutil.copyfile(Path(__file__).with_name("loss.py"), task / "solution/solve.py")
+    # Staging already froze the offline instructions. Normalizing again would
+    # regenerate the public prompt and invalidate the recorded instruction hash.
+    (task / "DIGEST").write_text(task_conventions.digest(task) + "\n")
+    stamp_mtimes.stamp_tree(str(task), full=True)
+    run(batch, f"{name}-loss", ["-c", str(config)], {control}, 0)
 
 
 def main():
     jobs = ROOT / "jobs"
     jobs.mkdir(exist_ok=True)
     batch = Path(tempfile.mkdtemp(prefix="tankmaze-", dir=jobs))
-    suite, plans = load_suite("tankmaze")
-
-    def run(label, args, expected, score):
-        concurrency = int(os.environ.get("GAME_ORACLE_WORKERS", "1"))
-        subprocess.run(["harbor", "run", *args, "--n-concurrent", str(concurrency), "-c", "configs/harbor/oracle.json",
-                        "--plugin", "game_harbor:GameRecords", "--jobs-dir", str(batch),
-                        "--job-name", label, "-y"], cwd=ROOT, check=True)
-        verify(batch / label, expected, score)
-
-    run("wins", ["--game-suite", "tankmaze", "--standard"], {row["name"] for row in suite["tasks"]}, 1)
-
-    # Replace only the staged oracle. The original task and scenario stay fixed.
-    rows = [row for row in suite["tasks"] if row["name"] == CONTROL]
-    config = prepare(suite, plans, rows, batch / "control.json")
-    task = Path(json.loads(config.read_text())["tasks"][0]["path"])
-    shutil.copyfile(Path(__file__).with_name("loss.py"), task / "solution/solve.py")
-    task_conventions.normalize(task)
-    stamp_mtimes.stamp_tree(str(task), full=True)
-    run("loss", ["-c", str(config)], {CONTROL}, 0)
-    print(f"PASS: 12 wins and one loss. Results in {batch}")
+    print(f"Results in {batch}", flush=True)
+    for name in CONTROLS:
+        suite, plans = load_suite(name)
+        expected = {row["name"] for row in suite["tasks"]}
+        run(batch, name, ["--game-suite", name, "--standard"], expected, 1)
+        run_control(batch, name, suite, plans)
+    print(f"PASS: 24 wins and two losses. Results in {batch}")
 
 
 if __name__ == "__main__":

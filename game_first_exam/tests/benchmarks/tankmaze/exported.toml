@@ -60,3 +60,63 @@ protocol = "game-standard/2.2"
 name = "tankmaze-champion-i01-standard"
 source_task = "Tank Maze Duel-champion"
 protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-slalom-rookie-i01-standard"
+source_task = "Tank Maze Duel-slalom-rookie"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-viaduct-rookie-i01-standard"
+source_task = "Tank Maze Duel-viaduct-rookie"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-citadel-rookie-i01-standard"
+source_task = "Tank Maze Duel-citadel-rookie"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-fork-rookie-i01-standard"
+source_task = "Tank Maze Duel-fork-rookie"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-slalom-regular-i01-standard"
+source_task = "Tank Maze Duel-slalom-regular"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-viaduct-regular-i01-standard"
+source_task = "Tank Maze Duel-viaduct-regular"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-citadel-regular-i01-standard"
+source_task = "Tank Maze Duel-citadel-regular"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-fork-regular-i01-standard"
+source_task = "Tank Maze Duel-fork-regular"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-slalom-veteran-i01-standard"
+source_task = "Tank Maze Duel-slalom-veteran"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-viaduct-veteran-i01-standard"
+source_task = "Tank Maze Duel-viaduct-veteran"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-citadel-veteran-i01-standard"
+source_task = "Tank Maze Duel-citadel-veteran"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "tankmaze-fork-veteran-i01-standard"
+source_task = "Tank Maze Duel-fork-veteran"
+protocol = "game-standard/2.2"

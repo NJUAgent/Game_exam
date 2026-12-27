@@ -7,6 +7,7 @@ COPY game_first_exam/benchmarks/tankmaze/runtime_files.py /srv/runtime_files.py
 RUN python /srv/runtime_files.py /opt/tankmaze
 COPY game_first_exam/benchmarks/tankmaze/adapter.py /srv/adapter.py
 COPY game_first_exam/benchmarks/tankmaze/duel.cjs /srv/duel.cjs
+COPY game_first_exam/benchmarks/tankmaze/arenas.json /srv/arenas.json
 COPY game_first_exam/benchmarks/tankmaze/instance_schema.py /srv/instance_schema.py
 COPY game_first_exam/benchmarks/tankmaze/metric_rules.py /srv/metric_rules.py
 COPY game_first_exam/benchmarks/tankmaze/spectator.py /srv/spectator.py

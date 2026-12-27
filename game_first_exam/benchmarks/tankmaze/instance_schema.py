@@ -9,6 +9,11 @@ SCENARIOS = dict.fromkeys((
     "patrol", "rally", "chase", "series", "streak", "champion",
 ), (42, 155))
 
+# The expansion records the gameplay seed directly.
+for mode, tier in enumerate(("rookie", "regular", "veteran")):
+    for index, name in enumerate(("slalom", "viaduct", "citadel", "fork")):
+        SCENARIOS[f"{name}-{tier}"] = (101 + 10 * mode + index, 155)
+
 
 def validate(value):
     family = value["family"]

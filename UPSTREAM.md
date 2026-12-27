@@ -10,6 +10,6 @@ The distribution excludes robot task trees, robot adapters/services/images/asset
 
 Native environments are MiniGrid, Crafter, TextWorld/Jericho, Baba Is AI, MiniHack/NLE and Tank Maze Duel. Pinned dependencies and source provenance live under `game_first_exam/benchmarks/`, task README files and Docker recipes. Preserve included third-party license notices and inspect the upstream terms before redistributing additional assets. Package/source downloads are not bundled or relicensed merely because the integration code is MIT.
 
-[Tank Maze Duel integration notes](game_first_exam/benchmarks/tankmaze/README.md) — Three CPU tiers each play a seeded shuffle of the four native maps from wesmcd6/Tank. The image fetches the pinned MIT-licensed game. Average the 12 match scores. Replays use schematic views.
+[Tank Maze Duel integration notes](game_first_exam/benchmarks/tankmaze/README.md) — Three CPU tiers each play a seeded shuffle of the four native maps from wesmcd6/Tank. The image fetches the pinned MIT-licensed game. Report the mean of the 12 native matches separately from the 12 matches on four custom layouts. The expansion changes only the maze data. Replays use schematic views.
 
 The website is maintained in a separate private repository. This public repository includes no site frontend, deployment configuration, private website history or personal experiment logs.
