@@ -14,6 +14,22 @@ INSTANCE = json.loads((TASK / "tests/instance.json").read_bytes())
 
 
 class ExamTest(unittest.TestCase):
+    def test_monitor_waits_for_native_readiness(self):
+        import tomllib
+        import yaml
+        tasks = list(TASK.parent.glob("*/task.toml"))
+        self.assertEqual(len(tasks), 60)
+        for path in tasks:
+            with self.subTest(task=path.parent.name):
+                config = tomllib.loads(path.read_text())
+                self.assertEqual(config["metadata"]["monitor_start_after"], "sim")
+                compose = path.parent / "environment/docker-compose.yaml"
+                services = yaml.safe_load(compose.read_text())["services"]
+                self.assertIn("healthcheck", services["sim"])
+                for service in ("main", "rcb_monitor"):
+                    dep = services[service]["depends_on"]["sim"]
+                    self.assertEqual(dep["condition"], "service_healthy")
+
     def test_launcher_and_restricted_wsl(self):
         import subprocess
         from unittest.mock import patch

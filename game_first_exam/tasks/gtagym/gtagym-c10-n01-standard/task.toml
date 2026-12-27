@@ -14,6 +14,7 @@ description = "Complete the native GTAVBench shooting mission c10-n01 from the i
 keywords = ["game", "gtagym", "standard-mode"]
 
 [metadata]
+monitor_start_after = "sim"
 task_type = "trajectory"
 simulator = "gtagym"
 robot = "player"

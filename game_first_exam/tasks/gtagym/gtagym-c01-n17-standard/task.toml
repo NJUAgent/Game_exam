@@ -14,6 +14,7 @@ description = "Complete the native GTAVBench outdoor-road mission c01-n17 from t
 keywords = ["game", "gtagym", "standard-mode"]
 
 [metadata]
+monitor_start_after = "sim"
 task_type = "trajectory"
 simulator = "gtagym"
 robot = "player"

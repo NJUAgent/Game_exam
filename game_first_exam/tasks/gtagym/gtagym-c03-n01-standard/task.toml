@@ -14,6 +14,7 @@ description = "Complete the native GTAVBench follow mission c03-n01 from the ini
 keywords = ["game", "gtagym", "standard-mode"]
 
 [metadata]
+monitor_start_after = "sim"
 task_type = "trajectory"
 simulator = "gtagym"
 robot = "player"
