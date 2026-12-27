@@ -1,0 +1,20 @@
+{
+  "schema_version": "game-submission-instance/1.0",
+  "protocol": "game-submission/1.0",
+  "benchmark": "codingame",
+  "env_id": "codingame-one-selenia-standard",
+  "family": "selenia",
+  "seed": 0,
+  "track": "one",
+  "engine_commit": "d1cc8a14b1f43692f5ce52c17946ef9039d4cb0e",
+  "submission_files": [
+    "bot.py"
+  ],
+  "observation_profile": "native-stdin",
+  "metric_spec": {
+    "primary": "submission_ready",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "practiced and frozen"
+  }
+}

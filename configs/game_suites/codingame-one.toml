@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "2.0.0"
+tier = "development"
+name = "codingame-one"
+files_images = ["codingame-files", "game-files", "game-submission-files"]
+
+[[tasks]]
+name = "codingame-one-selenia-standard"
+benchmark = "codingame"
+family = "selenia"
+
+[[tasks]]
+name = "codingame-one-bender-standard"
+benchmark = "codingame"
+family = "bender"
+
+[[tasks]]
+name = "codingame-one-ants-standard"
+benchmark = "codingame"
+family = "ants"
+
+[[tasks]]
+name = "codingame-one-blockout-standard"
+benchmark = "codingame"
+family = "blockout"
+
+[[tasks]]
+name = "codingame-one-minesweeper-standard"
+benchmark = "codingame"
+family = "minesweeper"

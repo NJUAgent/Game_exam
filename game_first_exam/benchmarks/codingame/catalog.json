@@ -1,0 +1,108 @@
+{
+  "ants": {
+    "revision": "dd151f9f8ce725f6012e312f188f11db70dd7616",
+    "seed": 20261202,
+    "tracks": [
+      "one",
+      "two"
+    ]
+  },
+  "selenia": {
+    "revision": "d1cc8a14b1f43692f5ce52c17946ef9039d4cb0e",
+    "seed": 0,
+    "tracks": [
+      "one"
+    ]
+  },
+  "seabed": {
+    "revision": "d40cf97bf443b8dce213e1191afaa35408c52fe7",
+    "seed": 20261202,
+    "tracks": [
+      "two"
+    ]
+  },
+  "olymbits": {
+    "revision": "6529670efc934954125a75a223885e13ad6cc0ba",
+    "seed": 20261202,
+    "tracks": [
+      "three"
+    ]
+  },
+  "snakebyte": {
+    "revision": "0bec8c00ded9ad806394d9cbef566de4681db2cc",
+    "seed": 20261202,
+    "tracks": [
+      "two"
+    ]
+  },
+  "locm": {
+    "revision": "1aacfeafcf183b9e3bd79b037391e990b9a49749",
+    "seed": 20261202,
+    "tracks": [
+      "two"
+    ]
+  },
+  "bender": {
+    "revision": "78bf637762b9054c28f27eca0b7a114e0b43df59",
+    "seed": 0,
+    "tracks": [
+      "one"
+    ]
+  },
+  "knights": {
+    "revision": "2b1f771a04ea9140b030469a0b3b4e5d53fc31f1",
+    "seed": 6120301,
+    "tracks": [
+      "three"
+    ]
+  },
+  "poker": {
+    "revision": "ac30d976d15d2de9065d47b259b648b9f2e34f25",
+    "seed": 6120301,
+    "tracks": [
+      "three"
+    ]
+  },
+  "blockout": {
+    "revision": "6555828d887715a1ae4e0890c7898b04a512a8a4",
+    "seed": 0,
+    "tracks": [
+      "one"
+    ]
+  },
+  "minesweeper": {
+    "revision": "e6828da3da6fd331f2cfb1cca05329a695e8bca8",
+    "seed": 0,
+    "tracks": [
+      "one"
+    ]
+  },
+  "potions": {
+    "revision": "5c0cbf33a0463fd56f09bd5b0c6f1b6be86001eb",
+    "seed": 20261204,
+    "tracks": [
+      "two"
+    ]
+  },
+  "ocean": {
+    "revision": "a84dcfb5ddc9bb13429eda3da775bc2b0c1ddb98",
+    "seed": 20261204,
+    "tracks": [
+      "two"
+    ]
+  },
+  "kitchen": {
+    "revision": "5fbd06c63d1e5d0312aaf22b1945c00e50fc35dc",
+    "seed": 20261204,
+    "tracks": [
+      "three"
+    ]
+  },
+  "meanmax": {
+    "revision": "ca1a77b5bffd3a0ea73e774ab8937d1c9984e2e5",
+    "seed": 20261204,
+    "tracks": [
+      "three"
+    ]
+  }
+}

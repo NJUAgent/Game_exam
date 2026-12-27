@@ -1,0 +1,20 @@
+{
+  "schema_version": "game-submission-instance/1.0",
+  "protocol": "game-submission/1.0",
+  "benchmark": "codingame",
+  "env_id": "codingame-two-locm-standard",
+  "family": "locm",
+  "seed": 20261202,
+  "track": "two",
+  "engine_commit": "1aacfeafcf183b9e3bd79b037391e990b9a49749",
+  "submission_files": [
+    "bot.py"
+  ],
+  "observation_profile": "native-stdin",
+  "metric_spec": {
+    "primary": "submission_ready",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "practiced and frozen"
+  }
+}

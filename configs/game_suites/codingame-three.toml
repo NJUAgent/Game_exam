@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "2.0.0"
+tier = "development"
+name = "codingame-three"
+files_images = ["codingame-files", "game-files", "game-submission-files"]
+
+[[tasks]]
+name = "codingame-three-olymbits-standard"
+benchmark = "codingame"
+family = "olymbits"
+
+[[tasks]]
+name = "codingame-three-knights-standard"
+benchmark = "codingame"
+family = "knights"
+
+[[tasks]]
+name = "codingame-three-poker-standard"
+benchmark = "codingame"
+family = "poker"
+
+[[tasks]]
+name = "codingame-three-kitchen-standard"
+benchmark = "codingame"
+family = "kitchen"
+
+[[tasks]]
+name = "codingame-three-meanmax-standard"
+benchmark = "codingame"
+family = "meanmax"
