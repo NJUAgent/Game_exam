@@ -15,7 +15,7 @@ from benchmarks.evogym.metric_rules import validate_metrics
 
 class EvoGymScoring(unittest.TestCase):
     def start(self, mode):
-        name = 'platformjumper' if mode == 'platform' else 'climber'
+        name = 'platformjumper' if mode == 'platform' else mode
         path = next((GAME / 'tasks/evogym').glob(f'evogym-{name}-*/tests/instance.json'))
         self.instance = i = json.loads(path.read_text())
         validate(i)
@@ -23,13 +23,17 @@ class EvoGymScoring(unittest.TestCase):
         self.robot = a = Adapter.__new__(Adapter)
         a.mode = mode
         a.max_steps = i['native_max_steps']
-        a.action_dim = 7 if mode == 'platform' else 25
+        a.action_dim = {'platform': 7, 'climber': 25, 'catcher': 12}[mode]
         a.target_x, a.target_height = i['target_x'], i['target_height']
         a.min_height, a.hold_steps = i['min_height'], i['hold_steps']
         a.support_window = deque(maxlen=a.hold_steps)
         a.steps = a.hold_streak = a.best_hold_streak = 0
         a.total_reward = 0.0
         a.max_com_x, a.max_com_y = (0.25, 0.75) if mode == 'platform' else (0.35, 0.35)
+        if mode == 'catcher':
+            a.max_com_x, a.max_com_y = 2.5, 0.355
+            a.catch_samples = []
+            a.in_position = a.dropped = False
         a.min_com_y = a.max_com_y
         a.package_com = a.package_y = a.crossing = None
         a.native_done = a.native_terminated = a.native_truncated = a.descended = False
@@ -52,6 +56,55 @@ class EvoGymScoring(unittest.TestCase):
         final['return'] = a.total_reward
         validate_metrics(final, self.instance)
         return final
+
+    def catch(self, count=1, *, x=2.70, px=2.8, py=0.52, bottom=0.40, tilt=0.0):
+        a = self.robot
+        a._com = lambda name: (x, 0.35) if name == 'robot' else (px, py)
+        a._tray = lambda: [[x - 0.2, 0.4], [x + 0.2, 0.4 + tilt]]
+        a._package_bottom = lambda: bottom
+        for _ in range(count):
+            a.steps += 1
+            a._update_progress()
+            a.success_flag = a._success_condition() and not a.native_terminated
+
+    def test_catcher_must_approach_before_impact(self):
+        self.start('catcher')
+        self.catch(x=2.8, py=1.0, bottom=0.85)
+        self.assertFalse(self.robot.descended)
+        self.catch(x=2.69, py=0.99, bottom=0.84)
+        self.catch(60)
+        self.assertFalse(self.robot.in_position)
+        self.check(0)
+
+    def test_catcher_support_is_consecutive_and_verified(self):
+        for miss in [dict(px=3.01), dict(py=0.49), dict(bottom=0.42), dict(tilt=0.03)]:
+            with self.subTest(miss=miss):
+                self.start('catcher')
+                self.catch(49)
+                self.check(0)
+                self.catch(**miss)
+                self.assertEqual(self.robot.hold_streak, 0)
+                self.catch(49)
+                self.check(0)
+                self.catch()
+                final = self.check(100)
+                final['metrics']['catch_samples'][-2][3] = 0.45
+                with self.assertRaises(ValueError):
+                    validate_metrics(final, self.instance)
+
+    def test_catcher_drop_and_native_failure(self):
+        self.start('catcher')
+        self.catch(49)
+        self.catch(py=0.24, bottom=0.12)
+        self.catch(60)
+        self.check(0)
+        self.start('catcher')
+        self.robot.native_done = self.robot.native_terminated = True
+        self.catch(50)
+        final = self.check(0)
+        final['metrics'].pop('catch_samples')
+        with self.assertRaises(ValueError):
+            validate_metrics(final, self.instance)
 
     def test_walking_or_skipping_the_gap_is_insufficient(self):
         self.start('platform')

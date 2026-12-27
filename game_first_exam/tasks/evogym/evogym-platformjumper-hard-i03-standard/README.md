@@ -7,7 +7,7 @@
 | Twin | — (none: Evolution Gym has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `evogym` / `game-agent` |
 | Family / instance | `platformjumper-hard` / seed 2 |
-| Oracle | `none` — Local EvoGym 2.0.0 calibration passed Walker, Catcher, PlatformJumper and Climber at steps 307, 165, 719 and 143 respectively. No solution file is shipped. |
+| Oracle | `none` — Local EvoGym 2.0.0 calibration passed Walker, Catcher, PlatformJumper and Climber at steps 307, 198, 719 and 143 respectively. No solution file is shipped. |
 | Agent time budget | 600 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.10-slim-bookworm@sha256:5be5aaecb962a41567bc8041f1e9e3432cb085b037fe057f9a562630b2e4b370` |
 

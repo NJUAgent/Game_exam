@@ -47,6 +47,42 @@ def _held_objective(m, platform):
     return streak == required
 
 
+def _caught(m):
+    """Recompute approach, floor clearance and uninterrupted support from the sealed trajectory."""
+    samples = m.get('catch_samples')
+    if not isinstance(samples, list) or len(samples) != m['native_steps']:
+        raise ValueError('missing Catcher samples')
+    approach_x = None
+    dropped = False
+    streak = best = 0
+    for step, row in enumerate(samples, 1):
+        if not isinstance(row, list) or len(row) != 8 or not all(map(_number, row)):
+            raise ValueError('invalid Catcher geometry')
+        x, px, py, bottom, left, ly, right, ry = row
+        if bottom > py or x > m['max_com_x']:
+            raise ValueError('inconsistent Catcher positions')
+        if approach_x is None and py < 1.0:
+            approach_x = x
+        if bottom <= 0.12:
+            dropped = True
+        supported = (left <= px <= right and abs(ly - ry) <= 0.02
+                     and abs(bottom - (ly + ry) / 2) <= 0.01)
+        if (approach_x is not None and approach_x >= m['target_x'] and not dropped
+                and py >= m['min_height'] and supported):
+            streak += 1
+        else:
+            streak = 0
+        best = max(streak, best)
+        if streak == m['hold_steps'] and step != len(samples):
+            raise ValueError('Catcher continued after completion')
+    if samples and samples[-1][:3] != [m['robot_com_x'], m['package_x'], m['package_y']]:
+        raise ValueError('Catcher final position mismatch')
+    if (m['descended'] != (approach_x is not None) or m['hold_streak'] != streak
+            or m['best_hold_streak'] != best):
+        raise ValueError('inconsistent Catcher progress')
+    return streak == m['hold_steps']
+
+
 def validate_metrics(final, instance):
     metrics = final['metrics']
     success = metrics.get('success')
@@ -65,7 +101,7 @@ def validate_metrics(final, instance):
         raise ValueError('EvoGym action count outside the budget')
     if type(metrics.get('native_return')) not in (int, float) or metrics['native_return'] != final['return']:
         raise ValueError('inconsistent native return')
-    expected_dim = {'body2x3': 3, 'body6x16': 16, 'jumper3x3': 7, 'climber5x5': 25}[instance['body_profile']]
+    expected_dim = {'body2x3': 3, 'tray6x6': 12, 'jumper3x3': 7, 'climber5x5': 25}[instance['body_profile']]
     if metrics.get('action_dim') != expected_dim:
         raise ValueError('inconsistent EvoGym action dimension')
     for name in ('native_done', 'native_terminated', 'native_truncated', 'descended'):
@@ -93,10 +129,7 @@ def validate_metrics(final, instance):
         expected = int(not metrics['native_terminated']
                        and metrics['max_com_x'] >= instance['target_x'])
     elif family == 'catcher-medium':
-        expected = int(not metrics['native_terminated']
-                       and metrics['descended']
-                       and metrics['best_hold_streak'] >= instance['hold_steps']
-                       and metrics['package_y'] is not None)
+        expected = int(_caught(metrics) and not metrics['native_terminated'])
     elif family in ('platformjumper-hard', 'climber-expert'):
         platform = family == 'platformjumper-hard'
         held = _held_objective(metrics, platform)

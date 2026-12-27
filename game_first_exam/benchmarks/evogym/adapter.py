@@ -29,12 +29,7 @@ BODIES = {
     'jumper3x3': np.array([[3, 3, 3], [4, 0, 4], [4, 0, 4]], dtype=int),
     'climber5x5': np.array([[3] * 5, [4] * 5, [4] * 5, [4] * 5, [3] * 5], dtype=int),
     'body2x3': np.array([[3, 4, 3], [1, 1, 1]], dtype=int),
-    'body6x16': np.array([[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-                          [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-                          [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-                          [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-                          [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-                          [3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4]], dtype=int),
+    'tray6x6': np.array([[1, 0, 0, 0, 0, 1]] * 3 + [[1] * 6, [4] * 6, [3] * 6], dtype=int),
 }
 
 
@@ -93,6 +88,14 @@ class Adapter:
         self.descended = False
         self.package_y = None if self.package_com is None else float(self.package_com[1])
         self.crossing = None
+        if self.mode == 'catcher':
+            # Follow the same two material points even when the tray deforms.
+            x, y = self._u.object_pos_at_time(0, 'robot')
+            self.tray_indices = [np.flatnonzero(np.isclose(x, edge) & np.isclose(y, 0.4)).item()
+                                 for edge in (2.3, 2.7)]
+            self.catch_samples = []
+            self.in_position = False
+            self.dropped = False
         self.support_window = deque(maxlen=self.hold_steps)
         self.success_flag = False
         self.ended = False
@@ -147,6 +150,8 @@ class Adapter:
             data.update({'package_com': None if self.package_com is None else [float(x) for x in self.package_com],
                          'hold_streak': self.hold_streak, 'best_hold_streak': self.best_hold_streak,
                          'min_height': self.min_height, 'hold_steps': self.hold_steps})
+            data.update(target_x=self.target_x, descended=self.descended, in_position=self.in_position,
+                        dropped=self.dropped, tray=self._tray(), package_bottom=self._package_bottom())
         elif self.mode == 'walker':
             data['target_x'] = self.target_x
         elif self.mode in ('platform', 'climber'):
@@ -195,6 +200,30 @@ class Adapter:
         self.hold_streak = self.hold_streak + 1 if supported else 0
         self.best_hold_streak = max(self.best_hold_streak, self.hold_streak)
 
+    def _tray(self):
+        vertices = self._u.object_pos_at_time(self._u.get_time(), 'robot')
+        return vertices[:, self.tray_indices].T.tolist()
+
+    def _package_bottom(self):
+        return float(self._u.object_pos_at_time(self._u.get_time(), 'package')[1].min())
+
+    def _update_catch(self, x):
+        self.package_com = self._com('package')
+        px, self.package_y = map(float, self.package_com)
+        bottom = self._package_bottom()
+        (left, ly), (right, ry) = self._tray()
+        self.catch_samples.append([x, px, self.package_y, bottom, left, ly, right, ry])
+        # Lock in the approach before the falling package can push the robot.
+        if not self.descended and self.package_y < 1.0:
+            self.descended = True
+            self.in_position = x >= self.target_x
+        self.dropped |= bottom <= 0.12
+        held = (self.in_position and not self.dropped and self.package_y >= self.min_height
+                and left <= px <= right and abs(ly - ry) <= 0.02
+                and abs(bottom - (ly + ry) / 2) <= 0.01)
+        self.hold_streak = self.hold_streak + 1 if held else 0
+        self.best_hold_streak = max(self.best_hold_streak, self.hold_streak)
+
     def _update_progress(self):
         self.robot_com = self._com('robot')
         x, y = float(self.robot_com[0]), float(self.robot_com[1])
@@ -204,21 +233,13 @@ class Adapter:
         if self.mode in ('platform', 'climber'):
             self._update_support(x, y)
         elif self.mode == 'catcher':
-            self.package_com = self._com('package')
-            self.package_y = float(self.package_com[1])
-            if self.package_y < 1.5:
-                self.descended = True
-            if self.descended and self.package_y >= float(self.min_height):
-                self.hold_streak += 1
-                self.best_hold_streak = max(self.best_hold_streak, self.hold_streak)
-            else:
-                self.hold_streak = 0
+            self._update_catch(x)
 
     def _success_condition(self):
         if self.mode == 'walker':
             return self.max_com_x >= float(self.target_x)
         if self.mode == 'catcher':
-            return self.best_hold_streak >= int(self.hold_steps)
+            return self.hold_streak >= self.hold_steps
         if self.mode == 'platform':
             return self.hold_streak >= self.hold_steps and self.min_com_y >= 0.4
         if self.mode == 'climber':
@@ -278,6 +299,8 @@ class Adapter:
     def metrics(self):
         success = int(self.success())
         evidence = {}
+        if self.mode == 'catcher':
+            evidence['catch_samples'] = list(self.catch_samples)
         if self.mode in ('platform', 'climber'):
             evidence['support_window'] = list(self.support_window)
             if self.mode == 'platform':

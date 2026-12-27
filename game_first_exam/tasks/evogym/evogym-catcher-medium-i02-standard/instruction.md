@@ -1,43 +1,38 @@
 # Evolution Gym · EvoGym-CatcherMedium
 
-You control a soft robot in the native Evolution Gym simulator. The native Catcher-v0 simulation uses the frozen 6x16 robot body (16 actuators) and a frozen initial package offset; the numeric observation plus package/progress fields are exposed.
-
-**Task.** Catch the falling package in the native EvoGym Catcher task and keep its centre of mass at or above 0.50 m for at least 50 consecutive steps after it has descended.
+**Task.** Drive a soft robot to the right to intercept a falling package in Catcher-v0. Keep it supported inside the tray for 50 consecutive steps. The package can bounce off obstacles on its way down.
 
 ## Rules
-- **Drive the robot with a program.** Use the Python client to read the numeric observation vector and progress fields, then submit actuator targets. Your program may run many steps in one execution.
-- **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
-- **One action = one native simulation step.** Each accepted action advances EvoGym one step. The budget is 400 steps (one episode, 600 s wall clock).
-- **Action format.** Submit a string of exactly 16 space-separated floats, each finite and in [0.6, 1.6] (the native EvoGym actuator range). For a neutral action use `" ".join(["1.0"] * 16)`. Wrong count/range raises `ValueError` without stepping.
-- The falling package must be caught by the fixed 6x16 robot. After the package has descended below y = 1.5 m, keep its COM y at or above the native min height 0.50 m for **50 consecutive steps**.
-- The observation exposes `package_com`, `hold_streak`, `best_hold_streak`, `min_height` and `hold_steps` so your program can measure the hold progress; the frozen drop seed itself is not printed.
-- The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
-- **Nothing is put into your context automatically.** Observations come back as a Python dictionary with the native numeric vector and task-progress fields; what you print, inspect and store is your code's decision.
+- **Drive the robot with a program.** Use the Python client and leave your control script at `/app/output/gen.py`. Your program may submit many actions in one execution. Print the observations you need.
+- **One episode.** No reset or undo. Each accepted action advances the native simulator by one step. Stop at `done`. You have 400 steps and 600 seconds of wall time.
+- The 6×6 robot starts with centre of mass (COM) x = 2.50 m. Its rigid U-shaped tray has a 0.40 m opening and 0.30 m sides. Below it are six vertical actuators and then six horizontal actuators touching the ground.
+- **Action format.** Send a string of 12 space-separated finite decimal targets in [0.6, 1.6]. Use the six vertical targets from left to right, then the six horizontal targets from left to right. A target of 1.0 is neutral. Values below 1 shorten an actuator and values above 1 lengthen it along its axis.
 
 ## Scoring
-You earn **100 points** if after the package descends below 1.5 m, it stays at or above the native min_height 0.50 m for the frozen 50-step hold streak. A native failure or missing the objective earns **0 points**. Rejected actions do not consume steps.
+You earn **100 points** for completing all three conditions without a native failure. Otherwise you earn **0 points**. Native return is reported separately.
+
+1. When the package COM first falls below y = 1.00 m, robot COM x must already be at least 2.70 m. This approach check happens once. Standing still or moving after impact cannot qualify.
+2. Keep the lowest package vertex strictly above 0.12 m throughout the attempt. A drop to this floor margin permanently disqualifies the attempt.
+3. From the approach check onward, hold the package for **50 consecutive steps**. Each step requires package COM y ≥ 0.50 m and COM x between the two inner tray corners, inclusive. The two corners must differ in height by at most 0.02 m and the lowest package vertex must be within 0.01 m of their mean height. Any missed hold step resets the streak.
 
 ## Client (`/app/game_client.py`)
 ```python
 from game_client import GameClient
 
 game = GameClient()
-spec = game.spec()                            # interface settings
-print(spec["action_schema"])                  # action format: 16 space-separated actuator targets in [0.6, 1.6]
-print(spec["reset_budget"])                   # 0: no resets
-
-obs = game.observe()                          # current snapshot without spending a step
-print(obs["step"], obs["done"])
+print(game.spec()["action_schema"])
+obs = game.observe()
 if not obs["done"]:
-    data = obs["observation"]                 # native vector + progress fields
-    print(data["action_dim"], len(data["observation"]))
-    print(data["robot_com"], data["max_com_x"], data["max_com_y"])
-    # For the Catcher exam also inspect data["package_com"], data["hold_streak"].
-    # obs = game.step(" ".join(["1.0"] * 16), expected_step=obs["step"])
+    data = obs["observation"]
+    print(data["robot_com"], data["package_com"], data["tray"])
+    # Example of a single neutral step
+    obs = game.step(" ".join(["1.0"] * 12), expected_step=obs["step"])
 ```
 
 ### Observations
-`observation` holds `observation` (the native EvoGym numeric observation vector as a list of floats), `action_dim`, `steps_left`, `time`, `robot_com` ([x, y]), `max_com_x`, `max_com_y`. Catcher additionally exposes `package_com` ([x, y]), `hold_streak`, `best_hold_streak`, `min_height`, `hold_steps`; Walker/PlatformJumper expose `target_x`; Climber exposes `target_height`. The native observation vector is the only raw simulator state; no hidden seed/body JSON is exposed.
+Inside `observation`, the native numeric vector is `observation`. The service also returns `action_dim`, `steps_left`, `time`, `robot_com`, `max_com_x`, `max_com_y`, `package_com`, `package_bottom` and `tray`. Positions are [x, y] in metres. The tray contains the two inner bottom corners in left-to-right material order.
+
+`descended` indicates that the approach check has occurred. `in_position` records whether it passed and `dropped` records any floor violation. Track `hold_streak` and `best_hold_streak` against `hold_steps`. The approach and height thresholds are `target_x` and `min_height`. A failed approach or floor violation prevents success but does not stop physics.
 
 ### Actions and feedback
 Each `step()` applies one native EvoGym step and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted actions; the native episode limit is 400 steps. `done` becomes true when the objective succeeds, the native simulator fails/truncates, or the budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.

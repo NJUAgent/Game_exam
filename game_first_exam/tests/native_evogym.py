@@ -34,6 +34,7 @@ def compare(instance, actions):
                 break
         assert agent.ended
         print(instance['family'], agent.steps, agent.total_reward, agent.success(), terminated, truncated)
+        return agent.success()
     finally:
         native.close()
         agent.close()
@@ -43,7 +44,11 @@ if __name__ == '__main__':
     for path in sorted(Path('/cases').glob('*/tests/instance.json')):
         data = json.loads(path.read_bytes())
         count = np.isin(BODIES[data['body_profile']], [3, 4]).sum()
-        compare(data, [' '.join(['1.0'] * count)] * data['native_max_steps'])
+        targets = ['0.6', '1.0', '1.1', '1.6'] if data['family'] == 'catcher-medium' else ['1.0']
+        for target in targets:
+            passed = compare(data, [' '.join([target] * count)] * data['native_max_steps'])
+            assert not passed, (data['family'], 'constant control passed', target)
         replay = Path('/actions') / (data['family'].split('-')[0] + '.txt')
         if replay.exists():
-            compare(data, replay.read_text().splitlines())
+            passed = compare(data, replay.read_text().splitlines())
+            assert passed, data['family']

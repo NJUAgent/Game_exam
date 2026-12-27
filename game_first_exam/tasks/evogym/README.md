@@ -2,26 +2,27 @@
 
 Source: `https://github.com/EvolutionGym/evogym` at commit `f63c649c688adda1accad5f86731aad96606388a` (MIT; PyPI release `evogym==2.0.0`, installed inside the sim image).
 
-## Exams in suite 0.3.0
+## Exams in suite 0.4.0
 
 Each trial has one episode and 600 seconds. Passing earns 100 points and any other valid result earns 0. Native return is reported separately. A native failure ends the attempt.
 
 | Exam and demo | Environment | Body | Actuators | Objective | Step limit | Calibration step |
 |---|---|---|---:|---|---:|---:|
 | [Walker](demo-walker-easy.md) | `Walker-v0` | `body2x3` | 3 | Reach centre of mass (COM) x ≥ 0.40 m | 500 | 307 |
-| [Catcher](demo-catcher-medium.md) | `Catcher-v0` | `body6x16` | 16 | After descent, keep the package COM at y ≥ 0.50 m for 50 consecutive steps | 400 | 165 |
+| [Catcher](demo-catcher-medium.md) | `Catcher-v0` | `tray6x6` | 12 | Move right before impact and support the package for 50 consecutive steps | 400 | 198 |
 | [PlatformJumper](demo-platformjumper-hard.md) | `PlatformJumper-v0` | `jumper3x3` | 7 | Clear the first gap and land on the next platform for 20 consecutive steps | 1000 | 719 |
 | [Climber](demo-climber-expert.md) | `Climber-v2` | `climber5x5` | 25 | Climb the pipe and brace against both walls for 30 consecutive steps | 1000 | 143 |
 
-The fixed Catcher drop also passes with neutral controls. See the [calibration caveat](VALIDATION.md).
+Suite 0.4.0 replaces the passive Catcher platform. Its scores are incompatible with earlier Catcher scores. See [validation](VALIDATION.md).
 
 ## Geometry and scoring
 
 All distances are in metres. One native cell is 0.10 m. Suite 0.2.0 changes the two harder exams. Scores for these two tasks are incompatible with 0.1.0.
 
+- **Catcher** starts at COM x = 2.50. The rigid U-shaped tray sits on six vertical and six horizontal actuators. At the first package COM y < 1.00, robot COM x must be ≥ 2.70. A package bottom ≤ 0.12 at any step disqualifies the run. For 50 consecutive steps after or including the approach check, package COM y must be ≥ 0.50 and COM x between the inner tray corners. The corners start at (2.30, 0.40) and (2.70, 0.40). Their heights must agree within 0.02 and the package bottom must be within 0.01 of their mean. The verifier checks the full series of robot x, package COM, package bottom and two tracked corner positions.
 - **PlatformJumper** starts at COM (0.25, 0.75). The old x target of 0.60 was on the starting platform. A crossing now requires a sample with COM x in [2.00, 2.10] and the lowest vertex above 0.81. Then for 20 steps the whole body must be within x ∈ [2.10, 3.10], COM x ≥ 2.35 and the lowest vertex within 0.01 of the 0.80 landing surface. COM y must stay ≥ 0.40 throughout the episode.
 - **Climber** starts at COM (0.35, 0.35). The old body needed only 0.025 of upward displacement. For 30 steps COM y must be ≥ 1.30, the lowest vertex ≥ 0.95, the left edge ≤ 0.105 and the right edge ≥ 0.595. The horizontal limits approximate bracing against the walls at 0.10 and 0.60 using a 5 mm tolerance.
-- Both holds use vertex positions as geometric evidence. They do not measure contact forces. A missed step resets the current streak. The isolated verifier recounts the streak from the sealed trailing vertex bounds and COM samples. It checks crossing order for PlatformJumper, native failure, dimensions, step counts and thresholds. It does not replay the physics.
+- All three holds use vertex positions as geometric evidence. They do not measure contact forces. A missed step resets the current streak. The isolated verifier recounts the streak from sealed geometry and COM samples. It checks crossing order for PlatformJumper, native failure, dimensions, step counts and thresholds. It does not replay the physics.
 
 ## Interface and calibration
 

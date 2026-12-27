@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" },
 
 [task]
 name = "embodied-first-exam/evogym-catcher-medium-i02-standard"
-description = "Catch the falling box with the fixed soft robot and hold it above the threshold for 50 steps (EvoGym Catcher)."
+description = "Move the tray right before impact and support the falling package for 50 steps (EvoGym Catcher)."
 keywords = ["game", "evogym", "soft-robot", "continuous-control", "standard-mode"]
 
 [metadata]
@@ -21,7 +21,7 @@ family = "catcher-medium"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "none"
-oracle_evidence = "Local EvoGym 2.0.0 calibration passed Walker, Catcher, PlatformJumper and Climber at steps 307, 165, 719 and 143 respectively. No solution file is shipped."
+oracle_evidence = "Local EvoGym 2.0.0 calibration passed Walker, Catcher, PlatformJumper and Climber at steps 307, 198, 719 and 143 respectively. No solution file is shipped."
 instance_seed = 1
 expert_time_estimate_hours = 0.5
 
