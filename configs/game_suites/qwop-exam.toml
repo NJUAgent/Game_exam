@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "3.0.2"
+version = "3.0.3"
 tier = "evaluation"
-name = "games-qwop-exam-v3.0.2"
-files_images = ["connection-files", "game-files", "live-replay-files", "qwop-files"]
+name = "games-qwop-exam-v3.0.3"
+files_images = ["connection-files", "episode-evidence-files", "game-files", "live-replay-files", "qwop-files"]
 
 [[tasks]]
 name = "qwop-start-i01-standard"
