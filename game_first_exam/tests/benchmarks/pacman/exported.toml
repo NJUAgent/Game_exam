@@ -1,0 +1,17 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "pacman-seed-42-i01-standard"
+source_task = "GameWorld-23-seed-42"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "pacman-seed-43-i01-standard"
+source_task = "GameWorld-23-seed-43"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "pacman-seed-44-i01-standard"
+source_task = "GameWorld-23-seed-44"
+protocol = "game-standard/2.2"
