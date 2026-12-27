@@ -41,11 +41,33 @@ def validate_metrics(final, instance):
     expected_success = int(played == total_games and won >= instance['wins_required'])
     if success != expected_success:
         raise ValueError('FootsiesGym success disagrees with the per-game results')
-    winner = metrics.get('winner')
-    if winner not in ('p1', 'p2'):
-        raise ValueError('invalid FootsiesGym winner')
-    if (winner == 'p1') != bool(success):
-        raise ValueError('FootsiesGym winner disagrees with success')
+    results = metrics.get('phase_results')
+    if not isinstance(results, list) or len(results) != played:
+        raise ValueError('missing FootsiesGym duel results')
+    limit = instance['phase_max_steps']
+    for row in results:
+        if not isinstance(row, dict) or type(row.get('steps')) is not int or not 1 <= row['steps'] <= limit:
+            raise ValueError('invalid duel length')
+        if any(type(row.get(k)) not in (float, int) or row[k] not in (-1, 0, 1) for k in ('p1', 'p2')):
+            raise ValueError('invalid native duel reward')
+        if (row['p1'] != -row['p2'] or row.get('win') != int(row['p1'] > 0)
+                or row.get('terminated') not in (0, 1)
+                or not row['terminated'] and (row['steps'] != limit or row['p1'] != 0)):
+            raise ValueError('inconsistent duel outcome')
+    remaining = final['steps'] - sum(r['steps'] for r in results)
+    complete = played == total_games
+    if (not 0 <= remaining < (1 if complete else limit)
+            or sum(r['win'] for r in results) != won
+            or sum(r['terminated'] for r in results) != terminated
+            or sum(r['p1'] for r in results) != p1 or p2 != -p1):
+        raise ValueError('duel totals disagree with sealed metrics')
+    winner = None if not complete or p1 == 0 else 'p1' if p1 > 0 else 'p2'
+    if metrics.get('winner') != winner:
+        raise ValueError('incorrect native series winner')
+    if bool(final['terminated']) != (complete and bool(results[-1]['terminated'])):
+        raise ValueError('inconsistent series ending')
+    if complete and bool(final['truncated']) == bool(final['terminated']):
+        raise ValueError('invalid final duel truncation')
     if type(metrics.get('native_done')) is not bool:
         raise ValueError('invalid FootsiesGym native-done flag')
     if metrics['native_done'] != bool(final['terminated']):

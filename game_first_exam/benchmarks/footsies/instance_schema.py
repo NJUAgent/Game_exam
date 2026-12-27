@@ -8,7 +8,7 @@ FIELDS = {'opponent', 'opponents', 'phase_max_steps', 'wins_required', 'hide_opp
           'native_max_steps', 'engine_versions', 'engine_commit'}
 METRICS = {'success', 'completion_score', 'native_steps', 'native_max_steps', 'native_return',
            'p1_reward', 'p2_reward', 'phases_played', 'phases_total', 'phases_won',
-           'phases_terminated', 'wins_required', 'winner', 'native_done'}
+           'phase_results', 'phases_terminated', 'wins_required', 'winner', 'native_done'}
 PROFILES = {'state-json-v1'}
 REDUCERS = {('family_macro', '1.0.0')}
 # family -> (total step budget, opponent, opponents, wins required, hide opponent)

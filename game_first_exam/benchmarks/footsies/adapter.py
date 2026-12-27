@@ -1,18 +1,7 @@
-"""Thin FootsiesGym adapter: HiFight's Footsies through the footsies-gym environment.
+"""FootsiesGym 1.2.0 C backend, P1 observations and frozen P2 policies.
 
-Upstream: como-research/FootsiesGym at the pinned commit (footsies-gym 1.2.0;
-GPL-3.0). The adapter wraps the C backend of `footsiesgym.make(...)` (the
-bit-identical in-process port) as a single-game PettingZoo environment, plays
-seat `p1` with the agent's action and drives seat `p2` with the exam's frozen
-opponent policy. The observation is the native per-agent info dictionary (the
-named `p1_*`/`p2_*` state fields) serialized to JSON, plus the action list.
-The frozen initial_state_sha256 is a calibration placeholder until the instance
-is recalibrated against a real footsies-gym run (fail closed, see the benchmark
-README).
-
-The `counter` and `competitive` opponents use the upstream hand-coded Footsies
-BattleAI (`footsiesgym.footsies.game.footsies_bot.FootsiesBot`); a trained
-policy opponent for the competitive exam is a TODO (the rule AI is a placeholder).
+The pinned source commit identifies the engine core. The wheel supplies the
+single-environment fight-state API. The video is a schematic state rendering.
 """
 import importlib.metadata
 import os
@@ -198,7 +187,7 @@ def _pose_for(action, hp):
 
 
 def render(view):
-    """Draw a 800x480 RGB frame from a state view dict."""
+    """Draw an 800x480 RGB frame from a state view dict."""
     W, H = 400, 240
     img = Image.new('RGB', (W, H), WHITE)
     dr = ImageDraw.Draw(img)
@@ -211,7 +200,7 @@ def render(view):
         _shield(dr, 22 + i * 20, 14, i < p1_guard)
         _shield(dr, 340 + i * 20, 14, i < p2_guard)
     if view.get('ended'):
-        status = 'K.O.'
+        status = 'TIME' if view.get('timeout') else 'K.O.'
     elif view.get('steps', 0) <= 1 and view.get('ready', False):
         status = 'READY'
     else:
@@ -316,6 +305,8 @@ class Adapter:
     def _start_phase(self, phase):
         from footsiesgym.footsies.game.footsies_bot import FootsiesBot
 
+        if self.phase_index >= 0:
+            self.env.close()
         self.phase_index = phase
         self.phase_steps = 0
         self.phase_strategy = self.phase_plan[phase]
@@ -345,7 +336,11 @@ class Adapter:
 
     def _state(self):
         info = self._info()
-        state = {k: _plain(v) for k, v in info.items() if not isinstance(v, (dict, list, tuple))}
+        # The debug info also contains P2-only features from encode_private.
+        private = {'p2_special_attack_progress', 'p2_would_next_forward_input_dash',
+                   'p2_would_next_backward_input_dash'}
+        state = {k: _plain(v) for k, v in info.items()
+                 if k not in private and not isinstance(v, (dict, list, tuple))}
         state['t'] = self.steps
         return state
 
@@ -357,7 +352,7 @@ class Adapter:
         return self.phase_strategy
 
     def observe(self):
-        return {'state': self._state(), 'legal_actions': list(ACTIONS),
+        return {'state': self._state(), 'features': np.asarray(self.obs[AGENT]).reshape(-1).tolist(), 'legal_actions': list(ACTIONS),
                 'agent': AGENT, 'opponent': self._display_opponent(),
                 'phase': self.phase_index + 1, 'phases_total': self.phases_total,
                 'phase_wins': [r['win'] for r in self.phase_results],
@@ -451,7 +446,8 @@ class Adapter:
         phase_win = bool(term and self.phase_total[AGENT] > self.phase_total[OPPONENT])
         if term or trunc:
             self.phase_results.append({'win': int(phase_win), 'terminated': int(bool(term)),
-                                       'steps': self.phase_steps})
+                                       'steps': self.phase_steps, 'p1': self.phase_total[AGENT],
+                                       'p2': self.phase_total[OPPONENT]})
             if self.phase_index + 1 < self.phases_total:
                 self._start_phase(self.phase_index + 1)
                 return Transition(r1, False, False)
@@ -476,8 +472,9 @@ class Adapter:
             'p1_x': val('p1_position_x'), 'p2_x': val('p2_position_x'),
             'p1_hp': val('p1_vital_health'), 'p2_hp': val('p2_vital_health'),
             'p1_guard': val('p1_guard_health'), 'p2_guard': val('p2_guard_health'),
-            'p1_action': getattr(self, '_last_action', 'none'),
-            'p2_action': 'attack' if (not self.ended and info.get('p2_current_action_id') == 1) else 'none',
+            'p1_action': 'attack' if val('p1_current_action_id') in (100, 105, 110, 115) else 'none',
+            'p2_action': 'attack' if val('p2_current_action_id') in (100, 105, 110, 115) else 'none',
+            'timeout': self.truncated,
             'ended': self.ended, 'winner': self.winner,
             'caption': 'LIVE AUDIT - FOOTSIESGYM 1.2.0 C - GAME %d/%d - STEP %d' % (
                 self.phase_index + 1, self.phases_total, self.steps),
@@ -500,10 +497,14 @@ class Adapter:
                 'phases_played': len(self.phase_results), 'phases_total': self.phases_total,
                 'phases_won': wins, 'phases_terminated': terminated,
                 'wins_required': self.wins_required,
-                'winner': AGENT if success else OPPONENT,
+                'phase_results': list(self.phase_results),
+                'winner': (None if not self.ended or self.total[AGENT] == 0
+                           else AGENT if self.total[AGENT] > 0 else OPPONENT),
                 'native_done': bool(self.native_done)}
 
     def fingerprint(self):
+        if self.steps:
+            return state_hash({'step': self.steps, 'observation': self.observe()})
         state = self._info()
         summary = {}
         for key in ('p1_position_x', 'p2_position_x', 'p1_vital_health', 'p2_vital_health',
