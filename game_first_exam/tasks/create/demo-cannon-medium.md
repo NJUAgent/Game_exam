@@ -50,14 +50,14 @@ Expected observation shape (JSON skeleton, not a recorded frame):
   "image_width": 336,
   "tools": [{"index": 0, "tool_id": 2365, "type": "no_op", "label": "no_op",
              "angle": null, "length": null, "elasticity": null, "extra": {}}],
-  "steps_left": 15,
+  "steps_left": 20,
   "placed_tools": 0
 }
 ```
 
 Instance fields (frozen): `{"env_id": "CREATE-CannonMedium", "family": "cannon-medium", "min_tools": 2, "native_env_id": "CreateLevelCannon_Det-v0", "native_max_steps": 20, "observation_profile": "image-v1", "require_chain_order": false, "require_target_hit": true, "required_marker_goals": 0, "required_target_goals": 0, "tool_profile": "curated-v1"}`
 
-## Demo status
+## Historical calibration (v0.1.0)
 
 Recorded with the repo adapter on the pinned clvrai/create checkout (gym==0.15.3, pymunk==5.5.0, pygame==2.5.2) in a local Linux container, the repo calibration controller: **14 placements**, success=1, goal_hit=1, target_hit=1, placed_tools=2, marker_goal_hits=0, target_goal_hits=0, invalid=0, blocked=0, native_done=False (run took 0.25 s). The audit frames are the live native CREATE rendered arena.
 
@@ -68,4 +68,4 @@ Last recorded frame: step 14, action `0 0.0 0.0`, goal_hit=1, placed_tools=2.
 
 ![recorded demo](demo-cannon-medium.png)
 
-The PNG above is a contact sheet of the genuine recorded run rendered by the adapter frame()/recorded trajectory as a game-style board (state-only observations; authored display, not native game pixels).
+This historical contact sheet illustrates the calibration run. Use the live MP4 and action trace for each Harbor trial.

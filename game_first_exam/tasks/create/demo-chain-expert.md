@@ -50,14 +50,14 @@ Expected observation shape (JSON skeleton, not a recorded frame):
   "image_width": 336,
   "tools": [{"index": 0, "tool_id": 2365, "type": "no_op", "label": "no_op",
              "angle": null, "length": null, "elasticity": null, "extra": {}}],
-  "steps_left": 15,
+  "steps_left": 25,
   "placed_tools": 0
 }
 ```
 
 Instance fields (frozen): `{"env_id": "CREATE-ChainExpert", "family": "chain-expert", "min_tools": 2, "native_env_id": "CreateLevelChainExam_Det-v0", "native_max_steps": 25, "observation_profile": "image-v1", "require_chain_order": true, "require_target_hit": true, "required_marker_goals": 1, "required_target_goals": 1, "tool_profile": "curated-v1"}`
 
-## Demo status
+## Historical calibration (v0.1.0)
 
 Recorded with the repo adapter on the pinned clvrai/create checkout (gym==0.15.3, pymunk==5.5.0, pygame==2.5.2) in a local Linux container, the repo calibration controller: **11 placements**, success=1, goal_hit=1, target_hit=1, placed_tools=2, marker_goal_hits=1, target_goal_hits=1, invalid=0, blocked=0, native_done=False (run took 0.19 s). The audit frames are the live native CREATE rendered arena.
 
@@ -68,4 +68,4 @@ Last recorded frame: step 11, action `0 0.0 0.0`, goal_hit=1, placed_tools=2.
 
 ![recorded demo](demo-chain-expert.png)
 
-The PNG above is a contact sheet of the genuine recorded run rendered by the adapter frame()/recorded trajectory as a game-style board (state-only observations; authored display, not native game pixels).
+This historical contact sheet illustrates the calibration run. Use the live MP4 and action trace for each Harbor trial.

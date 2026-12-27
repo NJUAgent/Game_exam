@@ -6,13 +6,13 @@
     "images": true,
     "action_mode": "text",
     "timing": "action-stepped",
-    "native_truncation": true
+    "native_truncation": false
   },
   "benchmark": "create",
   "env_id": "CREATE-SeesawHard",
   "family": "seesaw-hard",
   "seed": 2,
-  "max_steps": null,
+  "max_steps": 30,
   "native_max_steps": 30,
   "native_env_id": "CreateLevelSeesaw_Det-v0",
   "tool_profile": "curated-v1",
@@ -37,5 +37,6 @@
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "exam_objective_met"
-  }
+  },
+  "early_stop_policy": "first_goal"
 }

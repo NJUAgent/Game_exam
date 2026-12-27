@@ -156,10 +156,7 @@ class Adapter:
         )
         self.env = gym.make(instance['native_env_id'])
         self.env.set_settings(settings)
-        try:
-            self.env.seed(self.seed)
-        except Exception:
-            pass
+        self.env.seed(self.seed)
         self.env.reset()
         self.tools = self._describe_tools()
         self.steps = 0
@@ -173,23 +170,19 @@ class Adapter:
         self.target_goal_hits = 0
         self.marker_goal_step = None
         self.target_goal_step = None
-        self._marker_seen = set()
-        self._target_seen = set()
         self.placed_tools = 0
         self.invalid_actions = 0
         self.blocked_actions = 0
         self.total_reward = 0.0
         self.ended = False
         self.native_done = False
-        self.terminated = False
-        self.truncated = False
         self._last_action = None
         self._last_frame = self._render()
 
     def spec(self):
         return {'adapter_version': '1.0.0',
                 'capabilities': Capabilities(images=True, action_mode='text',
-                                             native_truncation=True).to_dict(),
+                                             native_truncation=False).to_dict(),
                 'action_schema': {'type': 'string',
                                   'pattern': r'^[0-9]+ -?[0-9]+(?:\.[0-9]+)? -?[0-9]+(?:\.[0-9]+)?$',
                                   'max_length': 40},
@@ -248,8 +241,7 @@ class Adapter:
                 'steps': self.steps}
 
     def observe(self):
-        frame = self._render()
-        self._last_frame = frame
+        frame = self._last_frame
         return {'image_png_base64': png(frame),
                 'image_height': int(frame.shape[0]), 'image_width': int(frame.shape[1]),
                 'tools': self.tools,
@@ -273,6 +265,13 @@ class Adapter:
         if not (-1.0 <= x <= 1.0 and -1.0 <= y <= 1.0):
             raise ValueError('CREATE placement must be inside [-1, 1]')
         return index, x, y
+
+    def is_legal_action(self, action):
+        try:
+            self._parse(action)
+        except ValueError:
+            return False
+        return True
 
     def _update_hits(self):
         env = self.env
@@ -303,12 +302,7 @@ class Adapter:
             raise ValueError('episode closed')
         index, x, y = self._parse(action)
         self._last_action = action
-        before_goal = self.goal_hit
-        res = self.env.step([index, x, y])
-        if len(res) == 4:
-            obs, reward, done, info = res
-        else:
-            obs, reward, done, info = res[0], res[1], bool(res[2]), res[3]
+        _, reward, done, _ = self.env.step([index, x, y])
         self.steps += 1
         reward = float(reward)
         self.total_reward += reward
@@ -318,18 +312,14 @@ class Adapter:
         self._update_hits()
         self._last_frame = self._render()
         self._last_reward = reward
-        objective_terminal = self.goal_hit and self.success()
-        budget_end = self.steps >= self.max_steps
-        terminated = bool(self.native_done or objective_terminal or (self.goal_hit and not self.success()))
-        truncated = bool(budget_end and not terminated)
-        if terminated or truncated:
-            self.ended = True
-        self.terminated = terminated
-        self.truncated = truncated
-        return Transition(reward, terminated, truncated)
+        stop_at_goal = bool(self.goal_hit and not self.native_done)
+        self.ended = self.native_done or stop_at_goal or self.steps >= self.max_steps
+        return Transition(reward, self.native_done, policy_stop=stop_at_goal)
 
     def target_hit_ok(self):
-        return bool(self.target_hit) if self.require_target_hit else True
+        if not self.require_target_hit:
+            return True
+        return bool(self.target_hit and (self.family == 'seesaw-hard' or self.marker_hit_target))
 
     def chain_order_ok(self):
         if not self.require_chain_order:
@@ -372,9 +362,7 @@ class Adapter:
         return state_hash(self._state())
 
     def frame(self):
-        frame = self._render()
-        self._last_frame = frame
-        return frame
+        return self._last_frame
 
     def close(self):
         try:

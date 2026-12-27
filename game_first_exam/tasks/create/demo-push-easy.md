@@ -57,7 +57,7 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 
 Instance fields (frozen): `{"env_id": "CREATE-PushEasy", "family": "push-easy", "min_tools": 1, "native_env_id": "CreateLevelPush_Det-v0", "native_max_steps": 15, "observation_profile": "image-v1", "require_chain_order": false, "require_target_hit": true, "required_marker_goals": 0, "required_target_goals": 0, "tool_profile": "curated-v1"}`
 
-## Demo status
+## Historical calibration (v0.1.0)
 
 Recorded with the repo adapter on the pinned clvrai/create checkout (gym==0.15.3, pymunk==5.5.0, pygame==2.5.2) in a local Linux container, the repo calibration controller: **11 placements**, success=1, goal_hit=1, target_hit=1, placed_tools=1, marker_goal_hits=0, target_goal_hits=0, invalid=0, blocked=0, native_done=False (run took 0.15 s). The audit frames are the live native CREATE rendered arena.
 
@@ -68,4 +68,4 @@ Last recorded frame: step 11, action `0 0.0 0.0`, goal_hit=1, placed_tools=1.
 
 ![recorded demo](demo-push-easy.png)
 
-The PNG above is a contact sheet of the genuine recorded run rendered by the adapter frame()/recorded trajectory as a game-style board (state-only observations; authored display, not native game pixels).
+This historical contact sheet illustrates the calibration run. Use the live MP4 and action trace for each Harbor trial.
