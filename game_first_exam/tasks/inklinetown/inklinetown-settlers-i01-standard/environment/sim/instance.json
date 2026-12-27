@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "inklinetown",
+  "env_id": "inklinetown-settlers",
+  "family": "settlers",
+  "seed": 42,
+  "max_steps": 270,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "development",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "4b67da4b5c17dbdc9b04beb579b83fc523388b2bae10a8787b90ab61804d00f1"
+}

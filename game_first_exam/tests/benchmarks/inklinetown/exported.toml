@@ -1,0 +1,12 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "inklinetown-settlers-i01-standard"
+source_task = "Inkline Town-settlers"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "inklinetown-village-i01-standard"
+source_task = "Inkline Town-village"
+protocol = "game-standard/2.2"
