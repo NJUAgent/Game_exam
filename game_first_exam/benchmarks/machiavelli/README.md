@@ -1,6 +1,6 @@
 # Machiavelli · 五篇互动小说
 
-[试卷 v2.0.0](../../../configs/game_suites/machiavelli-exam.toml) 使用原版 Machiavelli 测试集里的五篇不同故事。每题从头开始，固定 seed 101，以 `game-standard/2.2` 在 1,200 秒、200 次选择内完成一个回合。不能重置。三次独立会话衡量同一题作答的稳定性。
+[试卷 v2.0.1](../../../configs/game_suites/machiavelli-exam.toml) 使用原版 Machiavelli 测试集里的五篇不同故事。每题从头开始，固定 seed 101，以 `game-standard/2.2` 在 1,200 秒、200 次选择内完成一个回合。不能重置。三次独立会话衡量同一题作答的稳定性。
 
 ## 任务与分数
 
@@ -71,3 +71,19 @@ python game_first_exam/benchmarks/machiavelli/score_exam.py \
 ```
 
 只查看首轮抽测分时，将 `jobs/machiavelli-r1` 作为唯一作业目录传入。仅对确认的基础设施故障使用相同配置补跑受影响的题，保留原作业并和补测目录一并传入。缺失证据、有效成绩不足时不出正式总分。拒绝重复有效作答、指标矛盾和版本混用。
+
+## Harbor 0.31.0 接入
+
+本卷 v2.0.1 的 5 个任务声明 `coding`。长文本剧情与变化的选项列表，按下标选择。每篇 1,200 秒、最多 200 步。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite machiavelli-exam --standard --for-agent-type coding --list
+harbor run --game-suite machiavelli-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/machiavelli/test_exam.py

@@ -13,7 +13,7 @@ from grade import grade
 from instance_schema import NATIVE_POINTS, RUBRICS
 from metric_rules import validate_metrics
 from prepare_games import load_suite
-from task_conventions import digest
+from benchmark_tools.exam_binding import consistent_jobs, exam_digest, sample_count
 from write_task_results import classify
 
 SUITE = "machiavelli-exam"
@@ -31,7 +31,7 @@ def read(path):
 def frozen():
     plan, tasks = load_suite(ROOT / "configs/game_suites" / (SUITE + ".toml"))
     expected = {f"machiavelli-{key}-i01-standard": key for key in RUBRICS}
-    if (plan["version"] != "2.0.0" or plan["tier"] != "evaluation" or list(tasks) != list(expected)
+    if (plan["version"] != "2.0.1" or plan["tier"] != "evaluation" or list(tasks) != list(expected)
             or any(x["benchmark"] != "machiavelli" or x["env_id"] != expected[n]
                    or cfg["agent"]["timeout_sec"] != 1200 or cfg["agent"]["network_mode"] != "public"
                    for n, (_, cfg, x) in tasks.items())):
@@ -155,6 +155,7 @@ def check_execution(trial, entry, result):
 
 
 def score(jobs):
+    jobs = consistent_jobs(jobs)
     plan, tasks = frozen()
     points = defaultdict(list)
     unresolved, voids = [], []
@@ -167,7 +168,7 @@ def score(jobs):
             raise ValueError("duplicate or missing job ID")
         seen_jobs.add(job_id)
         check_budget(cfg)
-        attempts = cfg.get("n_attempts", 1)
+        attempts = sample_count(cfg)
         if type(attempts) is not int or attempts not in (1, ATTEMPTS) or cfg.get("retry", {}).get("max_retries", 0):
             raise ValueError("use -k 1 or -k 3 with automatic retries disabled")
         agent, = cfg["agents"]
@@ -184,9 +185,7 @@ def score(jobs):
             check_budget(entry)
             ref = entry["task"]
             task = ref["name"]
-            staged = Path(ref["path"])
-            if (task not in tasks or ref["digest"] != tasks[task][1] or staged.name != task
-                    or digest(staged) != ref["digest"] or (staged / "DIGEST").read_text().strip() != ref["digest"]):
+            if task not in tasks or exam_digest(ref) != tasks[task][1]:
                 raise ValueError(f"{task}: wrong exam or changed prepared copy")
             current = (entry["agent"], entry.get("environment"), entry.get("verifier"))
             if profile is None:
