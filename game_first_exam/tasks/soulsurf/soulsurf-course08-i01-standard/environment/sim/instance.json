@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "soulsurf",
+  "env_id": "soulsurf-course08",
+  "family": "course08",
+  "seed": 42,
+  "max_steps": 48,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "3b537188d99b2376c5e67b2cfcc22bd47b5f388f0af3cd5786bb3d0e1bb923a5"
+}
