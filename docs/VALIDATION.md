@@ -1,19 +1,39 @@
-# Game-only publication checks — 2026-11-16
+# 验证流程
 
-This is packaging/migration validation, not a model leaderboard or a claim of benchmark-wide model performance.
+按[快速开始](../README.md)安装后在仓库根目录运行。完整命令以 [GitHub Actions](../.github/workflows/games.yml) 为准。下列检查无需调用付费模型。
 
-- All 44 frozen native instance JSON files match the pre-cleanup development workspace byte for byte.
-- All shipped suites pass preflight, source-image digest checks, task normalization, protocol checks, resource declarations, verifier isolation and monitor wiring.
-- Shared tests: 52 passed.
-- Native adapter environments: MiniGrid 2, Crafter 3, TextWorld 2, Baba Is AI 11, MiniHack 11 passed.
-- Native Harbor integration: 17 passed, including game-only default/all selection and root discovery without a robot tree.
-- Total regression tests: 98 passed. No paid model calls were made for this publication validation.
-- A fresh editable installation in a separate Python 3.12.10 environment resolved Harbor 0.23.0; the documented task-list command and Harbor tests passed there too.
-- One native Harbor MiniHack Room standard oracle run completed in 4 actions, primary score 100, native return 1.0, with no Harbor exception or environment/infra error. Video decoded successfully; runtime-image provenance was complete.
-- That short oracle trial reported `resource_monitor_missing=1` and `resource_enforced=0`. It is evidence for execution/collection/grading, not evidence of complete resource sampling or enforcement. Do not silently relabel this flag.
+## 静态检查与 Harbor
 
-Local execution used macOS ARM64 with Linux containers and cached fixed adapter images. The full Harbor trial used a local Docker DNS/build-source overlay; that host-specific file and all job logs remain outside version control. Clean builds on other machines and remote CI are distinct checks, not implied by these local results.
+```bash
+python ci_checks/check-games.py
+python -m pip check
+harbor --version
+harbor run --game-suite minihack-balrog --standard --list
+for name in agent_config selection parent_selection instructions harbor offline; do
+  python "game_first_exam/tests/test_game_$name.py" || exit 1
+done
+python -m unittest discover -s game_first_exam/tests -p 'test_direct_*.py'
+python -m unittest discover -s game_first_exam/tests -p 'test_cua_*.py'
+```
 
-Changes beyond file removal are limited to game-only discovery/packaging and documentation/metadata: the shared connection source moved unchanged; the Crafter realtime generated cutoff paragraph now agrees with its existing first-request service budget; partial Crafter references explicitly describe their evidence; Room's README names its existing privileged twin. Native engine code, instances, actions, rewards and scores were not changed by this publication cleanup.
+静态检查覆盖套件、任务摘要、镜像、资源与隔离。Harbor 固定为 `0.31.0`。Agent 测试包含模拟调用，不证明真实模型服务可用。
 
-Robot implementations/assets, old MiniGrid prototype, website source, editor settings, credentials and local jobs are absent from the public file list. The original MIT notice and bundled native-source license notices are retained.
+## 公共层和原生适配器
+
+```bash
+for name in common minigrid crafter textworld babaisai minihack; do
+  docker build -f "game_first_exam/tests/envs/$name.Dockerfile" -t "game-tests:$name" . || exit 1
+  docker run --rm -v "$PWD:/repo:ro" "game-tests:$name" bash game_first_exam/tests/run.sh "$name" || exit 1
+done
+```
+
+## 干净检出
+
+在新目录重新克隆、创建独立虚拟环境并安装项目。按[第一局示例](../README.md#跑通第一局)运行标准 Room 的 Oracle 和 `check-smoke-result.py`。确认成绩、采集文件、来源和录像。安装 FFmpeg 后可完整解码检查录像。
+
+```bash
+ffmpeg -v error -i jobs/room-oracle/*/artifacts/data/replay.mp4 -f null -
+git status --porcelain
+```
+
+工作树应保持干净。使用缓存镜像的本地运行只能核对当前平台，首次构建和远程 CI 需另行验证。
