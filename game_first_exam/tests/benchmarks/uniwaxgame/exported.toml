@@ -1,0 +1,42 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "uniwaxgame-islet-i01-standard"
+source_task = "Uniwax-islet"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "uniwaxgame-delta-i01-standard"
+source_task = "Uniwax-delta"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "uniwaxgame-seal-i01-standard"
+source_task = "Uniwax-seal"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "uniwaxgame-arch-i01-standard"
+source_task = "Uniwax-arch"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "uniwaxgame-reef-i01-standard"
+source_task = "Uniwax-reef"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "uniwaxgame-mist-i01-standard"
+source_task = "Uniwax-mist"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "uniwaxgame-channel-i01-standard"
+source_task = "Uniwax-channel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "uniwaxgame-strait-i01-standard"
+source_task = "Uniwax-strait"
+protocol = "game-standard/2.2"

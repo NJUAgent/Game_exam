@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "uniwaxgame",
+  "env_id": "uniwaxgame-seal",
+  "family": "seal",
+  "seed": 42,
+  "max_steps": 13,
+  "observation_profile": "native-card-choice-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "e99b9fe5fee9cb7ffc1f4656700f066c664405cbc156d262209c05153f67c4e5"
+}
