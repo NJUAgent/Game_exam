@@ -1,0 +1,47 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "deathestate-parcel01-i01-standard"
+source_task = "Death Estate-parcel01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "deathestate-parcel02-i01-standard"
+source_task = "Death Estate-parcel02"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "deathestate-parcel03-i01-standard"
+source_task = "Death Estate-parcel03"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "deathestate-parcel04-i01-standard"
+source_task = "Death Estate-parcel04"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "deathestate-parcel05-i01-standard"
+source_task = "Death Estate-parcel05"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "deathestate-parcel06-i01-standard"
+source_task = "Death Estate-parcel06"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "deathestate-parcel07-i01-standard"
+source_task = "Death Estate-parcel07"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "deathestate-parcel08-i01-standard"
+source_task = "Death Estate-parcel08"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "deathestate-parcel09-i01-standard"
+source_task = "Death Estate-parcel09"
+protocol = "game-standard/2.2"
