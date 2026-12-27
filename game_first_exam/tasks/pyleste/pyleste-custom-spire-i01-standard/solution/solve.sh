@@ -1,13 +1,20 @@
 #!/bin/bash
 set -euo pipefail
-python3 - <<'PYCODE'
+cat > /app/output/gen.py <<'PY'
 import json
+from pathlib import Path
+
 from game_client import GameClient
-client=GameClient()
-obs=client.observe()
-for action in json.load(open("/solution/actions.json")):
-    if obs["done"]: break
-    obs=client.step(action,obs["step"])
-assert obs["done"], "reference trajectory did not terminate"
-print("Reference episode completed in",obs["step"],"steps", "success", obs["done"])
-PYCODE
+
+game = GameClient()
+snapshot = game.observe()
+actions = json.loads(Path("/solution/actions.json").read_text())
+for action in actions:
+    if snapshot["done"]:
+        break
+    snapshot = game.step(action, expected_step=snapshot["step"])
+assert snapshot["done"] and snapshot["step"] == len(actions), "trajectory diverged"
+assert snapshot["observation"]["outcome"] == "exited"
+print("Completed", snapshot["step"], "steps")
+PY
+python3 /app/output/gen.py

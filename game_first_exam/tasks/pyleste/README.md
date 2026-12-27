@@ -24,9 +24,24 @@ needed.
   `initial_state_sha256` (the adapter fingerprint of the spawn-ready state), not a
   placeholder; the calibration was replay-verified against the pinned emulator.
 - Custom rooms use the upstream `replace_room` tile alphabet (`w ^ v < > b c s p .`).
-- Agent egress is the repository allowlist (model APIs and package registries only,
-  `scripts/set_agent_egress.py`), not open internet: GitHub, Hugging Face and the
-  general web stay closed during the exam.
+- All four tasks select `coding`. The public GameClient exposes typed state and
+  one button combination per call. It has no window or automatic screenshot
+  channel. No direct model or CUA binding has been validated.
+- Use Harbor 0.31.0 with the default restricted policy. The Oracle uses only
+  `sim`. The simulation has no external route. Monitoring and independent
+  verification are offline. Readiness gates the monitor and main container.
+  Waiting consumes session time, never frames.
+- Each single-player room awards 100 for exiting the top, including the final
+  permitted frame, and 0 otherwise. The emulator supplies no numeric return.
+  The adapter records 1 on exit, 0 otherwise. The suite uses the unweighted
+  mean of the four family scores (`family_macro`). Equal scores tie.
+- Source check at `db213e980908fb69c9ba7ddd3d4f215a450bc50f` used
+  `game_first_exam/tests/native_pyleste.py` offline. Replay the direct cart
+  first because the upstream implementation stores its active game in module
+  globals. All four initial fingerprints, tile grids, entity positions, player
+  state and exit frames matched at each input. The upstream simulator itself
+  removes balloon oscillation RNG and enlarges its hitbox. This comparison
+  targets that emulator, not the original console game.
 
 ## Exam matrix
 
@@ -42,7 +57,7 @@ Replay-verified solutions used for calibration: 100 m room 67 frames, 2100 m roo
 in 10 frames. All four tasks ship that replay under `solution/`
 (`oracle = full`).
 
-## Calibration TODO (before real evaluation)
+## Calibration and provenance
 
 - The frame budgets follow the exam design (suggested, not from the upstream paper)
   and the custom rooms were verified with offline controllers, not with a full

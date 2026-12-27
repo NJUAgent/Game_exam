@@ -17,6 +17,10 @@ def validate_metrics(final, instance):
         raise ValueError('inconsistent native frame count')
     if metrics.get('native_max_frames') != instance['native_max_steps']:
         raise ValueError('inconsistent native frame limit')
+    if not 0 <= frames <= instance['native_max_steps']:
+        raise ValueError('Pyleste frame count outside the budget')
+    if type(final['return']) not in (int, float) or final['return'] != success:
+        raise ValueError('Pyleste return must equal the exit reward')
     outcome = metrics.get('outcome')
     if outcome not in OUTCOMES:
         raise ValueError('unknown Pyleste outcome')
