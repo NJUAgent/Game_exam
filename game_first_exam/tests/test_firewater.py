@@ -38,33 +38,14 @@ class ForestExitTests(unittest.TestCase):
                 rules.validate_metrics(final, {"family": "forest-exit", "level": 1})
 
     def test_native_level_must_match(self):
-        for level in (12, 3, 1):
-            final = verdict("success", "level_completed")
-            final["metrics"]["level"] = level
-            rules.validate_metrics(final, {"level": level})
-            with self.assertRaises(ValueError):
-                rules.validate_metrics(final, {"level": level + 1})
-
-    def test_native_level_must_match(self):
         for level in (12, 3, 26, 14, 1):
-            final = verdict("success", "level_completed")
-            final["metrics"]["level"] = level
-            rules.validate_metrics(final, {"level": level})
-            with self.assertRaises(ValueError):
-                rules.validate_metrics(final, {"level": level + 1})
+            with self.subTest(level=level):
+                final = verdict("success", "level_completed")
+                final["metrics"]["level"] = level
+                rules.validate_metrics(final, {"level": level})
+                with self.assertRaises(ValueError):
+                    rules.validate_metrics(final, {"level": level + 1})
 
-    def test_native_level_must_match(self):
-        for level in (12, 3, 26, 14, 1):
-            final = verdict("success", "level_completed")
-            final["metrics"]["level"] = level
-            rules.validate_metrics(final, {"level": level})
-            with self.assertRaises(ValueError):
-                rules.validate_metrics(final, {"level": level + 1})
 
-    def test_native_level_must_match(self):
-        for level in (12, 3, 26, 14, 1):
-            final = verdict("success", "level_completed")
-            final["metrics"]["level"] = level
-            rules.validate_metrics(final, {"level": level})
-            with self.assertRaises(ValueError):
-                rules.validate_metrics(final, {"level": level + 1})
+if __name__ == "__main__":
+    unittest.main()

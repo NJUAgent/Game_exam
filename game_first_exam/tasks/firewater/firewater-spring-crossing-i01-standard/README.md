@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | GameWorld Forest Temple |
+| Benchmark | Fireboy and Watergirl |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: GameWorld Forest Temple has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `firewater` / `game-agent` |

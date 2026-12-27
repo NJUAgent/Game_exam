@@ -10,7 +10,7 @@ Each task runs one original GameWorld level. The agent sees RGB frames and submi
 | 4 | [balance-bridge](firewater-balance-bridge-i01-standard/) | 14 | Complete Forest Temple level 14 with both characters. | [Reference](firewater-balance-bridge-i01-standard/solution/) |
 | 5 | [forest-exit](firewater-forest-exit-i01-standard/) | 1 | Complete Forest Temple level 1 with both characters. | [Reference](firewater-forest-exit-i01-standard/solution/) |
 
-Each action advances six native game updates. The limit is 800 paired actions per level. Death ends that level. All levels are independent and equally weighted. The selected engine cannot accept a random seed and starts the original maps by level number.
+Each action advances six native game updates. The limit is 800 paired actions per level. Death ends that level. All levels are independent and equally weighted. The upstream game selects a fixed map by level and does not accept a seed. The task uses `seed = 0` as a placeholder. GameWorld always reports its default value of 42. See the capability flag and session default in [game_api.js](https://github.com/gameworld-project/GameWorld-Games/blob/e5ddb16df85b91a1d17bb0577621cc7c5e65d738/benchmark/12_fireboy-and-watergirl/game_api.js).
 
 [Original level 1 clear](../../../docs/demos/firewater/level-1-clear.mp4) · [Missed jump](../../../docs/demos/firewater/level-1-missed-jump.mp4)
 
