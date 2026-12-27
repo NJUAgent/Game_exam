@@ -1,0 +1,47 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "crabisland-grove-i01-standard"
+source_task = "Crab Island-grove"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crabisland-inlet-i01-standard"
+source_task = "Crab Island-inlet"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crabisland-dune-i01-standard"
+source_task = "Crab Island-dune"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crabisland-tidal-i01-standard"
+source_task = "Crab Island-tidal"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crabisland-palms-i01-standard"
+source_task = "Crab Island-palms"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crabisland-shore-i01-standard"
+source_task = "Crab Island-shore"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crabisland-timber-i01-standard"
+source_task = "Crab Island-timber"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crabisland-reef-i01-standard"
+source_task = "Crab Island-reef"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "crabisland-camp-i01-standard"
+source_task = "Crab Island-camp"
+protocol = "game-standard/2.2"
