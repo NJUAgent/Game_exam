@@ -61,6 +61,37 @@ def has_internal_name(data: bytes) -> bool:
 # an absolute /data/<dir>/ path is a host path, except the sim sidecar's own data directory inside its container
 # (/data/<file>, and its subdirectories calls/, live_video/, operations/)
 HOST_DATA_PATH = re.compile(rb"(?<![\w./~-])/data/(?!(?:calls|live_video|operations)/)[A-Za-z0-9_.-]+/")
+# Only a literal source in a parsed, top-level Harbor sim artifact is container-local.
+# Never exclude a directory name globally just because one game collects it.
+SIM_ARTIFACT = re.compile(
+    rb'^[ \t]*\{[ \t]*source[ \t]*=[ \t]*"(/data/[A-Za-z0-9][A-Za-z0-9_-]*/)"'
+    rb',[ \t]*service[ \t]*=[ \t]*"sim"[ \t]*\},?[ \t]*\r?$', re.MULTILINE
+)
+
+def only_sim_sources(path: str, data: bytes) -> bool:
+    if not path.startswith("game_first_exam/tasks/") or not path.endswith("/task.toml"):
+        return False
+    try:
+        artifacts = tomllib.loads(data.decode())["artifacts"]
+    except (KeyError, ValueError):
+        return False
+    if not isinstance(artifacts, list):
+        return False
+    for match in SIM_ARTIFACT.finditer(data):
+        item = {"source": match[1].decode(), "service": "sim"}
+        if item not in artifacts:
+            return False
+        artifacts.remove(item)
+    return not HOST_DATA_PATH.search(SIM_ARTIFACT.sub(b"", data))
+
+
+def check_paths(path: str, data: bytes) -> None:
+    if PERSONAL_PATH.search(data):
+        warn("personal absolute path (/home/<user>/ or /Users/<user>/)", path)
+    if HOST_DATA_PATH.search(data) and not only_sim_sources(path, data):
+        warn("host path under /data/ (inside a container only the sim sidecar's /data/ is used)", path)
+
+
 TEXT_SUFFIXES = {".md", ".toml", ".py", ".sh", ".yaml", ".yml", ".json", ".jsonl", ".txt", ".TXT", ".cfg", ".xml", ".urdf", ".env",
                  ".lock", ".patch", ".in", ".example", ".c", ".svg", ".sha256", ".js", ".html", ".csv", ".ipynb",
                  ".cpp", ".h", ""}
@@ -159,12 +190,9 @@ def check_repository() -> None:
         if f == "ci_checks/check-protocol.py":
             continue
         data = p.read_bytes()
-        if PERSONAL_PATH.search(data):
-            warn("personal absolute path (/home/<user>/ or /Users/<user>/)", f)
+        check_paths(f, data)
         if has_internal_name(data) or has_internal_name(str(f).encode()):
             warn("internal user name", f)
-        if HOST_DATA_PATH.search(data):
-            warn("host path under /data/ (inside a container only the sim sidecar's /data/ is used)", f)
 
 
 def main() -> int:
