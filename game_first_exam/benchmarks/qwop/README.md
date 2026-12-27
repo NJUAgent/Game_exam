@@ -1,4 +1,4 @@
-# QWOP Exam v3.0.1
+# QWOP Exam v3.0.2
 
 [标准试卷](../../../configs/game_suites/qwop-exam.toml)用 QWOP Gym 1.0.1 的 `QWOP-v1` 环境评测三项跑步控制能力。每题 3 次独立作答，共 9 局。难度由任务目标与动作预算决定。种子用于复现，不能代表不同难度。
 
@@ -24,7 +24,7 @@
 
 ## 本地准备
 
-按[仓库说明](../../../README.md)安装 Harbor 0.23.0。无需模型或 Docker 即可列出三题。
+按[仓库说明](../../../README.md)安装 Harbor 0.31.0。无需模型或 Docker 即可列出三题。
 
 ```bash
 harbor run --game-suite qwop-exam --standard --list
@@ -64,3 +64,19 @@ python game_first_exam/benchmarks/qwop/score_exam.py \
 ```
 
 保留原始作业目录。脚本检查任务摘要、模型、作业锁、封存记录和验证器输出。缺题或缺少有效成绩时不出正式总分。
+
+## Harbor 0.31.0 接入
+
+本卷 v3.0.2 的 3 个任务声明 `coding`。读 60 维身体向量、距离、时间和累计原生奖励，提交 0–15 的组合键。每步 6 帧，900 秒，上限 300、1,200 或 3,600 步。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite qwop-exam --standard --for-agent-type coding --list
+harbor run --game-suite qwop-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/qwop/test_exam.py

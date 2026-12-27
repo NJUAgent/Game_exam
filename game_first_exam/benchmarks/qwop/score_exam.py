@@ -12,6 +12,7 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
 
 import task_conventions as tc
+from benchmark_tools.exam_binding import consistent_jobs, exam_digest
 from config_schema import validate_instance
 from game_schemas import load_schema
 from grade import grade
@@ -28,7 +29,7 @@ QUESTIONS = {row["name"]: row["family"] for row in PLAN["tasks"]}
 
 def frozen_instances():
     load_schema("qwop")
-    if (PLAN["version"] != "3.0.1" or PLAN["name"] != "games-qwop-exam-v3.0.1"
+    if (PLAN["version"] != "3.0.2" or PLAN["name"] != "games-qwop-exam-v3.0.2"
             or len(PLAN["tasks"]) != len(EVENTS) or set(QUESTIONS.values()) != set(EVENTS)
             or sum(event.weight for event in EVENTS.values()) != 100):
         raise ValueError("QWOP suite and scoring rules disagree")
@@ -72,6 +73,7 @@ def trial_points(trial, result, instance):
 
 
 def score(jobs):
+    jobs = consistent_jobs(jobs)
     instances = frozen_instances()
     digests = {name: (tc.task_dir(name, TASKS) / "DIGEST").read_text().strip() for name in instances}
     if len({job.resolve() for job in jobs}) != len(jobs):
@@ -81,17 +83,17 @@ def score(jobs):
     trial_ids = set()
     points = defaultdict(list)
     for job in jobs:
-        locked = set()
+        locked = {}
         for entry in json.loads((job / "lock.json").read_bytes())["trials"]:
             task = entry["task"]
             name = task["name"]
-            if name not in digests or task["digest"] != digests[name]:
+            if name not in digests or exam_digest(task) != digests[name]:
                 raise ValueError(f"{name}: unknown task or wrong edition")
             if agent is None:
                 agent = entry["agent"]
             if not agent or agent != entry["agent"] or name in locked:
                 raise ValueError("Each round needs the same agent and at most one trial per task")
-            locked.add(name)
+            locked[name] = entry
             counts[name] += 1
             if counts[name] > ATTEMPTS:
                 raise ValueError("Attempt limit exceeded")
@@ -99,9 +101,9 @@ def score(jobs):
             trial = path.parent
             entry = json.loads((trial / "lock.json").read_bytes())
             name = entry["task"]["name"]
-            if name not in locked or entry["agent"] != agent or entry["task"]["digest"] != digests[name]:
+            if name not in locked or entry["agent"] != agent or entry != locked[name]:
                 raise ValueError("Trial does not match job lock")
-            locked.remove(name)
+            del locked[name]
             result = json.loads(path.read_bytes())
             trial_id = result["id"]
             if not trial_id or trial_id in trial_ids or result["task_name"].split("/")[-1] != name:
