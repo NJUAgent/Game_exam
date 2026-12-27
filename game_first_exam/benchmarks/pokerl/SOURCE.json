@@ -6,5 +6,5 @@
     "title": "PokeRL: Reinforcement Learning for Pokemon Red",
     "arxiv": "2604.10812"
   },
-  "notes": "The pinned save states ship with the tasks. Builders privately load the exact ROM with scripts/prepare_pokerl_rom.py. The sim imports the pinned upstream environment. Input timing, screen-only projection and exam endings are documented in the benchmark README."
+  "notes": "Use scripts/prepare_pokerl_rom.py to load a private ROM layer. The pinned simulator receives the ROM and bundled saves. The upstream action handler, screen and mask stack, and incremental rewards are unchanged. Custom exam objectives, limits and sweep resets are documented in the benchmark README."
 }

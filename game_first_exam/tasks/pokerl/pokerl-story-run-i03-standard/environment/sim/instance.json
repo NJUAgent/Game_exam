@@ -12,8 +12,8 @@
   "env_id": "PokeRL-StoryRun",
   "family": "story-run",
   "seed": 2,
-  "max_steps": null,
-  "native_max_steps": 3000,
+  "max_steps": 3000,
+  "native_max_steps": 5000,
   "training_mode": null,
   "rom_path": "/srv/pokerl/roms/sequence1_house_exit/PokemonRed.gb",
   "frame_stack": 4,
@@ -26,12 +26,13 @@
     "pyboy": "2.6.1"
   },
   "engine_commit": "7a6710d2cc1214e6cd606a9fc984ce789de32d2e",
-  "initial_state_sha256": "3b406c5d6d06affa0fbfdb2c44461a71da8aa454b50b538c42b7e9994a25dcef",
-  "observation_profile": "image-v1",
+  "initial_state_sha256": "6556873c6d43b1038774b0d8c0cd927190472f4e93453a94f45677bca8116537",
+  "observation_profile": "pokerl-screen-mask-stack-v1",
   "metric_spec": {
     "primary": "completion_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "exam_objective_met"
-  }
+  },
+  "early_stop_policy": "pokerl-exam-v1"
 }

@@ -1,27 +1,14 @@
-"""Thin PokeRL adapter: Pokemon Red on PyBoy with the PokeRL sequence environments.
+"""PokeRL on PyBoy. Only the exam goals and multi-run schedule are local.
 
-Upstream: reddheeraj/PokemonRL at the pinned commit. The adapter wraps
-PokemonRedEnv(training_mode=...) and PokemonRedWrapper: the agent sees the live
-game screen as a PNG and submits one of the 7 native button actions. A legally
-obtained Pokemon Red (USA, Europe) (SGB Enhanced) ROM (1,048,576 bytes, SHA-256
-5ca7ba01...) and the frozen PyBoy 2.6.1 save state (`<rom>.gb.state`, generated
-with the pinned PyBoy version) are required; the adapter verifies the ROM
-hash/size and the save-state file before constructing the environment and fails
-closed when either is missing or wrong. The pinned save states are bundled. The ROM is supplied locally.
-
-Two compatibility details are handled here and documented in the benchmark
-README: (1) PyBoy 2.6.1 needs direction/button taps held for several frames,
-while upstream uses two one-tick directional taps or one action tap, so the adapter binds a
-longer-tap `_take_action` to the native env; (2) the pinned upstream env updates
-`previous_map_id`/`battle_started` in reward computation before its termination
-check, so some battle endings do not set native `terminated`;
-the adapter records those objective events itself and seals the episode.
+The pinned wrapper defines input timing, all eight observation channels and
+incremental rewards. Only the separate verifier receives the score evidence.
 """
+import base64
 import hashlib
 import importlib.metadata
 import os
 import sys
-import types
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -39,21 +26,6 @@ MAP_ROUTE1 = 12
 MAP_LAB = 40
 MAP_HOUSE = (37, 38)
 ENGINE_COMMIT = '7a6710d2cc1214e6cd606a9fc984ce789de32d2e'
-
-
-def _take_action_compat(env, action):
-    """PyBoy 2.6.1-compatible single native button press (longer than one tick)."""
-    if action == 0:
-        return
-    button = env.action_map[action]
-    if button is None:
-        return
-    env.pyboy.button_press(button)
-    for _ in range(6):
-        env.pyboy.tick()
-    env.pyboy.button_release(button)
-    for _ in range(21):
-        env.pyboy.tick()
 
 
 def verify_rom_assets(rom_path):
@@ -89,14 +61,10 @@ class Adapter:
 
         self.family = instance['family']
         self.runs = int(instance.get('runs') or 1)
-        self.runs_required = int(instance.get('runs_required') or (self.runs if self.family == 'starter-sweep' else 1))
         self.per_run_steps = int(instance['per_run_steps'])
-        self.max_steps = int(instance['native_max_steps'])
+        self.max_steps = int(instance['max_steps'])
         self._raw = PokemonRedEnv(rom_path=instance['rom_path'], render_mode='rgb_array',
                                   headless=True, training_mode=instance['training_mode'])
-        # PyBoy 2.6.1 requires a multi-frame button tap for the native button
-        # actions to register; replace the pinned one-frame tap semantics.
-        self._raw._take_action = types.MethodType(_take_action_compat, self._raw)
         self.env = PokemonRedWrapper(self._raw, stack_frames=instance['frame_stack'])
         obs, info = self.env.reset()
         self.obs = obs
@@ -110,7 +78,6 @@ class Adapter:
         self.run_index = -1
         self.run_steps = 0
         self.run_results = []
-        self.run_reward = 0.0
         self.starters_mask = 0
         self.starter = None
         self.story_complete = False
@@ -125,31 +92,22 @@ class Adapter:
         self.battle_seen = False
         self.battle_ended = False
         self.battle_hp_at_end = None
-        self.start_map_id = info.get('map_id')
         self._setup_run(0, initial=True)
 
     def spec(self):
         return {'adapter_version': '1.0.0',
                 'capabilities': Capabilities(images=True, action_mode='enum', native_truncation=True).to_dict(),
                 'action_schema': {'type': 'string', 'enum': list(ACTIONS)},
-                'observation': 'Latest grayscale screen as one 80x72 PNG. No visited mask or stack is returned.'}
+                'observation': 'Four native screen/mask pairs as compressed uint8 bytes plus the latest screen PNG.'}
 
     def _rgb(self):
-        obs = np.asarray(self.obs)
-        if obs.ndim == 2:
-            gray = obs
-        elif obs.ndim == 3 and obs.shape[-1] >= 2:
-            gray = obs[..., -2]
-        else:
-            gray = obs[..., 0]
-        if gray.dtype != np.uint8:
-            gray = gray.astype(np.uint8)
-        return np.repeat(gray[:, :, None], 3, axis=2)
+        return np.repeat(self.obs[:, :, -2, None], 3, axis=2)
 
     def observe(self):
-        rgb = self._rgb()
-        return {'image_png_base64': png(rgb), 'image_height': int(rgb.shape[0]),
-                'image_width': int(rgb.shape[1])}
+        if self.obs.shape != (72, 80, 8) or self.obs.dtype != np.uint8:
+            raise RuntimeError("unexpected PokeRL frame stack")
+        return {'image_png_base64': png(self._rgb()), 'image_height': 72, 'image_width': 80,
+                'stack_uint8_zlib_base64': base64.b64encode(zlib.compress(self.obs.tobytes())).decode('ascii')}
 
     def _setup_run(self, index, initial=False):
         if not initial:
@@ -157,7 +115,6 @@ class Adapter:
             self.obs, self.info = obs, info
         self.run_index = index
         self.run_steps = 0
-        self.run_reward = 0.0
         self.starter = None
         self.story_complete = False
         self.visited_outside = False
@@ -177,61 +134,46 @@ class Adapter:
     @staticmethod
     def _party_alive(memory):
         """True when at least one party Pokemon has current HP > 0."""
-        try:
-            count = int(memory.get_party_count())
-        except Exception:
-            return False
-        for index in range(count):
+        for index in range(int(memory.get_party_count())):
             base = 0xD16C + 44 * index
-            try:
-                hp = (int(memory.read_byte(base)) << 8) | int(memory.read_byte(base + 1))
-            except Exception:
-                continue
-            if hp > 0:
+            if (int(memory.read_byte(base)) << 8) | int(memory.read_byte(base + 1)):
                 return True
         return False
 
     def _update_story(self):
-        memory = getattr(self._raw, 'memory', None)
-        if memory is None:
-            return
-        try:
-            map_id = int(self.info.get('map_id') or 0)
-            party = int(memory.get_party_count())
-            in_battle = bool(self.info.get('in_battle', False))
-            self.party_alive = self._party_alive(memory)
-            if map_id == MAP_ROUTE1:
-                self.visited_route1 = True
-            if map_id == MAP_VIRIDIAN:
-                self.reached_viridian = True
-            if party >= 1 and not self.starter:
-                species = int(memory.read_byte(0xD16B))
-                # Party count can be raised several frames before the first
-                # party-mon species byte is populated; re-read until valid.
-                if species in STARTERS:
-                    self.starter = STARTERS[species]
-            if map_id == MAP_OUTSIDE:
-                self.visited_outside = True
-            if map_id == MAP_LAB:
-                self.visited_lab = True
-            if in_battle:
-                self.battle_seen = True
-                if self.starter and int(memory.get_battle_type()) == 2:
-                    self.rival_battle_seen = True
-                    self._in_rival_battle = True
-            elif self._in_rival_battle:
-                self._in_rival_battle = False
-                self.battle_ended = True
-                try:
-                    self.battle_hp_at_end = int(memory.get_first_pokemon_hp())
-                except Exception:
-                    self.battle_hp_at_end = None
-                if map_id not in MAP_HOUSE and self.battle_hp_at_end and self.battle_hp_at_end > 0:
-                    self.rival_battle_won = True
-            self.story_complete = bool(self.starter in STARTER_MASK and self.visited_outside
-                                       and self.visited_lab and self.rival_battle_won)
-        except Exception:
-            self.story_complete = False
+        # A memory-reader error must invalidate the trial, not become a loss.
+        memory = self._raw.memory
+        map_id = int(self.info['map_id'])
+        party = int(memory.get_party_count())
+        in_battle = bool(self.info.get('in_battle', False))
+        self.party_alive = self._party_alive(memory)
+        if map_id == MAP_ROUTE1:
+            self.visited_route1 = True
+        if map_id == MAP_VIRIDIAN:
+            self.reached_viridian = True
+        if party >= 1 and not self.starter:
+            species = int(memory.read_byte(0xD16B))
+            # Party count can be raised several frames before the first
+            # party-mon species byte is populated; re-read until valid.
+            if species in STARTERS:
+                self.starter = STARTERS[species]
+        if map_id == MAP_OUTSIDE:
+            self.visited_outside = True
+        if map_id == MAP_LAB:
+            self.visited_lab = True
+        if in_battle:
+            self.battle_seen = True
+            if self.starter and int(memory.get_battle_type()) == 2:
+                self.rival_battle_seen = True
+                self._in_rival_battle = True
+        elif self._in_rival_battle:
+            self._in_rival_battle = False
+            self.battle_ended = True
+            self.battle_hp_at_end = int(memory.get_first_pokemon_hp())
+            if map_id not in MAP_HOUSE and self.battle_hp_at_end and self.battle_hp_at_end > 0:
+                self.rival_battle_won = True
+        self.story_complete = bool(self.starter in STARTER_MASK and self.visited_outside
+                                   and self.visited_lab and self.rival_battle_won)
 
     def step(self, action):
         if self.ended:
@@ -243,49 +185,39 @@ class Adapter:
         self.steps += 1
         self.run_steps += 1
         reward = float(reward)
-        self.run_reward += reward
         self.total_reward += reward
         native_terminated = bool(terminated)
         native_truncated = bool(truncated)
         self._update_story()
-        if self.family in ('house-exit', 'rival-battle'):
-            if self.family == 'house-exit':
-                run_won = bool(self.info.get('map_id') == MAP_OUTSIDE)
-            else:
-                run_won = bool(self.rival_battle_won)
-            run_done = bool(run_won or native_terminated or native_truncated
-                            or self.run_steps >= self.per_run_steps)
-            run_native_done = bool(run_won or native_terminated)
-            run_truncated = bool(not run_native_done and
-                                 (native_truncated or self.run_steps >= self.per_run_steps))
+        if self.family == 'house-exit':
+            run_won = self.info.get('map_id') == MAP_OUTSIDE
+        elif self.family == 'rival-battle':
+            run_won = self.rival_battle_won
         elif self.family == 'reach-viridian':
             run_won = bool(self.start_map_id == MAP_OUTSIDE and self.visited_route1
                            and self.reached_viridian and self.party_alive
                            and self.info.get('map_id') == MAP_VIRIDIAN)
-            # A blackout ends this exam even if the native game allows recovery.
-            run_native_done = run_won or not self.party_alive
-            run_truncated = not run_native_done and self.run_steps >= self.per_run_steps
-            run_done = run_native_done or run_truncated
         else:
-            run_won = bool(self.story_complete)
-            run_done = bool(run_won or self.run_steps >= self.per_run_steps)
-            run_native_done = run_won
-            run_truncated = bool(not run_won and self.run_steps >= self.per_run_steps)
-        if run_done:
+            run_won = self.story_complete
+        blackout = self.family == 'reach-viridian' and not self.party_alive
+        battle_end = self.family in ('rival-battle', 'story-run', 'starter-sweep') and self.battle_ended
+        if (run_won or blackout or battle_end or native_terminated or native_truncated
+                or self.run_steps >= self.per_run_steps):
             self.run_results.append({'won': int(run_won), 'starter': self.starter,
-                                     'story_complete': int(self.story_complete),
-                                     'steps': self.run_steps, 'terminated': int(run_native_done)})
+                                     'steps': self.run_steps})
             if self.starter in STARTER_MASK:
                 self.starters_mask |= STARTER_MASK[self.starter]
             if self.run_index + 1 < self.runs:
                 self._setup_run(self.run_index + 1)
-                return Transition(reward, False, False)
+                return Transition(reward)
             self.ended = True
-            self.native_done = run_native_done
-            self.terminated = run_native_done
-            self.truncated = run_truncated
-            return Transition(reward, bool(run_native_done), bool(run_truncated))
-        return Transition(reward, False, False)
+            self.native_done = self.terminated = native_terminated
+            self.truncated = native_truncated
+            # A goal on the final step takes precedence over exhausting the cap.
+            policy = not (native_terminated or native_truncated) and (
+                run_won or blackout or battle_end or self.steps < self.max_steps)
+            return Transition(reward, native_terminated, native_truncated, policy_stop=policy)
+        return Transition(reward)
 
     def _objective_met(self):
         if self.family == 'house-exit':
@@ -311,7 +243,7 @@ class Adapter:
         success = int(self.success())
         info = self.info
         return {'success': success, 'completion_score': 100 * success,
-                'native_steps': self.steps, 'native_max_steps': self.max_steps,
+                'native_steps': self.steps, 'native_max_steps': self.instance['native_max_steps'],
                 'native_return': self.total_reward,
                 'map_id': info.get('map_id'), 'player_x': info.get('player_x'),
                 'player_y': info.get('player_y'),
@@ -328,6 +260,7 @@ class Adapter:
                 'visited_lab': bool(self.visited_lab),
                 'rival_battle_seen': bool(self.rival_battle_seen),
                 'rival_battle_won': bool(self.rival_battle_won),
+                'completed_runs': list(self.run_results),
                 'runs_played': len(self.run_results), 'runs_total': self.runs,
                 'runs_complete': sum(r['won'] for r in self.run_results),
                 'starters_mask': int(self.starters_mask),
@@ -338,7 +271,8 @@ class Adapter:
         info = self.info
         return state_hash({'adapter': 'pokerl', 'family': self.instance['family'],
                            'runs': self.runs, 'per_run_steps': self.per_run_steps,
-                           'steps': 0,
+                           'steps': self.steps, 'run': self.run_index,
+                           'stack': hashlib.sha256(self.obs.tobytes()).hexdigest(),
                            'map_id': info.get('map_id'), 'player_x': info.get('player_x'),
                            'player_y': info.get('player_y'),
                            'in_battle': bool(info.get('in_battle', False)),

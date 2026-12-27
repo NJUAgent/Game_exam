@@ -1,8 +1,10 @@
-"""Replay the official PyBoy environment and verify the declared exam timing changes."""
+"""Compare the adapter to the unmodified pinned PyBoy wrapper, one input at a time."""
+import base64
 import json
 import shutil
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -11,9 +13,17 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime"),
                 str(ROOT / "game_first_exam/benchmarks/pokerl"), "/srv/pokerl"]
 import task_conventions as tc
-from adapter import Adapter, ACTIONS
+from adapter import Adapter
 from metric_rules import validate_metrics
 from pokemon_env import PokemonRedEnv, PokemonRedWrapper
+
+
+def same_state(game, obs, info):
+    assert np.array_equal(game.obs, obs) and game.info == info
+    assert np.array_equal(game.frame()[:, :, 0], obs[:, :, -2])
+    public = game.observe()
+    stack = zlib.decompress(base64.b64decode(public["stack_uint8_zlib_base64"]))
+    assert stack == obs.tobytes()
 
 
 def compare(task, rom):
@@ -29,44 +39,30 @@ def compare(task, rom):
                            training_mode=instance["training_mode"])
     wrapped = PokemonRedWrapper(native, stack_frames=4)
     obs, info = wrapped.reset()
-    assert np.array_equal(game.obs, obs) and game.info == info
-    # Compare upstream timing before the independent six-tick hold replay.
-    first = ACTIONS.index(actions[0])
-    stock = wrapped.step(first)
-    wrapped.reset()
-
-    def hold(action):
-        button = native.action_map[action]
-        if action and button:
-            native.pyboy.button_press(button)
-            native.pyboy.tick(6)
-            native.pyboy.button_release(button)
-            native.pyboy.tick(21)
-
-    native._take_action = hold
+    same_state(game, obs, info)
     total = 0.0
     ends = []
+    buttons = ["noop", "up", "down", "left", "right", "a", "b"]
+    assert game.spec()["action_schema"]["enum"] == buttons and native.action_space.n == len(buttons)
     for step, label in enumerate(actions, 1):
         old_run = game.run_index
         move = game.step(label)
-        image, reward, terminal, truncated, info = wrapped.step(ACTIONS.index(label))
-        if step == 1:
-            print(task.name, "first stock vs held image equal", np.array_equal(stock[0], image),
-                  "rewards", stock[1], reward, flush=True)
+        image, reward, terminal, truncated, info = wrapped.step(buttons.index(label))
         assert move.reward == reward, (step, move.reward, reward)
+        assert move.terminated == terminal and move.truncated == truncated
         if game.run_index != old_run or game.ended:
             ends.append((step, bool(terminal), bool(truncated)))
         if game.run_index != old_run:
+            assert game.run_results[-1]["won"]
             image, info = wrapped.reset()
-        assert np.array_equal(game.obs, image), step
-        assert game.info == info, (step, game.info, info)
-        assert np.array_equal(game.frame()[:, :, 0], image[:, :, -2])
-        assert move.terminated == (step == len(actions)) and not move.truncated
+        same_state(game, image, info)
+        assert (move.terminated or move.truncated or move.policy_stop) == (step == len(actions))
         total += reward
     assert game.success()
-    validate_metrics(dict(success=True, steps=step, metrics=game.metrics(), terminated=True,
-                          truncated=False, **{"return": total}), instance)
-    print(task.name, step, total, "upstream flags at exam objectives", ends, flush=True)
+    reason = "native_terminated" if terminal else "policy_stop"
+    validate_metrics(dict(success=True, steps=step, metrics=game.metrics(), terminated=terminal,
+                          truncated=truncated, reason=reason, **{"return": total}), instance)
+    print(task.name, step, total, reason, ends, flush=True)
     game.close()
     wrapped.close()
 
