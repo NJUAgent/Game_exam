@@ -57,3 +57,5 @@ Per-exam interface demos (committed; one per exam):
 - [CREATE-CannonMedium](demo-cannon-medium.md) — Use the available tools to make the target ball reach the goal in the native CREATE Cannon level.
 - [CREATE-SeesawHard](demo-seesaw-hard.md) — Redirect the falling target in the native CREATE Seesaw level to the goal using at least two tools.
 - [CREATE-ChainExpert](demo-chain-expert.md) — Solve the hidden multi-stage CREATE Chain level in the required event order.
+
+[Isolated Harbor run and regrade results](VALIDATION.md)
