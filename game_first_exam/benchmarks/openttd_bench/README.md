@@ -1,6 +1,6 @@
 # OpenTTD-Bench
 
-`openttd-exam` v2.0.1 有 13 个题位。O1 的三次试验使用相同的客运地图（seed 101），启动时核对固定的城镇指纹。O2 和 O3 按原来 100 张校准地图的距离分位数各选五张，题单中保存了原勘测结果，启动时逐张核对勘测得到的指纹。`server.py` 负责正式对局与终局快照，下方 CLI 用于上游连通性验收。
+`openttd-exam` v2.0.2 有 13 个题位。O1 的三次试验使用相同的客运地图（seed 101），启动时核对固定的城镇指纹。O2 和 O3 按原来 100 张校准地图的距离分位数各选五张，题单中保存了原勘测结果，启动时逐张核对勘测得到的指纹。`server.py` 负责正式对局与终局快照，下方 CLI 用于上游连通性验收。
 
 接入的是 [Sophia Xu 的多席 OpenTTD-Bench `866ac76`](https://github.com/thesophiaxu/openttd-bench/tree/866ac7696a138ee242891e9659b4bb49318902a2)。上游代码使用 CC0，OpenTTD、音画资产和内置 AI 各有独立许可。原版 `image/fetch_content.py` 校验 OpenTTD 15.3、OpenGFX、OpenSFX 与 RailwAI 下载的 SHA256。
 
@@ -125,7 +125,7 @@ python game_first_exam/benchmarks/openttd_bench/score_exam.py jobs/rail-r1 jobs/
 
 ## Harbor 0.31.0 接入
 
-本卷 v2.0.1 的 13 个任务声明 `coding`。通过 ottd 公司 API 操作，公开调用和内部 settle 分离。操作时限 1,200 或 2,400 秒，之后自动运行至结算。
+本卷 v2.0.2 的 13 个任务声明 `coding`。通过 ottd 公司 API 操作，公开调用和内部 settle 分离。操作时限 1,200 或 2,400 秒，之后自动运行至结算。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -138,3 +138,7 @@ harbor run --game-suite openttd-exam --standard -l 1 -a codex --show-instruction
 
     python game_first_exam/tests/test_exam_binding.py
     python game_first_exam/benchmarks/openttd_bench/test_exam.py
+
+### 收卷与独立验分
+
+模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。

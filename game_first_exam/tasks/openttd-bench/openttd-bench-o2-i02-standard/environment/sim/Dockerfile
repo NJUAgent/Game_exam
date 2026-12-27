@@ -17,3 +17,4 @@ COPY --from=ghcr.io/mll-lab-nu/efe:openttd-bench-files-0.3.1@sha256:8a8d9cede8ef
 COPY --from=ghcr.io/mll-lab-nu/efe:openttd-bench-files-0.3.1@sha256:8a8d9cede8ef2c9b238ffe96ba5c832726108ca24facfc89525e43d7c7003743 /server.py /srv/rail_native.py
 COPY instance.json /srv/instance.json
 RUN python -c 'import json; json.dump(json.load(open("/srv/instance.json"))["native"], open("/instance.json","w"))'
+COPY --from=ghcr.io/mll-lab-nu/efe:episode-evidence-files-0.1.0@sha256:7b16dc3a955483bb3c1ff513afe63a098510c361ec5972d6674b43a5a656a5c5 /episode_evidence.py /srv/episode_evidence.py
