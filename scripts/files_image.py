@@ -113,7 +113,13 @@ def _repo(ref: str) -> str:
 _FETCHED: set[str] = set()
 
 
-def copied_from(dockerfile: Path) -> tuple[dict[str, Path], list[str]]:
+def binding_index():
+    """Snapshot the shared image manifests for one read-only suite validation."""
+    specs = {p.parent.name: spec(p.parent.name) for p in manifests()}
+    return specs, {_repo(s["image"]): n for n, s in specs.items()}
+
+
+def copied_from(dockerfile: Path, *, index=None) -> tuple[dict[str, Path], list[str]]:
     """({container path: source file in this repository}, problems) of the Dockerfile's COPY --from lines that name a
     files-only image (a repository of images/*/FILES.json, or any *-files repository). A line resolves when it names the
     pinned image@digest, carries no other flag, and copies one file or one directory of the image (`/<dir>/`: every file
@@ -122,8 +128,7 @@ def copied_from(dockerfile: Path) -> tuple[dict[str, Path], list[str]]:
     Face dataset are fetched first (once per process)."""
     if not dockerfile.is_file():
         return {}, []
-    specs = {p.parent.name: spec(p.parent.name) for p in manifests()}
-    by_repo = {_repo(s["image"]): n for n, s in specs.items()}
+    specs, by_repo = binding_index() if index is None else index
     out: dict[str, Path] = {}
     bad: list[str] = []
     text = re.sub(r"\\\n", " ", dockerfile.read_text(errors="replace"))      # line continuations
@@ -273,13 +278,17 @@ def oci(name: str) -> tuple[bytes, dict[str, bytes]]:
     """(manifest, {digest: blob}) of the image, from FILES.json's file list and the sources alone: the same bytes from
     any checkout of the same sources (see the module docstring). Refuses sources that no longer match FILES.json."""
     sys.path.insert(0, str(ROOT / "scripts"))
-    import stamp_mtimes
     bad = check(name)
     if bad:
         raise SystemExit("\n".join(bad))
     s = spec(name)
     src = ROOT / s["source"]
-    files = sorted(s["files"])
+    return oci_from_files(src, sorted(s["files"]))
+
+
+def oci_from_files(src: Path, files: list[str]) -> tuple[bytes, dict[str, bytes]]:
+    """Build the same deterministic layer for repository files and local assets."""
+    import stamp_mtimes
     dirs = sorted({"/".join(f.split("/")[:i]) for f in files for i in range(1, f.count("/") + 1)})
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as t:
@@ -307,7 +316,12 @@ def archive(name: str, out) -> str:
     """Write the image as an OCI image-layout archive (with docker's manifest.json, for `docker load`) to the binary
     file object out; the image's digest."""
     manifest, blobs = oci(name)
-    d, ref = _digest(manifest), tag(name)
+    return write_archive(tag(name), manifest, blobs, out)
+
+
+def write_archive(ref: str, manifest: bytes, blobs: dict[str, bytes], out) -> str:
+    """Write a single OCI manifest and its blobs to a Docker load stream."""
+    d = _digest(manifest)
     m = json.loads(manifest)
     index = _json({"schemaVersion": 2, "mediaType": "application/vnd.oci.image.index.v1+json",
                    "manifests": [{"mediaType": MANIFEST, "digest": d, "size": len(manifest),

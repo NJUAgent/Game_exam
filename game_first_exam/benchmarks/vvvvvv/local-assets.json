@@ -1,0 +1,8 @@
+{
+  "variable": "RCB_VVVVVV_DATA",
+  "single_file": true,
+  "image": "localhost/game-exam-assets/vvvvvv:v1@sha256:003f337571ecbaf87a37734922f3a8b635a2fee2465dc8821b897adb7aebbdae",
+  "files": {
+    "data.zip": "c767809594f6472da9f56136e76657e38640d584164a46112250ac6293ecc0ea"
+  }
+}

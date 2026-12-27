@@ -4,7 +4,11 @@ Terry Cavanagh · custom local Make & Play build of VVVVVV 2.3.6. The input brid
 
 [Upstream game and terms](https://thelettervsixtim.es/makeandplay/)
 
-Set RCB_VVVVVV_DATA to the absolute path of your official Make & Play data.zip. The simulator mounts that single file read-only. The downloadable game assets and modified executable are for local use.
+Set RCB_VVVVVV_DATA to the absolute path of your official Make & Play data.zip. The simulator reads the archive from a local image. The downloadable game assets and modified executable are for local use.
+
+## Local preparation
+
+After setting `RCB_VVVVVV_DATA`, run `python scripts/prepare_local_assets.py vvvvvv` from the repository root before starting Harbor. This verifies the exact files in `local-assets.json` and loads a digest-pinned image into the local Docker store. The simulator build reads that image without mounting a host directory at runtime. Neither the controller nor the verifier receives the assets. Do not push, export or share the local asset image, derived simulator images or their build cache. Re-run preparation after clearing Docker's image store.
 
 ## Scenarios
 

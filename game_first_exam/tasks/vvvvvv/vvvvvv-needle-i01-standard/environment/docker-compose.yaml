@@ -10,7 +10,6 @@ services:
     pids_limit: 128   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_observe:/run/rcb-observe:ro   # rcb-monitor
-      - "${RCB_VVVVVV_DATA:?Set RCB_VVVVVV_DATA}:/opt/game/data.zip:ro"
     build:
       context: sim
       dockerfile: Dockerfile
