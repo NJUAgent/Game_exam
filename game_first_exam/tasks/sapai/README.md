@@ -75,3 +75,5 @@ python /repo/game_first_exam/tests/native_sapai.py
 - [SAPAI-Arena5Wins](demo-arena-5wins.md) — Reach five arena wins before losing all lives in Super Auto Pets (SAPAI Gym).
 - [SAPAI-Arena10Wins](demo-arena-10wins.md) — Reach ten arena wins with at most two losses in Super Auto Pets (SAPAI Gym).
 - [SAPAI-MultiSeed10Wins](demo-multi-seed-10wins.md) — Complete five consecutive Super Auto Pets arena runs with hidden shop seeds; win ten games in at least four runs (SAPAI Gym).
+
+[Isolated Harbor run and regrade results](VALIDATION.md)
