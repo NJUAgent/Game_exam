@@ -1,9 +1,9 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.4@sha256:f1e1d8227214412774661428cb8c6247148c976cf7688771bd08ae1d62012ab0",
+  "image": "ghcr.io/mll-lab-nu/efe:crabisland-files-0.1.5@sha256:63f13121c75417aef915ee109ca7c562a35423bf4fb405f65e8eb5c9a45de7d4",
   "source": "game_first_exam/benchmarks/crabisland",
   "files": {
-    "adapter.py": "91a9a9cd3e077615ea6bfaef7b7dc03a256829277d79328296d559d2b6b0bb38",
-    "beach.cjs": "ab9910fac15a52002966d56dd85926ffcfd1230ba264f0dc4dbf6a4507d851e6",
+    "adapter.py": "a3d08650e855845804c27e517eb835b4f3bbdeeda897f71e93509e0fd5ad1b2e",
+    "beach.cjs": "533e2bbe6ddfba33cca0248a6d7fe3424090661c9f4070f9eb9cd002eae51c9e",
     "instance_schema.py": "eb0cd4ccd277b093f80ff4e380f9fe31557eae2fb6ff4728c23822bf580fdb2a",
     "metric_rules.py": "717a26fd61e0d3fb7f51ca2e7753d405a80ce89b6e62de157077832aeaaeae6f",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",

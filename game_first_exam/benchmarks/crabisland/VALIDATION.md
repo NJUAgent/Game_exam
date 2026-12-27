@@ -1,6 +1,6 @@
 # Crab Island · Resource challenge verification
 
-This variant tests collecting and building on a fixed island. The original game has no resource finish line. The Exam stops at the first decision boundary that meets all targets, or on death. Each control interval spans up to 16 native updates, limiting fine steering. You see numeric positions and nearby objects instead of the rendered terrain. The native tile refresh runs on every update.
+The native scene runs tile refresh, the plane, smoke and crab motion on the original random stream. Pure movement, diagonals, idle frames and simultaneous harvesting and building are available. Inputs can last 1–16 frames at 60 Hz. Short holds spend the same one decision as long ones. A one-frame press followed by 15 more produced the same game state as one continuous 16-frame press. The original page was compared at decision boundaries, including all nine winning routes, a losing route and mixed short inputs. The resource and health targets are additional Exam goals for an open-ended game. The observation uses numeric positions and nearby objects. Video is schematic.
 
 ## Entry points
 

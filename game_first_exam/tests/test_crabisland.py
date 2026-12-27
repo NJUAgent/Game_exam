@@ -106,6 +106,21 @@ class NativeTests(unittest.TestCase):
     def test_pure_movement_matches_page_after_smoke_spawns(self):
         self.check_page(CONTROL, ["d", "d", "d", "d", "d", "d", "d", "wait", "a+w"])
 
+    def test_short_presses_and_key_combinations(self):
+        actions = ["d:1", "d:2", "a+w:7", "wait:3", "s+space:15", "space+e:6", "d+space+e:1", "e:16"]
+        game = self.check_page(CONTROL, actions)
+        for invalid in ("d:0", "d:17", "d:-1", "wait:1.5", "d:2:3"):
+            with self.assertRaises(ValueError):
+                game.step(invalid)
+        self.assertEqual(game.steps, len(actions))
+
+    def test_split_hold_preserves_physics_but_costs_two_decisions(self):
+        split = self.check_page(CONTROL, ["d:1", "d:15"])
+        continuous = self.check_page(CONTROL, ["d"])
+        self.assertEqual(split.state, continuous.state)
+        self.assertEqual(split.steps, 2)
+        self.assertEqual(continuous.steps, 1)
+
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
         with tempfile.TemporaryDirectory() as directory:

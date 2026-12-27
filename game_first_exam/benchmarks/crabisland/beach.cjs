@@ -50,10 +50,12 @@ function state() {
 
 const codes = {w: "KeyW", a: "KeyA", s: "KeyS", d: "KeyD", space: "Space", e: "KeyE"};
 function step(action) {
-  const held = action.split("+");
+  const [keys, duration = "16"] = action.split(":");
+  const held = keys.split("+");
+  const updates = Number(duration);
   for (const [name, code] of Object.entries(codes)) key(code, held.includes(name));
   // The plane and smoke particles consume the same random stream as the crabs.
-  for (let i = 0; i < 16 && scene.player.health >= 0; i++) scene.update();
+  for (let i = 0; i < updates && scene.player.health >= 0; i++) scene.update();
   return state();
 }
 

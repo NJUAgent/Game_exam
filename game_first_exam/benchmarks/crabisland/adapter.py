@@ -11,8 +11,11 @@ from runtime_files import validate
 from spectator import draw
 
 DIRECTIONS = ("a", "d", "w", "s", "a+w", "d+w", "a+s", "d+s")
-ACTIONS = ["wait", "space", "e", *DIRECTIONS]
-ACTIONS.extend(f"{direction}+{key}" for direction in DIRECTIONS for key in ("space", "e"))
+TOOLS = ("space", "e", "space+e")
+KEYS = ["wait", *TOOLS, *DIRECTIONS]
+KEYS.extend(f"{direction}+{tool}" for direction in DIRECTIONS for tool in TOOLS)
+# Unsuffixed commands keep the 16-tick duration used by recorded routes.
+ACTIONS = KEYS + [f"{keys}:{n}" for keys in KEYS for n in range(1, 17)]
 
 
 class Adapter:

@@ -1,6 +1,6 @@
 # Crab Island · Resource challenge
 
-This variant tests collecting and building on a fixed island. The original game has no resource finish line. The Exam stops at the first decision boundary that meets all targets, or on death. Each control interval spans up to 16 native updates, limiting fine steering. You see numeric positions and nearby objects instead of the rendered terrain. The native tile refresh runs on every update.
+This variant tests collecting and building on a fixed island. The original game has no resource finish line. The Exam stops at the first decision boundary that meets all targets, or on death. Choose a hold of 1 to 16 native updates per decision. Shorter holds improve precision but cost more decisions for the same travel time. You see numeric positions and nearby objects instead of the rendered terrain. The native tile refresh runs on every update.
 
 Check the island's supplies, placed blocks and remaining health. Each of the 9 tasks earns 1 for completion and 0 otherwise. The suite reports their mean.
 

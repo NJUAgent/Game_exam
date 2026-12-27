@@ -48,12 +48,14 @@ function snapshot() {
 const states = [snapshot()];
 let keys = [];
 for (const action of actions) {
-  const next = action === "wait" ? [] : action.split("+").map(name =>
+  const [buttons, count] = action.split(":");
+  const frames = count === undefined ? 16 : Number(count);
+  const next = buttons === "wait" ? [] : buttons.split("+").map(name =>
     name === "space" ? "Space" : "Key" + name.toUpperCase());
   for (const key of keys) if (!next.includes(key)) event("keyup", key);
   for (const key of next) if (!keys.includes(key)) event("keydown", key);
   keys = next;
-  for (let i = 0; i < 16 && game.player.health >= 0; i++) {
+  for (let i = 0; i < frames && game.player.health >= 0; i++) {
     // A tiny margin prevents binary rounding from dropping an update.
     now += 1000 / 60 + 1e-7;
     const before = game.time;

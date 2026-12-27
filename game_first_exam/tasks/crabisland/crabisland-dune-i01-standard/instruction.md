@@ -1,14 +1,14 @@
 # Crab Island · Resource challenge · dune
 
-This variant tests collecting and building on a fixed island. The original game has no resource finish line. The Exam stops at the first decision boundary that meets all targets, or on death. Each control interval spans up to 16 native updates, limiting fine steering. You see numeric positions and nearby objects instead of the rendered terrain. The native tile refresh runs on every update.
+This variant tests collecting and building on a fixed island. The original game has no resource finish line. The Exam stops at the first decision boundary that meets all targets, or on death. Choose a hold of 1 to 16 native updates per decision. Shorter holds improve precision but cost more decisions for the same travel time. You see numeric positions and nearby objects instead of the rendered terrain. The native tile refresh runs on every update.
 
 Hold at least 2 wood with at least 87 health. Build at least 3 distinct blocks. Full completion scores 1. Any other outcome scores 0.
 
 ## Rules and controls
 
-Each decision holds the selected keys for 16 native updates unless you die first. Move without using an item with a, d, w, s, a+w, d+w, a+s or d+s. Use wait to release every key. You cannot steer or release keys mid-decision. Use space to harvest overlapping trees or e to spend one wood building on each unoccupied tile you stand on. Combine either with a movement prefix from a, d, w, s, a+w, d+w, a+s, d+s followed by +, for example d+w+space. Movement carries momentum. Deep water blocks travel. Health drains with time and motion. Touch crabs to eat them and gain one health each.
+Append a colon and an integer from 1 to 16 to set how many native 60 Hz updates to hold the keys. For example, `d:1` taps right, `a+w:5` moves diagonally and `wait:2` releases all keys for two updates. Without a suffix the hold lasts 16 updates. Death interrupts a hold. Move without using an item with a, d, w, s, a+w, d+w, a+s or d+s. Use wait to release every key. You cannot steer or release keys mid-decision. Use space to harvest overlapping trees or e to spend one wood building on each unoccupied tile you stand on. Use space+e to request harvesting and building together. Combine any tool choice with a movement prefix from a, d, w, s, a+w, d+w, a+s, d+s followed by +, for example d+w+space. Movement carries momentum. Deep water blocks travel. Health drains with time and motion. Touch crabs to eat them and gain one health each.
 
-x and y are world pixels increasing right and down. A cardinal move usually covers 24 pixels. trees lists [x,y,remaining strength]. The opening list comes from the original scene before the first update. It refreshes around your spawn on the first tick. Harvesting takes about 91 frames of contact. food lists moving crabs as [x,y]. blocks contains distinct tile identifiers column.row using 32-pixel tiles. tile, wood, crabs and hp show terrain and player counters. Goals must hold simultaneously before starvation.
+x and y are world pixels increasing right and down. A 16-update cardinal move usually covers 24 pixels. trees lists [x,y,remaining strength]. The opening list comes from the original scene before the first update. It refreshes around your spawn on the first tick. Harvesting takes about 91 frames of contact. food lists moving crabs as [x,y]. blocks contains distinct tile identifiers column.row using 32-pixel tiles. tile, wood, crabs and hp show terrain and player counters. Goals must hold simultaneously before starvation.
 
 ## Client
 
