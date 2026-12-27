@@ -20,8 +20,7 @@ robot = "game-agent"
 family = "random-fight"
 dynamics = "static"
 protocol = "game-standard/2.2"
-oracle = "none"
-oracle_evidence = "No reference solution yet: the FootsiesGym multi-game stack was exercised with real footsies-gym 1.2.0 runs and calibrated; see the benchmark README."
+oracle = "full"
 instance_seed = 0
 expert_time_estimate_hours = 0.5
 

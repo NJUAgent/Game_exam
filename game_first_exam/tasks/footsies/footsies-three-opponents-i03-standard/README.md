@@ -7,7 +7,7 @@
 | Twin | — (none: FootsiesGym has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `footsies` / `game-agent` |
 | Family / instance | `three-opponents` / seed 2 |
-| Oracle | `none` — No reference solution yet: the FootsiesGym multi-game stack was exercised with real footsies-gym 1.2.0 runs and calibrated; see the benchmark README. |
+| Oracle | `full` |
 | Agent time budget | 1800 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
