@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
 import task_conventions as tc
+from benchmark_tools.exam_binding import consistent_jobs, exam_digest
 from game_schemas import load_schema
 from grade import grade
 from instance_schema import ROOMS
@@ -44,6 +45,7 @@ def budget_views(usage, points):
 
 
 def score(jobs, *, attempts=1):
+    jobs = consistent_jobs(jobs)
     expected = tc.digest(TASK)
     if expected != (TASK / "DIGEST").read_text().strip():
         raise ValueError("stale local task digest")
@@ -55,7 +57,7 @@ def score(jobs, *, attempts=1):
     for job in jobs:
         lock, = read(job / "lock.json")["trials"]
         task = lock["task"]
-        if task["name"] != TASK.name or task["digest"] != expected:
+        if task["name"] != TASK.name or exam_digest(task, TASK) != expected:
             raise ValueError("job from another task or edition")
         if agent is None:
             agent = lock["agent"]
