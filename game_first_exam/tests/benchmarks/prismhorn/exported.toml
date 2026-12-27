@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "prismhorn-sprout-i01-standard"
+source_task = "PRISMHORN-sprout"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "prismhorn-orchard-i01-standard"
+source_task = "PRISMHORN-orchard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "prismhorn-sentinel-i01-standard"
+source_task = "PRISMHORN-sentinel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "prismhorn-shepherd-i01-standard"
+source_task = "PRISMHORN-shepherd"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "prismhorn-spectrum-i01-standard"
+source_task = "PRISMHORN-spectrum"
+protocol = "game-standard/2.2"

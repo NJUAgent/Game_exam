@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:prismhorn-files-0.2.1@sha256:84491cdae7902970fd16cb7a0e98d64e35e31fb13820e411e7325c5f89244c8b",
+  "source": "game_first_exam/benchmarks/prismhorn",
+  "files": {
+    "adapter.py": "aafd85bddd7f31ca6223f36d8d7e17b2a7060da4fcf8fd14f40754a30191bc8b",
+    "instance_schema.py": "7e2a75651179682065135363ee9f0698a340ea7fd5e21e695d3ab5e02413c9eb",
+    "metric_rules.py": "d2a46189f08d6192c9bb079ab127c023404e1a6cddccd84e954642f37f52fb95",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "d98bd6fd28bea1e609177054d1e69a845d1b34a28d0ca40eed1f8d6056686ac5",
+    "spectator.py": "77a271f53574b0cf567be75f689d1a2261b7484690415c7c09ab90a0912426ce",
+    "valley.mjs": "5add3ce73b66be235f68a1a6b5bbfaeaba76fdf571df4785a0a8802aabd82033"
+  }
+}
