@@ -1,3 +1,3 @@
 FROM game-exam-collab-role:d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4-ebeba2950cce
-COPY --from=ghcr.io/mll-lab-nu/efe:collab-overcooked-files-0.5.1@sha256:b15f7575c81cfde20fa91b42c0fe762dc49e78fb9ee9b21bef1a893a597bfe71 /similarity.py /wire.py /integration/
+COPY --from=ghcr.io/mll-lab-nu/efe:collab-overcooked-files-0.5.3@sha256:68d7dc0dd00f47d7a5c38dc62e6668690cc17ecc5a76647fc8a7197bc4f8c4bd /similarity.py /wire.py /integration/
 CMD ["python", "/integration/similarity.py"]

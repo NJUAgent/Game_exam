@@ -86,6 +86,9 @@ def record_kitchen(output, stack, progress, game):
 
     recorder = Recorder(output, fps=10)
     stack.callback(recorder.close)
+    # ExitStack runs in reverse. Flush the generic episode writer first so
+    # the kitchen recorder owns the final fps, frame count and error report.
+    stack.callback(game.finalize, "agent_finished")
     renderer = None
 
     def capture(env):

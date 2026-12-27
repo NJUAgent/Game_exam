@@ -16,6 +16,17 @@ INSTANCE = json.loads((TASK / "tests/instance.json").read_bytes())
 
 
 class ExamTest(unittest.TestCase):
+    def test_missing_kitchen_record_is_not_a_valid_zero(self):
+        from verify import main
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            with self.assertRaises(FileNotFoundError):
+                main(TASK / "tests", output, output, output)
+            reward = json.loads((output / "reward.json").read_text())
+            self.assertEqual(reward["infra_error"], 1)
+            self.assertIs(reward["result_valid"], False)
+            self.assertNotIn("exam_score", reward)
+
     def test_only_registered_roles_follow_the_single_host_policy(self):
         from game_network import controlled_roles, stage, validate_compose
         from game_offline import SIDECAR, topology, validate_rendered

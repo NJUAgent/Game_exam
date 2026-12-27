@@ -73,6 +73,19 @@ def verify(instance, final, evidence, data, output):
     (output / "reward.json").write_text(json.dumps(rewards, allow_nan=False) + "\n")
 
 
+def main(tests, evidence, data, output):
+    try:
+        verify(json.loads((tests / "instance.json").read_bytes()),
+               json.loads((data / "final.json").read_bytes()), evidence, data, output)
+    except Exception as error:
+        # Keep a failed evidence check distinct from a valid zero-point kitchen.
+        invalid = {"infra_error": 1, "result_valid": False, "success": 0}
+        (output / "reward.json").write_text(json.dumps(invalid) + "\n")
+        (output / "metrics.json").write_text(json.dumps({
+            **invalid, "error_category": "verification", "error": str(error)
+        }) + "\n")
+        raise
+
+
 if __name__ == "__main__":
-    verify(json.loads(Path("/tests/instance.json").read_text()), json.loads(Path("/data/final.json").read_text()),
-           Path("/evidence"), Path("/data"), Path("/logs/verifier"))
+    main(Path("/tests"), Path("/evidence"), Path("/data"), Path("/logs/verifier"))

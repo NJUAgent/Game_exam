@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "5.0.2"
+version = "5.0.3"
 tier = "evaluation"
-name = "games-collab-overcooked-exam-v5.0.2"
-files_images = ["collab-overcooked-files", "connection-files", "game-files"]
+name = "games-collab-overcooked-exam-v5.0.3"
+files_images = ["collab-overcooked-files", "connection-files", "episode-evidence-files", "game-files"]
 
 [[tasks]]
 name = "collab-overcooked-mashed-broccoli-and-bean-patty-i01-standard"
