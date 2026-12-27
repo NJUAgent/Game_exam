@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "balatro",
+  "env_id": "balatro-pressure",
+  "family": "pressure",
+  "seed": 339,
+  "max_steps": 480,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "progress",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "ae0e8eb2ba4ecad0a5f0a8de99f8d9c1e871c0b99464077b537497d0c62f543b"
+}
