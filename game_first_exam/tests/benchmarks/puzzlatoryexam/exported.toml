@@ -1,0 +1,42 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "puzzlatoryexam-stack-i01-standard"
+source_task = "PUZZLATORY-stack"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "puzzlatoryexam-ascent-i01-standard"
+source_task = "PUZZLATORY-ascent"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "puzzlatoryexam-inversion-i01-standard"
+source_task = "PUZZLATORY-inversion"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "puzzlatoryexam-crossing-i01-standard"
+source_task = "PUZZLATORY-crossing"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "puzzlatoryexam-delivery-i01-standard"
+source_task = "PUZZLATORY-delivery"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "puzzlatoryexam-timeline-i01-standard"
+source_task = "PUZZLATORY-timeline"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "puzzlatoryexam-reversal-i01-standard"
+source_task = "PUZZLATORY-reversal"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "puzzlatoryexam-relay-i01-standard"
+source_task = "PUZZLATORY-relay"
+protocol = "game-standard/2.2"
