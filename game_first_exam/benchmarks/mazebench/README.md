@@ -4,7 +4,7 @@
 
 ## 范围与复现
 
-`mazebench-exam` 1.1.2 评测连通世界的一次连续探索。起点为 HxI，地图包含 256 个房间和 100 颗宝石。每次独立启动都从同一张地图开始。实例种子 0 表示固定世界，原生引擎没有随机重建地图。
+`mazebench-exam` 1.1.3 评测连通世界的一次连续探索。起点为 HxI，地图包含 256 个房间和 100 颗宝石。每次独立启动都从同一张地图开始。实例种子 0 表示固定世界，原生引擎没有随机重建地图。
 
 模拟器按提交号和归档 SHA-256 固定上游，以 Node.js 22.22.2 运行 `BenchmarkGameRuntime`、原生 WASM 物理引擎和 ASCII 渲染器。镜像只从上游复制运行目录和 MIT 许可，仓库不内置关卡或上游解法。首次构建需要访问 Docker 基础镜像、GitHub 和 PyPI。运行时不需要访问宿主源码或上游服务。
 
@@ -72,7 +72,7 @@ python game_first_exam/benchmarks/mazebench/score_exam.py --attempts 3 jobs/maze
 
 ## Harbor 0.31.0 接入
 
-本卷 v1.1.2 的 1 个任务声明 `coding`。脚本读取 ASCII 房间并维护跨房间地图，连续探索 43,200 秒，无另设动作总数上限。
+本卷 v1.1.3 的 1 个任务声明 `coding`。脚本读取 ASCII 房间并维护跨房间地图，连续探索 43,200 秒，无另设动作总数上限。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -85,3 +85,7 @@ harbor run --game-suite mazebench-exam --standard -l 1 -a codex --show-instructi
 
     python game_first_exam/tests/test_exam_binding.py
     python game_first_exam/benchmarks/mazebench/test_exam.py
+
+### 收卷与独立验分
+
+模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
