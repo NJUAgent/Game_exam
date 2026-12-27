@@ -17,6 +17,7 @@ check catches a task the generator never ran on, and hand edits that break the s
 """
 import re
 import subprocess
+import tomllib
 import sys
 from pathlib import Path
 
@@ -56,7 +57,8 @@ def check(task: Path) -> tuple[list[str], list[str]]:
             if need not in blk:
                 (err if "RCB_LIMITS_ENFORCE" in need else inv).append(f"rcb_monitor service: missing `{need.strip()}`")
         # the whole service is the generator's (its code from the pinned image, nothing else mounted, no other command)
-        gen = [inject.monitor_block(gpu, observe) for gpu in (False, True) for observe in (False, True)]
+        gen = [inject.monitor_block(gpu, observe, inject.monitor_start_after(task))
+               for gpu in (False, True) for observe in (False, True)]
         if not any(blk + "\n" == "".join(g) for g in gen):
             inv.append("rcb_monitor service: not the block images/monitor/rcb_monitor/inject.py writes (another image, mount, "
                        "command or entrypoint)")
@@ -77,8 +79,10 @@ def check(task: Path) -> tuple[list[str], list[str]]:
     except ValueError as e:
         inv.append(f"environment/docker-compose.yaml: {e}")
     s = (task / "task.toml").read_text()
-    if inject.ARTIFACT not in s:
-        err.append("task.toml: the monitor's record is not an artifact of service rcb_monitor")
+    try:
+        inject.check_artifact(tomllib.loads(s))
+    except ValueError as exc:
+        inv.append(f"task.toml: {exc}")
     hooks = re.findall(r'(?m)^\[\[verifier\.collect\]\]\nservice = "([^"]+)"', s)
     side = [h for h in hooks if h != "main"]
     if re.search(r'^protocol = "game-realtime/', s, re.M):

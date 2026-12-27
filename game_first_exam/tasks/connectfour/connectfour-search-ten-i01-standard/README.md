@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | Connect Four |
+| Benchmark | PettingZoo Connect Four |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Connect Four has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `connectfour` / `game-agent` |
