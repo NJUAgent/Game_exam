@@ -91,3 +91,13 @@ harbor run --game-suite openra-rl-exam --standard -l 1 -a codex --show-instructi
 ### 收卷与独立验分
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
+
+### 固定输入复核（v3.0.2）
+
+基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 1/1 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
+
+用 `solution/solve.sh` 的示例程序打完 9 局，逐局核查原生 `.orarep`、胜负和计分。程序部署后投降。按上文 Compose 命令使用正式实例复测，探针退出码为 0，Singles 地图从 tick 5 推进至 18，基地车成功展开。服务端关闭时记录了 `WebSocketDisconnect`。
+
+| 任务 | 种子 | 过程 | 判分字段与结果 | 录像 |
+|---|---:|---|---|---|
+| `openra-rl-program-i01-standard` | 9011 | 9 局，原生终局 | `exam_score` = 12.5 | 验分回放 896 帧 |
