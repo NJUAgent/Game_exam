@@ -1,6 +1,6 @@
 # TowerMind
 
-[试卷 v1.3.1](../../../configs/game_suites/towermind-exam.toml) 共五个原版关卡。每关用 101、203、307、409、503 五个固定种子，各独立运行一次，共 25 局。第 4、5 关每局允许决策 3,600 秒，第 6–8 关为 2,400 秒。每局不可重置，无额外动作步数上限。完整试卷的决策预算合计 20 小时，自动结算、容器准备和验证另计。
+[试卷 v1.3.2](../../../configs/game_suites/towermind-exam.toml) 共五个原版关卡。每关用 101、203、307、409、503 五个固定种子，各独立运行一次，共 25 局。第 4、5 关每局允许决策 3,600 秒，第 6–8 关为 2,400 秒。每局不可重置，无额外动作步数上限。完整试卷的决策预算合计 20 小时，自动结算、容器准备和验证另计。
 
 ## 任务与重复测量
 
@@ -15,7 +15,7 @@ Agent 编程操作[原生玩家界面](../../tasks/towermind/towermind-level-4-i
 - 原生累计奖励、到达的波次、游戏秒数、动作有效率、接管生命和自动等待步数仅供分析。原生动作统计排除等待。模拟器的 `control_end` 记录收到的停止信号，外层作业的 `harbor_timeout` 单独统计。二者可以不同。
 - [隔离验证器](exam_metrics.py)核对实例摘要、终局、决策反馈、动作顺序、状态指纹、奖励和接管前后的轨迹。汇总时还核对准备好的任务、作业锁、执行配置、模型和奖励文件。验证依赖容器隔离与可信收集流程，不在评分机上重跑 Unity。
 
-v1.3.1 在任务的 Compose 服务中指定模拟器运行于 `linux/amd64`。原关卡、种子、时限、初始指纹和按生命计分的规则均保留。请按任务摘要分别复核历史作业。
+v1.3.2 在任务的 Compose 服务中指定模拟器运行于 `linux/amd64`。原关卡、种子、时限、初始指纹和按生命计分的规则均保留。请按任务摘要分别复核历史作业。
 
 ## 运行环境
 
@@ -33,7 +33,7 @@ The [exam tasks](../../tasks/towermind/) pin the initial state fingerprints, inc
 
 ## 准备与运行
 
-使用 Python 3.12 和 Harbor 0.23.0。在仓库根目录执行以下检查，无需请求模型。
+使用 Python 3.12 和 Harbor 0.31.0。在仓库根目录执行以下检查，无需请求模型。
 
 ```bash
 harbor run --game-suite towermind-exam --standard --list
@@ -63,3 +63,19 @@ python game_first_exam/benchmarks/towermind/score_exam.py jobs/tower-full
 ```
 
 遇到确认的基础设施故障时，使用相同配置只补测受影响的任务，汇总时同时传入原作业与补测目录。有效的零分和超时结算均占用作答机会。重复有效成绩、混用版本或证据相互矛盾时拒绝汇总。缺失证据的作答列入 `unresolved`，不能靠补跑覆盖。
+
+## Harbor 0.31.0 接入
+
+本卷 v1.3.2 的 25 个任务声明 `coding`。程序读取 512×512 RGB，提交两个坐标和动作类型。第 4、5 关各 3,600 秒，第 6–8 关各 2,400 秒。无额外固定步数。 画面由程序读取，动作是游戏专用文本指令，当前未绑定直接视觉或桌面控制入口。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite towermind-exam --standard --for-agent-type coding --list
+harbor run --game-suite towermind-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/towermind/test_exam.py

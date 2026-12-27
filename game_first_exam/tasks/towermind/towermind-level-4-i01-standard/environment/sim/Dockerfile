@@ -22,7 +22,7 @@ RUN --mount=type=cache,id=towermind-assets-7ac5d5cb815c,sharing=locked,target=/v
         && cp /opt/towermind/linux.zip /opt/towermind/wrappers.py "$pending/" \
         && mv "$pending" /var/cache/towermind/verified; \
     fi
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /server.py /reducers.py /config_schema.py /contracts.py /encoding.py /recording.py /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /server.py /reducers.py /config_schema.py /contracts.py /encoding.py /recording.py /srv/
 COPY --from=ghcr.io/mll-lab-nu/efe:towermind-files-0.2.0@sha256:9847a034db53df1f41ab67de2f451211bc8ac5ad295264202d516f74c1de33c0 /adapter.py /native.py /instance_schema.py /settlement.py /srv/
 RUN mkdir -p /data && chown 65534:65534 /data
 COPY instance.json /srv/instance.json

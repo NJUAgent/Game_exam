@@ -11,11 +11,11 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
 from exam_metrics import verify, rewards_for
 from instance_schema import LEVEL_SECONDS, SEEDS
 from prepare_games import load_suite
-from task_conventions import digest
+from benchmark_tools.exam_binding import consistent_jobs, exam_digest, sample_count
 from write_task_results import classify
 
 SUITE = "towermind-exam"
-VERSION = "1.3.1"
+VERSION = "1.3.2"
 ATTEMPTS = 1
 
 
@@ -137,6 +137,7 @@ def check_execution(trial, entry, result, seconds):
 
 
 def score(jobs):
+    jobs = consistent_jobs(jobs)
     plan, tasks = frozen()
     results = {}
     unresolved, voids = [], []
@@ -148,7 +149,7 @@ def score(jobs):
         if not job_id or job_id in seen_jobs:
             raise ValueError("duplicate or missing job ID")
         seen_jobs.add(job_id)
-        attempts = cfg.get("n_attempts", 1)
+        attempts = sample_count(cfg)
         if type(attempts) is not int or attempts != ATTEMPTS or cfg.get("retry", {}).get("max_retries", 0):
             raise ValueError("use -k 1 with automatic retries disabled")
         agent, = cfg.get("agents", [{"name": "oracle"}])  # Harbor omits its default oracle.
@@ -163,9 +164,7 @@ def score(jobs):
         for entry in remaining:
             ref = entry["task"]
             task = ref["name"]
-            staged = Path(ref["path"])
-            if (task not in tasks or ref["digest"] != tasks[task][1] or staged.name != task
-                    or digest(staged) != ref["digest"] or (staged / "DIGEST").read_text().strip() != ref["digest"]):
+            if task not in tasks or exam_digest(ref) != tasks[task][1]:
                 raise ValueError(f"{task}: wrong exam or changed prepared copy")
             seconds = LEVEL_SECONDS[tasks[task][0]["level_id"]]
             for settings in (cfg, {"agent": agent}, entry):

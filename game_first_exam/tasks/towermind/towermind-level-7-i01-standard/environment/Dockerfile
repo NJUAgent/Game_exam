@@ -3,7 +3,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends bash curl git n
     && rm -rf /var/lib/apt/lists/*
 RUN npm install -g @openai/codex@0.167.1 && npm cache clean --force
 RUN python -m pip install --no-cache-dir --no-deps pillow==10.4.0 numpy==1.26.4
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /game_client.py /app/game_client.py
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /game_client.py /app/game_client.py
 COPY --from=ghcr.io/mll-lab-nu/efe:connection-files-0.1.0@sha256:6d1002dea6ca507b4148d3196e233838e645b33bcfa9a27ae4a43027ae519999 /service_connection.py /app/service_connection.py
 ENV PYTHONUNBUFFERED=1 PYTHONPATH=/app
 RUN mkdir -p /app/output
