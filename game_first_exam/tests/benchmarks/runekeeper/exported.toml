@@ -1,0 +1,52 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "runekeeper-spark-i01-standard"
+source_task = "Runekeeper-spark"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "runekeeper-glyph-i01-standard"
+source_task = "Runekeeper-glyph"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "runekeeper-chain-i01-standard"
+source_task = "Runekeeper-chain"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "runekeeper-orbit-i01-standard"
+source_task = "Runekeeper-orbit"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "runekeeper-wave-i01-standard"
+source_task = "Runekeeper-wave"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "runekeeper-stone-i01-standard"
+source_task = "Runekeeper-stone"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "runekeeper-ripple-i01-standard"
+source_task = "Runekeeper-ripple"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "runekeeper-ward-i01-standard"
+source_task = "Runekeeper-ward"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "runekeeper-citadel-i01-standard"
+source_task = "Runekeeper-citadel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "runekeeper-sentinel-i01-standard"
+source_task = "Runekeeper-sentinel"
+protocol = "game-standard/2.2"

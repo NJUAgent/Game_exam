@@ -1,0 +1,25 @@
+{
+  "schema_version": "game-instance/2.2",
+  "early_stop_policy": "score_and_health",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "runekeeper",
+  "env_id": "runekeeper-ward",
+  "family": "ward",
+  "seed": 49,
+  "max_steps": 19,
+  "observation_profile": "native-rgb-strokes-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "58917f3599e753553a2956d094fe9d6625e27729abb73ca8691e5942d35c8b7b"
+}

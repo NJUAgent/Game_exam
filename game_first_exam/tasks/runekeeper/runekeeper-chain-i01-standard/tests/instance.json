@@ -1,0 +1,25 @@
+{
+  "schema_version": "game-instance/2.2",
+  "early_stop_policy": "score_and_health",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "runekeeper",
+  "env_id": "runekeeper-chain",
+  "family": "chain",
+  "seed": 44,
+  "max_steps": 14,
+  "observation_profile": "native-rgb-strokes-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "a7191370a9b46e415e87145849e1438cc9dac09ba6a1e39e948c6b0050f0d75e"
+}
