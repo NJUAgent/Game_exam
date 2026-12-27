@@ -12,7 +12,7 @@
   "env_id": "AnimalAI-DetourHard",
   "family": "detour-hard",
   "seed": 2,
-  "max_steps": null,
+  "max_steps": 1000,
   "native_max_steps": 1000,
   "native_env_id": "AnimalAI-v4.4.0",
   "camera_resolution": 84,
@@ -29,7 +29,7 @@
     "Pillow": "13.0.0"
   },
   "engine_commit": "a6404f8211379eaf9ad19b44b17944354986079c",
-  "initial_state_sha256": "637729a3850c97dbf539ac683b16f2e1b80eb5dff29994f59dd8b0a38c79307c",
+  "initial_state_sha256": "6f22c7f9adb5a36f71d252f245605ab15d9d7537b1d7101a1f6e0223ed063f29",
   "observation_profile": "image-v1",
   "metric_spec": {
     "primary": "completion_score",

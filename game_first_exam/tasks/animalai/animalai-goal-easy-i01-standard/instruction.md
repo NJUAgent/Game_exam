@@ -5,51 +5,41 @@ You control an embodied agent in the native Animal-AI Unity environment. The fro
 **Task.** Navigate the Animal-AI agent to the green GoodGoal in the frozen arena without collecting any bad reward.
 
 ## Rules
-- **Drive the agent with a program.** Use the Python client to read the camera image, native raycasts, position/velocity/health and task progress, then submit one discrete action. Your program may run many decisions in one execution.
-- **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
-- **One action = one native decision.** Each accepted action advances the Animal-AI simulator by one decision step. The decision budget is 500 actions (one episode, 600 s wall clock).
-- Collect the green GoodGoal (positive reward) without touching any red BadGoal. You have up to 500 decisions.
-- **Actions.** Submit one of the enum names: `noop`, `left`, `right`, `forward`, `forward_left`, `forward_right`, `backward`, `backward_left`, `backward_right`. These map to the native Animal-AI 3x3 movement/turn `MultiDiscrete` action tuple. For example `forward_left` curves while moving forward.
-- The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
-- **Nothing is put into your context automatically.** Observations come back as a Python dictionary containing the camera PNG, raycasts, motion state and progress; what you print, inspect and store is your code's decision.
+- Use a Python program to control this episode. You can call the client repeatedly in one execution. Inspect the returned data with your tools.
+- You have one episode, no resets or undo, and up to 500 accepted actions. Success on the final action counts.
+- Leave your main control script at `/app/output/gen.py`. The live episode determines the score.
 
 ## Scoring
-You earn **100 points** if the agent collects the green GoodGoal before the 500-decision budget without triggering a bad reward. Any other outcome, including budget/timeout, an illegal action or a bad reward, earns **0 points**.
+Meet all of the following requirements for 100 points. Otherwise the score is 0. Collect the GoodGoal (native step reward >= 0.5) without collecting a BadGoal (native step reward <= -0.5). Reach the green goal.
 
 ## Client (`/app/game_client.py`)
 ```python
 from game_client import GameClient
 
 game = GameClient()
-spec = game.spec()                            # interface settings
-print(spec["action_schema"])                  # the 9 action enum names
-print(spec["reset_budget"])                   # 0: no resets
-
-obs = game.observe()                          # current snapshot without spending an action
-print(obs["step"], obs["done"])
+print(game.spec()["action_schema"])
+obs = game.observe()  # Read without advancing the game.
 if not obs["done"]:
-    data = obs["observation"]                 # image + rays + motion + progress
-    print(data["image_height"], data["image_width"])
-    print(data["position"], data["velocity"], data["health"])
-    print(data["goal_collected"], data["bad_collected"])
-    # save the image for inspection if helpful:
-    # game.save_image(obs, "/app/output/current.png")
-
-# Replace "forward" with a chosen enum action:
-# obs = game.step("forward", expected_step=obs["step"])
-# print(obs["step"], obs["done"])
+    data = obs["observation"]
+    print(data["position"], data["steps_left"])
+    game.save_image(obs, "/app/output/current.png")
+    # Syntax example only. Choose your own action.
+    obs = game.step("noop", expected_step=obs["step"])
+    print(obs["step"], obs["done"], obs["time_left_s"])
 ```
 
 ### Observations
-`observation` holds `image_png_base64` (a live camera PNG, 84x84 RGB), `image_height`, `image_width`, `rays` (100 native raycast distances), `position` ([x,y,z]), `velocity` ([x,y,z]), `health`, `steps_left`, `goal_collected`, `bad_collected`, `max_elevation`; Hard additionally exposes `checkpoint_passed`, Expert exposes `button_reached`, and Medium exposes `min_elevation`. No hidden YAML coordinates, button position or reward spawn position are exposed.
+The 84x84 RGB camera image is encoded as `image_png_base64` with `image_height` and `image_width`. The observation also contains `rays` (100 flattened native sensor values for five ray directions), `position` and `velocity` (x, y, z with y up), `health`, `steps_left`, `goal_collected`, `bad_collected` and `max_elevation`.
 
 ### Actions and feedback
-Each `step()` applies one native Animal-AI decision and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted decisions; the native episode is capped at 500 decisions. `done` becomes true when the objective succeeds, a native reward/termination ends the episode, or the budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.
+Choose one of `noop`, `left`, `right`, `forward`, `forward_left`, `forward_right`, `backward`, `backward_left` or `backward_right`. A combined action moves and turns during one native decision. Even `noop` advances physics.
 
-An unknown action name or stale step raises `ValueError` without executing anything; call `observe()` before choosing your next move if a response was lost. A single `observe()` costs nothing; every accepted action advances the simulator.
+Each accepted action advances one decision and returns one new snapshot. Waiting consumes time but does not advance the game. Read `step`, `steps_remaining`, `time_left_s` (seconds), `observation` and `done`. The snapshot does not include a numeric reward. Stop when `done` is true, which happens when Unity terminates or truncates the episode, or the action or time limit is reached.
+
+A malformed action, an out-of-range choice or a stale step raises `ValueError` without advancing the game. After a lost response, call `observe()` before deciding what to do next.
 
 ## External material
-You may install packages you need (pip, apt), and you may read anything installed in your container, the simulator's and this benchmark's own source code included. Please solve the task yourself: do not search the web for, or download, a ready-made solution to it, such as published or reference solutions, recorded demonstrations, or policies trained for it. This is an honour rule; trials are reviewed. The network reaches your model's API and the package registries (PyPI, Debian / Ubuntu archives) only.
+Work offline using supplied materials, installed tools and the permitted game interface. Do not obtain solutions or reference trajectories.
 
 ## Resources
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
@@ -57,4 +47,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
+Native environment initialization finishes before the session monitor starts. The budget includes planning, tool execution and waiting after initialization. At the cutoff, the live episode is sealed and graded as it stands. The client's `time_left_s` is capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

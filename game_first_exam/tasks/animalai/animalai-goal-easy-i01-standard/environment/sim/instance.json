@@ -12,7 +12,7 @@
   "env_id": "AnimalAI-GoalEasy",
   "family": "goal-easy",
   "seed": 0,
-  "max_steps": null,
+  "max_steps": 500,
   "native_max_steps": 500,
   "native_env_id": "AnimalAI-v4.4.0",
   "camera_resolution": 84,
@@ -29,7 +29,7 @@
     "Pillow": "13.0.0"
   },
   "engine_commit": "a6404f8211379eaf9ad19b44b17944354986079c",
-  "initial_state_sha256": "36e70fcc4c851904740738ca15a29d42bf6ef59cfc0e6296a89dcce7406f80b0",
+  "initial_state_sha256": "f64087a566364329a83b77caa1a61f42cef59f903cb9f23a9c5286ac44ed9342",
   "observation_profile": "image-v1",
   "metric_spec": {
     "primary": "completion_score",

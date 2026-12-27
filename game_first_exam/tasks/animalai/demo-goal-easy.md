@@ -62,7 +62,9 @@ Expected observation shape (JSON skeleton, not a recorded frame):
 
 Instance fields (frozen): `{"bad_reward_threshold": -0.5, "camera_resolution": 84, "env_id": "AnimalAI-GoalEasy", "family": "goal-easy", "goal_reward_threshold": 0.5, "min_elevation": null, "native_env_id": "AnimalAI-v4.4.0", "native_max_steps": 500, "observation_profile": "image-v1", "require_button": false, "require_checkpoint": false, "use_rays": true}`
 
-## Demo status
+## Historical calibration (v0.1.0)
+
+The old trace used reversed left and right action labels. The 0.2.0 solution preserves the underlying control codes.
 
 Recorded with the repo adapter on `animalai==6.2.0` + Unity binary v4.4.0 in a local Linux container under Xvfb/software GL, the frozen reference controller: **17 decisions**, success=1, goal_collected=True, bad_collected=False, goal_step=17, button_reached=False, button_step=None, checkpoint_passed=False, checkpoint_step=None, max_elevation=0.5062015652656555 (run took 1.01 s). The audit frames are the live Animal-AI camera frames (84x84).
 
@@ -73,4 +75,4 @@ Last recorded frame: step 17, action `forward`, position=[20.0, 0.49, 27.756], s
 
 ![recorded demo](demo-goal-easy.png)
 
-The PNG above is a contact sheet of the genuine recorded run rendered by the adapter frame()/recorded trajectory as a game-style board (state-only observations; authored display, not native game pixels).
+This historical contact sheet illustrates the calibration run. Use the live MP4 and action trace for each Harbor trial.

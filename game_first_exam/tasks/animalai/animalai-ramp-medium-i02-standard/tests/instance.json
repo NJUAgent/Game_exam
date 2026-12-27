@@ -12,7 +12,7 @@
   "env_id": "AnimalAI-RampMedium",
   "family": "ramp-medium",
   "seed": 1,
-  "max_steps": null,
+  "max_steps": 800,
   "native_max_steps": 800,
   "native_env_id": "AnimalAI-v4.4.0",
   "camera_resolution": 84,
@@ -29,7 +29,7 @@
     "Pillow": "13.0.0"
   },
   "engine_commit": "a6404f8211379eaf9ad19b44b17944354986079c",
-  "initial_state_sha256": "16fe1193e0480a7f6722463bb3fa40cf99fc2fdd5b57c6d4368ce5ebfe10ec09",
+  "initial_state_sha256": "17d115dd7484ed3f7e0003f2837dad344ba113b488e4b7ed4853fdfedf066ea5",
   "observation_profile": "image-v1",
   "metric_spec": {
     "primary": "completion_score",

@@ -23,9 +23,9 @@ ENGINE_COMMIT = 'a6404f8211379eaf9ad19b44b17944354986079c'
 ACTIONS = ['noop', 'left', 'right', 'forward', 'forward_left', 'forward_right',
            'backward', 'backward_left', 'backward_right']
 CODES = {
-    'noop': [0, 0], 'left': [0, 1], 'right': [0, 2],
-    'forward': [1, 0], 'forward_left': [1, 1], 'forward_right': [1, 2],
-    'backward': [2, 0], 'backward_left': [2, 1], 'backward_right': [2, 2],
+    'noop': [0, 0], 'left': [0, 2], 'right': [0, 1],
+    'forward': [1, 0], 'forward_left': [1, 2], 'forward_right': [1, 1],
+    'backward': [2, 0], 'backward_left': [2, 2], 'backward_right': [2, 1],
 }
 YAMLS = {
 'goal-easy': '''!ArenaConfig
@@ -222,8 +222,6 @@ class Adapter:
         self.native_done = False
         self.native_terminated = False
         self.native_truncated = False
-        self.terminated = False
-        self.truncated = False
         self._camera = self._camera_rgb(obs)
         self._last_action = None
 
@@ -250,7 +248,7 @@ class Adapter:
         return {'adapter': 'animalai', 'family': self.family, 'native_env_id': self.instance['native_env_id'],
                 'seed': self.seed, 'resolution': self.resolution,
                 'scenario_sha256': hashlib.sha256(self.scenario_yaml.encode('utf-8')).hexdigest(),
-                'actions': list(ACTIONS), 'engine_commit': ENGINE_COMMIT}
+                'actions': CODES, 'engine_commit': ENGINE_COMMIT}
 
     def _progress(self):
         data = {'goal_collected': bool(self.goal_collected), 'bad_collected': bool(self.bad_collected),
@@ -331,14 +329,8 @@ class Adapter:
         self.native_done = bool(terminated or truncated)
         self._update_progress(reward)
         self.success_flag = bool(self._success_condition())
-        objective_terminal = self.success_flag
-        terminated_flag = bool(objective_terminal or self.native_terminated)
-        truncated_flag = bool(not terminated_flag and (self.native_truncated or self.steps >= self.max_steps))
-        self.terminated = terminated_flag
-        self.truncated = truncated_flag
-        if terminated_flag or truncated_flag:
-            self.ended = True
-        return Transition(reward, terminated_flag, truncated_flag)
+        self.ended = self.native_done or self.steps >= self.max_steps
+        return Transition(reward, self.native_terminated, self.native_truncated)
 
     def frame(self):
         return self._camera

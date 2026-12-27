@@ -12,7 +12,7 @@
   "env_id": "AnimalAI-ButtonExpert",
   "family": "button-expert",
   "seed": 3,
-  "max_steps": null,
+  "max_steps": 1500,
   "native_max_steps": 1500,
   "native_env_id": "AnimalAI-v4.4.0",
   "camera_resolution": 84,
@@ -29,7 +29,7 @@
     "Pillow": "13.0.0"
   },
   "engine_commit": "a6404f8211379eaf9ad19b44b17944354986079c",
-  "initial_state_sha256": "cdaad67231383dfebf5d6981b421b74be6e2b7172de7c3b0382f139a301346db",
+  "initial_state_sha256": "45d98502b0d7c975e41f203e2e15d3759239940171ba7452fba2a1df0663d806",
   "observation_profile": "image-v1",
   "metric_spec": {
     "primary": "completion_score",
