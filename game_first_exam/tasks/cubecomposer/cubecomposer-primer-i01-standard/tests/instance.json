@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "cubecomposer",
+  "env_id": "cubecomposer-primer",
+  "family": "primer",
+  "seed": 42,
+  "max_steps": 40,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "solution_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "df13f69c24513d44562aa365c70b7373c7368f18dfc69aa54a3ceaf99f344254"
+}
