@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "2.1.2"
+version = "2.1.3"
 tier = "evaluation"
 name = "fm-bench-exam"
-files_images = ["connection-files", "game-files", "fm-bench-files"]
+files_images = ["connection-files", "episode-evidence-files", "fm-bench-files", "game-files"]
 
 [[tasks]]
 name = "fm-bench-solo-20y-i01-standard"
