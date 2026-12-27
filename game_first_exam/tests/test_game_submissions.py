@@ -37,7 +37,10 @@ class SubmissionTests(unittest.TestCase):
         from benchmark_tools.collected_files import validate_layout
         from game_exams import Exam
 
-        task = ROOT / "fixture-standard"
+        task = Path(self.enterContext(tempfile.TemporaryDirectory())) / "fixture-standard"
+        compose = task / "environment/docker-compose.yaml"
+        compose.parent.mkdir(parents=True)
+        compose.write_text("services:\n  main:\n    image: fixture\n")
         config = {"metadata": {"protocol": PROTOCOL},
                   "verifier": {"collect": [{"service": "rcb_monitor"}, {"service": "main"}]}}
         exam = Exam(task, config, self.instance)
@@ -67,6 +70,12 @@ class SubmissionTests(unittest.TestCase):
                 with self.subTest(key=key), patch.dict(bindings, {key: ROOT / "stale"}):
                     with self.assertRaisesRegex(ValueError, "binding"):
                         check()
+            with compose.open("a") as stream:
+                stream.write("  sim:\n    image: practice\n")
+            with self.assertRaisesRegex(ValueError, "collection"):
+                check()
+            config["verifier"]["collect"].append({"service": "sim"})
+            self.assertEqual(check(), task / "environment/instance.json")
             config["verifier"]["collect"].reverse()
             with self.assertRaisesRegex(ValueError, "collection"):
                 check()

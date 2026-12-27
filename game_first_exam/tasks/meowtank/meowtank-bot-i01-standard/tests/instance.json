@@ -1,0 +1,17 @@
+{
+  "schema_version": "game-submission-instance/1.0",
+  "protocol": "game-submission/1.0",
+  "benchmark": "meowtank",
+  "env_id": "tank-cpp-0.1",
+  "family": "bot-development",
+  "seed": 8,
+  "engine_commit": "90d26ce8e710f27e0d7b200172630c8a41722c7b",
+  "observation_profile": "tank-public-state-v1",
+  "submission_files": ["bot.cpp"],
+  "metric_spec": {
+    "primary": "buildable",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "buildable"
+  }
+}
