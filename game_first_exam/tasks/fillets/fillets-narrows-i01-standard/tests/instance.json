@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "fillets",
+  "env_id": "fillets-narrows",
+  "family": "narrows",
+  "seed": 42,
+  "max_steps": 124,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "fraction_escaped",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "380794c0b9a9d8e0a73bf2a4e3fa67797f57e9f082b9c0573c27f9b7100d8264"
+}

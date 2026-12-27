@@ -1,0 +1,15 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:fillets-files-0.2.2@sha256:6d038cc7c5f434f8af139f1250c1d4c491c3a72a4f12fa7d978eeb61e1386c5c",
+  "source": "game_first_exam/benchmarks/fillets",
+  "files": {
+    "adapter.py": "a31bac00d6db09ec23818d2964550c6077cbd61afaa826ea77a88c4e4f0fdfc1",
+    "bridge.hpp": "fe3654d7afad8f1214d71c56f7d7f258060c8321be4aeb6dc3dfaaacd661aa1e",
+    "build.sh": "d31e05e07b20952aeb75a9131a98f6baa49cf7e66f1beae05e97895932217c87",
+    "instance_schema.py": "c3be47a1dae83e4c8240640fb81f263c9e285bb60111d93303ec5c52c877e455",
+    "metric_rules.py": "cd4378c513b5789c5f504332d9ce8c48210d1e353596e7427dafec8642dbc157",
+    "native.py": "38db9d775014026230dadb2359b805448e48bb2df9e8d53545706bc446a50265",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "rooms.json": "a7b8718a7fc4bddd49a1f900414fdfca1b8827c81b68336fa316e42efb43cf27",
+    "spectator.py": "1f3e165410e3027e90d5c14d0ffe8106429a129f416e0d3fd07ca3e6acc1333f"
+  }
+}

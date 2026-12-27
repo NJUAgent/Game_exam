@@ -1,0 +1,32 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "fillets-harbor-i01-standard"
+source_task = "Fish Fillets NG-harbor"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fillets-channel-i01-standard"
+source_task = "Fish Fillets NG-channel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fillets-ballast-i01-standard"
+source_task = "Fish Fillets NG-ballast"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fillets-shelves-i01-standard"
+source_task = "Fish Fillets NG-shelves"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fillets-switchback-i01-standard"
+source_task = "Fish Fillets NG-switchback"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fillets-narrows-i01-standard"
+source_task = "Fish Fillets NG-narrows"
+protocol = "game-standard/2.2"
