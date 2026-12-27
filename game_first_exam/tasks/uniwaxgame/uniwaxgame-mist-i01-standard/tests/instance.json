@@ -12,13 +12,13 @@
   "env_id": "uniwaxgame-mist",
   "family": "mist",
   "seed": 42,
-  "max_steps": 12,
-  "observation_profile": "fixed-inventory-v1",
+  "max_steps": 13,
+  "observation_profile": "native-card-choice-v1",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "a8c333e34feef2c48ce074def5d4d2322b323f424a5721c30f173fc03bcc5fd4"
+  "initial_state_sha256": "9f3338225a1495dfd35c8c1bba848173b709fee44c3c069b80ae111c4ab33864"
 }

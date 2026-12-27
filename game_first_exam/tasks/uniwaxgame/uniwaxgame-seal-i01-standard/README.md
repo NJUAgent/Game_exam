@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | Uniwax · Fixed inventory |
+| Benchmark | Uniwax |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Uniwax has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `uniwaxgame` / `game-agent` |

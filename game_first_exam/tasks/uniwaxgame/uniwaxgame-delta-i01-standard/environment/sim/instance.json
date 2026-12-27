@@ -13,12 +13,12 @@
   "family": "delta",
   "seed": 42,
   "max_steps": 14,
-  "observation_profile": "fixed-inventory-v1",
+  "observation_profile": "native-card-choice-v1",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "c23ec0912ce137b3819d4c429b0d5db965e945fdf33855800f5e01d6328ad233"
+  "initial_state_sha256": "2707ae1fd3aa8f53584499db76a529c6791d3447c6b90c97e802c07dbe2f11ee"
 }

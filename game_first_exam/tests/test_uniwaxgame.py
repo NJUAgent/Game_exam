@@ -6,7 +6,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from copy import deepcopy
 from http.server import HTTPServer
 from pathlib import Path
 from threading import Thread
@@ -69,16 +68,15 @@ class NativeTests(unittest.TestCase):
     def test_island_start(self):
         game = Adapter(load(CONTROL))
         self.addCleanup(game.close)
-        game.observe()["items"].clear()
-        self.assertEqual(game.observe()["items"], [12, 1])
+        game.observe()["offered"].clear()
+        self.assertEqual(len(game.observe()["offered"]), 3)
         with self.assertRaises(ValueError):
             game.step("skip")
         self.assertEqual(game.metrics()["decisions"], 0)
 
     @staticmethod
-    def run_page(game, config, actions, fixed_inventory=True):
-        request = {"level": game.level, "seed": config["seed"], "actions": actions,
-                   "fixedInventory": fixed_inventory}
+    def run_page(game, config, actions):
+        request = {"level": game.level, "seed": config["seed"], "actions": actions}
         replay = subprocess.run(
             ["node", str(EXAM / "tests/benchmarks/uniwaxgame/native.cjs"), str(game.page)],
             input=json.dumps(request), text=True, capture_output=True, timeout=15, check=True,
@@ -92,8 +90,9 @@ class NativeTests(unittest.TestCase):
         self.addCleanup(game.close)
         reference = self.run_page(game, config, actions)
         starters = {4: 1, 5: 5, 6: 6, 8: 13, 9: 12, 10: 14, 11: 12, 12: 2}
-        self.assertEqual(reference["starter"], [starters[game.level]])
-        self.assertEqual(game.state["items"], [12, 1])
+        if actions and actions[0].startswith("pick"):
+            card = game.state["offered"][int(actions[0][-1]) - 1]["id"]
+            self.assertEqual(reference["states"][1]["items"], [starters[game.level], card])
         self.assertEqual(len(reference["states"]), len(actions) + 1)
         self.assertEqual(game.state, reference["states"][0])
         for step, (action, expected) in enumerate(zip(actions, reference["states"][1:]), 1):
@@ -110,42 +109,42 @@ class NativeTests(unittest.TestCase):
             self.assertEqual(carry["balance"], max(0, carry["hearts"] - 1))
         return game
 
-    def test_untouched_starter_only_changes_item_options(self):
-        actions = ["wait", "undo", "wait"]
+    def test_three_native_offers_and_fog(self):
         for task in sorted(TASKS.glob("*-standard")):
-            with self.subTest(task=task.name):
-                config = load(task)
-                game = Adapter(config)
-                self.addCleanup(game.close)
-                reference = self.run_page(game, config, actions, fixed_inventory=False)
-                self.assertEqual(len(reference["states"]), len(actions) + 1)
-                for i, expected in enumerate(reference["states"]):
-                    if i:
-                        game.step(actions[i - 1])
-                    actual = deepcopy(game.state)
-                    actual.pop("items")
-                    expected.pop("items")
-                    actual["moves"] = [m for m in actual["moves"] if not m.startswith("i")]
-                    self.assertEqual(actual, expected)
+            for n in range(1, 4):
+                with self.subTest(task=task.name, pick=n):
+                    game = self.check_native(task, [f"pick{n}", "wait", "undo"])
+                    public = game.observe()
+                    if game.level >= 10:
+                        self.assertTrue(public["fog"])
+                        self.assertFalse(set(public["blocked"]) & set(public["fog"]))
+                    if game.level == 11:
+                        self.assertIsNone(public["shadow"])
+                    self.doCleanups()
 
-    def test_undo_restores_board_and_spent_item_only_once(self):
+    def test_undo_restores_spent_item_only_once(self):
+        game = self.check_native(CONTROL, ["pick2", "1,0", "undo", "undo"])
+        self.assertNotIn("undo", game.state["moves"])
+        self.assertEqual(game.steps, 4)
         for task in sorted(TASKS.glob("*-standard")):
+            route = json.loads((task / "solution/route.json").read_text())
+            i = next(i for i, a in enumerate(route) if a.startswith("i"))
+            if i == len(route) - 1:
+                continue
             with self.subTest(task=task.name):
-                route = json.loads((task / "solution/route.json").read_text())
-                first_item = next(i for i, action in enumerate(route) if action.startswith("i"))
-                prefix = route[:first_item + 1]
-                game = self.check_native(task, [*prefix, "undo", "undo"])
-                self.assertEqual(game.state["items"], [12, 1])
+                game = self.check_native(task, route[:i + 1] + ["undo"])
+                self.assertEqual(len(game.state["items"]), 2)
                 self.assertNotIn("undo", game.state["moves"])
-                self.assertEqual(game.steps, len(prefix) + 2)
+                self.doCleanups()
 
     def test_invalid_destination_does_not_advance_shadow(self):
         game = Adapter(load(CONTROL))
         self.addCleanup(game.close)
+        game.step("pick1")
         before = game.observe()
         game.step("9,9")
         self.assertEqual(game.observe(), before)
-        self.assertEqual(game.steps, 1)
+        self.assertEqual(game.steps, 2)
 
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]

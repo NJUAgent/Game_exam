@@ -13,12 +13,12 @@
   "family": "seal",
   "seed": 42,
   "max_steps": 13,
-  "observation_profile": "fixed-inventory-v1",
+  "observation_profile": "native-card-choice-v1",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "6bc457b8c12551fac4c6bb57c6a3a3d7259b04acc05cc4db562778920c2a7515"
+  "initial_state_sha256": "e99b9fe5fee9cb7ffc1f4656700f066c664405cbc156d262209c05153f67c4e5"
 }

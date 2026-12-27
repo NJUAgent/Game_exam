@@ -1,23 +1,22 @@
-# Uniwax · Fixed inventory · mist
+# Uniwax · mist
 
 Win island 5. Take the key and then reach a seal before the Shadow. Full completion scores 1. Any other outcome scores 0.
 
 ## Rules and controls
 
-This is a single-island variant. The campaign starter on this island is item 5. For this exam your entire inventory is one Meteor Dash (12) and one Unicorn Dash (1). There is no carried inventory or purchase between islands. You can see all cells and the Shadow even when the campaign hides them. Hearts and stars do not affect the score.
+Start on the native card screen just before this island. Your local save starts with no hearts or earlier purchases. Select one of the three offers with `pick1`, `pick2` or `pick3`. The game carries the card into the island alongside its starter. The ordinary one-heart charge applies only if a heart is available. The Exam stops at the island result. Stars and hearts do not add points.
 
-- `q,r` moves to an adjacent free hex. Coordinates start at zero. The six offsets are (1,0), (1,-1), (0,-1), (-1,0), (-1,1) and (0,1). Increasing q moves right and increasing r moves down-right.
-- `i1,q,r` jumps exactly two cells in a straight line. `i12,q,r` jumps one to three. Each uses that item once. Both can cross obstacles. Only the free landing cell counts.
-- `wait` stays in place and yields a turn. After an unfinished turn the Shadow responds. It can alter obstacles or steal a held key by ending adjacent.
-- `undo` uses the native B key to restore the previous turn, including the Shadow's response and any spent item. You can undo only once before taking another turn and never after the game ends. The random stream keeps its current position. Undo costs one decision and restores no time or decisions.
+- `q,r` moves to a free adjacent hex. Coordinates start at zero. The offsets are (1,0), (1,-1), (0,-1), (-1,0), (-1,1) and (0,1). Increasing q moves right and increasing r moves down-right.
+- Use `iID,q,r` for a targeted item. Item 1 jumps two hexes in a straight line. Item 12 jumps one to three. Items 3 and 4 place a barrier, 5 removes an adjacent wall and 6 creates a sealing circle.
+- Use `iID` for a tool that needs no target. Item 2 teleports, 8 attracts a gem, 9 copies the key, 13 grants a shield and 14 steals an item. Read the current `items` and `moves` after each action.
+- `wait` yields a turn to the Shadow. After each ordinary turn the game resolves its response, which can change obstacles or steal a key.
+- `undo` invokes the native B key. It rolls back the previous turn, the Shadow's response and any spent item. It cannot rewind time, the random stream, the card choice or a finished game.
 
-The `moves` list gives current destinations, item commands and `undo` when available. You can also send `wait`. An unavailable command in the action schema costs one decision without moving either player. Use the latest list each time.
-
-The board gives `width`, `height`, `player`, `shadow`, `key`, `seals`, `gems`, `hearts`, `items`, `hasKey` and `enemyKey`. `blocked` lists occupied terrain cells and `temporary` lists [coordinate, turns remaining] for barriers. In `mode`, bits 1 or 8 allow gem wins, 2 enables seals and 4 enables trapping (no free neighboring step). `status` and `result` report the outcome.
+Each action consumes one decision. A command unavailable in this phase leaves play unchanged. At the card screen read `offered` and `balance`. During play `moves` lists movement and item choices and any available undo. You can also wait. The board reports player, visible Shadow, key, seals, gems, hearts, barriers and possession of the key. Temporary barriers and circles carry remaining durations. Fog hides hex contents beyond distance three on islands 10–12. The Shadow stays hidden on island 11 and disappears beyond distance two on island 12. A null position can mean the object is hidden. The game pauses between decisions while the wall clock runs.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls while the clock runs. Each accepted request advances one decision. You have 12 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls while the clock runs. Each accepted request advances one decision. You have 13 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient
@@ -28,7 +27,7 @@ state = game.observe()
 print(spec["action_schema"], state["observation"])
 # Syntax example only. Use the latest step number for each action.
 if not state["done"]:
-    state = game.step("wait", expected_step=state["step"])
+    state = game.step("pick1", expected_step=state["step"])
     print(state["step"], state["done"], state["observation"])
 ```
 

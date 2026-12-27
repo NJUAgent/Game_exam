@@ -12,13 +12,13 @@
   "env_id": "uniwaxgame-islet",
   "family": "islet",
   "seed": 42,
-  "max_steps": 14,
-  "observation_profile": "fixed-inventory-v1",
+  "max_steps": 21,
+  "observation_profile": "native-card-choice-v1",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "8ed6f60e5fe8ab9326d405a8d03da0341a5bc20f746abef859a753f40e6817b3"
+  "initial_state_sha256": "f5e719bb2c4c490abd9d1454dbe3067e08ab7278c7c27222cd1c10932064ee7b"
 }

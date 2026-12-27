@@ -6,8 +6,18 @@ from PIL import Image, ImageDraw, ImageFont
 def draw(s, family, steps, limit):
     im = Image.new("RGB", (800, 480), "#122336")
     pen = ImageDraw.Draw(im)
+    if s["phase"] == "pick":
+        font = ImageFont.load_default(size=24)
+        pen.text((80, 60), f"Island {s['level']}  |  Choose one card", "#71e5ce", font=font)
+        for index, card in enumerate(s["offered"], 1):
+            pen.text((80, 80 + index * 80), f"{index}. {card['name']}", "white", font=font)
+        return np.asarray(im)
     size = min(540 / (s["width"] + s["height"]/2), 440 / s["height"])
     tiles = {p: ("", "#4d5562") for p in s["blocked"]}
+    for p in s.get("fog", []):
+        tiles[p] = ("", "#192232")
+    for p, ttl in s["circles"]:
+        tiles[p] = (str(ttl), "#5164a0")
     for p, ttl in s["temporary"]:
         tiles[p] = (str(ttl), "#805663")
     for group, symbol, color in [(s["seals"], "S", "#a07652"), (s["gems"], "*", "#188896"),

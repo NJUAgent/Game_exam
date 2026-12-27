@@ -1,15 +1,15 @@
 # check=skip=InvalidBaseImagePlatform
 FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
-COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.2@sha256:01b0c7dfda569ee2ab29ab62d2772be903a1a26edf3777fcf26f91fc2d216f84 /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.3@sha256:310415f49bd13d3c24cd02e7f13edf4e638cf7475ca1088e37739f29bdeeb6ae /requirements.txt /srv/requirements.txt
 RUN pip install --timeout 90 --no-cache-dir -r /srv/requirements.txt
 RUN apt-get update && apt-get install -y --no-install-recommends nodejs && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.2@sha256:01b0c7dfda569ee2ab29ab62d2772be903a1a26edf3777fcf26f91fc2d216f84 /runtime_files.py /srv/runtime_files.py
+COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.3@sha256:310415f49bd13d3c24cd02e7f13edf4e638cf7475ca1088e37739f29bdeeb6ae /runtime_files.py /srv/runtime_files.py
 RUN python /srv/runtime_files.py /opt/uniwaxgame
-COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.2@sha256:01b0c7dfda569ee2ab29ab62d2772be903a1a26edf3777fcf26f91fc2d216f84 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.2@sha256:01b0c7dfda569ee2ab29ab62d2772be903a1a26edf3777fcf26f91fc2d216f84 /instance_schema.py /srv/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.2@sha256:01b0c7dfda569ee2ab29ab62d2772be903a1a26edf3777fcf26f91fc2d216f84 /island.cjs /srv/island.cjs
-COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.2@sha256:01b0c7dfda569ee2ab29ab62d2772be903a1a26edf3777fcf26f91fc2d216f84 /metric_rules.py /srv/metric_rules.py
-COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.2@sha256:01b0c7dfda569ee2ab29ab62d2772be903a1a26edf3777fcf26f91fc2d216f84 /spectator.py /srv/spectator.py
+COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.3@sha256:310415f49bd13d3c24cd02e7f13edf4e638cf7475ca1088e37739f29bdeeb6ae /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.3@sha256:310415f49bd13d3c24cd02e7f13edf4e638cf7475ca1088e37739f29bdeeb6ae /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.3@sha256:310415f49bd13d3c24cd02e7f13edf4e638cf7475ca1088e37739f29bdeeb6ae /island.cjs /srv/island.cjs
+COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.3@sha256:310415f49bd13d3c24cd02e7f13edf4e638cf7475ca1088e37739f29bdeeb6ae /metric_rules.py /srv/metric_rules.py
+COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.3@sha256:310415f49bd13d3c24cd02e7f13edf4e638cf7475ca1088e37739f29bdeeb6ae /spectator.py /srv/spectator.py
 ENV PYTHONHASHSEED=0 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /server.py /srv/server.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /reducers.py /srv/reducers.py

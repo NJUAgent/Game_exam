@@ -13,12 +13,12 @@
   "family": "arch",
   "seed": 42,
   "max_steps": 12,
-  "observation_profile": "fixed-inventory-v1",
+  "observation_profile": "native-card-choice-v1",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "c86b9ced101943cd17815c3de96695074d3a98d12909d0631312fb82d9d49004"
+  "initial_state_sha256": "a7afff03c8bd20fd6b9dc4a2027b5e93e9d077facf67e45021ce4d601b40dbf6"
 }

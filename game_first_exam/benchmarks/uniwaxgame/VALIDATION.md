@@ -1,12 +1,12 @@
-# Uniwax · Fixed inventory verification
+# Uniwax verification
 
-The fixed inventory variant uses items 12 and 1 on each island. Original starter items and the effect of campaign selection are documented per Exam. Undo uses the native B-key handler and consumes a decision. The fresh-save comparison covers all eight islands, item undo and between-island selection. Use this as a standalone planning score.
+All eight islands use their original starters. Each independent Exam opens at the preceding native card choice with no previous purchases or hearts. The card handler charges one heart when available. The selected item is carried into the island. No inventory is forced. The B key undoes the last turn. Fog and hidden Shadow positions are filtered in public views. The tests compare each of the three offers per island, eight winning routes and a loss with the page. A choice costs one action. Budgets were raised only where the longer native route needed room for the selection and corrections. Seed 42 and the island objectives are unchanged.
 
 ## Entry points
 
 | Observation | Action | Clock | Agent types | Tasks |
 | --- | --- | --- | --- | ---: |
-| fixed-inventory-v1 | enum | action-stepped | coding | 8 |
+| native-card-choice-v1 | enum | action-stepped | coding | 8 |
 
 The coding entry runs a program against the public GameClient. The program reads the current observation, submits an action with the expected step and stops on done. The simulation advances on accepted actions. The session budget also covers planning, service startup and tool calls. Only the listed routes match the verified observation and action contracts. The viewer recording is not a live input device.
 
@@ -19,7 +19,7 @@ The coding entry runs a program against the public GameClient. The program reads
 
 | Oracle task | Seed | Steps | Frames | Ending | Metric | Score |
 | --- | ---: | ---: | ---: | --- | --- | ---: |
-| uniwaxgame-islet-i01-standard | 42 | 5 | 6 | native_terminated | win | 1 |
+| uniwaxgame-islet-i01-standard | 42 | 19 | 20 | native_terminated | win | 1 |
 
 Compare runs under matching conditions. Average valid repeats within each family and weight families equally. A complete result requires all planned trials. Keep incomplete runs out of the ranking. Equal scores share rank. The smoke sample above is not a suite score.
 

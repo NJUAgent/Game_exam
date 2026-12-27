@@ -1,34 +1,32 @@
-# Uniwax · Single islands with fixed inventory
+# Uniwax
 
 The [js13kGames 2026 release](https://play.js13kgames.com/uniwax/) supplies the islands, starting positions, movement, items, barriers, Shadow and end conditions. The build checks the original page against SHA-256 `af8fd0e1dcba1015b0a6196dc9f0b56b352d753670152f7e12d585cfa468a602`. After build the simulator runs offline.
 
-## Differences from campaign play
+Each exam starts with a choice of three cards before one island. The original game supplies the starter item, applies the selection and controls the Shadow. The goal is to win within the decision and time limits. Each of the eight islands contributes one eighth of the final mean.
 
-Each of the [eight exams](../../tasks/uniwaxgame/README.md) is an independent `fixed-inventory-v1` variant. A fresh campaign gives the following starter items before any carried cards.
+## Campaign boundary
 
-| Island | Fresh campaign item | Exam items |
-|---|---|---|
-| 4 | 1 · Unicorn Dash | 12 and 1 |
-| 5 | 5 · Void Rift | 12 and 1 |
-| 6 | 6 · Seal Circle | 12 and 1 |
-| 8 | 13 · Holy Shield | 12 and 1 |
-| 9 | 12 · Meteor Dash | 12 and 1 |
-| 10 | 14 · Thief Horn | 12 and 1 |
-| 11 | 12 · Meteor Dash | 12 and 1 |
-| 12 | 2 · Stardust Teleport | 12 and 1 |
+Each [task](../../tasks/uniwaxgame/README.md) enters the original card menu for its target island with a fresh in-memory save. This skips previous islands, the tutorial and persistent storage. Campaign selection, the 48-frame transition, island initialization, Shadow logic, item effects, B-key undo and the island outcome all run in the original JavaScript. There is no injected inventory. The starter on islands 4, 5, 6, 8, 9, 10, 11 and 12 is respectively 1, 5, 6, 13, 12, 14, 12 and 2. A seeded random stream selects the three offers.
 
-The original page offers a card after a win for use on the next island. A selection deducts one heart if available and updates the campaign save. This is a between-island choice. Tests start with no previous save, replace the starter and any carry with Meteor Dash and Unicorn Dash, and stop at the island result. This keeps every attempt independent and tests route planning with the same two jumps. It changes the routes available and removes the tactical options of displaced starter items.
+Start on the native card screen just before this island. Your local save starts with no hearts or earlier purchases. Select one of the three offers with `pick1`, `pick2` or `pick3`. The game carries the card into the island alongside its starter. The ordinary one-heart charge applies only if a heart is available. The Exam stops at the island result. Stars and hearts do not add points.
 
-The numeric board exposes the Shadow's position and all cells, including cells obscured by fog in islands 10–12 and the hidden opponent on island 11. The controller can plan with that information. It receives no internal random state, future actions or campaign save. The replay is a schematic view.
+- `q,r` moves to a free adjacent hex. Coordinates start at zero. The offsets are (1,0), (1,-1), (0,-1), (-1,0), (-1,1) and (0,1). Increasing q moves right and increasing r moves down-right.
+- Use `iID,q,r` for a targeted item. Item 1 jumps two hexes in a straight line. Item 12 jumps one to three. Items 3 and 4 place a barrier, 5 removes an adjacent wall and 6 creates a sealing circle.
+- Use `iID` for a tool that needs no target. Item 2 teleports, 8 attracts a gem, 9 copies the key, 13 grants a shield and 14 steals an item. Read the current `items` and `moves` after each action.
+- `wait` yields a turn to the Shadow. After each ordinary turn the game resolves its response, which can change obstacles or steal a key.
+- `undo` invokes the native B key. It rolls back the previous turn, the Shadow's response and any spent item. It cannot rewind time, the random stream, the card choice or a finished game.
 
-## Controls and grading
+Each action consumes one decision. A command unavailable in this phase leaves play unchanged. At the card screen read `offered` and `balance`. During play `moves` lists movement and item choices and any available undo. You can also wait. The board reports player, visible Shadow, key, seals, gems, hearts, barriers and possession of the key. Temporary barriers and circles carry remaining durations. Fog hides hex contents beyond distance three on islands 10–12. The Shadow stays hidden on island 11 and disappears beyond distance two on island 12. A null position can mean the object is hidden. The game pauses between decisions while the wall clock runs.
 
-All tasks use `coding`. A program uses the shared `GameClient` to read structured hex coordinates, choose a destination or item, or request `wait` or `undo`. The simulator runs the original JavaScript logic in Node, starting its random stream at 42. It processes the page's pending animation frames without display delays. The game pauses between commands while the wall clock continues.
+## Controller and checks
 
-The native B key restores the previous turn, including the Shadow's response and any spent item. The page does not rewind its random stream or allow undo after the result. Every accepted command costs a decision, including undo or an unavailable destination. An unavailable command leaves play unchanged. Only `wait` deliberately yields a turn to the Shadow. Each exam scores 1 for a native win within the decision and time limits, otherwise 0. Hearts and stars do not affect that score. Each exam has weight 1/8.
+The coding agent uses the shared GameClient to select public commands. Coordinates replace clicking and the interface gives legal targets. Rendering is schematic. The Node adapter skips audio and idle animation delays, running pending callbacks before the next observation. There is no access to random state or saved purchases from another exam.
 
-## Verification
+Build the test image and run the offline checks from the repository root.
 
-To test locally, install Node and the Python requirements. Set `UNIWAXGAME_PATH` to an empty directory and run `python runtime_files.py "$UNIWAXGAME_PATH"` from this directory. From the repository root, run `python game_first_exam/tests/test_uniwaxgame.py`.
+```sh
+docker build -t uniwax-test -f game_first_exam/tests/envs/uniwaxgame.Dockerfile .
+docker run --rm --network none -v "$PWD:/repo:ro" uniwax-test bash game_first_exam/tests/run.sh uniwaxgame
+```
 
-The test runs the complete pinned page with canvas drawing and audio disabled, using its mouse, keyboard and animation callbacks. For each island it checks ordinary turns against the fresh starter, then checks the fixed inventory against the page with the same two items. It verifies the public board, legal targets, outcome, item restoration, card carry after a win, logged rewards and video frame count. Run `bash game_first_exam/tests/benchmarks/uniwaxgame/verify_harbor.command` with Harbor and Docker for the eight reference wins and the losing control.
+The independent page runner uses real keyboard and mouse handlers with drawing and audio disabled. Checks cover all three offers per island, the starter, balance, item use, undo, board and Shadow positions, rewards, endings and recording length.

@@ -1,10 +1,10 @@
 BENCHMARK = "uniwaxgame"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = set()
-PROFILES = {"fixed-inventory-v1"}
+PROFILES = {"native-card-choice-v1"}
 METRICS = {"win"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'islet': (42, 14), 'delta': (42, 14), 'seal': (42, 13), 'arch': (42, 12), 'reef': (42, 11), 'mist': (42, 12), 'channel': (42, 13), 'strait': (42, 20)}
+SCENARIOS = {'arch': (42, 12), 'channel': (42, 24), 'delta': (42, 14), 'islet': (42, 21), 'mist': (42, 13), 'reef': (42, 22), 'seal': (42, 13), 'strait': (42, 22)}
 
 
 def validate(value):

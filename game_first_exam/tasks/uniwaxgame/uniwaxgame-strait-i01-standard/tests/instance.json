@@ -12,13 +12,13 @@
   "env_id": "uniwaxgame-strait",
   "family": "strait",
   "seed": 42,
-  "max_steps": 20,
-  "observation_profile": "fixed-inventory-v1",
+  "max_steps": 22,
+  "observation_profile": "native-card-choice-v1",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "1f1102458d0bdebc45bf9d527603cb971978bcd1d7236db07aaafd3dbeafba49"
+  "initial_state_sha256": "89b00d43780405592394f71b9e83fb2d31d97f575fc387954029857b785d9664"
 }

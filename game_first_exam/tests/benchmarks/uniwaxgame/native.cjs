@@ -3,7 +3,7 @@
 const fs = require("node:fs");
 const vm = require("node:vm");
 const script = fs.readFileSync(process.argv[2], "utf8").split("<script>")[1].split("</script>")[0];
-const {level, seed, actions, fixedInventory = true} = JSON.parse(fs.readFileSync(0, "utf8"));
+const {level, seed, actions} = JSON.parse(fs.readFileSync(0, "utf8"));
 const handlers = {};
 const draw = new Proxy({}, {get: () => () => ({addColorStop() {}})});
 const element = {
@@ -20,12 +20,11 @@ const page = vm.createContext({
   addEventListener(name, fn) { handlers[name] = fn; },
   requestAnimationFrame(fn) { frame = fn; },
   localStorage: {getItem() { return null; }, setItem() {}},
-  level, seed, fixedInventory
+  level, seed
 });
 vm.runInContext(script, page);
 const run = code => vm.runInContext(code, page);
-const starter = run("Te = true; je = seed; ee(level); Qe.slice()");
-run("Zt = 0; if (fixedInventory) Qe = [12, 1]; E()");
+run("Te = true; je = seed; Ze = level - 1; ne()");
 frame();
 
 function click(x, y) {
@@ -44,7 +43,11 @@ run(`function legalActions() {
   Ht = "move";
   E();
   const moves = [...Nt];
-  for (let slot = 0; fixedInventory && slot < Qe.length; slot++) {
+  for (let slot = 0; slot < Qe.length; slot++) {
+    if (!Re[Qe[slot]].need) {
+      moves.push("i" + Qe[slot]);
+      continue;
+    }
     V(slot);
     for (const hex of Nt) moves.push("i" + Qe[slot] + "," + hex);
   }
@@ -54,10 +57,18 @@ run(`function legalActions() {
 }`);
 
 function snapshot() {
+  if (run('_e === "pick"')) {
+    return {
+      phase: "pick", level, balance: run("Ve"),
+      offered: run("en.map(id => ({id, name: Re[id].name}))"),
+      moves: ["pick1", "pick2", "pick3"], items: [], won: false, lost: false,
+      result: "", hasKey: false, enemyKey: false
+    };
+  }
   return JSON.parse(run(`JSON.stringify({
-    items: Qe, level: Ze, width: $e, height: et, player: Tt, shadow: vt,
+    phase: "play", balance: Ve, items: Qe, level: Ze, width: $e, height: et, player: Tt, shadow: vt,
     gems: mt, key: gt, seals: pt, hasKey: !!kt, enemyKey: !!zt,
-    blocked: [...ht], temporary: [...ut], hearts: [...yt],
+    circles: [...dt], shield: Mt, blocked: [...ht], temporary: [...ut], hearts: [...yt],
     moves: legalActions(), mode: nt, won: !!Ut, lost: !!jt, result: Kt
   })`));
 }
@@ -65,6 +76,16 @@ function snapshot() {
 const states = [snapshot()];
 for (const action of actions) {
   if (run("Ut || jt")) break;
+  if (run('_e === "pick"')) {
+    if (/^pick[123]$/.test(action)) {
+      handlers.keydown({key: action.slice(-1)});
+      for (let i = 0; i < 48; i++) frame();
+      run("Zt = 0; E()");
+      frame();
+    }
+    states.push(snapshot());
+    continue;
+  }
   if (action === "undo" || action === "wait") {
     handlers.keydown({key: action === "undo" ? "b" : "x"});
   } else {
@@ -74,8 +95,10 @@ for (const action of actions) {
       const id = Number(parts.shift().slice(1));
       tool("item" + run("Qe").indexOf(id));
     }
-    const centre = run("b")({q: Number(parts[0]), r: Number(parts[1])});
-    click(centre.x, centre.y);
+    if (parts.length) {
+      const centre = run("b")({q: Number(parts[0]), r: Number(parts[1])});
+      click(centre.x, centre.y);
+    }
   }
   for (let i = 0; i < 26; i++) frame();
   states.push(snapshot());
@@ -89,4 +112,4 @@ if (run("Ut && Ze < 12")) {
   for (let i = 0; i < 48; i++) frame();
   carry = {hearts, card, balance: run("Ve"), next: run("Ze"), items: run("Qe")};
 }
-console.log(JSON.stringify({starter, states, carry}));
+console.log(JSON.stringify({states, carry}));

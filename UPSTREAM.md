@@ -10,6 +10,6 @@ The distribution excludes robot task trees, robot adapters/services/images/asset
 
 Native environments are MiniGrid, Crafter, TextWorld/Jericho, Baba Is AI, MiniHack/NLE and Uniwax. Pinned dependencies and source provenance live under `game_first_exam/benchmarks/`, task README files and Docker recipes. Preserve included third-party license notices and inspect the upstream terms before redistributing additional assets. Package/source downloads are not bundled or relicensed merely because the integration code is MIT.
 
-[Uniwax integration notes](game_first_exam/benchmarks/uniwaxgame/README.md) — Race the native Shadow on eight islands with two one-use movement items. Cold builds fetch the pinned js13kGames release. Replays use schematic tiles.
+[Uniwax integration notes](game_first_exam/benchmarks/uniwaxgame/README.md) — Race the native Shadow on eight islands after choosing a card to supplement the native starter. Cold builds fetch the pinned js13kGames release. Replays use schematic tiles.
 
 The website is maintained in a separate private repository. This public repository includes no site frontend, deployment configuration, private website history or personal experiment logs.

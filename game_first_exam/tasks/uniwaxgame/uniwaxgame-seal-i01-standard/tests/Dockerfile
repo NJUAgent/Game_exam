@@ -4,8 +4,8 @@ COPY test.sh instance.json /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /grade.py /tests/grade.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /reducers.py /tests/reducers.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /config_schema.py /tests/config_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.2@sha256:01b0c7dfda569ee2ab29ab62d2772be903a1a26edf3777fcf26f91fc2d216f84 /instance_schema.py /tests/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.2@sha256:01b0c7dfda569ee2ab29ab62d2772be903a1a26edf3777fcf26f91fc2d216f84 /metric_rules.py /tests/metric_rules.py
+COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.3@sha256:310415f49bd13d3c24cd02e7f13edf4e638cf7475ca1088e37739f29bdeeb6ae /instance_schema.py /tests/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:uniwaxgame-files-0.2.3@sha256:310415f49bd13d3c24cd02e7f13edf4e638cf7475ca1088e37739f29bdeeb6ae /metric_rules.py /tests/metric_rules.py
 RUN chmod +x /tests/test.sh
 # resources (PROTOCOL §6) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py

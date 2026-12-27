@@ -28,6 +28,6 @@ schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
 
 [benchmarks.uniwaxgame]
-label = "Uniwax · Fixed inventory"
+label = "Uniwax"
 schema = "game_first_exam/benchmarks/uniwaxgame/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"

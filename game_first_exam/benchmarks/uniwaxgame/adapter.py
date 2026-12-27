@@ -10,8 +10,41 @@ from metric_rules import LEVELS
 from runtime_files import validate
 from spectator import draw
 
-ACTIONS = ["wait", "undo"] + [f"{prefix}{q},{r}" for prefix in ("", "i1,", "i12,")
-                      for q in range(10) for r in range(10)]
+ACTIONS = ["wait", "undo", "pick1", "pick2", "pick3", "i2", "i8", "i9", "i13", "i14"]
+ACTIONS.extend(
+    f"{prefix}{q},{r}" for prefix in ("", "i1,", "i3,", "i4,", "i5,", "i6,", "i12,")
+    for q in range(10) for r in range(10)
+)
+
+
+def player_view(state):
+    """Use the page's fog radius and Shadow visibility for public views and recordings."""
+    view = deepcopy(state)
+    if view["phase"] == "pick" or view["level"] < 10:
+        return view
+    player = view["player"]
+
+    def distance(cell):
+        q, r = cell["q"] - player["q"], cell["r"] - player["r"]
+        return max(abs(q), abs(r), abs(q + r))
+
+    def in_sight(key):
+        q, r = map(int, key.split(","))
+        return distance(dict(q=q, r=r)) <= 3
+
+    view["fog"] = [f"{q},{r}" for r in range(view["height"]) for q in range(view["width"])
+                   if not in_sight(f"{q},{r}")]
+    for k in ("seals", "gems"):
+        view[k] = [cell for cell in view[k] if distance(cell) <= 3]
+    for k in ("blocked", "hearts"):
+        view[k] = [cell for cell in view[k] if in_sight(cell)]
+    for k in ("temporary", "circles"):
+        view[k] = [pair for pair in view[k] if in_sight(pair[0])]
+    if view["key"] and distance(view["key"]) > 3:
+        view["key"] = None
+    if view["level"] == 11 or distance(view["shadow"]) > (2 if view["level"] == 12 else 3):
+        view["shadow"] = None
+    return view
 
 
 class Adapter:
@@ -43,7 +76,7 @@ class Adapter:
 
     def observe(self):
         status = "WIN" if self.success() else ("LOSS" if self.state["lost"] else "PLAY")
-        return deepcopy({**self.state, "status": status})
+        return {**player_view(self.state), "status": status}
 
     def step(self, action):
         if (type(action) is not str or action not in ACTIONS or self.success()

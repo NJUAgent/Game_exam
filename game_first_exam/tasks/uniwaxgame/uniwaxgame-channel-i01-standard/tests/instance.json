@@ -12,13 +12,13 @@
   "env_id": "uniwaxgame-channel",
   "family": "channel",
   "seed": 42,
-  "max_steps": 13,
-  "observation_profile": "fixed-inventory-v1",
+  "max_steps": 24,
+  "observation_profile": "native-card-choice-v1",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "50f869f61734dfdb7a1d7cba11768f77a72bfd036d1aac4f3175e3eb74472186"
+  "initial_state_sha256": "7aec9efb4321d9abb3f175f7b1c3afb0440d35f6c84c81fefe071531796163dd"
 }
