@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "3.0.0"
+version = "4.0.0"
 tier = "development"
-name = "games-runekeeper-v3.0.0"
+name = "games-runekeeper-v4.0.0"
 files_images = ["connection-files", "game-files", "runekeeper-files"]
 
 [[tasks]]

@@ -1,24 +1,25 @@
 {
   "schema_version": "game-instance/2.2",
+  "early_stop_policy": "score_and_health",
   "protocol": "game-standard/2.2",
   "adapter_version": "1.0.0",
   "capabilities": {
-    "images": false,
-    "action_mode": "enum",
+    "images": true,
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
   "benchmark": "runekeeper",
   "env_id": "runekeeper-wave",
   "family": "wave",
-  "seed": 42,
+  "seed": 53,
   "max_steps": 13,
-  "observation_profile": "native-state-v1",
+  "observation_profile": "native-rgb-strokes-v1",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "1178c3808e44e778e06811d3405d714728d4fad3310a1db8b916390b51bd1213"
+  "initial_state_sha256": "d0dd6aa47cff0eddf91c5d4ffcc1915d0e033fa4565873c208cb69836195351d"
 }

@@ -35,6 +35,7 @@ def validate_metrics(final, instance):
         final["success"] != won
         or final["return"] != int(won)
         or final["truncated"]
-        or final["terminated"] != (won or metrics["health"] < TARGETS[family][2])
+        or final["terminated"] != (metrics["health"] <= 0)
+        or (final["reason"] == "policy_stop") != (won or 0 < metrics["health"] < TARGETS[family][2])
     ):
         raise ValueError("Inconsistent encounter")
