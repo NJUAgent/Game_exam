@@ -35,6 +35,7 @@ def _make_opponent(policy, *, battle_format, team, server_configuration):
         battle_format=battle_format,
         team=team,
         server_configuration=server_configuration,
+        open_timeout=60.0,  # loopback can accept TCP before Showdown finishes websocket warm-up
     )
     if policy == "random":
         return RandomPlayer(**common)
@@ -83,7 +84,6 @@ def _make_opponent(policy, *, battle_format, team, server_configuration):
         opponent = CheckedPolicyPlayer(
             **common,
             accept_open_team_sheet=True,
-            open_timeout=None,
             deterministic=True,
         )
         checkpoint = os.path.join(_BENCH_DIR, "models", {
@@ -181,6 +181,7 @@ class Adapter:
         self._game = 1
         self._wins = 0
         self._completed = 0
+        self._results = []
         self._fingerprint = initial_fingerprint(instance)
         self._wait_for_battle()
 
@@ -257,6 +258,9 @@ class Adapter:
     def observe(self):
         return {"step": self.steps, "done": self.ended, "observation": self._state()}
 
+    def is_legal_action(self, action):
+        return bool(re.fullmatch(ACTION_PATTERN, action)) and int(action) in self._legal_actions()
+
     def step(self, action):
         if self.ended:
             raise ValueError("episode closed")
@@ -279,8 +283,11 @@ class Adapter:
         reward = float(reward) if reward is not None else 0.0
         self.return_ += reward
         if terminated or truncated:
+            outcome = 'win' if self.battle.won else 'loss' if self.battle.lost else 'draw'
+            self._results.append({'end_step': self.steps, 'outcome': outcome,
+                                  'truncated': bool(truncated)})
             self._completed += 1
-            self._wins += int(bool(self.battle.won))
+            self._wins += int(outcome == 'win')
             if self._game < self._games_per_episode:
                 # The same agent code plays the next battle: auto-reset the native
                 # game and continue the episode; only the last battle ends it.
@@ -308,6 +315,7 @@ class Adapter:
             "native_steps": self.steps,
             "wins": self._wins,
             "games_played": self._completed,
+            "battle_results": list(self._results),
         }
 
     def fingerprint(self):

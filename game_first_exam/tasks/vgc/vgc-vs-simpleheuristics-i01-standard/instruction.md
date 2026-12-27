@@ -1,6 +1,6 @@
 # VGC · gen9championsvgc2026regma
 
-You control two active Pokémon at a time. Both teams are fixed.
+You control two active Pokémon at a time. Each side has a fixed team roster. Team preview is automatic.
 
 **Task.** Win one VGC doubles battle against the simple heuristics policy (`simple_heuristics`). Use the Python client to choose a legal action for each active slot.
 
@@ -35,25 +35,17 @@ if not obs["done"]:
 ```
 
 ### Observations
-`obs["observation"]["observation"]` is the native battle state serialized as JSON with these fields:
+Read `obs["observation"]["observation"]` for the current battle.
 
-- `active` / `opponent_active`: the Pokémon currently on the field (species, HP fraction, status, ability, item, available moves).
-- `team` / `opponent_team`: lists of Pokémon currently visible for each side.
-- `weather`: the current weather, if any.
-- `slot`: which active slot the next action is for (0 or 1).
-- `available_actions`: the legal actions for that slot, each `"<index>: <order>"` (moves, switches, terastallize).
-
-Team preview is automatic. Showdown determines the result. The native environment supplies no incremental reward, so the reported return is zero. The inner step counter counts joint decisions. Use `turn` for the Showdown turn, `pending` for the slot 0 selection and `game`, `games_played` and `wins` for series progress. Use the outer `obs["step"]` for `expected_step`.
-
-Field names match the adapter's serialization (`game_first_exam/benchmarks/vgc/adapter.py`); the agent receives only these player-visible fields, never hidden engine state.
+- `active` and `opponent_active` hold the two slots on each side. A vacant slot may be null. `team` and `opponent_team` list known Pokémon sorted by species.
+- Each entry shows species, HP fraction, status, ability, item, types, Tera type, fainted status and known moves. Known moves can be unavailable this turn. Use only the indices in `available_actions`, each formatted as `"<index>: <order>"`.
+- `weather` and `fields` describe field effects. `turn` is the Showdown turn. `slot` is 0 or 1 and `pending` is the first choice while selecting slot 1.
+- `game` starts at 1. `games_played` and `wins` count completed battles and victories. `won` and `lost` refer to the current battle, which changes automatically between games.
 
 ### Actions and feedback
-Submit a single action index (a number) chosen from `available_actions`. Submitting for slot 0
-returns an updated snapshot asking for slot 1 without advancing the game; submitting for slot 1
-applies the joint decision and returns the next snapshot. An incompatible choice raises ValueError without consuming a step or clearing slot 0. The action grammar is declared
-in `spec["action_schema"]["pattern"]`. The outer `step` counts accepted submissions. Pass the current `step` as
-`expected_step`; if the step number is stale or a response is lost, call `observe()` before
-choosing the next action.
+Send one listed index as a decimal string. Slot 0 updates the pending choice. Slot 1 submits the pair. The inner `obs["observation"]["step"]` counts pairs. Use the outer `obs["step"]` for `expected_step`, which counts accepted submissions. A stale or illegal submission raises `ValueError` without spending a step or clearing a pending choice. After a lost response, call `observe()` to check progress.
+
+There is no extra action cap (`steps_remaining` is None). Observing does not advance the battle. The service reports seconds left in `time_left_s`. The native wrapper supplies no incremental reward, so cumulative return is zero. Stop when the episode ends (`done`) or time expires.
 
 ## External material
 You may install packages, read installed code, and use public tools and pretrained controllers. Note any external resources used. Do not look up or download a ready-made solution to this exact task, including reference solutions. Network access is open.

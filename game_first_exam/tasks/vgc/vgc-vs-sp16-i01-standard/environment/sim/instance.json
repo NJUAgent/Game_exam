@@ -14,12 +14,12 @@
   "seed": 0,
   "max_steps": null,
   "initial_state_sha256": "8da05de72283e299a05344a5235bec8a49238112bfb624670c95ff0b17bf8110",
-  "observation_profile": "native-vector-v1",
+  "observation_profile": "state-json-v1",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
-    "success_label": "native_battle_won"
+    "success_label": "series_majority"
   },
   "reg": "ma",
   "team1": "Tyranitar @ Tyranitarite\nAbility: Sand Stream\nLevel: 50\nEVs: 32 HP / 26 Atk / 3 Def / 2 SpD / 3 Spe\nAdamant Nature\n- Crunch\n- Rock Slide\n- Low Kick\n- Protect\n\nMilotic @ Leftovers\nAbility: Competitive\nLevel: 50\nEVs: 22 HP / 31 Def / 13 SpA\nModest Nature\n- Scald\n- Ice Beam\n- Life Dew\n- Protect\n\nSinistcha @ Sitrus Berry\nAbility: Hospitality\nLevel: 50\nEVs: 30 HP / 24 Def / 7 SpA / 2 SpD / 3 Spe\nBold Nature\n- Matcha Gotcha\n- Shadow Ball\n- Calm Mind\n- Protect\n\nRotom-Heat @ Choice Scarf\nAbility: Levitate\nLevel: 50\nEVs: 7 HP / 1 Def / 25 SpA / 1 SpD / 32 Spe\nModest Nature\n- Volt Switch\n- Overheat\n- Electroweb\n- Trick\n\nTauros-Paldea-Aqua (M) @ White Herb\nAbility: Intimidate\nLevel: 50\nEVs: 1 HP / 32 Atk / 1 Def / 32 Spe\nAdamant Nature\n- Wave Crash\n- Close Combat\n- Aqua Jet\n- Protect\n\nSableye @ Roseli Berry\nAbility: Prankster\nLevel: 50\nEVs: 32 HP / 9 Def / 25 SpD\nCalm Nature\n- Night Shade\n- Fake Out\n- Disable\n- Reflect\n",

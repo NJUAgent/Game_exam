@@ -21,7 +21,7 @@ Piloting a doubles team under partial information and stochastic battle mechanic
 The heuristic in solution/solve.sh exercises legal slot submissions without guaranteeing a winning series.
 
 ## Verification
-The isolated verifier checks the trusted `final.json` (completed battles, wins, win rate, native return, action count, instance binding). It does not replay the trajectory or run the engine.
+The isolated verifier checks the trusted `final.json` (individual battle outcomes and ending steps, win fraction, native return, action count, instance binding). It does not replay the trajectory or run the engine.
 
 ## Resources
 Caps per container (PROTOCOL §6).

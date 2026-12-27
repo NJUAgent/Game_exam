@@ -39,6 +39,7 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.policies import BasePolicy
 
 from vgc_bench.src.policy import MaskedActorCriticPolicy
+from vgc_bench.src.teams import RandomTeamBuilder
 from vgc_bench.src.utils import (
     abilities,
     get_reg_from_format,

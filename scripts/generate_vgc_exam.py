@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the VGC exam's frozen (team1, team2) pairings from the 64-team pool.
+"""Sample names from the same 72-team held-out pool as VGC-Bench.
 
-The pool is game_first_exam/benchmarks/vgc/teams/reg_ma/*.txt (the 64 "unseen"
-teams, selected exactly as vgc-bench's RandomTeamBuilder does for the generalization
-test). Both sides of a battle draw independently from the pool (mirror matches
-allowed), matching VGC-Bench's RandomTeamBuilder.yield_team (random.choice), but
-seeded here so the pairing is reproducible.
+Use the run seed to shuffle sorted regulation MA paths and take the last
+72 entries, as RandomTeamBuilder does. These are illustrative independent
+draws. Live team choices also depend on the engine's random calls.
 
-Usage:
-    python scripts/generate_vgc_exam.py <num_pairs> [seed]   # -> vgc_exam_pairs.json
+Usage: python scripts/generate_vgc_exam.py <num_pairs> [seed]
 """
 import json
 import random
@@ -19,9 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 TEAMS_DIR = ROOT / "game_first_exam/benchmarks/vgc/teams/reg_ma"
 
 
-def pool() -> list[str]:
-    """Sorted team file names, mirroring RandomTeamBuilder.get_team_paths(reg)."""
-    return sorted(p.stem for p in TEAMS_DIR.glob("*.txt"))
+def pool(seed: int = 0) -> list[str]:
+    paths = sorted(TEAMS_DIR.rglob("*.txt"))
+    if len(paths) < 72:
+        raise ValueError("held-out regulation MA requires at least 72 team files")
+    random.Random(seed).shuffle(paths)
+    return [p.relative_to(TEAMS_DIR).with_suffix("").as_posix() for p in paths[-72:]]
 
 
 def main(argv: list[str]) -> int:
@@ -30,9 +30,7 @@ def main(argv: list[str]) -> int:
         return 2
     num_pairs = int(argv[0])
     seed = int(argv[1]) if len(argv) > 1 else 0
-    names = pool()
-    if len(names) < 2:
-        raise SystemExit(f"need at least 2 teams; found {len(names)}")
+    names = pool(seed)
     rng = random.Random(seed)
     pairs = [{"team1": rng.choice(names), "team2": rng.choice(names)} for _ in range(num_pairs)]
     out = ROOT / "vgc_exam_pairs.json"

@@ -14,12 +14,12 @@
   "seed": 0,
   "max_steps": null,
   "initial_state_sha256": "a82e6c35f368369947a9ad737c0bb2e759a4bdacf3b6ba5d871df01c4c1752dd",
-  "observation_profile": "native-vector-v1",
+  "observation_profile": "state-json-v1",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
-    "success_label": "native_battle_won"
+    "success_label": "series_majority"
   },
   "reg": "ma",
   "team1": null,

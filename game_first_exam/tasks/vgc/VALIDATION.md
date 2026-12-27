@@ -1,12 +1,14 @@
 # Integration check
 
-## Offline coding interface
+## Suite 0.3.0 verification
 
-vs-random, seed 0. The bundled heuristic finished a battle in 42 submissions (21 paired decisions) and 3.72 service seconds. Showdown recorded a loss. Return and win fraction were both zero. The MP4 decoded to 43 frames. The monitor started 13.95 seconds after the simulator container. Showdown listened on `127.0.0.1:7200`. A connection from main to `sim:7200` failed. No invalid joint order warnings appeared. The simulator PID limit was raised from 128 to 256 after the original limit blocked the live encoder.
+The restricted Compose trial used the Python client against `vs-random`, seed 0. It attempted a duplicate switch 11 times. Each attempt returned `invalid_action`, preserved the observation and step, and allowed a legal follow-up. The final record contained 34 accepted submissions, 17 joint decisions and a native loss. The grade was valid with primary win fraction 0 and return 0. The MP4 decoded to 35 frames. The Showdown replay winner agreed with the recorded loss. No joint-order warning appeared.
 
-[Native comparison](../../tests/native_vgc.py) checked the pinned fork on the same live Showdown battle. Two seed-0 runs covered 12 and 14 paired decisions, including 9 and 11 deliberately rejected duplicate switches. The pending choice, observation and native call count did not change on rejection. Native turn, active HP, converted orders, rewards and ending flags were checked against the live wrapper and the final win flag. Showdown randomness is independent of the Python seed, so this is not an independent deterministic replay.
+Showdown listened on loopback. The main container could not reach port 7200. Under load the TCP listener sometimes preceded WebSocket readiness, so all opponent connections now allow 60 seconds for opening the local socket. The monitor started 16.09 seconds after the simulator container in the repeat trial. The PID budget is 256 to accommodate both the server and encoder.
 
-Both LLM matchups are retained but require a remote opponent and cannot run in this offline architecture. Their absence prevents a complete 18-family ranking. Do not count them as losses.
+Two additional [native duplicate-switch checks](../../tests/native_vgc.py) exercised 18 and 9 joint decisions, rejecting 12 and 7 duplicates. The [native mirror](../../tests/native_vgc_mirror.cjs) also ran during the 48 battles below. All 50 matches agreed from initialization through terminal events, including the actual Showdown seed and orders. Independent runs can differ because the Python seed alone does not seed the Showdown PRNG.
+
+The two LLM tasks stay registered but require a remote opponent. Their absence prevents a complete 18-family ranking. Do not count them as losses.
 
 ## Native series checks
 
@@ -14,28 +16,30 @@ The fixed-input smoke test chose the first listed move or the first legal action
 
 | Family | Submissions | Battles | Wins | Primary |
 |---|---:|---:|---:|---:|
-| `vs-bc-heldout` | 18 | 1 | 0 | 0.0 |
-| `vs-bc` | 16 | 1 | 0 | 0.0 |
-| `vs-bcsp-heldout` | 86 | 5 | 0 | 0.0 |
-| `vs-bcsp` | 78 | 5 | 0 | 0.0 |
-| `vs-bcsp16-heldout` | 76 | 5 | 0 | 0.0 |
-| `vs-bcsp16` | 64 | 5 | 0 | 0.0 |
-| `vs-maxbasepower-heldout` | 28 | 1 | 0 | 0.0 |
-| `vs-max-base-power` | 20 | 1 | 0 | 0.0 |
-| `vs-random-heldout` | 28 | 1 | 0 | 0.0 |
-| `vs-random` | 20 | 1 | 0 | 0.0 |
-| `vs-simpleheuristics-heldout` | 18 | 1 | 1 | 1.0 |
+| `vs-bc-heldout` | 16 | 1 | 0 | 0.0 |
+| `vs-bc` | 18 | 1 | 0 | 0.0 |
+| `vs-bcsp-heldout` | 82 | 5 | 0 | 0.0 |
+| `vs-bcsp` | 98 | 5 | 0 | 0.0 |
+| `vs-bcsp16-heldout` | 94 | 5 | 0 | 0.0 |
+| `vs-bcsp16` | 82 | 5 | 0 | 0.0 |
+| `vs-maxbasepower-heldout` | 18 | 1 | 0 | 0.0 |
+| `vs-max-base-power` | 14 | 1 | 0 | 0.0 |
+| `vs-random-heldout` | 12 | 1 | 0 | 0.0 |
+| `vs-random` | 36 | 1 | 0 | 0.0 |
+| `vs-simpleheuristics-heldout` | 20 | 1 | 1 | 1.0 |
 | `vs-simple-heuristics` | 10 | 1 | 0 | 0.0 |
-| `vs-sp-heldout` | 88 | 5 | 0 | 0.0 |
-| `vs-sp` | 68 | 5 | 0 | 0.0 |
+| `vs-sp-heldout` | 100 | 5 | 2 | 0.4 |
+| `vs-sp` | 90 | 5 | 0 | 0.0 |
 | `vs-sp16-heldout` | 82 | 5 | 0 | 0.0 |
-| `vs-sp16` | 76 | 5 | 0 | 0.0 |
+| `vs-sp16` | 62 | 5 | 0 | 0.0 |
 
-A forced switch in `vs-sp16` initially exposed a move index for an empty slot. The frozen opponent now uses the same native order conversion check before policy inference. Three additional five-battle runs completed with 62, 84 and 86 submissions.
+## Evidence checks
+
+On the isolated coding run, the accepted sequence matched the step events. Adding the reward increments in order reproduced the final return and the independent grade. Rejected commands were logged separately and produced no video frame. The monitor found no violations. No paid model or interactive agent was run.
 
 ## Scope
 
 - Merged `NJUAgent/main` at `a95d802`. The registry uses the shared client contract. Each task selects `coding`. Agent rationale and aggregation are in the [benchmark README](README.md).
-- `python ci_checks/check-games.py` passed for 62 tasks. The common suite and all 57 tests in `test_game_harbor.py` passed under the respective test environment and Harbor 0.31.0.
+- `python ci_checks/check-games.py` passed for 62 tasks. All 123 common and scoring tests and all 57 tests in `test_game_harbor.py` passed under the respective test environment and Harbor 0.31.0.
 - The minimal run used a restricted staging copy, a Docker internal bridge with no default route, the task health check and the Python client in main. Compose supplied the main image, log volume and process. Monitor and main depended on simulator readiness. The monitor sealed before simulator collection. A separate verifier ran with `--network none`. The step-event count matched the final record, the initial frame plus one frame per submission decoded successfully, and `recording.json` reported no error. Resource enforcement was on. The verifier reported a valid live grade, monitor present and no violations.
-- The native Harbor restricted launcher was blocked before trial execution on Docker Desktop with WSL2 kernel `6.6.87.2`. Harbor's kernel probe requires `CONFIG_NFT_FIB_INET`, absent here. No unrestricted fallback was used. The Compose run cannot establish that Harbor job results and artifacts agree. Model and privilege-trajectory review were outside this round.
+- Harbor 0.31.0 was retried with restricted networking and an offline calibration controller. The native Harbor restricted launcher was blocked before trial execution on Docker Desktop with WSL2 kernel `6.6.87.2`. Harbor's kernel probe requires `CONFIG_NFT_FIB_INET`, absent here. No unrestricted fallback was used. The Compose run cannot establish that Harbor job results and artifacts agree. Model and privilege-trajectory review were outside this round.

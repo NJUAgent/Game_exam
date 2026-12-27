@@ -54,6 +54,9 @@ def check():
         assert switches and game.ended
         assert game.success() == bool(wrapped.env.battle1.won)
         np.testing.assert_allclose(game.return_, sum(r[0] for r in results))
+        result = game._results[0]
+        assert result['end_step'] == len(results)
+        assert result['outcome'] == ('win' if game.battle.won else 'loss' if game.battle.lost else 'draw')
         print('decisions', game.steps, 'duplicate rejections', switches, 'return', game.return_,
               'won', game.success(), 'end', results[-1])
     finally:

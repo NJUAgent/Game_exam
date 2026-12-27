@@ -15,7 +15,7 @@ case "${1:-common}" in
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_runtime.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_connection.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_modes.py'
-    python3 -m unittest discover -s game_first_exam/tests -p 'test_vgc_scoring.py'
+    python3 -m unittest discover -s game_first_exam/tests -p 'test_*_scoring.py'
     ;;
   minihack)
     export GAME_TEST_BENCHMARK=minihack
