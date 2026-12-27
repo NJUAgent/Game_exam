@@ -1,0 +1,25 @@
+{
+  "schema_version": "game-instance/2.2",
+  "early_stop_policy": "boards_cleared",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "quantum",
+  "env_id": "quantum-coupled",
+  "family": "coupled",
+  "seed": 42,
+  "max_steps": 132,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "fraction_cleared",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "d79ba208a85ba9e390eb310fa1951a8cb9cefd155eb732c716076a6bcfba15a0"
+}

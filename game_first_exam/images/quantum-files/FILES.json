@@ -1,0 +1,23 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:quantum-files-0.2.3@sha256:8e3e36257ea478491c834e743fddc5ae60b63fa3d9618b8c13319fa52aa127e2",
+  "source": "game_first_exam/benchmarks/quantum",
+  "files": {
+    "UPSTREAM-LICENSE": "53a013060b9af97a60ee223cbcf7f6655868f07ff12969e368bf0cd07ad7ba96",
+    "adapter.py": "500fe53eec530cd08534839c0957601f714398f87ae367a4899c3b6a3d137586",
+    "boards.json": "6a2efb21232671f47768cb0d6fa433f900198dbc8441e11a17284ffff144ab78",
+    "collections.mjs": "0ba68f31abf5ae569f23d8b2c2732548a8febcb77099382b5920d1ff6887c498",
+    "const.mjs": "63ae16892c2e0a35aa27e69f115f2e5692d63ec16959ef64cf82e3c6c0e290ee",
+    "direction.mjs": "0a0a12091eadc38a8c5f2104360cab4fb6275b02e38eafd933688c8834b7946a",
+    "engine.mjs": "cfa98a1ddf981848648b0104ba9a9abecbe693c4d2f1648b67840f94946f9ec4",
+    "full.mjs": "59c562786bcbdb43e9421592d11da453d378e09d1445128bef4ea6ee07d5e4be",
+    "instance_schema.py": "4d3cb45675fa6dcbcf0cc4c42d9bb622bc8b197e9a10aed582625eb874e2b24c",
+    "metric_rules.py": "445f44f1c8e92ca0e9f0b1fb74e5bc9e48bbe28c3d14d406e24ab9e586224fec",
+    "polarization.mjs": "74bf7b33cd7ec516be54651a2b64e2963065ec2f6ff71fe34ee2f99d367acb4e",
+    "print.mjs": "e4c68b0819bb8fb34fb055a03398c858977b672eec673c59f16de96c2bb6ac4c",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "simulation.mjs": "b577ae9dc086824f840146a64e0089cb61a35015044ffcf89aaa8a555a7b0f87",
+    "spectator.py": "baaf57d138d14eb25f1ae29fb460996c460e5833168c00b1d71d7f792497a79e",
+    "tensor.mjs": "e7dbc69ebf4386b9a5f6dd49e8bc56d3bd4859bf7b3f2d26db8ba6ac2023ff2c",
+    "winning_status.mjs": "06afe1880f2bd59ff33eb81e70ead4f1c2635dd617d308f7c33427c1f4d07a5a"
+  }
+}
