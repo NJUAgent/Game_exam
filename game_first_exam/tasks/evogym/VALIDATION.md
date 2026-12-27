@@ -1,5 +1,27 @@
 # Integration check
 
+## Restricted Oracle verification on WSL2
+
+Branch suite 0.5.2. The selected 4 exams used native Harbor 0.31.0 with Docker Desktop and a separate network-disabled verifier. Resource enforcement was enabled. The Oracle used the public coding interface with no model host. Only the internal `sim` service was allowed during execution. Setup and grading had no egress.
+
+Run from a clean checkout after preparing the dependencies described in the README. Use a new job name for each run.
+
+```bash
+python ci_checks/check-games.py
+RCB_LIMITS_ENFORCE=1 harbor run --game-suite evogym --standard -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --jobs-dir jobs --job-name evogym-local -y
+```
+
+Static checks passed for all 48 tasks in this branch. Common tests and the Harbor integration tests passed. Independent regrading used a second Harbor job with `source_jobs` set to `regrade` and the frozen task and environment configuration. We matched source trial IDs and compared reward and metrics files byte for byte. Each row below has a valid grade, a sealed monitor record without reported violations and a video with one initial frame plus one per accepted step. Scores are single reference runs. They do not estimate model performance.
+
+| Exam | Seed | Steps | MP4 frames | Native return | Primary | End | Monitor samples |
+|---|---:|---:|---:|---:|---:|---|---:|
+| `evogym-catcher-medium-i02-standard` | 1 | 198 | 199 | 0.649089 | 100 | policy_stop | 6 |
+| `evogym-climber-expert-i04-standard` | 3 | 143 | 144 | 1.2161 | 100 | policy_stop | 4 |
+| `evogym-platformjumper-hard-i03-standard` | 2 | 719 | 720 | 2.15281 | 100 | policy_stop | 12 |
+| `evogym-walker-easy-i01-standard` | 0 | 307 | 308 | 0.150458 | 100 | policy_stop | 7 |
+
+The simulator uses an init process. The monitor and main wait for the simulator health check before the first observation. The new result distinguishes a completed exam objective from a native failure or truncation. The earlier Compose measurements below describe previous versions. The two-engine regression compared each frame of the four active trajectories and the fixed and single-impulse controls. Only the active runs passed. No task changes the per-step native reward.
+
 ## Suite 0.5.2 end reasons
 
 `python ci_checks/check-games.py` passed 48/48 on the branch including the four EvoGym exams. `python game_first_exam/tests/test_evogym_scoring.py` passed all 11 tests. Cases include a final-step hold coincident with native truncation, neither native flag at the exam budget, simultaneous native termination and truncation, and an altered end reason.

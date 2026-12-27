@@ -55,4 +55,4 @@ See [validation and limitations](VALIDATION.md).
 
 ## Reference runs
 
-Suite 0.5.1 includes a fixed-seed control sequence for each task. Harbor uploads it to the Oracle only. The script uses the same public GameClient and decision budget as a coding submission. These trajectories check reproducibility and grading, not generalization.
+Suite 0.5.2 includes a fixed-seed control sequence for each task. Harbor uploads it to the Oracle only. The script uses the same public GameClient and decision budget as a coding submission. These trajectories check reproducibility and grading, not generalization.
