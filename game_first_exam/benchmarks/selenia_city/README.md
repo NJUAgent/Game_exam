@@ -11,7 +11,7 @@
 
 ## 标准模式考试
 
-[selenia-city-exam](../../../configs/game_suites/selenia-city-exam.toml) v5.0.3 包含 13 张不同的地图，每图独立作答一次。每局 900 秒，共 20 个月，每月提交一行指令。考生仅能看到当月可用资金、已有交通网和当月新增的建筑。
+[selenia-city-exam](../../../configs/game_suites/selenia-city-exam.toml) v5.0.4 包含 13 张不同的地图，每图独立作答一次。每局 900 秒，共 20 个月，每月提交一行指令。考生仅能看到当月可用资金、已有交通网和当月新增的建筑。
 
 - 基础分流占 20%。在同类模块之间分配客流，应对通勤方向与抵达批次的变化。
 - 动态扩张占 40%。新增停机坪、目的地和分批客流会改变运力需求。管道和传送门建成后会保留到终局。
@@ -78,7 +78,7 @@ python game_first_exam/benchmarks/selenia_city/score_exam.py jobs/selenia-city-r
 
 ## Harbor 0.31.0 接入
 
-本卷 v5.0.3 的 13 个任务声明 `coding`。按月读取文本，拼装多条建设命令。900 秒、20 个月。
+本卷 v5.0.4 的 13 个任务声明 `coding`。按月读取文本，拼装多条建设命令。900 秒、20 个月。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -91,3 +91,7 @@ harbor run --game-suite selenia-city-exam --standard -l 1 -a codex --show-instru
 
     python game_first_exam/tests/test_exam_binding.py
     python game_first_exam/benchmarks/selenia_city/test_exam.py
+
+### 收卷与独立验分
+
+模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
