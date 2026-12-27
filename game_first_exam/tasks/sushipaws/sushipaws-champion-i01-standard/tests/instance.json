@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "sushipaws",
+  "env_id": "sushipaws-champion",
+  "family": "champion",
+  "seed": 46,
+  "max_steps": 301,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "round_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "bd7cc90a91eef46ce053fb38ccf74939bbf2932d7b547ce0377c5302193fcaed"
+}
