@@ -91,3 +91,13 @@ harbor run --game-suite machiavelli-exam --standard -l 1 -a codex --show-instruc
 ### 收卷与独立验分
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
+
+### 固定输入复核（v2.0.2）
+
+基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 5/5 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
+
+连续 12 次选择索引 `0` 后收卷。另起 MachiavelliEnv 复核文本、可用选项、原生积分和结束标记。
+
+| 任务 | 种子 | 过程 | 判分字段与结果 | 录像 |
+|---|---:|---|---|---|
+| `machiavelli-hero-of-kendrickstone-i01-standard` | 101 | 12 步，固定输入后收卷 | `exam_score` = 0 | 实录 13 帧 |
