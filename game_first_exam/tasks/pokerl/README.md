@@ -46,3 +46,5 @@ harbor run --game-suite pokerl --standard -c configs/harbor/oracle.json --plugin
 ```
 
 The demo contact sheets predate version 0.4.0 and are retained for historical reference only.
+
+[Isolated Harbor run and regrade results](VALIDATION.md)
