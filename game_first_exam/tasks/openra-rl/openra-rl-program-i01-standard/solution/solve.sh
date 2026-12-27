@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 # Short integration probe. Exercise a native order and finish each match explicitly.
-cat > /submission/solution.py <<'PY'
+cat > /app/output/solution.py <<'PY'
 from openra_env.models import OpenRAAction
 
 deployed = False

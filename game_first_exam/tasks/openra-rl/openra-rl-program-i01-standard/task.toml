@@ -41,12 +41,15 @@ timeout_sec = 120
 
 [[verifier.collect]]
 service = "main"
-command = "kill -9 -1 2>/dev/null || true; exec python /app/collect.py"
+command = "kill -9 -1 2>/dev/null; exit 0"
 timeout_sec = 30
 [[verifier.collect]]
 service = "sim"
-command = 'kill -USR1 "$(cat /data/server.pid)" && while [ ! -f /data/collection.ready ]; do sleep 0.05; done'
+command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 43190 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json"
 timeout_sec = 43200
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
 
 [verifier.env]
 RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"

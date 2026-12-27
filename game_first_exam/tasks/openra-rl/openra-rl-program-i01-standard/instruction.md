@@ -1,6 +1,6 @@
 # Control OpenRA
 
-Write one Python file, `/submission/solution.py`, defining `act(obs)`. Your controller plays nine Red Alert matches on Singles, three each against the native Turtle, Normal and Rush bots. Build a base, manage your economy and use your forces to defeat the opposing player.
+Write one Python file, `/app/output/solution.py`, defining `act(obs)`. Your controller plays nine Red Alert matches on Singles, three each against the native Turtle, Normal and Rush bots. Build a base, manage your economy and use your forces to defeat the opposing player.
 
 ## Rules
 
@@ -42,4 +42,4 @@ Your container: **2 CPUs**, **4 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 1800 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-Save your submission before the deadline. Hidden matches run offline after your session ends.
+The wall-clock budget covers development, local tests and saving /app/output/solution.py. Harbor stops your session at the deadline. The last regular file is evaluated in hidden offline matches after the session. Match limits are separate. Check /run/rcb-limits/usage.json for the remaining development time.

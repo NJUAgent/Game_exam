@@ -1,4 +1,4 @@
-# OpenRA-RL v3.0.0
+# OpenRA-RL v3.0.1
 
 [试卷](../../../configs/game_suites/openra-rl-exam.toml) · [冻结任务](../../tasks/openra-rl/openra-rl-program-i01-standard/) · [题面](../../tasks/openra-rl/openra-rl-program-i01-standard/instruction.md)
 
@@ -6,7 +6,7 @@
 
 ## 准备与验收
 
-在仓库根目录按项目说明安装 Harbor 0.23.0。第一条命令列出题单，无需模型或游戏引擎。首次运行前请执行第二条命令，用 Docker BuildKit 构建固定版本的本地镜像。
+在仓库根目录按项目说明安装 Harbor 0.31.0。第一条命令列出题单，无需模型或游戏引擎。首次运行前请执行第二条命令，用 Docker BuildKit 构建固定版本的本地镜像。
 
 ```bash
 harbor run --game-suite openra-rl-exam --standard --list
@@ -38,7 +38,7 @@ docker compose -f "$compose" down
 
 作答容器和离线执行容器保留原生 SDK、单位数据和科技树。构建这两个容器时，[清理脚本](prepare_sdk.py)清空上游在线助手附带的提示词、预写对手攻略和示例战绩，覆盖源码目录与安装包两份副本。模拟器和判卷器使用原生游戏逻辑。作答期间仍可查阅公开资料，具体规则见题面。
 
-交卷时主容器只转交最后保存的普通文件 `/submission/solution.py`。主容器中安装的新依赖不会转入判卷环境。每场由新的非特权进程执行回调，提交目录只读，独立临时目录位于 64 MiB 的内存文件系统中，赛后清理。回调进程不能建立网络连接。单次回复在 30 秒内到达，含换行不超过 1 MiB。超时会关闭连接并终止该局进程组。程序缺交、异常、返回非法动作或超时的场次记零。
+交卷时由 Harbor 只转交最后保存的普通文件 `/app/output/solution.py`。主容器中安装的新依赖不会转入判卷环境。每场由新的非特权进程执行回调，提交目录只读，独立临时目录位于 64 MiB 的内存文件系统中，赛后清理。回调进程不能建立网络连接。单次回复在 30 秒内到达，含换行不超过 1 MiB。超时会关闭连接并终止该局进程组。程序缺交、异常、返回非法动作或超时的场次记零。
 
 每个可信框架步骤对应一场比赛。每场从重置完成起计时，原生终局、30,000 tick（25 tick/秒）或实际对战 1,200 秒取最早者。恰好在上限到达的原生终局有效。跨过限制时取最后一份限内观测，记为 timeout，无胜利分。每次尝试另有 1,320 秒的引擎故障保护，包含初始化，不延长计分时间。9 场在交卷后串行评测，正常对战时限合计最多 3 小时，另计初始化、清理、重试和验证。
 
@@ -71,3 +71,19 @@ python game_first_exam/benchmarks/openra_rl/score_exam.py \
 ```
 
 保留原始作业和锁文件，可同时传入作废记录和对应补测。脚本检查任务版本、agent 配置、独立 trial 身份、胜率与分数的一致性。超出 token 预算而被判失格的答卷计零。环境故障保留在 `void`，不占三次名额。分组与整体的观察统计只含已验证且未失格的场次，报告胜负、平局、超时、非法回调数和胜率。
+
+## Harbor 0.31.0 接入
+
+本卷 v3.0.1 的 1 个任务声明 `coding`。1,800 秒写 Python 回调。每份交卷后打 9 局，控制器读原生流。对局时钟为 25 tick/s，最多 30,000 tick 或 1,200 秒，另有故障保护。 使用独立程序执行器。截止后主容器停止，GameDockerEnvironment 通过公共封存目录检查取出单个常规文件。模拟器计算文件摘要，执行器只读封存副本。开发容器与模拟器不共享可写目录，收卷无需外网。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite openra-rl-exam --standard --for-agent-type coding --list
+harbor run --game-suite openra-rl-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/openra_rl/test_exam.py

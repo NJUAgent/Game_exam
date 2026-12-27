@@ -20,7 +20,7 @@ services:
         condition: service_healthy
     volumes:
       - ./:/benchmark:ro
-      - ../../tests/fixtures/openra_rl-instance.json:/benchmark-instance.json:ro
+      - ../../tasks/openra-rl/openra-rl-program-i01-standard/environment/sim/instance.json:/benchmark-instance.json:ro
 
 networks:
   default:
