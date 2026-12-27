@@ -1,0 +1,52 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "remain404-escape01-i01-standard"
+source_task = "404 - (remain) not found-escape01"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "remain404-escape02-i01-standard"
+source_task = "404 - (remain) not found-escape02"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "remain404-escape03-i01-standard"
+source_task = "404 - (remain) not found-escape03"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "remain404-escape04-i01-standard"
+source_task = "404 - (remain) not found-escape04"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "remain404-escape05-i01-standard"
+source_task = "404 - (remain) not found-escape05"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "remain404-escape09-i01-standard"
+source_task = "404 - (remain) not found-escape09"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "remain404-escape08-i01-standard"
+source_task = "404 - (remain) not found-escape08"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "remain404-escape11-i01-standard"
+source_task = "404 - (remain) not found-escape11"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "remain404-escape10-i01-standard"
+source_task = "404 - (remain) not found-escape10"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "remain404-escape06-i01-standard"
+source_task = "404 - (remain) not found-escape06"
+protocol = "game-standard/2.2"
