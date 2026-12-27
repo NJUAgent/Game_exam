@@ -1,6 +1,7 @@
 FROM game-exam-collab-grader:d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4-ebeba2950cce
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /grade.py /config_schema.py /reducers.py /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:collab-overcooked-files-0.5.0@sha256:d00f9b5d047219a72b276bcb996509f08ef79a4bb4b05ed296963eb44812fdb8 /instance_schema.py /metric_rules.py /verify.py /native_grade.py /tests/
+ENV MODEL=gpt-4o
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /grade.py /config_schema.py /reducers.py /tests/
+COPY --from=ghcr.io/mll-lab-nu/efe:collab-overcooked-files-0.5.1@sha256:b15f7575c81cfde20fa91b42c0fe762dc49e78fb9ee9b21bef1a893a597bfe71 /instance_schema.py /metric_rules.py /verify.py /native_grade.py /tests/
 COPY test.sh instance.json /tests/
 RUN chmod +x /tests/test.sh
 # resources (PROTOCOL §6) # rcb-monitor

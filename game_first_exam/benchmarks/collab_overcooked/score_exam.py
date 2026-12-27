@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime"), str(HERE)]
 import task_conventions as tc
+from benchmark_tools.exam_binding import consistent_jobs, exam_digest
 from game_schemas import load_schema
 from native_grade import report_scores
 from verify import checked_result, evidence_for
@@ -130,6 +131,7 @@ def summarize(rows):
 
 
 def score(jobs):
+    jobs = consistent_jobs(jobs)
     frozen = frozen_tasks()
     profile = None
     seen_jobs, seen_trials = set(), set()
@@ -150,7 +152,7 @@ def score(jobs):
             task, agent = entry["task"], entry["agent"]
             name = task["name"]
             check_budget(entry)
-            if name in locked or name not in frozen or task["digest"] != frozen[name][0]:
+            if name in locked or name not in frozen or exam_digest(task) != frozen[name][0]:
                 raise ValueError("Duplicate, unknown or stale task in job lock")
             if (agent.get("import_path") != "collab_codex:PairedCodex" or not agent.get("model_name")
                     or any(config_agent.get(k) != agent.get(k) for k in ("import_path", "model_name"))

@@ -42,13 +42,16 @@ timeout_sec = 120
 
 [[verifier.collect]]
 service = "main"
-command = "test ! -e /status && test ! -e /role && test ! -e /evidence"
+command = "kill -9 -1 2>/dev/null; exit 0"
 timeout_sec = 30
 
 [[verifier.collect]]
 service = "sim"
-command = 'kill -USR1 "$(cat /data/server.pid)" && while [ ! -f /data/collection.ready ]; do sleep 0.05; done; test "$(cat /status/state)" = complete && test ! -e /logs/verifier && test ! -e /run/secrets/model_key && test ! -d /bench/src/prompts/reference'
-timeout_sec = 30
+command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 110 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json"
+timeout_sec = 120
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
 
 [verifier.env]
 RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"

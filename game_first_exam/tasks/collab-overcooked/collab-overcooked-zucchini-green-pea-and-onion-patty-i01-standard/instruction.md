@@ -42,4 +42,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 2540 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-The wall-clock budget includes scripting and tool execution. The kitchen also applies its native timestep limit.
+The shared wall-clock budget includes both roles, planning and tool calls. The kitchen also enforces its native joint action limit. Only completed joint actions are scored at cutoff.

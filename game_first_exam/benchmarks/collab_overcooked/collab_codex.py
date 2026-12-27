@@ -58,6 +58,10 @@ class PairedCodex(Codex):
     async def setup(self, environment):
         if not isinstance(environment, DockerEnvironment):
             raise ValueError("Collab-Overcooked needs Harbor's Linux Docker environment")
+        isolation = await environment.service_exec("test ! -e /status && test ! -e /role && test ! -e /evidence",
+                                                   service="main")
+        if isolation.return_code:
+            raise ValueError("Kitchen data exposed to the coordinator")
         key = os.environ.get("COLLAB_API_KEY", "").strip()
         if not key:
             raise ValueError("Set COLLAB_API_KEY for the similarity service")

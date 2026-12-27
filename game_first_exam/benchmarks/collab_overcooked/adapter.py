@@ -204,6 +204,8 @@ def run():
     from offline import restrict_network
     from role_channel import KitchenCutoff, KitchenProgress, RoleChannel
 
+    if any(Path(p).exists() for p in ("/logs/verifier", "/run/secrets/model_key", "/bench/src/prompts/reference")):
+        raise RuntimeError("Unexpected private verifier material in the kitchen")
     status = Path("/status/state")
     data = Path("/data")
     spec = json.loads(Path("/srv/instance.json").read_text())
@@ -249,7 +251,6 @@ def run():
         (data / "collection.ready").touch()
     except Exception:
         status.write_text("failed")
-        (data / "collection.ready").touch()
         raise
     while True:
         signal.pause()

@@ -33,7 +33,7 @@ def grade(final, instance, validate_metrics):
         raise ValueError("invalid rejected-action count")
     reason = final.get("reason")
     sources = {"native_terminated": "native", "native_truncated": "native", "step_limit": "budget",
-               "time_limit": "budget", "agent_finished": "agent", "environment_error": "environment"}
+               "policy_stop": "policy", "time_limit": "budget", "agent_finished": "agent", "environment_error": "environment"}
     if reason not in sources or final.get("end_source") != sources[reason]:
         raise ValueError("unknown/inconsistent end reason")
     if reason == "environment_error":
@@ -57,7 +57,9 @@ def grade(final, instance, validate_metrics):
         raise ValueError("native termination flag absent")
     if reason == "native_truncated" and (not final["truncated"] or final["terminated"]):
         raise ValueError("invalid native truncation flags")
-    if reason in {"step_limit", "time_limit", "agent_finished"} and (final["terminated"] or final["truncated"]):
+    if reason == "policy_stop" and "early_stop_policy" not in instance:
+        raise ValueError("undeclared evaluation stop")
+    if reason in {"step_limit", "time_limit", "agent_finished", "policy_stop"} and (final["terminated"] or final["truncated"]):
         raise ValueError("native flags cannot be assigned to a public end reason")
     if (reason == "step_limit" and not final["budget_exhausted"]) or (reason in {"time_limit", "agent_finished"} and final["budget_exhausted"]):
         raise ValueError("inconsistent public step limit")

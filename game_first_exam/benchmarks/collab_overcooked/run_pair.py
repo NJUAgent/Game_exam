@@ -1,6 +1,7 @@
 """Bind a Harbor Codex profile to both native seats of this suite only."""
 import argparse
 import json
+import sys
 import os
 from pathlib import Path
 import subprocess
@@ -12,6 +13,7 @@ def pair(config):
     if len(agents) != 1 or agents[0].get("name") != "codex" or "import_path" in agents[0]:
         raise ValueError("Supply one Harbor Codex profile")
     agent = dict(agents[0])
+    agent["kwargs"] = {**agent.get("kwargs", {}), "skip_install": True}
     del agent["name"]
     agent["import_path"] = "collab_codex:PairedCodex"
     return {**config, "agents": [agent]}
@@ -39,11 +41,22 @@ def main():
         parser.error("Set COLLAB_API_KEY for the isolated similarity service")
     env = os.environ.copy()
     home = Path(__file__).resolve().parent
+    sys.path.insert(0, str(home.parents[2] / "scripts"))
     check_role_limits(home.parents[2])
     env["PYTHONPATH"] = os.pathsep.join([str(home), env.get("PYTHONPATH", "")])
     with TemporaryDirectory() as tmp:
         output = Path(tmp) / "profile.json"
-        output.write_text(json.dumps(pair(json.loads(args.profile.read_bytes()))))
+        profile = pair(json.loads(args.profile.read_bytes()))
+        if not args.list:
+            from urllib.parse import urlsplit
+            from game_network import check_agent_hosts
+            endpoint = urlsplit(os.environ.get("COLLAB_EMBEDDING_BASE_URL") or "https://api.openai.com/v1")
+            hosts = profile["agents"][0].get("extra_allowed_hosts", [])
+            check_agent_hosts(hosts)
+            if (endpoint.scheme != "https" or endpoint.username or endpoint.password
+                    or endpoint.port not in (None, 443) or hosts != [endpoint.hostname]):
+                parser.error("Use one approved HTTPS host for both the agent and native embeddings")
+        output.write_text(json.dumps(profile))
         command = ["harbor", "run", "--game-suite", "collab-overcooked-exam", "--standard",
                    "-c", str(output), "--plugin", "game_harbor:GameRecords", "--job-name", args.job_name]
         for name in args.include:

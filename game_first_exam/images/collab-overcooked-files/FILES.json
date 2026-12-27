@@ -1,10 +1,10 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:collab-overcooked-files-0.5.0@sha256:d00f9b5d047219a72b276bcb996509f08ef79a4bb4b05ed296963eb44812fdb8",
+  "image": "ghcr.io/mll-lab-nu/efe:collab-overcooked-files-0.5.1@sha256:b15f7575c81cfde20fa91b42c0fe762dc49e78fb9ee9b21bef1a893a597bfe71",
   "source": "game_first_exam/benchmarks/collab_overcooked",
   "files": {
     "instance_schema.py": "c4a9841d15cd8844c2342577664fbfe0a182e996bbfb360d6dfc87a21a85ad31",
     "metric_rules.py": "4d7d97eb90f7b6d83634a3ae96022f0323691820e94c6852fd412d5fc15be576",
-    "adapter.py": "c5904eb8a30fd9cb0bc89a39f242accf3e733e8eab5d590d1f35a163040766a6",
+    "adapter.py": "2901a1d48765cc9baa52f616d6960c7f969a16dd68291e59823de9a057ddd45e",
     "role_channel.py": "9b0d70f0e7894e646e28e64cb4acafce8bdeb1b324ffe3e48b969a86ea85a8ef",
     "pixel_replay.py": "df33f7a2771d023c104e46ed457cc473236e334a809c6a07cc9a8121a726f421",
     "kitchen_video.py": "0ee7c221b4070b2d20e11472df196efa4d4263fc8ba017cd0ac8bc17a62e1ea9",

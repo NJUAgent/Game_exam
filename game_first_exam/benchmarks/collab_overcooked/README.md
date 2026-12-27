@@ -1,6 +1,6 @@
 # Collab-Overcooked
 
-[正式试卷 v5.0.1](../../../configs/game_suites/collab-overcooked-exam.toml) · [冻结任务](../../tasks/collab-overcooked/) · [固定版本的原生厨房](https://github.com/YusaeMeow/Collab-Overcooked/tree/d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4)
+[正式试卷 v5.0.2](../../../configs/game_suites/collab-overcooked-exam.toml) · [冻结任务](../../tasks/collab-overcooked/) · [固定版本的原生厨房](https://github.com/YusaeMeow/Collab-Overcooked/tree/d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4)
 
 两席分别控制主厨和助手，协作完成一道菜。只有主厨拿到完整菜谱。每道菜两局均从同一初始布局开始。
 
@@ -32,7 +32,7 @@
 
 ## 离线检查与环境准备
 
-按仓库说明安装 Harbor 0.23.0。以下检查不调用模型。
+按仓库说明安装 Harbor 0.31.0。以下检查不调用模型。
 
 ```bash
 kitchen=game_first_exam/benchmarks/collab_overcooked
@@ -51,9 +51,11 @@ python game_first_exam/benchmarks/collab_overcooked/engine.py
 
 启动器将同一份 Codex 配置绑定至两席，保留模型和工具选项。两席的程序在独立容器中运行，各自只有自己的角色通道和上下文。Harbor 管理网络，角色进程禁用监听和 IP 数据报，保留出站 TCP 和各自的 Unix socket。模拟器通过本地 Unix 通道交互。原生目录名 `gpt-4o` 与截断脚本使用的 `DeepSeek-V3` 仅为兼容路径，实际模型见 Harbor 锁和结果。
 
-主容器负责协调。两席各自的限额为 1 CPU、1 GiB 内存和 128 个进程与线程。双席入口会核对两席资源并在发送角色题面时显示对应的限额。共享计时和角色信息由厨房服务提供。
+主容器负责协调。受限模式启动前会拒绝单席配置，分别在两席镜像离线核对 Codex 版本。两席各自的限额为 1 CPU、1 GiB 内存和 128 个进程与线程。双席入口会核对两席资源并在发送角色题面时显示对应的限额。共享计时和角色信息由厨房服务提供。
 
-**真实模型和对话相似度请求都会产生 API 费用。** 按配置提供模型凭据，另设 `COLLAB_API_KEY` 供相似度服务使用，可用 `COLLAB_EMBEDDING_BASE_URL` 选择兼容端点。服务在独立容器中从标准输入接收密钥，每次只比较两句对话。连接或响应等待超过 30 秒按服务故障中止，不能用这类故障替代模型失败。
+**真实模型和对话相似度请求都会产生 API 费用。** 按配置提供模型凭据，另设 `COLLAB_API_KEY` 供相似度服务使用，可用 `COLLAB_EMBEDDING_BASE_URL` 选择兼容端点。受限模式要求 Codex 与上游 embedding 使用同一获准的 HTTPS 主机，配置中 extra_allowed_hosts 仅列该主机。默认嵌入地址是 api.openai.com。仅有文本模型接口的配置可列题，不能跑原生对话相似度。服务在独立容器中从标准输入接收密钥，每次只比较两句对话。连接或响应等待超过 30 秒按服务故障中止，不能用这类故障替代模型失败。
+
+先令 KITCHEN_CODEX_PROFILE 指向符合上述条件的 Harbor Codex 配置。三项调用服务与协调容器共用 Harbor 的受限出站策略，角色文件系统各自隔离。厨房仍只连接本局隔离网络，独立验分容器全程无网。
 
 一次启动默认运行十道菜各一局。下面的 Bash 示例会运行 2 轮，共 20 局。请为每次正式考试选择新的作业名前缀，保留原始记录。
 
@@ -61,7 +63,7 @@ python game_first_exam/benchmarks/collab_overcooked/engine.py
 set -e
 kitchen=game_first_exam/benchmarks/collab_overcooked
 for round in {01..02}; do
-  python "$kitchen/run_pair.py" configs/harbor/codex-deepseek.json --job-name "kitchen-$round"
+  python "$kitchen/run_pair.py" "$KITCHEN_CODEX_PROFILE" --job-name "kitchen-$round"
 done
 ```
 
@@ -85,3 +87,19 @@ python game_first_exam/benchmarks/collab_overcooked/score_exam.py jobs/kitchen-0
 `voids` 列出框架认定的基础设施无效局。`pending` 表示锁中仍缺单局结果，`missing` 按菜列出距 2 局还缺几局。证据冲突会报错，需先核查原记录。正常模型超时保留有效进度，不能换掉低分局。
 
 补跑时用 `run_pair.py` 的 `-i` 只选择作废题，使用相同配置和新作业名。将补跑作业目录追加到原 2 轮之后。额外的有效局按同一题的作废顺序填补名额，`replacements` 记录对应的单局 ID。超过每题 2 局有效作答会报错。
+
+## Harbor 0.31.0 接入
+
+本卷 v5.0.2 的 10 个任务声明 `coding`。脚本驱动两名角色的独立观测、同步动作和对话。需要专用双角色入口，普通单会话预览不能替代。每局最多 120 个联合动作，墙钟 2,260 或 2,540 秒。 通过 run_pair.py 启动双席，普通单席客户端无法代替两名协作者。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite collab-overcooked-exam --standard --for-agent-type coding --list
+harbor run --game-suite collab-overcooked-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/collab_overcooked/test_exam.py
