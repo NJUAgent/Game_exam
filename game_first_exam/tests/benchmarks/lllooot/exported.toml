@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "lllooot-purse-i01-standard"
+source_task = "LLLOOOT!-purse"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lllooot-survey-i01-standard"
+source_task = "LLLOOOT!-survey"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lllooot-escape-i01-standard"
+source_task = "LLLOOOT!-escape"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lllooot-shadow-i01-standard"
+source_task = "LLLOOOT!-shadow"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "lllooot-vault-i01-standard"
+source_task = "LLLOOOT!-vault"
+protocol = "game-standard/2.2"
