@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/rocketleague-limited-boost-i01-standard"
-description = "Play a three-kickoff match against the native opponent with 44 actions and 20 boost actions per kickoff."
+description = "Play one continuous match against the native opponent for up to 132 actions."
 keywords = ["game", "rocketleague", "sports", "soccer", "standard-mode"]
 
 [metadata]
@@ -21,7 +21,12 @@ dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "full"
 instance_seed = 42
+instruction_sources_sha256 = "09bc26338853595cecf491804aef501b11b923305185a1d766f3563704b207d7"
 expert_time_estimate_hours = 0.5
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
+direct_vlm = "instructions/direct_vlm.md"
 
 [verifier]
 timeout_sec = 120.0

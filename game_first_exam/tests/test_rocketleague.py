@@ -1,4 +1,4 @@
-"""Public scoreboard examples and forgery checks."""
+"""Continuous-match scores and independent checks of the native goal history."""
 
 from pathlib import Path
 from runpy import run_path
@@ -7,36 +7,57 @@ import unittest
 
 source = Path(__file__).resolve().parents[1] / "benchmarks/rocketleague/metric_rules.py"
 validate = run_path(str(source))["validate_metrics"]
+INSTANCE = {"seed": 42, "max_steps": 114}
+
+
+def result(sequence, share, *, complete=True):
+    own = against = 0
+    goals = []
+    for i, team in enumerate(sequence, 1):
+        own += int(team == "F")
+        against += int(team == "A")
+        goals.append({"step": i * 12, "goals_for": own, "goals_against": against})
+    win = complete and own > against
+    metrics = dict(seed=42, goals=goals, goals_for=own, goals_against=against,
+                   goal_share=share, success=int(win), native_terminal=False)
+    return {"metrics": metrics, "steps": INSTANCE["max_steps"] if complete else 90,
+            "reason": "step_limit" if complete else "agent_finished",
+            "success": win, "return": own - against, "terminated": False}
 
 
 class MatchScoreTests(unittest.TestCase):
-    def grade(self, outcomes, fraction, **changes):
-        rows = [dict(seed=42 + i, goals_for=int(x == "W"), goals_against=int(x == "L"),
-                     steps=38 if x == "D" else 30, boosts=16)
-                for i, x in enumerate(outcomes)]
-        own, against = outcomes.count("W"), outcomes.count("L")
-        done = len(rows) == 3
-        win = done and own > against
-        metrics = dict(periods=rows, goals_for=own, goals_against=against, goal_share=fraction,
-                       success=int(win), current_steps=0, current_boosts=0)
-        metrics.update(changes)
-        validate(dict(metrics=metrics, steps=sum(row["steps"] for row in rows), success=win,
-                      terminated=done, **{"return": own - against}), {"family": "sprint"})
+    def test_final_shares(self):
+        for sequence, share in (("FFFF", 1.0), ("FAF", 2/3), ("AAF", 1/3),
+                                ("AF", 0.5), ("AAA", 0.0), ("", 0.0)):
+            with self.subTest(sequence=sequence):
+                validate(result(sequence, share), INSTANCE)
 
-    def test_complete_match(self):
-        for result, score in (("WWW", 1.0), ("WWL", 2/3), ("WLL", 1/3),
-                              ("DLW", 0.5), ("LLL", 0.0), ("DDD", 0.0)):
-            self.grade(result, score)
-
-    def test_early_stop(self):
-        self.grade("", 0.0)
-        self.grade("W", 1/3)
+    def test_quitting_with_lead(self):
+        validate(result("F", 0.0, complete=False), INSTANCE)
         with self.assertRaises(ValueError):
-            self.grade("W", 1.0)
+            validate(result("F", 1.0, complete=False), INSTANCE)
 
-    def test_inconsistent_scoreboard(self):
-        with self.assertRaises(ValueError):
-            self.grade("WWL", 2/3, goals_against=0)
+    def test_no_native_whistle_or_reset(self):
+        for key, value in (("terminated", True), ("reason", "policy_stop"),
+                           ("steps", 113), ("return", 2.0)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                final = result("FAF", 2/3)
+                final[key] = value
+                validate(final, INSTANCE)
+        for key, value in (("seed", 43), ("native_terminal", True),
+                           ("goals_for", 0), ("goals_against", False)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                final = result("FAF", 2/3)
+                final["metrics"][key] = value
+                validate(final, INSTANCE)
+
+    def test_bad_goal_history(self):
+        for change in (dict(step=12), dict(step=115), dict(goals_for=0),
+                       dict(goals_against=2), dict(goals_against=True)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                final = result("FA", 0.5)
+                final["metrics"]["goals"][1].update(change)
+                validate(final, INSTANCE)
 
 
 if __name__ == "__main__":

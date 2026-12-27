@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | GameWorld Rocket League 2D |
+| Benchmark | Rocket League 2D |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: GameWorld Rocket League 2D has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `rocketleague` / `game-agent` |
@@ -12,10 +12,12 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Play a three-kickoff match against the native opponent with 38 actions and 16 boost actions per kickoff.
+Play one continuous match against the native opponent for up to 114 actions.
 
 ## Difficulty
-You control the car on the left. Score at the right goal and defend the left. Each kickoff ends at a goal or its action limit. A new kickoff starts automatically with a fresh boost allowance. When the allowance runs out, boost commands still drive or jump but no longer apply boost. Your match result is goals for divided by all goals, or 0 if neither side scores. A 2–1 win earns 2/3 and a 1–2 loss earns 1/3. Each unfinished kickoff counts as one goal against in the denominator. The four match results have equal weight.
+Drive the left car into the ball to score at the right goal. Defend the left goal. The match uses seed 42 throughout. Play continues on the same page after every goal. The native game handles the goal animation and restarts play with the current score. Actions during that animation count against the budget. Boost has no exam quota.
+
+At the action limit, your score is goals for / max(1, goals for + goals against). A 2–1 win earns 2/3, a 1–2 loss earns 1/3 and a 1–1 draw earns 1/2. A scoreless match earns 0. The simulator records +1 for each goal for and −1 for each goal against. Success requires finishing ahead. A submission that ends before the action limit earns 0 even if you are leading. The four tasks have equal weight.
 
 ## Reference solution
 The oracle submits legal actions through GameClient on the live simulator.

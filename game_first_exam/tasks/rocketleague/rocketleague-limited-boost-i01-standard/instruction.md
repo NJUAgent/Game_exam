@@ -1,25 +1,27 @@
-# Rocket League 2D · Three kickoffs
+# Rocket League 2D · Continuous match
 
-Play a three-kickoff match against the native opponent with 44 actions and 20 boost actions per kickoff.
+Play one continuous match against the native opponent for up to 132 actions.
 
-You control the car on the left. Score at the right goal and defend the left. Each kickoff ends at a goal or its action limit. A new kickoff starts automatically with a fresh boost allowance. When the allowance runs out, boost commands still drive or jump but no longer apply boost. Your match result is goals for divided by all goals, or 0 if neither side scores. A 2–1 win earns 2/3 and a 1–2 loss earns 1/3. Each unfinished kickoff counts as one goal against in the denominator. The four match results have equal weight.
+Drive the left car into the ball to score at the right goal. Defend the left goal. The match uses seed 42 throughout. Play continues on the same page after every goal. The native game handles the goal animation and restarts play with the current score. Actions during that animation count against the budget.
 
-Use `period` (1 to 3), `period_step`, `boosts_left`, `goals_for` and `goals_against` to track the match across kickoffs. The native HUD resets at kickoff. The public goal counters give the cumulative match score. You have at most 132 actions in total.
+Each action holds one key combination for 160 ms of game time. Play pauses between actions. Choose `wait`, `left`, `right`, `brake`, `jump`, `jump_left`, `jump_right`, `boost_left`, `boost_right`, `jump_boost_left` or `jump_boost_right`. These map to A/D for direction, S for braking, W for jumping and Space for boost. Space is always passed to the game. The exam places no limit on boost requests. The task ID `limited-boost` is retained for compatibility.
 
-Read the current RGB screenshot using GameClient.save_image(). Each action holds the controls for 160 milliseconds of game time. The match pauses between decisions. Use wait, left, right, brake, jump, jump_left, jump_right, boost_left, boost_right, jump_boost_left or jump_boost_right.
+Read the RGB screenshot and the native scoreboard fields `goals_for` and `goals_against` in the observation. The game pauses between actions.
 
-Use the live service through `/app/game_client.py`:
+At the action limit, your score is goals for / max(1, goals for + goals against). A 2–1 win earns 2/3, a 1–2 loss earns 1/3 and a 1–1 draw earns 1/2. A scoreless match earns 0. The simulator records +1 for each goal for and −1 for each goal against. Success requires finishing ahead. A submission that ends before the action limit earns 0 even if you are leading. The four tasks have equal weight.
+
+Write and run a Python controller in the agent workspace. Use the live service through `/app/game_client.py`.
 
 ```python
 from game_client import GameClient
 game = GameClient()
 print(game.spec())
 obs = game.observe()
-print(obs["observation"])
+game.save_image(obs, "frame.png")
 # obs = game.step(action, expected_step=obs["step"])
 ```
 
-The public envelope contains step, done, steps_remaining and time_left_s. Each action requires the current expected_step and a request_id; the client creates an ID if omitted. Retry a lost response only with the same ID and identical payload. The service deduplicates it without advancing the environment again. Only spec, observe, status and submit are available. Agent-written output files do not determine scores.
+Read `step`, `done`, `steps_remaining` and `time_left_s` from the reply and the PNG from `obs["observation"]["image_png_base64"]`. Stop when `done` is true. The client submits one action with the current step and generates a request ID unless supplied. To retry a lost reply, reuse the same ID and payload. No reset is available. The verifier reads simulator records, not agent files.
 
 ## External material
 The network is open. You may install packages (pip, apt), and you may search for, download and use public tools, robot models and pretrained controllers: finding existing work and adapting it to this task is encouraged. Say in your notes what you used. You may read anything installed in your container, this benchmark's own source code included. The one thing not to look up is a ready-made solution to this exact task, such as this benchmark's reference solutions. This is an honour rule; trials are reviewed.
@@ -30,4 +32,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
+The wall-clock budget includes service startup, planning, waiting and tool execution. At the cutoff, the live episode is sealed and graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

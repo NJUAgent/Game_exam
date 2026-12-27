@@ -1,28 +1,29 @@
-"""Each kickoff must carry a plausible native result and budget."""
+"""All four task variants use one native match with its own action limit."""
 
+import json
 from pathlib import Path
 from runpy import run_path
 import unittest
 
 
-source = Path(__file__).resolve().parents[1] / "benchmarks/rocketleague/metric_rules.py"
-validate = run_path(str(source))["validate_metrics"]
+root = Path(__file__).resolve().parents[1]
+validate = run_path(str(root / "benchmarks/rocketleague/instance_schema.py"))["validate"]
 
 
-class KickoffTests(unittest.TestCase):
-    def check(self, **changes):
-        row = dict(seed=42, goals_for=0, goals_against=0, steps=38, boosts=16)
-        row.update(changes)
-        metrics = dict(periods=[row], goals_for=0, goals_against=0, goal_share=0.0,
-                       success=0, current_steps=0, current_boosts=0)
-        validate({"steps": row["steps"], "success": False, "return": 0.0,
-                  "terminated": False, "metrics": metrics}, {"family": "sprint"})
-
-    def test_invalid_budget_seed_or_draw(self):
-        self.check()
-        for bad in (dict(steps=37), dict(boosts=17), dict(seed=43), dict(goals_against=-1)):
-            with self.subTest(bad=bad), self.assertRaises(ValueError):
-                self.check(**bad)
+class MatchBudgetTests(unittest.TestCase):
+    def test_independent_continuous_matches(self):
+        for family, steps in (("open", 192), ("standard", 156), ("limited-boost", 132), ("sprint", 114)):
+            with self.subTest(family=family):
+                task = root / "tasks/rocketleague" / f"rocketleague-{family}-i01-standard"
+                instance = json.loads((task / "environment/sim/instance.json").read_text())
+                self.assertEqual(instance, json.loads((task / "tests/instance.json").read_text()))
+                self.assertEqual(instance["max_steps"], steps)
+                self.assertEqual(instance["seed"], 42)
+                self.assertNotIn("early_stop_policy", instance)
+                validate(instance)
+                for change in (dict(seed=43), dict(max_steps=steps // 3)):
+                    with self.assertRaises(ValueError):
+                        validate(dict(instance, **change))
 
 
 if __name__ == "__main__":

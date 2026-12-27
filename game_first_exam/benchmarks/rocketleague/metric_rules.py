@@ -1,57 +1,36 @@
-"""Check kickoff results and include unfinished kickoffs in the goal share denominator."""
+"""Recompute one continuous match from native scoreboard changes."""
 
 
 def validate_metrics(final, instance):
-    step_limit, boost_limit = {
-        "open": (64, 64),
-        "standard": (52, 24),
-        "limited-boost": (44, 20),
-        "sprint": (38, 16),
-    }[instance["family"]]
     metrics = final["metrics"]
-    history = metrics["periods"]
-    if not isinstance(history, list) or len(history) > 3:
-        raise ValueError("Invalid number of kickoffs")
-    steps, boosts = metrics["current_steps"], metrics["current_boosts"]
-    if (
-        type(steps) is not int
-        or type(boosts) is not int
-        or not 0 <= steps < step_limit
-        or not 0 <= boosts <= min(steps, boost_limit)
-        or (len(history) == 3 and steps)
-    ):
-        raise ValueError("Invalid ongoing period")
-    goals_for = goals_against = 0
-    for i, row in enumerate(history):
-        pair = row["goals_for"], row["goals_against"]
-        period_steps, period_boosts = row["steps"], row["boosts"]
-        if (
-            any(type(x) is not int for x in (*pair, period_steps, period_boosts))
-            or row["seed"] != 42 + i
-        ):
-            raise ValueError("Invalid period evidence")
-        if (
-            pair not in ((0, 0), (1, 0), (0, 1))
-            or (pair == (0, 0) and period_steps != step_limit)
-            or not 1 <= period_steps <= step_limit
-            or not 0 <= period_boosts <= min(boost_limit, period_steps)
-        ):
-            raise ValueError("Invalid period result")
-        goals_for += pair[0]
-        goals_against += pair[1]
-        steps += period_steps
-    remaining = 3 - len(history)
-    won = remaining == 0 and goals_for > goals_against
-    if (
-        steps != final["steps"]
-        or (metrics["goals_for"], metrics["goals_against"]) != (goals_for, goals_against)
-        or metrics["goal_share"] != goals_for / max(1, goals_for + goals_against + remaining)
-    ):
-        raise ValueError("Scoreboard disagrees with kickoff history")
-    if (
-        final["terminated"] != (remaining == 0)
-        or final["success"] != won
-        or metrics["success"] != int(won)
-        or final["return"] != goals_for - goals_against
-    ):
-        raise ValueError("Match verdict disagrees with scoreboard")
+    if type(metrics["seed"]) is not int or metrics["seed"] != instance["seed"]:
+        raise ValueError("Unexpected match seed")
+    # GameWorld's pinned single-player page has no terminal whistle.
+    if metrics["native_terminal"] is not False or final["terminated"] or final["reason"] == "policy_stop":
+        raise ValueError("Unexpected early match termination")
+    goals = metrics["goals"]
+    if not isinstance(goals, list):
+        raise ValueError("Expected a list of score changes")
+    own = against = previous_step = 0
+    for goal in goals:
+        step, new_own, new_against = goal["step"], goal["goals_for"], goal["goals_against"]
+        if any(type(v) is not int for v in (step, new_own, new_against)):
+            raise ValueError("Invalid score event")
+        if not previous_step < step <= final["steps"]:
+            raise ValueError("Score event outside the match")
+        if (new_own - own, new_against - against) not in ((1, 0), (0, 1)):
+            raise ValueError("Each event must add exactly one goal")
+        own, against, previous_step = new_own, new_against, step
+    if any(type(metrics[k]) is not int for k in ("goals_for", "goals_against", "success")):
+        raise ValueError("Invalid final scoreboard")
+    if (metrics["goals_for"], metrics["goals_against"]) != (own, against):
+        raise ValueError("Scoreboard disagrees with the sequence of goals")
+    complete = final["steps"] == instance["max_steps"]
+    if (final["reason"] == "step_limit") != complete:
+        raise ValueError("Inconsistent match duration")
+    won = complete and own > against
+    share = own / max(1, own + against) if complete else 0.0
+    if type(metrics["goal_share"]) is not float or metrics["goal_share"] != share:
+        raise ValueError("Incorrect goal share")
+    if final["success"] != won or metrics["success"] != int(won) or final["return"] != own - against:
+        raise ValueError("Result disagrees with the final score")
