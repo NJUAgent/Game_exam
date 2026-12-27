@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "tankmaze",
+  "env_id": "tankmaze-viaduct-rookie",
+  "family": "viaduct-rookie",
+  "seed": 102,
+  "max_steps": 155,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "score_share",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "bb47941e94e66363949184a6c7bcd0ebf92479b6dadd008dbc2a667d26af827e"
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "tankmaze",
+  "env_id": "tankmaze-slalom-veteran",
+  "family": "slalom-veteran",
+  "seed": 121,
+  "max_steps": 155,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "score_share",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "0a8c2d4b248e89bb528bc28a12b519e660cbb52526fe4b5337a55cb65977b40c"
+}

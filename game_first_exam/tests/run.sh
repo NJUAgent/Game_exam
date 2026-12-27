@@ -16,6 +16,10 @@ case "${1:-common}" in
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_connection.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_modes.py'
     ;;
+  tankmaze)
+    node game_first_exam/tests/benchmarks/tankmaze/compare_native.cjs
+    python3 game_first_exam/tests/test_tankmaze.py
+    ;;
   minihack)
     export GAME_TEST_BENCHMARK=minihack
     python3 game_first_exam/tests/test_game_adapters.py

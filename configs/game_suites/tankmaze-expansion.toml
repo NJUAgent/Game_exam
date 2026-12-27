@@ -1,0 +1,65 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-tankmaze-expansion-v1.0.0"
+files_images = ["connection-files", "game-files", "tankmaze-files"]
+
+[[tasks]]
+name = "tankmaze-slalom-rookie-i01-standard"
+benchmark = "tankmaze"
+family = "slalom-rookie"
+
+[[tasks]]
+name = "tankmaze-viaduct-rookie-i01-standard"
+benchmark = "tankmaze"
+family = "viaduct-rookie"
+
+[[tasks]]
+name = "tankmaze-citadel-rookie-i01-standard"
+benchmark = "tankmaze"
+family = "citadel-rookie"
+
+[[tasks]]
+name = "tankmaze-fork-rookie-i01-standard"
+benchmark = "tankmaze"
+family = "fork-rookie"
+
+[[tasks]]
+name = "tankmaze-slalom-regular-i01-standard"
+benchmark = "tankmaze"
+family = "slalom-regular"
+
+[[tasks]]
+name = "tankmaze-viaduct-regular-i01-standard"
+benchmark = "tankmaze"
+family = "viaduct-regular"
+
+[[tasks]]
+name = "tankmaze-citadel-regular-i01-standard"
+benchmark = "tankmaze"
+family = "citadel-regular"
+
+[[tasks]]
+name = "tankmaze-fork-regular-i01-standard"
+benchmark = "tankmaze"
+family = "fork-regular"
+
+[[tasks]]
+name = "tankmaze-slalom-veteran-i01-standard"
+benchmark = "tankmaze"
+family = "slalom-veteran"
+
+[[tasks]]
+name = "tankmaze-viaduct-veteran-i01-standard"
+benchmark = "tankmaze"
+family = "viaduct-veteran"
+
+[[tasks]]
+name = "tankmaze-citadel-veteran-i01-standard"
+benchmark = "tankmaze"
+family = "citadel-veteran"
+
+[[tasks]]
+name = "tankmaze-fork-veteran-i01-standard"
+benchmark = "tankmaze"
+family = "fork-veteran"

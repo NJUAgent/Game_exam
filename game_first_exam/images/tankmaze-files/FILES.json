@@ -1,0 +1,14 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:tankmaze-files-0.2.2@sha256:0f9735b64a4c5c506ff5217860dcd95d67620fabb48869e24535dbbcacb14669",
+  "source": "game_first_exam/benchmarks/tankmaze",
+  "files": {
+    "adapter.py": "f6bf17b15795213ba610a6f4030fdc8891b3201cfb6dba85ece688889f11467e",
+    "arenas.json": "d1dc2bc8957a23949d6ce9ce64436e9c60d36eadea75f5fcd47add32917de1ba",
+    "duel.cjs": "0f42ff846660f0b1976d959472009044f5c011883cd42c61949488202eb4751d",
+    "instance_schema.py": "82159f50d2435146c13c3175eb275b1cfdbc2d5f67230cb5e827bfa289062640",
+    "metric_rules.py": "208d3df6a44a8cb4e4dac46a6a1e2c6021d60170712039bfe349878c8eaead54",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "a786c84bba845d4081653592efb1c03eda683735f99feedbc0a8a8dcb3682881",
+    "spectator.py": "42bab46d419696759b89f1627a160943f75d793659b7386f09373331e0135558"
+  }
+}
