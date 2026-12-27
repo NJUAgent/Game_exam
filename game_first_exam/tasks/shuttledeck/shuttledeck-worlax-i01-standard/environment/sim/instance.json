@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "shuttledeck",
+  "env_id": "shuttledeck-worlax",
+  "family": "worlax",
+  "seed": 42,
+  "max_steps": 27,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "d6f2129fe29ee5abb206c9c155989693c80e1f9a8f77f0d839612f50efe121f0"
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "shuttledeck",
+  "env_id": "shuttledeck-mektrov",
+  "family": "mektrov",
+  "seed": 42,
+  "max_steps": 29,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "c7ba3b1add194922b6b26de3f9ce783d0c6c1733dd8c2a535bbcee65d13ebb8c"
+}

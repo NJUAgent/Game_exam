@@ -1,0 +1,72 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "shuttledeck-tenadu-i01-standard"
+source_task = "SHUTTLEDECK-tenadu"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shuttledeck-nurosto-i01-standard"
+source_task = "SHUTTLEDECK-nurosto"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shuttledeck-worlax-i01-standard"
+source_task = "SHUTTLEDECK-worlax"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shuttledeck-mektrov-i01-standard"
+source_task = "SHUTTLEDECK-mektrov"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shuttledeck-cytoxia-i01-standard"
+source_task = "SHUTTLEDECK-cytoxia"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shuttledeck-broggendor-i01-standard"
+source_task = "SHUTTLEDECK-broggendor"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shuttledeck-voitec-i01-standard"
+source_task = "SHUTTLEDECK-voitec"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shuttledeck-helion-i01-standard"
+source_task = "SHUTTLEDECK-helion"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shuttledeck-earth-i01-standard"
+source_task = "SHUTTLEDECK-earth"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shuttledeck-yonzi-i01-standard"
+source_task = "SHUTTLEDECK-yonzi"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shuttledeck-streva-i01-standard"
+source_task = "SHUTTLEDECK-streva"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shuttledeck-lumatorr-i01-standard"
+source_task = "SHUTTLEDECK-lumatorr"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shuttledeck-desela-i01-standard"
+source_task = "SHUTTLEDECK-desela"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "shuttledeck-korva-i01-standard"
+source_task = "SHUTTLEDECK-korva"
+protocol = "game-standard/2.2"

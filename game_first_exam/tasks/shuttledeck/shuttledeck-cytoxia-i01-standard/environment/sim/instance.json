@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "shuttledeck",
+  "env_id": "shuttledeck-cytoxia",
+  "family": "cytoxia",
+  "seed": 42,
+  "max_steps": 31,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "68d5fba9b5e181211e820af2163837df6203c592b2e2bae40fe37c7257b44316"
+}

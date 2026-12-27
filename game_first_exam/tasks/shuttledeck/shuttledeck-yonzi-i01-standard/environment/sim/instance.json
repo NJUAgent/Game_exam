@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "shuttledeck",
+  "env_id": "shuttledeck-yonzi",
+  "family": "yonzi",
+  "seed": 42,
+  "max_steps": 41,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "fabe72e2817bfffcf47c11d96f794e5d5c29d70f01c0e061c337dc57f6cf9574"
+}
