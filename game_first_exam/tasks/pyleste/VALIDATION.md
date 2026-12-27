@@ -1,10 +1,36 @@
 # Integration check
 
+## Suite 0.3.0 on native Harbor 0.31.0 in WSL2
+
+Oracle used the public coding interface on revision `b5f1938`. Each trial ran
+with `--game-network restricted` and `RCB_LIMITS_ENFORCE=1`. Only `sim` was
+allowed during play. The launcher enforced a no-network baseline before and
+after play and a separate offline verifier. The isolation records identify the
+`harbor-0.31.0-wsl2-loopback` policy. Each monitor was sealed without violations.
+
+All 4 trials produced valid scores. A second Harbor job per batch used
+`regrade` on sealed artifacts without an agent. Each pair of `reward.json` and
+`metrics.json` files matched byte for byte. This checks grading from sealed
+evidence without re-running the game. Every action sequence had contiguous steps,
+unique request IDs, zero invalid actions and the reported reward sum. All MP4s
+decoded at 6 fps with one initial frame plus one per submission. The decoded last
+frame was compared with `replay.last.png` after lossy compression. Mean absolute
+RGB error across the four comparisons ranged from 3.214 to 4.631 on a 0-255 scale.
+The frozen-suite checks passed for all 48 tasks on this branch. All 57 Harbor
+integration tests passed. The four scores describe reference runs only.
+
+| Exam | Steps | Frames | Return | Primary | Stop reason | Monitor samples |
+|---|---:|---:|---:|---:|---|---:|
+| `pyleste-custom-spire-i01-standard` | 79 | 80 | 1.0 | 100 | policy_stop | 2 |
+| `pyleste-custom-tower-i01-standard` | 147 | 148 | 1.0 | 100 | policy_stop | 2 |
+| `pyleste-room-100m-i01-standard` | 67 | 68 | 1.0 | 100 | policy_stop | 2 |
+| `pyleste-room-2100m-i01-standard` | 34 | 35 | 1.0 | 100 | policy_stop | 2 |
+
 ## 0.3.0 local verification without Docker
 
 The new profile, action set, stopping rules, scores and frame counts were
 tested locally with Python 3.12 and the pinned common dependencies. No model
-was called. There is no new Docker or Harbor job for this release.
+was called. The Harbor run above followed these local checks.
 
 | Check | Result |
 |---|---:|
@@ -50,14 +76,9 @@ same-room spawn produced no reward. The original 15 aliases have identical
 input and frame dynamics, but the richer state and larger action set change
 player capabilities. Keep results for the two versions separate.
 
-## Historical 0.2.0 restricted Oracle verification on WSL2
+## Harbor reproduction
 
-The following evidence predates the expanded controls, state and policy
-stops. It cannot validate the new task digests.
-
-Branch suite 0.2.0. The selected 4 exams used native Harbor 0.31.0 with Docker Desktop and a separate network-disabled verifier. Resource enforcement was enabled. The Oracle used the public coding interface with no model host. Only the internal `sim` service was allowed during execution. Setup and grading had no egress.
-
-Use a clean checkout of the historical 0.2.0 suite to reproduce these records. Use a new job name for each run.
+Use a clean checkout of the selected suite. Use a new job name for each run.
 
 ```bash
 python ci_checks/check-games.py
@@ -85,6 +106,13 @@ regrade = {
 PY
 harbor run -c jobs/pyleste-regrade.json --plugin game_network:AgentNetwork --jobs-dir jobs --job-name pyleste-regrade -y
 ```
+
+## Historical 0.2.0 restricted Oracle verification on WSL2
+
+The following evidence predates the expanded controls, state and policy
+stops. It cannot validate the new task digests.
+
+Branch suite 0.2.0. The selected 4 exams used native Harbor 0.31.0 with Docker Desktop and a separate network-disabled verifier. Resource enforcement was enabled. The Oracle used the public coding interface with no model host. Only the internal `sim` service was allowed during execution. Setup and grading had no egress.
 
 Static checks passed for all 48 tasks in this branch. Common tests and the Harbor integration tests passed. Independent regrading used a second Harbor job with `source_jobs` set to `regrade` and the frozen task and environment configuration. We matched source trial IDs and compared reward and metrics files byte for byte. Each row below has a valid grade, a sealed monitor record without reported violations and a video with one initial frame plus one per accepted step. Scores are single reference runs. They do not estimate model performance.
 

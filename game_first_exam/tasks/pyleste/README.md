@@ -62,7 +62,7 @@ to the simulator, monitor and independent verifier. The upstream project
 declares no license. Its source and pinned cart sheet are fetched during
 the image build and are not bundled here. See [provenance](../../benchmarks/pyleste/SOURCE.json).
 
-[Local conformance results and historical Harbor verification](VALIDATION.md)
+[Local conformance and restricted Harbor results](VALIDATION.md)
 
 ## Demo
 
