@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | GameWorld Vex 3 |
+| Benchmark | Vex 3 |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: GameWorld Vex 3 has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `vex3` / `game-agent` |
@@ -15,7 +15,9 @@
 Climb the opening shaft in Act 3.
 
 ## Difficulty
-Collect 20 points for climbing above half the shaft, 30 for activating the first flag and 50 for standing on its left ledge.
+Climb above y = 557 for 20 points. Activate flag 0 for 30. Stand on its left ledge (x from 567 to 667, y near 457) for 50. Coordinates are in world pixels with y increasing downward. “Near” means less than 1 pixel away. Grounded means a standing, running or sliding ground state with zero vertical velocity.
+
+The game uses its native 30 Hz physics clock. The simulator waits for local assets to load before advancing the browser clock. After the character lands at spawn, play pauses between actions.
 
 ## Reference solution
 Replay the recorded actions through the public GameClient. See `solution/`.

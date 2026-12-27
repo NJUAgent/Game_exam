@@ -1,0 +1,29 @@
+# <Game> · <Native task>
+
+<Explain the goal, actual game situation and completion conditions.>
+
+## Rules
+- The original game and local test tools are installed in `/app/game/`. You may write programs, test them repeatedly and inspect the feedback.
+- Save <exact filename and format> at `/app/output/<filename>`. <State dependencies, compiler or design schema.>
+- <Give the exact scoring formula, success/failure semantics and native match/scenario coverage.>
+- Nothing is put into your context automatically. Use your tools to inspect output and replays.
+- <State actual program I/O, time/memory limits and restrictions that affect the solution.>
+
+## Native game and local tests
+```bash
+cd /app/game
+<actual runnable validation/compile command>
+<actual runnable native game command matching this task's player count/level>
+# <Explain what the command returns, how to inspect output and where the replay goes.>
+```
+
+## Inputs, outputs and feedback
+<Describe actual native input fields, coordinates, dimensions, output format, flushing and feedback. Distinguish the coding agent from the program it writes. Link installed native rules and starter code.>
+
+## External material
+<Match the real network and external-material policy.>
+
+<!-- Resource/time sections are maintained by task_conventions.py. Use the
+actual development budget, and distinguish it from native per-turn/game limits.
+Do not add a GameClient or sim API that this game does not have. Freeze and test
+all commands in the Agent Docker. Audit/provenance details belong in README. -->

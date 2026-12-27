@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | GameWorld Vex 3 |
+| Benchmark | Vex 3 |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: GameWorld Vex 3 has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `vex3` / `game-agent` |
@@ -15,7 +15,9 @@
 Finish Act 1 without dying.
 
 ## Difficulty
-Collect 10, 10, 15 and 15 points at the four checkpoints and another 50 for reaching the exit.
+Collect 10, 10, 15 and 15 points as the native checkpoint count reaches 1, 2, 3 and 4. Reach the native exit for the final 50.
+
+The game uses its native 30 Hz physics clock. The simulator waits for local assets to load before advancing the browser clock. After the character lands at spawn, play pauses between actions.
 
 ## Reference solution
 Replay the recorded actions through the public GameClient. See `solution/`.

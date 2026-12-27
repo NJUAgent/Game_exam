@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | GameWorld Vex 3 |
+| Benchmark | Vex 3 |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: GameWorld Vex 3 has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `vex3` / `game-agent` |
@@ -15,7 +15,9 @@
 Ascend the three pillars beyond the spawn in Act 5.
 
 ## Difficulty
-Collect 20, 30 and 50 points for successive safe landings. The third landing must activate the pillar flag.
+Make three grounded landings on successive pillars. Land at x from 864 to 964 near y = 240 for 20 points. Land at x from 1064 to 1164 near y = 190 for 30. Land at x from 1264 to 1364 near y = 140 with flag 1 active for 50. Coordinates are in world pixels with y increasing downward. “Near” means less than 1 pixel away. Grounded means a standing, running or sliding ground state with zero vertical velocity.
+
+The game uses its native 30 Hz physics clock. The simulator waits for local assets to load before advancing the browser clock. After the character lands at spawn, play pauses between actions.
 
 ## Reference solution
 Replay the recorded actions through the public GameClient. See `solution/`.

@@ -24,6 +24,7 @@ KEYS = {
     "jump_left": ("ArrowLeft", "ArrowUp"),
     "slide": ("ArrowRight", "ArrowDown"),
 }
+KEYS.update({"tap_" + move: keys for move, keys in KEYS.items()})
 ORIGIN = "http://vex.test"
 
 
@@ -48,7 +49,9 @@ class Adapter:
         def serve(route):
             url = urlsplit(route.request.url)
             path = (root / unquote(url.path).lstrip("/")).resolve()
-            if url.netloc == "vex.test" and path.is_relative_to(root) and path.is_file():
+            if url.netloc == "vex.test" and url.path == "/index.html":
+                route.fulfill(content_type="text/html", body="<!doctype html>")
+            elif url.netloc == "vex.test" and path.is_relative_to(root) and path.is_file():
                 route.fulfill(path=path)
             else:
                 route.abort()
@@ -59,8 +62,21 @@ class Adapter:
         self.page.clock.install(time=start)
         self.page.clock.pause_at(start + timedelta(seconds=1))
         self.page.goto(ORIGIN + f"/index.html?level={self.level}", wait_until="domcontentloaded")
+        # The virtual browser schedules a frame every 16 ms. Load the original
+        # HTML halfway between two frames, before any game scripts have run.
+        self.page.clock.run_for(self.page.evaluate("16 - performance.now() % 16") + 8)
+        self.page.clock.set_system_time(start + timedelta(seconds=1))
+        self.page.set_content((root / "index.html").read_text(), wait_until="networkidle")
         for _ in range(1000):
-            self.page.clock.run_for(64)
+            self.page.clock.run_for(16)
+            # Let each Phaser asset batch finish without advancing virtual
+            # time. Otherwise disk and image decoding latency move the spawn.
+            for _ in range(400):
+                if not self.page.evaluate("Boolean(window.__vex3Game?.load?.isLoading)"):
+                    break
+                self.page.wait_for_timeout(50)
+            else:
+                raise RuntimeError("Phaser assets did not finish loading")
             self.state = self.page.evaluate("() => window.gameAPI?.getState()")
             if self.state and self.state["is_actionable"] and str(self.state["game_state"]["level"]) == str(self.level):
                 break
@@ -79,10 +95,8 @@ class Adapter:
                 raise RuntimeError("Act ended before the player reached the floor")
         else:
             raise RuntimeError(f"Act {self.level} did not settle at spawn: {player}")
-        # The same grounded player can leave the 30 Hz Phaser accumulator
-        # at different offsets after loading. Start each episode at one
-        # fixed offset so a 64 ms action produces the same native ticks.
-        self.page.evaluate("() => { window.__vex3Game._deltaTime = 44 / 3; }")
+        if self.state["seed"] != 42:
+            raise RuntimeError("Unexpected act seed")
         self.capture()
 
     def spec(self):
@@ -90,6 +104,7 @@ class Adapter:
             "adapter_version": "1.0.0",
             "capabilities": Capabilities(True, "enum").to_dict(),
             "action_schema": {"type": "string", "enum": list(KEYS)},
+            "actions": "Tap actions last 16 ms. Other actions last up to 64 ms.",
             "goal": f"Complete the ordered milestones in Act {self.level} in one life.",
         }
 
@@ -126,7 +141,7 @@ class Adapter:
         for key in KEYS[action]:
             self.page.keyboard.down(key)
         try:
-            for _ in range(4):
+            for _ in range(1 if action.startswith("tap_") else 4):
                 self.page.clock.run_for(16)
                 self.state = self.page.evaluate("gameAPI.getState()")
                 self.tick += 1
@@ -137,7 +152,9 @@ class Adapter:
             for key in KEYS[action]:
                 self.page.keyboard.up(key)
         self.capture()
-        return Transition(self.progress() - before, self.done())
+        native_stop = self.state["terminal"]["isTerminal"]
+        return Transition(self.progress() - before, terminated=native_stop,
+                          policy_stop=self.done() and not native_stop)
 
     def metrics(self):
         metrics = self.state["metrics"]

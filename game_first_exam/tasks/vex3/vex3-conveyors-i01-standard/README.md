@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | GameWorld Vex 3 |
+| Benchmark | Vex 3 |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: GameWorld Vex 3 has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `vex3` / `game-agent` |
@@ -15,7 +15,9 @@
 Cross both speed belts in Act 4.
 
 ## Difficulty
-Collect 15 points for reaching the far end of the upper belt, 30 for a safe landing on the lower belt and 55 for running left on the lower belt past the first 55 pixels of the return lane (world x at most 640).
+Reach x ≥ 690 and y ≤ 271 on the upper belt for 15 points. Land on the lower belt (x from 695 to 795, y near 470) for 30. Return left along it on the ground to x ≤ 640 at the same height for 55. Coordinates are in world pixels with y increasing downward. “Near” means less than 1 pixel away. Grounded means a standing, running or sliding ground state with zero vertical velocity.
+
+The game uses its native 30 Hz physics clock. The simulator waits for local assets to load before advancing the browser clock. After the character lands at spawn, play pauses between actions.
 
 ## Reference solution
 Replay the recorded actions through the public GameClient. See `solution/`.

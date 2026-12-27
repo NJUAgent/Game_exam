@@ -47,10 +47,12 @@ def validate_metrics(final, instance):
             raise ValueError("milestone disagrees with native state")
     score = sum(POINTS[act][: len(events)]) / 100
     won = len(events) == len(POINTS[act])
-    if type(metrics["native_terminal"]) is not bool or final["terminated"] != bool(
-        won or metrics["deaths"] or metrics["native_terminal"]
-    ):
-        raise ValueError("inconsistent terminal event")
+    native_stop = metrics["native_terminal"]
+    policy_stop = (won or metrics["deaths"] > 0) and not native_stop
+    if type(native_stop) is not bool or final["terminated"] != native_stop:
+        raise ValueError("inconsistent native terminal event")
+    if (final["reason"] == "policy_stop") != policy_stop:
+        raise ValueError("inconsistent evaluation stop")
     if won and (metrics["deaths"] or (act == 1 and not metrics["native_terminal"])):
         raise ValueError("invalid completion")
     if metrics["success"] != int(won) or final["success"] != won:

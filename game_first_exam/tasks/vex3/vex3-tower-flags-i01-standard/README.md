@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | GameWorld Vex 3 |
+| Benchmark | Vex 3 |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: GameWorld Vex 3 has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `vex3` / `game-agent` |
@@ -15,7 +15,9 @@
 Activate both opening flags on the right in Act 6.
 
 ## Difficulty
-Collect 20 points at the flag on the starting floor and 80 at the next flag on top of the right-hand tower.
+Activate the flag on the starting floor (index 2) for 20 points, then activate the next flag on the right tower (index 3) for 80.
+
+The game uses its native 30 Hz physics clock. The simulator waits for local assets to load before advancing the browser clock. After the character lands at spawn, play pauses between actions.
 
 ## Reference solution
 Replay the recorded actions through the public GameClient. See `solution/`.

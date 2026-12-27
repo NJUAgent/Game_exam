@@ -22,5 +22,6 @@
     "reducer_version": "1.0.0",
     "success_label": "native_target_reached"
   },
-  "level": 1
+  "level": 1,
+  "early_stop_policy": "first-death-or-final-milestone"
 }

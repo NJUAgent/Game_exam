@@ -2,22 +2,26 @@
 
 Finish Act 1 without dying.
 
-Collect 10, 10, 15 and 15 points at the four checkpoints and another 50 for reaching the exit. Reach these milestones in order. Each pays once. The first death ends the run. Earned points are kept on death or an unfinished run.
+Collect 10, 10, 15 and 15 points as the native checkpoint count reaches 1, 2, 3 and 4. Reach the native exit for the final 50.
 
-Write and run a controller in your agent workspace. The game pauses between actions. Choose wait, left, right, jump, jump_right, jump_left, down or slide (right + down). Each action holds keys for up to 64 ms. Inspect the RGB screenshot to time each move. You have 1,500 actions.
+Reach milestones in order. Each pays once. The challenge ends at the last milestone, the native exit, the first death or the 1,500-action limit. Earlier points are kept. Score and accumulated reward equal the points earned divided by 100. Success requires all milestones. The benchmark averages the five scores equally.
 
-Use the live service through `/app/game_client.py`:
+The game uses its native 30 Hz physics clock. The simulator waits for local assets to load before advancing the browser clock. After the character lands at spawn, play pauses between actions.
+
+Read the RGB screenshot to time each move. Choose `wait` (no keys), `left`, `right`, `down`, `jump` (up), `jump_left`, `jump_right` or `slide` (right + down). These commands hold the arrow keys for up to 64 ms. Prefix any command with `tap_` for one 16 ms interval, including `tap_wait` to advance without pressing keys. Each submission costs one action. The simulator checks milestones and stopping conditions every 16 ms and releases the keys when the move or episode ends. A single short tap may end before the next physics update. World coordinates and native checkpoint records are private to the verifier.
+
+Write and run a Python controller in the agent workspace. Use the live service through `/app/game_client.py`.
 
 ```python
 from game_client import GameClient
 game = GameClient()
 print(game.spec())
 obs = game.observe()
-print(obs["observation"])
+game.save_image(obs, "frame.png")
 # obs = game.step(action, expected_step=obs["step"])
 ```
 
-The public envelope contains step, done, steps_remaining and time_left_s. Each action requires the current expected_step and a request_id; the client creates an ID if omitted. Retry a lost response only with the same ID and identical payload. The service deduplicates it without advancing the environment again. Only spec, observe, status and submit are available. Agent-written output files do not determine scores.
+Read `step`, `done`, `steps_remaining` and `time_left_s` from the reply and the PNG from `obs["observation"]["image_png_base64"]`. Stop when `done` is true. The client submits one action with the current step and generates a request ID unless supplied. To retry a lost reply, reuse the same ID and payload. No reset is available. The verifier reads simulator records, not agent files.
 
 ## External material
 The network is open. You may install packages (pip, apt), and you may search for, download and use public tools, robot models and pretrained controllers: finding existing work and adapting it to this task is encouraged. Say in your notes what you used. You may read anything installed in your container, this benchmark's own source code included. The one thing not to look up is a ready-made solution to this exact task, such as this benchmark's reference solutions. This is an honour rule; trials are reviewed.
@@ -28,4 +32,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
+The wall-clock budget includes service startup, planning, waiting and tool execution. At the cutoff, the live episode is sealed and graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
