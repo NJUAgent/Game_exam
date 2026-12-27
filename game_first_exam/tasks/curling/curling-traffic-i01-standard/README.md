@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | Curling Simulator · Delivery only |
+| Benchmark | Curling Simulator |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Curling Simulator has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `curling` / `game-agent` |
@@ -15,10 +15,10 @@
 Earn gold on draw-04 and gold on draw-05. Each drill allows up to 2 attempts.
 
 ## Difficulty
-You have 4 decisions.
+You have 128 control decisions. A delivery consumes several decisions.
 
 ## Reference solution
-The reference replays 2 public commands.
+The reference replays 14 public commands.
 
 ## Verification
 The two shots are graded independently by the best medal earned across retries. No medal, bronze, silver and gold are worth 0, 1, 2 and 4 points. Each drill earns half the ratio of its points to its goal, capped at half the task score. Progress is retained at the limit.

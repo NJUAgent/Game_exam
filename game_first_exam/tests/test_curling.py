@@ -20,6 +20,7 @@ from adapter import Adapter
 from config_schema import register_instance_schema, validate_instance
 from game_client import GameClient
 from grade import grade
+from events import ATTEMPTS, LIMITS, MEDALS, PAIRS, medal_for
 from metric_rules import validate_metrics
 from server import Game, Handler
 
@@ -78,17 +79,66 @@ class NativeTests(unittest.TestCase):
             finally:
                 game.close()
 
+    def test_medal_boundaries(self):
+        self.assertEqual(set(LIMITS), {event for pair in PAIRS.values() for event in pair})
+        for event, limits in LIMITS.items():
+            with self.subTest(event=event):
+                self.assertTrue(0 < limits[0] < limits[1] < limits[2])
+                for name, value in zip(MEDALS, limits):
+                    self.assertEqual(medal_for(event, value), name)
+                self.assertEqual(medal_for(event, limits[2] + 0.001), "none")
+
     def test_partial_medal(self):
         config = load(CONTROL)
         game = Adapter(config)
         self.addCleanup(game.close)
-        game.step("-1000 4500 1")
+        for action in ("aim -810", "arm", "charge 0", "release", "coast 9999"):
+            game.step(action)
         self.assertEqual(game.observe()["last"]["medal"], "silver")
         self.assertEqual(game.metrics()["medal_score"], 0.25)
-        game.step("0 500 1")
+        for action in ("weight peel", "arm", "charge 70", "release", "coast 9999"):
+            game.step(action)
         self.assertEqual(game.metrics()["medal_score"], 0.25)
         with self.assertRaises(ValueError):
-            game.step("2500 4500 1")
+            game.step("0 500 1")
+
+    def test_charge_cancel_and_live_travel(self):
+        game = Adapter(load(CONTROL))
+        self.addCleanup(game.close)
+        initial = game.observe()
+        game.step("release")
+        self.assertFalse(game.observe()["applied"])
+        game.step("right")
+        self.assertAlmostEqual(game.observe()["sheet"]["aim"], 0.08)
+        game.step("left")
+        game.step("arm")
+        self.assertEqual(game.observe()["sheet"]["phase"], "charge-ready")
+        game.step("charge 1")
+        self.assertAlmostEqual(game.observe()["sheet"]["charge"], 0.45 + 0.8 / 120)
+        game.step("cancel")
+        self.assertEqual(game.observe()["sheet"]["phase"], "aim")
+        game.step("arm")
+        game.step("charge 6")
+        game.step("charge 3")
+        game.step("release")
+        self.assertEqual(game.observe()["sheet"]["phase"], "travel")
+        game.step("coast 1")
+        game.step("sweep 2")
+        self.assertEqual(game.observe()["sheet"]["travel_frames"], 3)
+        self.assertEqual(game.observe()["attempts_left"], initial["attempts_left"])
+        self.assertIsNone(game.observe()["last"])
+        self.assertEqual(game.score(), 0)
+        game.step("coast 9999")
+        self.assertGreater(game.observe()["last"]["travel_frames"], 3)
+        self.assertEqual(game.observe()["attempts_left"], ATTEMPTS["button"] - 1)
+
+    def test_too_few_actions_for_a_delivery(self):
+        config = load(CONTROL)
+        with tempfile.TemporaryDirectory() as directory:
+            final = play(CONTROL, CONTROL / "solution/solve.py", Path(directory))
+            final["metrics"]["shots"][0][0]["step"] = 3
+            with self.assertRaisesRegex(ValueError, "settlement step"):
+                grade(final, config, validate_metrics)
 
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
@@ -104,6 +154,15 @@ class NativeTests(unittest.TestCase):
                 self.assertTrue(result["result_valid"])
                 self.assertGreater((output / "replay.mp4").stat().st_size, 0)
                 self.assertFalse(json.loads((output / "recording.json").read_text())["render_error"])
+                # Moving the bronze cut up keeps every winning medal unchanged.
+                # The verifier must still reject the altered threshold itself.
+                for shots in final["metrics"]["shots"]:
+                    cuts = shots[0]["cuts"]
+                    original = cuts["bronze"]
+                    cuts["bronze"] = original + 0.01
+                    with self.assertRaisesRegex(ValueError, "frozen challenge"):
+                        grade(final, load(task), validate_metrics)
+                    cuts["bronze"] = original
                 final["metrics"]["win"] = 1 - expected
                 with self.assertRaises(ValueError):
                     grade(final, load(task), validate_metrics)

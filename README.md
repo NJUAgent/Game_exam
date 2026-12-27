@@ -11,7 +11,7 @@ Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏�
 | TextWorld | 9 | 文字冒险、收集与烹饪 |
 | Baba Is AI | 2 | 移动文字块改变规则 |
 | MiniHack | 11 | 房间导航、迷宫与解谜，包含 1 道特权任务 |
-| [Curling Simulator · Delivery only](game_first_exam/tasks/curling/README.md) | 10 | 冰壶落点、旋转与碰撞控制 |
+| [Curling Simulator](game_first_exam/tasks/curling/README.md) | 10 | 冰壶落点、旋转与碰撞控制 |
 
 ## 跑通第一局
 

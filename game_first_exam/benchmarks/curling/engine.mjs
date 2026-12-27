@@ -1,8 +1,9 @@
 import readline from "node:readline";
-import {run} from "./native.mjs";
-const id = process.argv[2];
-console.log(JSON.stringify(run(id)));
+import {Match} from "./native.mjs";
+
+const match = new Match();
 for await (const line of readline.createInterface({input: process.stdin})) {
-  const data = run(id, JSON.parse(line));
+  const command = JSON.parse(line);
+  const data = command.load ? match.load(command.load) : match.step(command.action);
   console.log(JSON.stringify(data));
 }

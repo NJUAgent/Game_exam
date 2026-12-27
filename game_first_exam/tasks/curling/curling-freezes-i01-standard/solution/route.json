@@ -1,4 +1,18 @@
 [
-  "-836 4337 1",
-  "1126 4253 -1"
+  "aim -836",
+  "spin 1",
+  "weight draw",
+  "arm",
+  "charge 168",
+  "release",
+  "sweep 6",
+  "coast 9999",
+  "aim 1126",
+  "spin -1",
+  "weight guard",
+  "arm",
+  "charge 11",
+  "release",
+  "sweep 6",
+  "coast 9999"
 ]

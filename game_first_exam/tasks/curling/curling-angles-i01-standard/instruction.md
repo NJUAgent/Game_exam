@@ -1,20 +1,35 @@
-# Curling Simulator · Delivery only · angles
+# Curling Simulator · angles
 
-This mode isolates shot selection. A single command fixes aim, charge and rotation, replacing frame-by-frame controls. The simulator resolves the entire delivery without sweeping or mid-shot adjustments. You see the resulting stone positions. The Exam converts the medals from the two drills to the score below.
+Choose a broom line, turn and weight, hold the charge, release the stone and sweep while it travels. The game runs its live 120 Hz loop. Each frame lasts 1/120 second of simulated time. You can request one frame at a time or hold a control for several frames.
 
-Earn gold on takeout-04 and gold on takeout-05. Each drill allows one attempt. You have 2 actions. The two shots are graded independently by the best medal earned across retries. No medal, bronze, silver and gold are worth 0, 1, 2 and 4 points. Each drill earns half the ratio of its points to its goal, capped at half the task score. Progress is retained at the limit.
+Earn gold on takeout-04 and gold on takeout-05. Each drill allows one attempt. You have 64 actions. The two shots are graded independently by the best medal earned across retries. No medal, bronze, silver and gold are worth 0, 1, 2 and 4 points. Each drill earns half the ratio of its points to its goal, capped at half the task score. Progress is retained at the limit.
 
 ## Rules and controls
 
-A new delivery always starts from the original setup. Reaching the required medal or exhausting a drill's attempts advances automatically. Unused attempts do not carry over. The episode ends after both drills or a public limit.
+Each command costs one decision. Reaching the target medal or using the last attempt advances to the next drill. A retry restores the original stone layout. Ice wear carries over between attempts and drills. Only settled deliveries count. A limit during travel preserves previous scores.
 
-Send one string per delivery containing three decimal integers separated by single spaces, for example `0 500 1` (syntax only). The first is the lateral broom position in millimetres from -2200 to 2200. The second is charge from 500 to 10000, in units of 0.0001. Initial speed is `preset * (0.6 + 0.75 * charge / 10000)` in metres per second. The final integer is the handle, 1 for curl toward positive x or -1 for negative x. No sweeping. One action simulates the entire shot.
+| Command | Effect |
+|---|---|
+| `aim X` | In aim or charge-ready, click the broom line X millimetres from centre. Use a signed decimal with up to four digits before the point and six after. Values are clamped to ±2208.25 mm. |
+| `left`, `right` | Move the broom by 80 mm. |
+| `weight guard`, `weight draw`, `weight freeze`, `weight takeout`, `weight peel` | Select the native weight preset. |
+| `spin 1`, `spin -1` | Curl toward positive or negative x. |
+| `arm` | Tap Space in aim to enter charge-ready. |
+| `charge N` | In charge-ready, press and hold Space for 0 to 999 frames. In power, keep holding. Charge starts at 0.45 and changes by 0.8 per simulated second, reversing at 1 and 0.08. |
+| `wait N`, `cancel` | Before travel, wait 1 to 999 frames for the preview or meter to update. During power, cancel charging with Escape. |
+| `release` | In power, release Space. Speed is `preset * (0.6 + 0.75 * charge)` in metres per second. |
+| `sweep N`, `coast N` | During travel, hold Space or let the stone slide for 1 to 9999 frames. The command stops early if the stones settle. Switch freely between sweeping and coasting. |
 
-`sheet` contains the current drill ID, `event`, `goal`, `preset`, starting stones, target and native medal thresholds. Positions use metres, x positive to the right and y increasing down the sheet. The centre of the house is (0, tee). The hog and back lines are given as y coordinates. The house radius is `house`. The delivered stone is red, the opposing team is yel. The stone radius is 0.145 m.
+Use whole frame counts and separate words with one space. Only timed controls advance the physics. Each new setup receives one initialization frame. A command unavailable in the current phase leaves the state unchanged and sets `applied` to false. After release the broom, spin and weight cannot change the stone already in motion.
 
-A lower native metric is better. Draws reward distance to the target. Guards must finish between the hog line and the near edge of the house. Freezes must also finish touching the first setup stone. Takeouts reward removing all opposing stones and staying in play near the target. A peel must remove an opponent and roll the delivered stone out. Hit-and-roll requires removing an opponent and finishing near the target.
+## Observations and medals
 
-`last` is null before the first delivery, then reports the previous drill ID, metric, medal, summary note, contact flag `touch`, short delivery flag `hogged`, sampled path and final stones (delivered stone first). A removed stone is out of play. `drill` starts at 1. `attempts_left` applies to the current drill. `score` ranges from zero to one. Always check `done` before sending another action.
+`sheet` gives the drill ID, event, target, goal, thresholds, control settings and phase. Its `preset` is the selected speed. The `preview` samples the game's periodically updated guide line. During travel, `path` samples the actual throw and `travel_frames` counts frames since release. Positions and observed aim use metres, with x positive to the right and y increasing down the sheet. The house has centre (0, tee) and radius `house`. The hog and back lines are y coordinates. Stones have radius 0.145 m. The red delivered stone appears last, after any setup stones. Opponents are yel. Removed stones are out of play.
+
+`last` is null until the first settlement, then gives the result, sampled path, final stones, contact flag `touch` and short delivery flag `hogged`. The current drill starts at 1. `attempts_left` includes an ongoing throw. `score` ranges from zero to one. Lower metrics win, with inclusive thresholds. Let d be the delivered stone's final distance from the target in metres.
+
+- `takeout-04` scores 0.2 × min(d, 1.2), plus 1.2 times the fraction of opponents left and 0.45 if out of play. Gold, silver and bronze limits are 0.22, 0.38, 0.60, respectively.
+- `takeout-05` scores 0.2 × min(d, 1.2), plus 1.2 times the fraction of opponents left and 0.45 if out of play. Gold, silver and bronze limits are 0.20, 0.36, 0.58, respectively.
 
 ## Client
 

@@ -28,6 +28,6 @@ schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
 
 [benchmarks.curling]
-label = "Curling Simulator · Delivery only"
+label = "Curling Simulator"
 schema = "game_first_exam/benchmarks/curling/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"

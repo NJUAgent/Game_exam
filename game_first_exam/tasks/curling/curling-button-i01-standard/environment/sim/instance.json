@@ -13,7 +13,7 @@
   "env_id": "curling-button",
   "family": "button",
   "seed": 0,
-  "max_steps": 12,
+  "max_steps": 384,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "medal_score",
@@ -21,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "4316a445c6fb26c07faefa82ea4ffae4ecd821120e9f6002db193c143bbe29d4"
+  "initial_state_sha256": "35c5cc5b43b7d88a13ddc6e990b805c52b94c554e2649506336f239689814895"
 }

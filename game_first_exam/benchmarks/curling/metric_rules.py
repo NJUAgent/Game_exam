@@ -2,21 +2,22 @@
 
 import math
 
-from events import PAIRS, points
+from events import ATTEMPTS, LIMITS, MEDALS, PAIRS, medal_for, points
 
 
 def validate_metrics(final, instance):
     metrics = final["metrics"]
     events = PAIRS[instance["family"]]
-    limit = instance["max_steps"] // 2
+    limit = ATTEMPTS[instance["family"]]
     if (
         metrics["family"] != instance["family"]
         or len(metrics["shots"]) != 2
         or metrics["tick"] != final["steps"]
-        or sum(map(len, metrics["shots"])) != final["steps"]
+        or type(metrics["tick"]) is not int
     ):
         raise ValueError("Mismatched drill history")
     total, resolved = 0, True
+    previous = 0
     for event, shots in zip(events, metrics["shots"]):
         if len(shots) > limit or (shots and not resolved):
             raise ValueError("Attempt budget or progression mismatch")
@@ -24,19 +25,22 @@ def validate_metrics(final, instance):
         for row in shots:
             if best == 1 or row["event"] != event:
                 raise ValueError("Event out of order")
+            # Arming, charging, releasing and travelling require separate inputs.
+            if type(row["step"]) is not int or not previous + 4 <= row["step"] <= final["steps"]:
+                raise ValueError("Invalid settlement step")
+            previous = row["step"]
             cuts, value = row["cuts"], row["metric"]
+            if cuts != dict(zip(MEDALS, LIMITS[event])):
+                raise ValueError("Medal thresholds disagree with the frozen challenge")
             if (
                 any(
                     type(x) not in (float, int) or not math.isfinite(x)
                     for x in [*cuts.values(), value]
                 )
                 or value < 0
-                or not 0 < cuts["gold"] < cuts["silver"] < cuts["bronze"]
             ):
                 raise ValueError("Invalid medal measurements")
-            medal = next(
-                (name for name in ("gold", "silver", "bronze") if value <= cuts[name]), "none"
-            )
+            medal = medal_for(event, value)
             if medal != row["medal"]:
                 raise ValueError("Medal disagrees with native metric")
             best = max(best, points(event, medal))
@@ -49,6 +53,7 @@ def validate_metrics(final, instance):
         or metrics["win"] != int(total == 1)
         or final["terminated"]
         or (final["reason"] == "policy_stop") != resolved
+        or (resolved and previous != final["steps"])
         or final["truncated"]
     ):
         raise ValueError("Invalid result")

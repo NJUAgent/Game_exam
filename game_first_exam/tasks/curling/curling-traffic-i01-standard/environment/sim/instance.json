@@ -13,7 +13,7 @@
   "env_id": "curling-traffic",
   "family": "traffic",
   "seed": 0,
-  "max_steps": 4,
+  "max_steps": 128,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "medal_score",
@@ -21,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "b191bbb27c3e4bde6596369c70782199bb55908461dc9fcaba1e8d4d90c37cc8"
+  "initial_state_sha256": "cfd125608803e95994025756a4b414b46b975e1981f47a7f5b4502f2eab6a390"
 }

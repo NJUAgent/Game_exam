@@ -1,6 +1,6 @@
-# Curling Simulator · Delivery only verification
+# Curling Simulator verification
 
-This mode isolates shot selection. A single command fixes aim, charge and rotation, replacing frame-by-frame controls. The simulator resolves the entire delivery without sweeping or mid-shot adjustments. You see the resulting stone positions. The Exam converts the medals from the two drills to the score below.
+The upstream input handler receives keyboard and mouse changes. Charge, release, sweeping and ice wear now run in the 120 Hz loop. Three sweep probes and all 20 challenge attempts were compared with single-frame stepping. The 51,017 frames agreed. Each drill keeps its medal thresholds and retry count. The decision cap allows 32 input batches per scheduled attempt. All ten reference pairs scored 1 and the losing control scored 0.
 
 ## Entry points
 
@@ -19,7 +19,7 @@ The coding entry runs a program against the public GameClient. The program reads
 
 | Oracle task | Seed | Steps | Frames | Ending | Metric | Score |
 | --- | ---: | ---: | ---: | --- | --- | ---: |
-| curling-button-i01-standard | 0 | 2 | 3 | policy_stop | medal_score | 1.0 |
+| curling-button-i01-standard | 0 | 14 | 15 | policy_stop | medal_score | 1.0 |
 
 Compare runs under matching conditions. Average valid repeats within each family and weight families equally. A complete result requires all planned trials. Keep incomplete runs out of the ranking. Equal scores share rank. The smoke sample above is not a suite score.
 

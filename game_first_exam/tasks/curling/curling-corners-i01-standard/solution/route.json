@@ -1,4 +1,16 @@
 [
-  "-878 4265 -1",
-  "878 4265 1"
+  "aim -878",
+  "spin -1",
+  "weight guard",
+  "arm",
+  "charge 169",
+  "release",
+  "coast 9999",
+  "aim 878",
+  "spin 1",
+  "weight guard",
+  "arm",
+  "charge 169",
+  "release",
+  "coast 9999"
 ]

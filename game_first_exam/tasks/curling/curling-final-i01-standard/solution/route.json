@@ -1,4 +1,17 @@
 [
-  "855 4386 -1",
-  "-466 2048 1"
+  "aim 855",
+  "spin -1",
+  "weight guard",
+  "arm",
+  "charge 13",
+  "release",
+  "coast 9999",
+  "aim -466",
+  "spin 1",
+  "weight guard",
+  "arm",
+  "charge 105",
+  "release",
+  "sweep 2",
+  "coast 9999"
 ]

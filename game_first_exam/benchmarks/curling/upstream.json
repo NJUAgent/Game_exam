@@ -9,5 +9,11 @@
   "src/physics/trajectory.js": "f83760f376670db15b8f1256aaac96ccf4775857006e933e03f4c15c0ad47348",
   "src/physics/bounds.js": "2bdc445ce7340f969617a72ccc00983d152b0f34abf82be0bd0524744b6a0d8c",
   "src/physics/collision.js": "7c9a6be5859f2dfef8293099943036b59ac05721321a3880a17f227ce80f805f",
-  "src/physics/scoring.js": "b4a09bbf9aaf0f2fcf4248ed4551e70d6016b6becdd41c7e5f105a1359c2a38a"
+  "src/physics/scoring.js": "b4a09bbf9aaf0f2fcf4248ed4551e70d6016b6becdd41c7e5f105a1359c2a38a",
+  "src/game/input.js": "62d33617b4f2998f703d691b81fac9f8667fd04cd22c7f55fc4ab1334ee66f38",
+  "src/game/loop.js": "94bc2e533b5f1cb3ad137d762eaaaa6e82b6216b42de98d4deed63a0a8751dab",
+  "src/ai/evaluator.js": "92528b2bcda667f4c73577cd7a808748de2e78365c72a86d32f288628a6661af",
+  "src/ai/aiPlanner.js": "da6f03e4076a3bce8b2ea05e824e9a56e5eb49a326b241243b8eeb0e52e36148",
+  "src/ai/planner.js": "4563166944e6de8d416a17ddf3b6b6ac141aac3a3c881b4529e146533bf1ffe2",
+  "src/ai/shotSearch.js": "aec759a407ef293b214accf4ee05e75a77c91b0d1e54789f180fc2abd17b6680"
 }

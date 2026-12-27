@@ -4,9 +4,9 @@ COPY test.sh instance.json /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /grade.py /tests/grade.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /reducers.py /tests/reducers.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /config_schema.py /tests/config_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:curling-files-0.2.2@sha256:96c7220908e7d147227098441b1068ebd835436fe7d685b7be3092094e8095f1 /instance_schema.py /tests/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:curling-files-0.2.2@sha256:96c7220908e7d147227098441b1068ebd835436fe7d685b7be3092094e8095f1 /metric_rules.py /tests/metric_rules.py
-COPY --from=ghcr.io/mll-lab-nu/efe:curling-files-0.2.2@sha256:96c7220908e7d147227098441b1068ebd835436fe7d685b7be3092094e8095f1 /events.py /tests/events.py
+COPY --from=ghcr.io/mll-lab-nu/efe:curling-files-0.2.4@sha256:01260ae4f8fe1864d666b1ab52aa21b289d78534c83e8ab2e60555d211c8f250 /instance_schema.py /tests/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:curling-files-0.2.4@sha256:01260ae4f8fe1864d666b1ab52aa21b289d78534c83e8ab2e60555d211c8f250 /metric_rules.py /tests/metric_rules.py
+COPY --from=ghcr.io/mll-lab-nu/efe:curling-files-0.2.4@sha256:01260ae4f8fe1864d666b1ab52aa21b289d78534c83e8ab2e60555d211c8f250 /events.py /tests/events.py
 RUN chmod +x /tests/test.sh
 # resources (PROTOCOL §6) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py
