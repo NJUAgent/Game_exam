@@ -1,8 +1,38 @@
-# Integration check
+# CREATE validation
 
-## Restricted Oracle verification on WSL2
+## Suite 0.3.0 local checks without Docker
 
-Branch suite 0.2.0. The selected 4 exams used native Harbor 0.31.0 with Docker Desktop and a separate network-disabled verifier. Resource enforcement was enabled. The Oracle used the public coding interface with no model host. Only the internal `sim` service was allowed during execution. Setup and grading had no egress.
+The four reference trajectories used the pinned Python 3.10 dependencies and upstream checkout. The [native comparison](../../tests/native_create.py) ran a second Gym instance for every seed with identical actions. Each trial compared the ordered inventory, reset and step observations, audit renders, marker and target positions, rewards, first goal and native ending. The [service test](../../tests/create_runtime.py) exercised the common Game session, checked rejection of an invalid index at step zero, matched the action trace to the reference, decoded the video and ran the verifier in a separate Python process using the sealed record and test instance. This local process test does not establish Docker isolation or Harbor compatibility for this version.
+
+| Exam | Seed | First goal | Native end | Decoded MP4 frames | Native return | Score | Return with one blocked placement | Wait-only score |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Push | 0 | 10 | 13 | 14 | 11.03 | 100 | 11.02 | 0 |
+| Cannon | 1 | 14 | 17 | 18 | 10.97 | 100 | 10.96 | 0 |
+| Seesaw | 2 | 20 | 21 | 22 | 10.01 | 100 | 10.00 | 0 |
+| Chain | 3 | 10 | 14 | 15 | 14.84 | 100 | 14.83 | 0 |
+
+All twelve native comparisons passed. The four wait-only controls ended at step 7 without a goal. Each blocked-placement control replaced one wait with a repeat of the previous tool at the same position. All four still earned 100 and their returns decreased by exactly 0.01. Chain's reference completed the marker and target subgoals at steps 3 and 9. The service videos were 1024x1024 with one initial frame and one frame per accepted decision. The player received 84x84 PNGs throughout.
+
+Branch validation passed 48/48 frozen tasks, 118 common tests and six CREATE configuration and scoring tests. The files-only OCI manifest digest was recomputed locally from the pinned source files. No image was published.
+
+Run these checks from the repository root with the framework dependencies installed. For the two native tests, set `CREATE_DIR` to a clean checkout of the [pinned upstream commit](https://github.com/clvrai/create/tree/8d180cbdca01f4561655b889e82325a387afbeb6) and `CREATE_PYTHON` to a Python 3.10 interpreter with [the simulator requirements](../../benchmarks/create/requirements.txt) installed.
+
+```bash
+set -eu
+python ci_checks/check-games.py
+bash game_first_exam/tests/run.sh common
+python game_first_exam/tests/test_create_scoring.py
+export CREATE_DIR
+export CREATE_COMMIT_FILE="$(mktemp)"
+git -C "$CREATE_DIR" rev-parse HEAD > "$CREATE_COMMIT_FILE"
+export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
+"$CREATE_PYTHON" game_first_exam/tests/native_create.py
+"$CREATE_PYTHON" game_first_exam/tests/create_runtime.py
+```
+
+## Harbor reproduction
+
+The launch and regrade commands below apply to the selected source checkout. Suite 0.3.0 has not been rerun in Docker or Harbor.
 
 Run from a clean checkout after preparing the dependencies described in the README. Use a new job name for each run.
 
@@ -33,6 +63,10 @@ PY
 harbor run -c jobs/create-regrade.json --plugin game_network:AgentNetwork --jobs-dir jobs --job-name create-regrade -y
 ```
 
+## Historical Harbor 0.31.0 results on WSL2 for suite 0.2.0
+
+Branch suite 0.2.0. The selected 4 exams used native Harbor 0.31.0 with Docker Desktop and a separate network-disabled verifier. Resource enforcement was enabled. The Oracle used the public coding interface with no model host. Only the internal `sim` service was allowed during execution. Setup and grading had no egress.
+
 Static checks passed for all 48 tasks in this branch. Common tests and the Harbor integration tests passed. Independent regrading used a second Harbor job with `source_jobs` set to `regrade` and the frozen task and environment configuration. We matched source trial IDs and compared reward and metrics files byte for byte. Each row below has a valid grade, a sealed monitor record without reported violations and a video with one initial frame plus one per accepted step. Scores are single reference runs. They do not estimate model performance.
 
 | Exam | Seed | Steps | MP4 frames | Native return | Primary | End | Monitor samples |
@@ -42,4 +76,4 @@ Static checks passed for all 48 tasks in this branch. Common tests and the Harbo
 | `create-push-easy-i01-standard` | 0 | 11 | 12 | 11.01 | 100 | policy_stop | 2 |
 | `create-seesaw-hard-i03-standard` | 2 | 30 | 31 | 10.1 | 100 | native_terminated | 2 |
 
-These exams use the frozen tool inventory and objectives defined in the README. Results describe those configurations only.
+These earlier runs used the former 19-entry tool inventory, 336x336 player observations, minimum placement counts and first-goal stops. Their scores and returns are not comparable with suite 0.3.0.

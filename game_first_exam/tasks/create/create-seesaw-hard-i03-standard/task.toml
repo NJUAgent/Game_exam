@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" },
 
 [task]
 name = "embodied-first-exam/create-seesaw-hard-i03-standard"
-description = "Redirect the falling target in the native CREATE Seesaw level to the goal using at least two tools."
+description = "Guide the falling red target to the green goal in Seesaw. The intermediate target subgoal is optional."
 keywords = ["game", "create", "physics-puzzle", "chain-reaction", "standard-mode"]
 
 [metadata]

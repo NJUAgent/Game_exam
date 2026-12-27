@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" },
 
 [task]
 name = "embodied-first-exam/create-chain-expert-i04-standard"
-description = "Solve the hidden multi-stage CREATE Chain level in the required event order."
+description = "In Chain, have the blue marker reach its intermediate goal, then the red target reach its own intermediate goal, then the red target reach the final green goal. Marker contact with the red target is optional."
 keywords = ["game", "create", "physics-puzzle", "chain-reaction", "standard-mode"]
 
 [metadata]

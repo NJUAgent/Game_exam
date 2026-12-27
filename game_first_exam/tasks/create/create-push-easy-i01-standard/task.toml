@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" },
 
 [task]
 name = "embodied-first-exam/create-push-easy-i01-standard"
-description = "Guide the target ball to the goal in the native CREATE Push level using the frozen tool inventory."
+description = "Move the red target into the green goal in Push. The target must move far enough to activate the native goal check. A marker collision is optional."
 keywords = ["game", "create", "physics-puzzle", "chain-reaction", "standard-mode"]
 
 [metadata]

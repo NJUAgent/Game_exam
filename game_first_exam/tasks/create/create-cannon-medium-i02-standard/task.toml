@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" },
 
 [task]
 name = "embodied-first-exam/create-cannon-medium-i02-standard"
-description = "Use the available tools to make the target ball reach the goal in the native CREATE Cannon level."
+description = "In Cannon, use the blue marker to hit the red target and get the target into the green goal. This level requires marker contact before the target can activate the goal."
 keywords = ["game", "create", "physics-puzzle", "chain-reaction", "standard-mode"]
 
 [metadata]

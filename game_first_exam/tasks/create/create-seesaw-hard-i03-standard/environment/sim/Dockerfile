@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git gcc g++ libglib2.0-0 libsdl2-2.0-0 libsdl2-image-2.0-0 \
     libsdl2-ttf-2.0-0 libsdl2-mixer-2.0-0 libfreetype6 libgl1 libglu1-mesa libegl1 libgomp1 \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/mll-lab-nu/efe:create-files-0.2.0@sha256:47cc07d7ca9b964b843f028959081f0a5ffb47d941e73954b65c9db94871859b /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:create-files-0.3.0@sha256:8a19691891c1dbf4396d7f2683b6bdd9f81325cf183e1835e876dd58cd690f69 /requirements.txt /srv/requirements.txt
 RUN pip install --no-cache-dir -r /srv/requirements.txt
 RUN git clone https://github.com/clvrai/create /srv/create \
     && git -C /srv/create checkout 8d180cbdca01f4561655b889e82325a387afbeb6 \
@@ -15,8 +15,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.4@sha256:8d548f577f7601bd81f1f
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.4@sha256:8d548f577f7601bd81f1f25e277a75393f9fa16f1ad40b3c1af59525d9800eec /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.4@sha256:8d548f577f7601bd81f1f25e277a75393f9fa16f1ad40b3c1af59525d9800eec /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.4@sha256:8d548f577f7601bd81f1f25e277a75393f9fa16f1ad40b3c1af59525d9800eec /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:create-files-0.2.0@sha256:47cc07d7ca9b964b843f028959081f0a5ffb47d941e73954b65c9db94871859b /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:create-files-0.2.0@sha256:47cc07d7ca9b964b843f028959081f0a5ffb47d941e73954b65c9db94871859b /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:create-files-0.3.0@sha256:8a19691891c1dbf4396d7f2683b6bdd9f81325cf183e1835e876dd58cd690f69 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:create-files-0.3.0@sha256:8a19691891c1dbf4396d7f2683b6bdd9f81325cf183e1835e876dd58cd690f69 /instance_schema.py /srv/instance_schema.py
 COPY instance.json /srv/instance.json
 ENV CREATE_DIR=/srv/create
 ENV CREATE_COMMIT_FILE=/srv/create_commit.txt

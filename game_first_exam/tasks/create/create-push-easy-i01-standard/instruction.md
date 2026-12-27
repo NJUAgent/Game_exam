@@ -1,16 +1,14 @@
 # CREATE · CREATE-PushEasy
 
-You play the CREATE physics puzzle on the native clvrai/create simulator. The level starts in the frozen deterministic Push scene; the blue marker ball, target ball, floors and goal are visible in the rendered image.
-
-**Task.** Guide the red target ball to the green goal in the native CREATE Push level using the available tools.
+**Task.** Move the red target into the green goal in Push. The target must move far enough to activate the native goal check. A marker collision is optional.
 
 ## Rules
-- Use a Python program to control this episode. You can call the client repeatedly in one execution. Inspect the returned data with your tools.
-- You have one episode, no resets or undo, and up to 15 accepted actions. Success on the final action counts.
-- Leave your main control script at `/app/output/gen.py`. The live episode determines the score.
+- Control the puzzle with a Python program. Read observations through the client and submit one action per decision. Inspect the returned data with your tools.
+- You have one episode, with no reset or undo. Stop at `done`. A goal can precede the end of the episode.
+- Leave your main control script at `/app/output/gen.py`. Your live episode determines the score.
 
 ## Scoring
-Meet all of the following requirements for 100 points. Otherwise the score is 0. Get the target to the goal with at least 1 valid tool placement. The marker ball must hit the target by the time the target reaches the goal. An accepted action that the engine counts as invalid or blocked (including a collision) consumes a step and disqualifies the run.
+Earn 100 points if the native engine records the red target reaching the green goal. Otherwise earn 0. There is no minimum number of tools. Native incremental rewards are summed separately. An invalid or blocked placement in the engine consumes a decision and subtracts 0.01 from that step's reward. It does not disqualify the episode.
 
 ## Client (`/app/game_client.py`)
 ```python
@@ -29,14 +27,14 @@ if not obs["done"]:
 ```
 
 ### Observations
-The 336x336 RGB arena render is encoded as `image_png_base64` with `image_height` and `image_width`. The `tools` list contains 19 choices with `index`, `tool_id`, `type`, `label`, `angle`, `length`, `elasticity` and `extra`. Use the inventory index, not the global ID. Check `steps_left` and `placed_tools` after each action.
+The `observation` dictionary contains one 84x84 RGB image as `image_png_base64`, plus `image_height`, `image_width`, `tools`, `steps_left` and `placed_tools`. The 40 inventory entries are sampled at reset and stay fixed. Each has `index`, `tool_id`, `type`, `label`, `angle`, `length`, `elasticity` and `extra`. Submit the inventory index (0 through 39).
 
 ### Actions and feedback
-Submit one string `"<index> <x> <y>"` with single spaces, a nonnegative integer index from the inventory and two plain signed or unsigned decimal numbers in [-1, 1] (no plus sign or exponent). The origin is the center, x increases to the right and y upwards. Select the `no_op` entry with valid coordinates to wait. It advances physics without placing a tool.
+Send `"<index> <x> <y>"` with single spaces, a nonnegative integer index and two finite decimal numbers (optional minus sign, no exponent, 40 characters total at most). The engine clips coordinates to [-1, 1]. The origin is at the image center. Positive x goes **left** in the mirrored image and positive y goes up. Index 0 is `no_op`. It advances the simulation without placing a tool.
 
-Each accepted action advances one decision and returns one new snapshot. Waiting consumes time but does not advance the game. Read `step`, `steps_remaining`, `time_left_s` (seconds), `observation` and `done`. The snapshot does not include a numeric reward. Stop when `done` is true, which happens when the target first reaches the goal (even with insufficient tools), the native level ends, or the action or time limit is reached.
+Each accepted decision advances 40 physics ticks and returns a snapshot with `step`, `done`, `observation`, `time_left_s` (seconds) and `steps_remaining` (None because there is no extra service cap). The snapshot omits numeric reward. The native episode lasts at most 31 decisions. It can end earlier when motion stops or a ball goes out of bounds under the level rules. A valid goal on the last decision counts. Waiting uses wall time but does not advance physics.
 
-A malformed action, an out-of-range choice or a stale step raises `ValueError` without advancing the game. After a lost response, call `observe()` before deciding what to do next.
+A malformed command, unknown index or stale step raises `ValueError` without advancing physics. After a lost response, call `observe()` before deciding what to do next.
 
 ## External material
 Work offline using supplied materials, installed tools and the permitted game interface. Do not obtain solutions or reference trajectories.

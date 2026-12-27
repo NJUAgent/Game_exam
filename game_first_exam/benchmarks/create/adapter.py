@@ -2,7 +2,7 @@
 
 The adapter wraps the deterministic native CREATE Gym levels (Push, Cannon,
 Seesaw and a frozen multi-stage Chain JSON level built on the CREATE JSON
-format).  The agent sees the native rendered image plus the frozen curated
+format).  The agent sees the native 84x84 observation plus the sampled
 tool inventory, and submits one textual placement ``"<tool_index> <x> <y>"``.
 The engine is pinned at the upstream commit; the initial state hash is
 calibrated from a real run.
@@ -11,6 +11,7 @@ import importlib.metadata
 import json
 import math
 import os
+import random
 import sys
 from pathlib import Path
 
@@ -19,13 +20,6 @@ from contracts import Capabilities, Transition
 from encoding import png, state_hash
 
 ENGINE_COMMIT = '8d180cbdca01f4561655b889e82325a387afbeb6'
-LEVELS = {
-    'push-easy': 'CreateLevelPush_Det-v0',
-    'cannon-medium': 'CreateLevelCannon_Det-v0',
-    'seesaw-hard': 'CreateLevelSeesaw_Det-v0',
-    'chain-expert': 'CreateLevelChainExam_Det-v0',
-}
-
 CHAIN_JSON = {
     'name': 'ChainExam',
     'lvl_type': 'marker',
@@ -43,74 +37,6 @@ CHAIN_JSON = {
     ],
 }
 
-# Frozen curated tool profile.  Each tuple is matched against ToolGenerator's
-# deterministic tool list; labels/params are exposed to the agent.
-TOOL_SPECS = [
-    ('Ramp', {'angle': 0.0, 'length': 14.0}),
-    ('Ramp', {'angle': math.pi / 6, 'length': 14.0}),
-    ('Ramp', {'angle': math.pi / 4, 'length': 14.0}),
-    ('Ramp', {'angle': math.pi / 3, 'length': 14.0}),
-    ('Trampoline', {'angle': math.pi / 6, 'length': 14.0}),
-    ('Trampoline', {'angle': math.pi / 4, 'length': 14.0}),
-    ('Trampoline', {'angle': math.pi / 3, 'length': 14.0}),
-    ('See_Saw', {'length': 16.0, 'on_left': True, 'ball_mass': 6.0}),
-    ('See_Saw', {'length': 16.0, 'on_left': False, 'ball_mass': 6.0}),
-    ('Cannon', {'angle': 1.8326, 'force': 110.0}),
-    ('Cannon', {'angle': 2.0944, 'force': 110.0}),
-    ('Fan', {'angle': 1.5708, 'force': 60.0}),
-    ('Belt', {'length': 10.0, 'vel': 1.0}),
-    ('Belt', {'length': 10.0, 'vel': -2.0}),
-    ('Fixed_Box', {'length': 5.0}),
-    ('Bouncy_Ball', {'length': 3.0, 'elasticity': 0.8}),
-    ('Bucket', {'angle': math.pi / 6, 'length': 7.0}),
-    ('Funnel', {'angle': math.pi / 6, 'length': 7.0}),
-    ('no_op', {}),
-]
-
-
-def _match(t, kind, attrs):
-    if t.tool_type != kind:
-        return False
-    for key, val in attrs.items():
-        if key == 'force' or key == 'vel' or key == 'on_left' or key == 'ball_mass':
-            actual = (t.extra_info or {}).get(key)
-        elif key == 'angle':
-            actual = t.angle
-        elif key == 'length':
-            actual = t.length
-        elif key == 'elasticity':
-            actual = t.elasticity
-        else:
-            return False
-        if actual is None or abs(float(actual) - float(val)) > 1e-4:
-            return False
-    return True
-
-
-def curated_tools(tool_generator):
-    found = []
-    for kind, attrs in TOOL_SPECS:
-        candidates = [t for t in tool_generator.tools if _match(t, kind, attrs)]
-        if not candidates:
-            raise ValueError('CREATE curated tool not found: %s %s' % (kind, attrs))
-        # Prefer the first deterministic variant if several match.
-        found.append(sorted(candidates, key=lambda t: t.tool_id)[0])
-    return found
-
-
-def allowed_actions(settings):
-    from create_game.tool_gen import ToolGenerator
-    generator = ToolGenerator(settings.gran_factor)
-    return np.array([t.tool_id for t in curated_tools(generator)], dtype=np.int64)
-
-
-def _floats(value):
-    try:
-        arr = np.asarray(value, dtype=float).reshape(-1)
-        return [float(x) for x in arr]
-    except Exception:
-        return None
-
 
 class Adapter:
     def __init__(self, instance, assets=None):
@@ -125,39 +51,29 @@ class Adapter:
         if not commit_file.is_file() or commit_file.read_text().strip() != ENGINE_COMMIT:
             raise ValueError('create source commit pin mismatch; start with the pinned simulator source')
         import gym
-        import create_game
         from create_game import CreateGameSettings
         from create_game.levels.lvl_config import register_json_str
 
         self.family = instance['family']
-        if self.family == 'chain-expert':
-            try:
-                registered = self.instance['native_env_id'] in gym.envs.registration.registry.env_specs
-            except Exception:
-                registered = False
-            if not registered:
-                register_json_str(json.dumps(CHAIN_JSON))
-        self.max_steps = int(instance['native_max_steps'])
-        self.seed = int(instance.get('seed', 0))
-        self.require_target_hit = bool(instance.get('require_target_hit', True))
-        self.min_tools = int(instance.get('min_tools', 1))
-        self.required_marker_goals = int(instance.get('required_marker_goals', 0))
-        self.required_target_goals = int(instance.get('required_target_goals', 0))
-        self.require_chain_order = bool(instance.get('require_chain_order', False))
-
-        settings = CreateGameSettings(
-            action_random_sample=False, action_set_size=None,
-            get_allowed_actions_fn=allowed_actions,
-            max_num_steps=max(1, self.max_steps - 1),
-            high_res_width=336, high_res_height=336,
-            screen_width=84, screen_height=84,
-            render_width=84, render_height=84,
-            with_subgoals=True,
-        )
+        if (self.family == 'chain-expert' and instance['native_env_id']
+                not in gym.envs.registration.registry.env_specs):
+            register_json_str(json.dumps(CHAIN_JSON))
+        self.max_steps = instance['native_max_steps']
+        self.require_chain_order = instance['require_chain_order']
+        # Both construction and reset sample from the upstream full_clean
+        # train split. gen_action_set uses global NumPy, not the supplied RNG.
+        seed = instance['seed']
+        random.seed(seed)
+        np.random.seed(seed)
         self.env = gym.make(instance['native_env_id'])
-        self.env.set_settings(settings)
-        self.env.seed(self.seed)
-        self.env.reset()
+        self.env.set_settings(CreateGameSettings())
+        self.env.seed(seed)
+        random.seed(seed)
+        np.random.seed(seed)
+        self._observation = self.env.reset()
+        if self.env.max_num_steps + 1 != self.max_steps or len(self.env.inventory) != 40:
+            self.env.close()
+            raise ValueError('unexpected CREATE engine limits or inventory')
         self.tools = self._describe_tools()
         self.steps = 0
         self.goal_hit = int(getattr(self.env, 'goal_hit', 0) > 0)
@@ -176,8 +92,6 @@ class Adapter:
         self.total_reward = 0.0
         self.ended = False
         self.native_done = False
-        self._last_action = None
-        self._last_frame = self._render()
 
     def spec(self):
         return {'adapter_version': '1.0.0',
@@ -186,7 +100,7 @@ class Adapter:
                 'action_schema': {'type': 'string',
                                   'pattern': r'^[0-9]+ -?[0-9]+(?:\.[0-9]+)? -?[0-9]+(?:\.[0-9]+)?$',
                                   'max_length': 40},
-                'observation': 'Native CREATE rendered image plus the frozen curated tool inventory, placed-tool count and remaining steps.'}
+                'observation': 'Native CREATE 84x84 image plus the sampled 40-entry inventory, placed-tool count and remaining steps.'}
 
     def _describe_tools(self):
         inventory = list(getattr(self.env, 'inventory', []))
@@ -202,46 +116,22 @@ class Adapter:
                         'extra': extra})
         return out
 
-    def _render(self):
-        frame = self.env.render('rgb_array_high')
-        frame = np.asarray(frame)
-        if frame.dtype != np.uint8:
-            frame = np.clip(frame, 0, 255).astype(np.uint8)
-        if frame.ndim == 2:
-            frame = np.repeat(frame[:, :, None], 3, axis=2)
-        return np.ascontiguousarray(frame)
-
     def _state(self):
-        try:
-            target = _floats(self.env.target_obj.body.position)
-        except Exception:
-            target = None
-        try:
-            marker = _floats(self.env.marker_obj.body.position)
-        except Exception:
-            marker = None
-        tools = []
-        for t in getattr(self.env, 'placed_tools', [])[-20:]:
-            try:
-                pos = _floats(t.body.position)
-            except Exception:
-                pos = _floats(getattr(t, 'pos', None))
-            tools.append({'type': str(getattr(t, 'tool_type', type(t).__name__)), 'pos': pos})
+        marker = getattr(self.env, 'marker_obj', None)
         return {'adapter': 'create', 'family': self.family,
                 'native_env_id': self.instance['native_env_id'],
-                'inventory': [{'type': x['type'], 'tool_id': x['tool_id'], 'label': x['label']}
-                              for x in self.tools],
-                'target': target, 'marker': marker,
-                'goal': _floats(getattr(self.env, 'goal_pos', None)),
+                'inventory': [int(i) for i in self.env.inventory],
+                'target': list(self.env.target_obj.body.position),
+                'marker': None if marker is None else list(marker.body.position),
+                'goal': list(self.env.goal_pos),
+                'level': CHAIN_JSON if self.family == 'chain-expert' else None,
                 'goal_hit': self.goal_hit, 'target_hit': self.target_hit,
-                'marker_hit_target': self.marker_hit_target,
                 'marker_goals': self.marker_goal_hits,
                 'target_goals': self.target_goal_hits,
-                'placed_tools': len(getattr(self.env, 'placed_tools', [])),
-                'steps': self.steps}
+                'placed_tools': self.placed_tools, 'steps': self.steps}
 
     def observe(self):
-        frame = self._last_frame
+        frame = self._observation
         return {'image_png_base64': png(frame),
                 'image_height': int(frame.shape[0]), 'image_width': int(frame.shape[1]),
                 'tools': self.tools,
@@ -262,8 +152,8 @@ class Adapter:
             raise ValueError('CREATE action has invalid numbers')
         if not 0 <= index < len(self.tools):
             raise ValueError('CREATE tool index out of range')
-        if not (-1.0 <= x <= 1.0 and -1.0 <= y <= 1.0):
-            raise ValueError('CREATE placement must be inside [-1, 1]')
+        if not (math.isfinite(x) and math.isfinite(y)):
+            raise ValueError('CREATE placement must have finite coordinates')
         return index, x, y
 
     def is_legal_action(self, action):
@@ -294,15 +184,13 @@ class Adapter:
             self.marker_goal_hits = len(mdone)
             if self.marker_goal_step is None:
                 self.marker_goal_step = self.steps
-        self.goal_hit = int(getattr(env, 'goal_hit', 0) > 0)
         self.placed_tools = len(getattr(env, 'placed_tools', []))
 
     def step(self, action):
         if self.ended:
             raise ValueError('episode closed')
         index, x, y = self._parse(action)
-        self._last_action = action
-        _, reward, done, _ = self.env.step([index, x, y])
+        self._observation, reward, done, _ = self.env.step([index, x, y])
         self.steps += 1
         reward = float(reward)
         self.total_reward += reward
@@ -310,16 +198,10 @@ class Adapter:
         self.invalid_actions = int(getattr(self.env, 'invalid_action_count', 0))
         self.blocked_actions = int(getattr(self.env, 'overlap_action_count', 0))
         self._update_hits()
-        self._last_frame = self._render()
-        self._last_reward = reward
-        stop_at_goal = bool(self.goal_hit and not self.native_done)
-        self.ended = self.native_done or stop_at_goal or self.steps >= self.max_steps
-        return Transition(reward, self.native_done, policy_stop=stop_at_goal)
-
-    def target_hit_ok(self):
-        if not self.require_target_hit:
-            return True
-        return bool(self.target_hit and (self.family == 'seesaw-hard' or self.marker_hit_target))
+        # CREATE keeps advancing after contact with its permanent goal.
+        # Retain goal_hit_step independently of the Gym four-tuple's done.
+        self.ended = self.native_done
+        return Transition(reward, self.native_done)
 
     def chain_order_ok(self):
         if not self.require_chain_order:
@@ -329,13 +211,7 @@ class Adapter:
         return (self.marker_goal_step <= self.target_goal_step <= self.goal_hit_step)
 
     def success(self):
-        ok = (self.goal_hit == 1 and self.target_hit_ok()
-              and self.placed_tools >= self.min_tools
-              and self.invalid_actions == 0 and self.blocked_actions == 0
-              and self.marker_goal_hits >= self.required_marker_goals
-              and self.target_goal_hits >= self.required_target_goals
-              and self.chain_order_ok())
-        return bool(ok)
+        return bool(self.goal_hit and self.chain_order_ok())
 
     def metrics(self):
         success = int(self.success())
@@ -344,11 +220,9 @@ class Adapter:
                 'native_return': self.total_reward,
                 'goal_hit': int(self.goal_hit), 'target_hit': int(self.target_hit),
                 'marker_hit_target': bool(self.marker_hit_target),
-                'placed_tools': int(self.placed_tools), 'min_tools': self.min_tools,
+                'placed_tools': int(self.placed_tools),
                 'marker_goal_hits': int(self.marker_goal_hits),
                 'target_goal_hits': int(self.target_goal_hits),
-                'marker_goals_required': self.required_marker_goals,
-                'target_goals_required': self.required_target_goals,
                 'chain_order_ok': bool(self.chain_order_ok()),
                 'invalid_actions': int(self.invalid_actions),
                 'blocked_actions': int(self.blocked_actions),
@@ -362,7 +236,9 @@ class Adapter:
         return state_hash(self._state())
 
     def frame(self):
-        return self._last_frame
+        # Only the recorder consumes the high-resolution render. Never
+        # regenerate public observations from this audit view.
+        return np.ascontiguousarray(self.env.render('rgb_array_high'))
 
     def close(self):
         try:

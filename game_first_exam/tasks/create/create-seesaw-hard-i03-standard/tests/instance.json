@@ -12,14 +12,10 @@
   "env_id": "CREATE-SeesawHard",
   "family": "seesaw-hard",
   "seed": 2,
-  "max_steps": 30,
-  "native_max_steps": 30,
+  "max_steps": null,
+  "native_max_steps": 31,
   "native_env_id": "CreateLevelSeesaw_Det-v0",
-  "tool_profile": "curated-v1",
-  "require_target_hit": true,
-  "min_tools": 2,
-  "required_marker_goals": 0,
-  "required_target_goals": 0,
+  "tool_profile": "full-clean-train-40",
   "require_chain_order": false,
   "engine_versions": {
     "gym": "0.15.3",
@@ -30,13 +26,12 @@
     "opencv-python-headless": "4.10.0.84"
   },
   "engine_commit": "8d180cbdca01f4561655b889e82325a387afbeb6",
-  "initial_state_sha256": "0a993a675c94923a228a0514602defec142b4fc0d0d9093535086fd435564528",
+  "initial_state_sha256": "6bb9cb94609d24c463d5fe29756ed60564c45b46e8ff7705eb6fa707c4f02acd",
   "observation_profile": "image-v1",
   "metric_spec": {
     "primary": "completion_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "exam_objective_met"
-  },
-  "early_stop_policy": "first_goal"
+  }
 }

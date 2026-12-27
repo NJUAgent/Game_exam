@@ -12,14 +12,10 @@
   "env_id": "CREATE-CannonMedium",
   "family": "cannon-medium",
   "seed": 1,
-  "max_steps": 20,
-  "native_max_steps": 20,
+  "max_steps": null,
+  "native_max_steps": 31,
   "native_env_id": "CreateLevelCannon_Det-v0",
-  "tool_profile": "curated-v1",
-  "require_target_hit": true,
-  "min_tools": 2,
-  "required_marker_goals": 0,
-  "required_target_goals": 0,
+  "tool_profile": "full-clean-train-40",
   "require_chain_order": false,
   "engine_versions": {
     "gym": "0.15.3",
@@ -30,13 +26,12 @@
     "opencv-python-headless": "4.10.0.84"
   },
   "engine_commit": "8d180cbdca01f4561655b889e82325a387afbeb6",
-  "initial_state_sha256": "11ac9d68552f413d3f2f7f3fa3635d76a70dc4bbd5f44e728a89bb7b0cae0e03",
+  "initial_state_sha256": "0d3e7d4aa66d02ec64e836da4abac98ba5c0c6597099f0827cf46266168b96a7",
   "observation_profile": "image-v1",
   "metric_spec": {
     "primary": "completion_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "exam_objective_met"
-  },
-  "early_stop_policy": "first_goal"
+  }
 }
