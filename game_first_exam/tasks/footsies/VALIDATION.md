@@ -1,5 +1,27 @@
 # Integration check
 
+## Restricted Oracle verification on WSL2
+
+Branch suite 0.3.1. The selected 4 exams used native Harbor 0.31.0 with Docker Desktop and a separate network-disabled verifier. Resource enforcement was enabled. The Oracle used the public coding interface with no model host. Only the internal `sim` service was allowed during execution. Setup and grading had no egress.
+
+Run from a clean checkout after preparing the dependencies described in the README. Use a new job name for each run.
+
+```bash
+python ci_checks/check-games.py
+RCB_LIMITS_ENFORCE=1 harbor run --game-suite footsies --standard -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --jobs-dir jobs --job-name footsies-local -y
+```
+
+Static checks passed for all 48 tasks in this branch. Common tests and the Harbor integration tests passed. Independent regrading used a second Harbor job with `source_jobs` set to `regrade` and the frozen task and environment configuration. We matched source trial IDs and compared reward and metrics files byte for byte. Each row below has a valid grade, a sealed monitor record without reported violations and a video with one initial frame plus one per accepted step. Scores are single reference runs. They do not estimate model performance.
+
+| Exam | Seed | Steps | MP4 frames | Native return | Primary | End | Monitor samples |
+|---|---:|---:|---:|---:|---:|---|---:|
+| `footsies-attack-fsm-i02-standard` | 1 | 18 | 19 | 1 | 100 | native_terminated | 2 |
+| `footsies-five-strong-games-i04-standard` | 3 | 308 | 309 | 5 | 100 | native_terminated | 3 |
+| `footsies-random-fight-i01-standard` | 0 | 57 | 58 | 1 | 100 | native_terminated | 3 |
+| `footsies-three-opponents-i03-standard` | 2 | 68 | 69 | 3 | 100 | native_terminated | 3 |
+
+The sim build pins imageio 2.37.0 and imageio-ffmpeg 0.6.0. The video column counts decoded frames from the resulting simulator recordings. The historical Compose check below predates the WSL2 compatibility fix.
+
 ## Suite 0.3.0 verification
 
 Random Fight, seed 0. Rebuilt the simulator and checked `imageio==2.37.0` and `imageio-ffmpeg==0.6.0` inside the running service. The monitor started 3.71 seconds after the simulator container. One unknown command was rejected without advancing the game. A 57-step control sequence then won with native rewards +1 and −1 and a verified score of 100. The video decoded to 58 frames.
