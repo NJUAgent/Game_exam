@@ -26,7 +26,7 @@ def draw(s, family, steps, limit):
             pen.text((x, y), letter, "white", font=ImageFont.load_default(size=20), anchor="mm")
     owner = "P" if s["hasKey"] else ("X" if s["enemyKey"] else "-")
     for i, line in enumerate(["UNIWAX", family.upper(), f"Island {s['level']}",
-                              f"Turn {steps}/{limit}", f"Key  {owner}", s["status"]]):
+                              f"Step {steps}/{limit}", f"Key  {owner}", s["status"]]):
         pen.text((580, 55+i*60), line, "#71e5ce" if i in (0, 5) else "white",
                  font=ImageFont.load_default(size=24))
     return np.asarray(im)

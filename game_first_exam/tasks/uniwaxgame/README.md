@@ -1,6 +1,6 @@
-# Uniwax
+# Uniwax · Single islands with fixed inventory
 
-Check whether this level requires opening the seal or collecting the rainbow gem. Each of the 8 tasks earns 1 for completion and 0 otherwise. The suite reports their mean.
+Each island starts with Meteor Dash and Unicorn Dash. Win by opening a seal, reaching a gem or trapping the Shadow as specified below. Each of the 8 tasks earns 1 for completion and 0 otherwise. The suite reports their mean.
 
 | Exam | Goal | Decisions | Seconds | Reference |
 |---|---|---:|---:|---|

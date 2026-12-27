@@ -30,13 +30,19 @@ def verify(job, expected, score):
         final = json.loads((data / "final.json").read_text())
         reward = json.loads((path.parent / "verifier/reward.json").read_text())
         recording = json.loads((data / "recording.json").read_text())
-        if (final["reason"] not in ("native_terminated", "step_limit") or final["metrics"]["win"] != score
+        events = [json.loads(line) for line in (data / "episode.jsonl").read_text().splitlines()]
+        if (events[0]["event"] != "start" or events[-1] != {"event": "final", **final}
+                or len(events) != final["steps"] + 2
+                or any(event["event"] != "step" or event["step"] != i
+                       for i, event in enumerate(events[1:-1], start=1))):
+            raise ValueError(f"Inconsistent episode log for {name}")
+        if (final["reason"] != "native_terminated" or final["metrics"]["win"] != score
                 or reward["result_valid"] != 1 or reward["primary_score"] != score
                 or any(reward[k] for k in ("infra_error", "sim_error", "environment_error"))):
             raise ValueError(f"Unexpected result for {name}")
         if recording["render_error"] or not (data / "replay.mp4").stat().st_size:
             raise ValueError(f"Recording failed for {name}")
-        print(f"{name}  score {score}  {final['steps']} ticks")
+        print(f"{name}  score {score}  {final['steps']} decisions")
     if seen != expected:
         raise ValueError(f"Unexpected or missing tasks: {expected ^ seen}")
 

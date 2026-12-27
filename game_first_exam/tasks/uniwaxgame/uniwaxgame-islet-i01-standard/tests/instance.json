@@ -13,7 +13,7 @@
   "family": "islet",
   "seed": 42,
   "max_steps": 14,
-  "observation_profile": "native-state-v1",
+  "observation_profile": "fixed-inventory-v1",
   "metric_spec": {
     "primary": "win",
     "reducer": "family_macro",

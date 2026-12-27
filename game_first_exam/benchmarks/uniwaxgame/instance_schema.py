@@ -1,7 +1,7 @@
 BENCHMARK = "uniwaxgame"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = set()
-PROFILES = {"native-state-v1"}
+PROFILES = {"fixed-inventory-v1"}
 METRICS = {"win"}
 REDUCERS = {("family_macro", "1.0.0")}
 SCENARIOS = {'islet': (42, 14), 'delta': (42, 14), 'seal': (42, 13), 'arch': (42, 12), 'reef': (42, 11), 'mist': (42, 12), 'channel': (42, 13), 'strait': (42, 20)}

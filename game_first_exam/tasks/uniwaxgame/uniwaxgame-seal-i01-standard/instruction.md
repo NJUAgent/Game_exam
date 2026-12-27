@@ -1,16 +1,23 @@
-# Uniwax · seal
+# Uniwax · Fixed inventory · seal
 
 Win island 4. Take the key and then reach a seal before the Shadow. Full completion scores 1. Any other outcome scores 0.
 
 ## Rules and controls
 
-Every decision is one turn. Choose a string from moves or use wait. A plain q,r string moves to an adjacent free hex. i1,q,r consumes item 1 to jump exactly two hexes in a straight line. i12,q,r consumes item 12 to travel one to three hexes in a straight line. Both can cross obstacles. Only the landing cell counts. Unavailable destinations in the action schema act as wait. No undo.
+This is a single-island variant. The campaign starter on this island is item 1. For this exam your entire inventory is one Meteor Dash (12) and one Unicorn Dash (1). There is no carried inventory or purchase between islands. You can see all cells and the Shadow even when the campaign hides them. Hearts and stars do not affect the score.
 
-Coordinates are zero-based, with (+1,0) right and (0,+1) down-right. The six offsets are (1,0), (1,-1), (0,-1), (-1,0), (-1,1), (0,1). The state gives width, height, player, shadow, key, seals, gems, remaining items, hasKey, enemyKey, hearts (optional), blocked cells and temporary barriers as [coordinate,remaining turns]. Mode bits 1 or 8 enable gems, 2 enables seals and 4 enables trapping (no legal neighboring step). The opponent responds after each unfinished turn, may alter obstacles and can steal a held key by ending adjacent. Some islands have moving hazards or gems. Check moves again each turn.
+- `q,r` moves to an adjacent free hex. Coordinates start at zero. The six offsets are (1,0), (1,-1), (0,-1), (-1,0), (-1,1) and (0,1). Increasing q moves right and increasing r moves down-right.
+- `i1,q,r` jumps exactly two cells in a straight line. `i12,q,r` jumps one to three. Each uses that item once. Both can cross obstacles. Only the free landing cell counts.
+- `wait` stays in place and yields a turn. After an unfinished turn the Shadow responds. It can alter obstacles or steal a held key by ending adjacent.
+- `undo` uses the native B key to restore the previous turn, including the Shadow's response and any spent item. You can undo only once before taking another turn and never after the game ends. The random stream keeps its current position. Undo costs one decision and restores no time or decisions.
+
+The `moves` list gives current destinations, item commands and `undo` when available. You can also send `wait`. An unavailable command in the action schema costs one decision without moving either player. Use the latest list each time.
+
+The board gives `width`, `height`, `player`, `shadow`, `key`, `seals`, `gems`, `hearts`, `items`, `hasKey` and `enemyKey`. `blocked` lists occupied terrain cells and `temporary` lists [coordinate, turns remaining] for barriers. In `mode`, bits 1 or 8 allow gem wins, 2 enables seals and 4 enables trapping (no free neighboring step). `status` and `result` report the outcome.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 13 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls while the clock runs. Each accepted request advances one decision. You have 13 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
 
 ```python
 from game_client import GameClient
@@ -36,4 +43,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 150 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
+The wall-clock budget includes service startup, planning, waiting and tool execution. At the cutoff, the live episode is sealed and graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
