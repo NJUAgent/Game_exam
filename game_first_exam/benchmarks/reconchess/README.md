@@ -12,7 +12,7 @@
 
 ## 题单与计分
 
-[reconchess-exam](../../../configs/game_suites/reconchess-exam.toml) 的版本为 5.1.0。每档使用 4093、4241、4441 三个种子，各执黑白一次。每局独立初始化随机数生成器。单局关闭原生棋钟，限制 120 个整回合、240 次动作、900 秒。只有原生胜局得 1，其余有效结果得 0。
+[reconchess-exam](../../../configs/game_suites/reconchess-exam.toml) 的版本为 5.1.1。每档使用 4093、4241、4441 三个种子，各执黑白一次。每局独立初始化随机数生成器。单局关闭原生棋钟，限制 120 个整回合、240 次动作、900 秒。只有原生胜局得 1，其余有效结果得 0。
 
 三档[对手](opponents.py)均使用本席反馈决策。
 
@@ -54,30 +54,22 @@ done
 - **整卷成绩**　18 题各 3 局，共 54 局。先求每题的胜率，再求每档 6 题的平均胜率，三档等权。齐卷时等价于 `100 × 总胜局数 ÷ 54`，保留一位小数。
 - **公共报告**　`GameRecords` 在每轮的 `game-report/summary.json` 中记录 `success` 和胜局数 `successes`。本卷直接汇总三轮记录，单轮胜率的取值为 0 到 1。
 
-保留原始作业与锁文件，先核对三轮的配置和预算一致。下例在仓库根目录执行，适用于上面三轮均完整的情况。若缺局、重复或有环境故障，先核查原始记录，暂不发布总分。
+保留原始作业与锁文件，先核对三轮的配置和预算一致。在仓库根目录运行以下命令。若缺局、重复、环境故障或设置不一致，先核查原始记录。
+
+    python game_first_exam/benchmarks/reconchess/score_exam.py jobs/reconchess-5.1-{1,2,3}
+
+## Harbor 0.31.0 接入
+
+本卷 v5.1.1 的 18 个任务声明 `coding`。程序读取局部侦察反馈，自行交替提交侦察格和 UCI 着法。900 秒、240 次调用对应最多 120 个己方回合，原生棋钟停用。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
 ```bash
-python - <<'PY'
-import json
-import tomllib
-from pathlib import Path
-
-suite = tomllib.loads(Path("configs/game_suites/reconchess-exam.toml").read_text(encoding="utf-8"))
-tasks = Path("game_first_exam/tasks/reconchess")
-expected = {t["name"]: (tasks / t["name"] / "DIGEST").read_text().strip() for t in suite["tasks"]}
-wins, jobs, agents = 0, set(), set()
-for i in (1, 2, 3):
-    job = Path(f"jobs/reconchess-5.1-{i}")
-    report = json.loads((job / "game-report/summary.json").read_bytes())
-    group = report["benchmarks"]["reconchess"]
-    actual = {name: task["digest"] for name, task in report["tasks"].items()}
-    if actual != expected or not report["complete"] or group["valid"] != 18:
-        raise SystemExit(f"请核对 {job} 的题单、版本和有效局数")
-    jobs.add(json.loads((job / "result.json").read_bytes())["id"])
-    agents.add((report["agent"], report["model"]))
-    wins += group["successes"]
-if len(jobs) != 3 or len(agents) != 1:
-    raise SystemExit("请核对作业是否重复、模型和代理是否一致")
-print(f"{100 * wins / 54:.1f}")
-PY
+harbor run --game-suite reconchess-exam --standard --for-agent-type coding --list
+harbor run --game-suite reconchess-exam --standard -l 1 -a codex --show-instruction
 ```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/reconchess/test_exam.py
