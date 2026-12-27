@@ -113,7 +113,13 @@ def _repo(ref: str) -> str:
 _FETCHED: set[str] = set()
 
 
-def copied_from(dockerfile: Path) -> tuple[dict[str, Path], list[str]]:
+def binding_index():
+    """Snapshot the shared image manifests for one read-only suite validation."""
+    specs = {p.parent.name: spec(p.parent.name) for p in manifests()}
+    return specs, {_repo(s["image"]): n for n, s in specs.items()}
+
+
+def copied_from(dockerfile: Path, *, index=None) -> tuple[dict[str, Path], list[str]]:
     """({container path: source file in this repository}, problems) of the Dockerfile's COPY --from lines that name a
     files-only image (a repository of images/*/FILES.json, or any *-files repository). A line resolves when it names the
     pinned image@digest, carries no other flag, and copies one file or one directory of the image (`/<dir>/`: every file
@@ -122,8 +128,7 @@ def copied_from(dockerfile: Path) -> tuple[dict[str, Path], list[str]]:
     Face dataset are fetched first (once per process)."""
     if not dockerfile.is_file():
         return {}, []
-    specs = {p.parent.name: spec(p.parent.name) for p in manifests()}
-    by_repo = {_repo(s["image"]): n for n, s in specs.items()}
+    specs, by_repo = binding_index() if index is None else index
     out: dict[str, Path] = {}
     bad: list[str] = []
     text = re.sub(r"\\\n", " ", dockerfile.read_text(errors="replace"))      # line continuations
