@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "skatepark-kickoff-i01-standard"
+source_task = "Golden Hour Skatepark-kickoff"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "skatepark-medley-i01-standard"
+source_task = "Golden Hour Skatepark-medley"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "skatepark-rotation-i01-standard"
+source_task = "Golden Hour Skatepark-rotation"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "skatepark-transfer-i01-standard"
+source_task = "Golden Hour Skatepark-transfer"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "skatepark-coastline-i01-standard"
+source_task = "Golden Hour Skatepark-coastline"
+protocol = "game-standard/2.2"

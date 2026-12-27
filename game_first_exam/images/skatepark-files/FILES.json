@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:skatepark-files-0.2.1@sha256:b80e209dcb38c88adc60a29670038ee4ddd58694c51d68760a7ab9ff1f117742",
+  "source": "game_first_exam/benchmarks/skatepark",
+  "files": {
+    "adapter.py": "6052abe48d5271b945656e594efb01da3ec71c509da05b59bc59024d2768d423",
+    "instance_schema.py": "0449e261805ae4f3c8a0dbf1948702f4f00b68032f71fc8bea4f8a42748b1b37",
+    "metric_rules.py": "7aee07597caac6ab8b8dc38c2433d67a13038117e287fb825cbe972164e7af5c",
+    "park.mjs": "64aa91a9e9debabe6ae73903fa7296c751c0d8522296dfa5e39bb8469c3e971d",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "5a581a4d337c55aca07523b7e18af176c92cade4917365b23ca74081e44b22c7",
+    "spectator.py": "104613c6c861567980fc8574f4c89cc3826bb9b80930775850198f2c72733b5f"
+  }
+}
