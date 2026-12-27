@@ -1,5 +1,31 @@
 # CREATE validation
 
+## Suite 0.3.0 on native Harbor 0.31.0 in WSL2
+
+Oracle used the public coding interface on revision `691b1ae`. Each trial ran
+with `--game-network restricted` and `RCB_LIMITS_ENFORCE=1`. Only `sim` was
+allowed during play. The launcher enforced a no-network baseline before and
+after play and a separate offline verifier. The isolation records identify the
+`harbor-0.31.0-wsl2-loopback` policy. Each monitor was sealed without violations.
+
+All 4 trials produced valid scores. A second Harbor job per batch used
+`regrade` on sealed artifacts without an agent. Each pair of `reward.json` and
+`metrics.json` files matched byte for byte. This checks grading from sealed
+evidence without re-running the game. Every action sequence had contiguous steps,
+unique request IDs, zero invalid actions and the reported reward sum. All MP4s
+decoded at 6 fps with one initial frame plus one per submission. The decoded last
+frame was compared with `replay.last.png` after lossy compression. Mean absolute
+RGB error across the four comparisons ranged from 0.106 to 0.298 on a 0-255 scale.
+The frozen-suite checks passed for all 48 tasks on this branch. All 57 Harbor
+integration tests passed. The four scores describe reference runs only.
+
+| Exam | Steps | Frames | Return | Primary | Stop reason | Monitor samples |
+|---|---:|---:|---:|---:|---|---:|
+| `create-cannon-medium-i02-standard` | 17 | 18 | 10.97 | 100 | native_terminated | 3 |
+| `create-chain-expert-i04-standard` | 14 | 15 | 14.84 | 100 | native_terminated | 3 |
+| `create-push-easy-i01-standard` | 13 | 14 | 11.03 | 100 | native_terminated | 3 |
+| `create-seesaw-hard-i03-standard` | 21 | 22 | 10.01 | 100 | native_terminated | 3 |
+
 ## Suite 0.3.0 local checks without Docker
 
 The four reference trajectories used the pinned Python 3.10 dependencies and upstream checkout. The [native comparison](../../tests/native_create.py) ran a second Gym instance for every seed with identical actions. Each trial compared the ordered inventory, reset and step observations, audit renders, marker and target positions, rewards, first goal and native ending. The [service test](../../tests/create_runtime.py) exercised the common Game session, checked rejection of an invalid index at step zero, matched the action trace to the reference, decoded the video and ran the verifier in a separate Python process using the sealed record and test instance. This local process test does not establish Docker isolation or Harbor compatibility for this version.
@@ -32,7 +58,7 @@ export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
 
 ## Harbor reproduction
 
-The launch and regrade commands below apply to the selected source checkout. Suite 0.3.0 has not been rerun in Docker or Harbor.
+The launch and regrade commands below apply to the selected source checkout.
 
 Run from a clean checkout after preparing the dependencies described in the README. Use a new job name for each run.
 
