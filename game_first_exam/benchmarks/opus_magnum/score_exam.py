@@ -12,6 +12,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
 from grade import grade
 from metric_rules import validate_metrics
 from prepare_games import load_suite
+from benchmark_tools.exam_binding import consistent_jobs, exam_digest
 from write_task_results import classify
 
 SUITE = "opus-magnum-exam"
@@ -83,7 +84,7 @@ def output_limit_reached(trial, r):
     if tomllib.loads((task / "task.toml").read_text(encoding="utf-8"))["metadata"].get("output_limit_policy") != "grade_final":
         return False
     try:
-        if (task / "DIGEST").read_text().strip() != entry.get("digest"):
+        if (task / "DIGEST").read_text().strip() != exam_digest(entry, task):
             return False
         with (trial / "agent/codex.txt").open(encoding="utf-8", errors="replace") as stream:
             return last_codex_error(stream) == expected
@@ -134,6 +135,7 @@ def summarize(values):
 
 
 def score(jobs):
+    jobs = consistent_jobs(jobs)
     version, instances, digests = frozen_tasks()
     jobs = [Path(job).resolve() for job in jobs]
     if len(set(jobs)) != len(jobs):
@@ -147,7 +149,7 @@ def score(jobs):
         locked = {}
         for entry in read_record(job / "lock.json")["trials"]:
             task = entry["task"]["name"]
-            if task not in digests or entry["task"]["digest"] != digests[task]:
+            if task not in digests or exam_digest(entry["task"]) != digests[task]:
                 raise ValueError(f"{task}: trial from another edition or task package")
             if entry.get("timeout_multiplier", 1) != 1:
                 raise ValueError(f"{task}: modified time budget")

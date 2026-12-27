@@ -1,6 +1,6 @@
 # Opus Magnum
 
-[opus-magnum-exam v4.2.2](../../../configs/game_suites/opus-magnum-exam.toml) 使用 4 份固定的原生 `.puzzle` 题面。模型通过标准客户端读取题面并提交二进制 `.solution` 文件的 Base64 编码。每题用同一实例独立运行 3 次，种子为 0，共 12 局。
+[opus-magnum-exam v4.2.3](../../../configs/game_suites/opus-magnum-exam.toml) 使用 4 份固定的原生 `.puzzle` 题面。模型通过标准客户端读取题面并提交二进制 `.solution` 文件的 Base64 编码。每题用同一实例独立运行 3 次，种子为 0，共 12 局。
 
 ## 通关条件
 
@@ -29,7 +29,7 @@
 
 ## 准备与运行
 
-按[仓库说明](../../../README.md)安装 Harbor 0.23.0 和 Docker Buildx。在 Linux 环境的仓库根目录列出任务，然后准备本地引擎和题面镜像。
+按[仓库说明](../../../README.md)安装 Harbor 0.31.0 和 Docker Buildx。在 Linux 环境的仓库根目录列出任务，然后准备本地引擎和题面镜像。
 
 ```bash
 harbor run --game-suite opus-magnum-exam --standard --list
@@ -65,3 +65,19 @@ python game_first_exam/benchmarks/opus_magnum/score_exam.py \
 - `output_limits` 记录已计分的截断局及其通关状态。即使公共报告标为无效，也不能补跑已计分的局。
 - 每个作业内每题最多一局。脚本检查任务摘要、模型、作业锁和单局标识，复核封存的 `final.json`、验证器结果和 Harbor 记录。不同版本、重复结果或相互矛盾的记录会报错。`unresolved` 表示证据待核查，不能直接补跑。
 - 只补跑 `voids` 中已确认因基础设施故障作废的局。保留原作业和锁文件，记录原因，用原配置和 `-i '任务全名'` 单独运行受影响的题，再把新作业目录追加到评分命令。第四次有效作答会被拒绝。
+
+## Harbor 0.31.0 接入
+
+本卷 v4.2.3 的 4 个任务声明 `coding`。需编程生成解文件并编码为 Base64，最多 3,072 字节、4,096 字符、12 次尝试、1,800 秒。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite opus-magnum-exam --standard --for-agent-type coding --list
+harbor run --game-suite opus-magnum-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/opus_magnum/test_exam.py
