@@ -1,0 +1,62 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "sortdock-inbound-i01-standard"
+source_task = "Backorder Storehouse-inbound"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-parcel-i01-standard"
+source_task = "Backorder Storehouse-parcel"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-queue-i01-standard"
+source_task = "Backorder Storehouse-queue"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-customs-i01-standard"
+source_task = "Backorder Storehouse-customs"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-freight-i01-standard"
+source_task = "Backorder Storehouse-freight"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-transfer-i01-standard"
+source_task = "Backorder Storehouse-transfer"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-rush-i01-standard"
+source_task = "Backorder Storehouse-rush"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-terminal-i01-standard"
+source_task = "Backorder Storehouse-terminal"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-warehouse-i01-standard"
+source_task = "Backorder Storehouse-warehouse"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-nightshift-i01-standard"
+source_task = "Backorder Storehouse-nightshift"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-airbridge-i01-standard"
+source_task = "Backorder Storehouse-airbridge"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "sortdock-lastcall-i01-standard"
+source_task = "Backorder Storehouse-lastcall"
+protocol = "game-standard/2.2"
