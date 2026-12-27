@@ -5,7 +5,7 @@
   "adapter_version": "1.0.0",
   "capabilities": {
     "images": false,
-    "action_mode": "enum",
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
@@ -21,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "10565063401cc8b9fa8f373d0947a8f27845a8526093fac252b9b814fc98be71"
+  "initial_state_sha256": "86696c7688bea529a9db520d7167ed9fff4a7ed02b0be4a593a3eb53a69619f4"
 }

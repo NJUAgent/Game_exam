@@ -6,6 +6,8 @@ import {velocityI, velocityJ} from './const.mjs';
 
 const optics = {
   '.': full.identity, D: full.zero, X: full.zero, g: full.glass,
+  '=': full.thinMirror[0], '|': full.thinMirror[2],
+  '~': full.thinSplitter[0], ':': full.thinSplitter[2],
   '/': full.thinMirror[1], '\\': full.thinMirror[3],
   '+': full.thinSplitter[1], '-': full.thinSplitter[3],
 };

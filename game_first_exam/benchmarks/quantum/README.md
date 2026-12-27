@@ -1,8 +1,14 @@
-# Quantum Game with Photons · Fixed sockets
+# Quantum Game with Photons
 
-These 32 authored boards test optical routing with a known set of components. Only the listed sockets are editable. The free placement, inventory and drag controls of the original game are unavailable. This narrows the solution space. The symbolic grid exposes all socket positions. Original photon transport and detector checks decide each board, and the Exam counts completed boards.
+The [original game](https://v2016.quantumgame.io/) uses light and interference to solve optical puzzles. The [32 authored boards](../../tasks/quantum/README.md) keep their fixed elements and initial component counts. Every empty cell accepts any available component. Inventory counts replace suggested positions, so players can discover other layouts.
 
-The benchmark evaluates [the original 2016 game](https://v2016.quantumgame.io/) on 32 newly authored optical boards. Each board starts with an empty set of editable sockets and fixed optics. The agent reads a symbolic grid and rotates or inserts elements at these positions. The [task index](../../tasks/quantum/README.md) lists the eight independent exams and recordings.
+## Editor and observation
+
+The coding agent reads the active grid, fixed cells, remaining stock, progress and the latest pulse through the public GameClient. The adapter translates a stock drag, board drag, return, rotation or pulse into one text command. For example, `place mirror 2 0`, `rotate 2 0`, `move 2 0 3 0` and `return 3 0` place, turn, move and put away one mirror. The game waits between calls. The session clock includes planning, requests and tool use.
+
+The headless editor follows the effects of the original drag and click handlers on cells and stock. Every placement begins at rotation zero. Mirrors and splitters have four settings, separated by 45 degrees. Glass has one. Dragging a piece onto itself rotates it. A drop outside the board returns it to stock. Occupied cells reject drops and fixed components cannot move. The game grid and inventory are exact symbolic readings. Coordinates describe the destination cell directly and avoid pointer aiming. The recording shows the current board and ray trace schematically. Browser animations, sound and pointer travel are omitted.
+
+The first five decision budgets and all time limits are unchanged. The last three exams allow 100, 105 and 132 decisions respectively because the initial horizontal placement and each 45-degree turn now cost separate commands. Reference routes take 31, 33, 50, 70, 73, 80, 85 and 118 decisions in task order.
 
 ## Native calculation
 
@@ -10,29 +16,14 @@ The headless engine uses [stared/quantum-game, revision 531710c7b2eff76f61ea2afc
 
 The adapter passes the complete configuration to WinningStatus.run() and compareToObjectives(1, detectorCount). These calculate probabilities over all paths. A random click flag used for web animations has no effect on their values or the exam. Each detector must receive more than 1% of total input probability, all detectors together more than 99%, and exclusion cells together less than 1%. The verifier checks these conditions independently on each recorded pass. A solved map stays visible until the next fire action advances to the next board. Each of four boards earns 0.25 when solved. Progress survives the decision or time limit. The task ends on the fourth pass.
 
-## Changes for this evaluation
+## Scoring
 
-The fixed sockets replace free positioning and the browser inventory. Individual commands cycle the available mirror, splitter or glass settings, or fire one pulse. All sockets start empty and can return to empty. The agent sees the current board and the latest pulse result only. Maps cannot be skipped or restarted. No browser art, game levels or native sound assets are bundled. The replay is a schematic drawn from the state and the native propagation trace.
+A pulse computes all paths synchronously. Each cleared board earns 0.25 once. A step limit or time limit retains credit already earned. The fourth pass ends the task. The eight family scores carry equal weight. For repeated runs, average within each family first. Equal scores share rank.
 
-## Standard evaluation
+## Reproduction
 
-Version 4.0.0 regroups the 19 previous boards and adds 13 boards. Each of the eight exams has four levels and its own time and action limits. The mean of their primary scores, multiplied by 100, gives the suite percentage. The success flag records completion of all four levels. The primary metric determines the score. Scores from the previous binary version are not directly comparable.
+Run `python game_first_exam/tests/test_quantum.py -v` with the benchmark dependencies installed. Run `bash game_first_exam/tests/benchmarks/quantum/verify_harbor.command` in the project Harbor environment to check the eight public-client solutions, a losing control and recordings.
 
-| Exam | Objective | Decisions | Seconds | Reference steps |
-|---|---|---:|---:|---:|
-| 1. primer | Steer a single beam through progressively longer mirror paths. | 42 | 180 | 19 |
-| 2. branch | Split one beam between two or three detectors. | 56 | 100 | 20 |
-| 3. phases | Balance interferometer arms with glass and recombine the paths. | 84 | 60 | 30 |
-| 4. cascade | Combine phase shifts and branching into several detectors. | 88 | 55 | 40 |
-| 5. routing | Route the recombined beam through folded output paths. | 80 | 48 | 41 |
-| 6. precision | Feed three or four outputs with a tighter edit budget. | 70 | 42 | 45 |
-| 7. resonance | Resolve dense splitter networks and a first coupled interferometer. | 68 | 38 | 48 |
-| 8. coupled | Pass light through two coupled interferometers and feed all outputs. | 80 | 35 | 66 |
+For a direct upstream check, run `python game_first_exam/tests/benchmarks/quantum/compare_native.py SOURCE.tar.gz LODASH.tgz` using the GitHub source archive at the pinned commit and its lockfile version of Lodash. Both digests are checked. The test adapts import paths and supplies browser-free event, SVG and sound hooks. It drives the upstream stock factory, drag callbacks, tile rotation and optical solver independently of the Python editor.
 
-Run `bash game_first_exam/tests/benchmarks/quantum/verify_harbor.command` with the project Harbor environment active and Docker running. It verifies all eight reference runs, a losing control and their recordings without a model call.
-
-## Comparing the photon solver with upstream
-
-Run `python game_first_exam/tests/benchmarks/quantum/compare_native.py SOURCE.tar.gz LODASH.tgz` with the GitHub source archive for revision `531710c7b2eff76f61ea2afc036398abf4741b34` and the Lodash package named in its lockfile. The offline test checks both digests and uses the original Tile, Simulation and WinningStatus classes. It rewrites module paths for Node and stubs browser URL and sound access.
-
-It checks 32 opening grids, 480 seeded configurations, 253 intermediate edits and 32 successful final layouts. The integration and upstream solver must agree on each propagation state, measurement, detector probability, mine probability, outcome and visible ray segment. This checks optical behavior on identical grids. The authored layouts, restricted edits, 0.25 reward per cleared board and policy stop after four passes are specific to this variant.
+The comparison covers 32 opening grids, 480 seeded placement and editing actions, 484 reference edits and 32 successful layouts. It checks stock counts, cells, orientation and frozen status at each step, then compares the propagation history, measurement history, detector probabilities, mine probability, visible ray segments and verdict. It covers the effects of player commands on the board. Pixel rendering and pointer trajectories are outside this comparison.

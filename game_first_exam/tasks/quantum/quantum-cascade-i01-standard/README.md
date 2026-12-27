@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | Quantum Game with Photons · Fixed sockets |
+| Benchmark | Quantum Game with Photons |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Quantum Game with Photons has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `quantum` / `game-agent` |
@@ -18,7 +18,7 @@ Combine phase shifts and branching into several detectors.
 The four levels share 88 decisions.
 
 ## Reference solution
-The oracle replays a route through the public client.
+The [reference route](solution/route.json) uses 70 public commands.
 
 ## Verification
 Each of four boards earns 0.25 when solved. Progress survives the decision or time limit. The task ends on the fourth pass.

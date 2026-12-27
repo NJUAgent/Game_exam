@@ -5,7 +5,7 @@
   "adapter_version": "1.0.0",
   "capabilities": {
     "images": false,
-    "action_mode": "enum",
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
@@ -13,7 +13,7 @@
   "env_id": "quantum-precision",
   "family": "precision",
   "seed": 42,
-  "max_steps": 70,
+  "max_steps": 100,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "fraction_cleared",
@@ -21,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "bf8c5e876c92840a5b5e9c7c5cc0bb82bfee7cb06d91ef1d7406e58a09bbf9bd"
+  "initial_state_sha256": "a0c28f8682e49eb210ce925053f49ff43fda4e8a645fe99c16eee7cb886b7d5b"
 }

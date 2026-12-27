@@ -1,18 +1,24 @@
-# Quantum Game with Photons · Fixed sockets · phases
-
-These 32 authored boards test optical routing with a known set of components. Only the listed sockets are editable. The free placement, inventory and drag controls of the original game are unavailable. This narrows the solution space. The symbolic grid exposes all socket positions. Original photon transport and detector checks decide each board, and the Exam counts completed boards.
+# Quantum Game with Photons · phases
 
 Balance interferometer arms with glass and recombine the paths. Each of four boards earns 0.25 when solved. Progress survives the decision or time limit. The task ends on the fourth pass.
 
-## Rules and controls
+## Board and inventory
 
-Control optical sockets on one map at a time. The zero-based coordinate (x, y) is column x in grid row y, measured right and down from the top left. The grid contains air (.), one source (> ^ < v), omnidirectional detectors (D), exclusion cells (X), mirrors (/ or backslash), splitters (+ or -), and glass (g). All positions outside sockets are fixed.
+Each of the four boards is a new puzzle using the original game optics. You see the current board only. Coordinates are zero-based, with x increasing right and y down. Read a cell as `grid[y][x]`. A dot is empty. The source arrow `> ^ < v` shows its direction. D marks an omnidirectional detector and X marks a mine. The initial layout in `fixed` marks permanent elements. Every dot in that layout can hold one movable component.
 
-Each key in sockets maps to [x, y, kind]. Send the key alone as an action to cycle that cell. An M cycles through air, slash mirror, backslash mirror, then air. A P cycles through air, +, -, then air. A G toggles between air and glass. The current grid shows each actual setting. Keys in spec() that are absent on the current map consume one step without effect.
+Use `stock` to check the remaining count of each component. All placements start at rotation zero. Each action costs one decision. Use lowercase words and single spaces. Each coordinate is a one- or two-digit integer with an optional minus sign.
 
-A pulse begins with unit amplitude in the source direction and advances one cell per tick. A slash mirror exchanges east and north, and west and south. A backslash mirror exchanges east and south, and west and north. Mirrors multiply amplitude by -1. A + splitter reflects like a slash and a - splitter like a backslash, each transmitting straight with amplitude factor 1/sqrt(2) and reflecting with factor i/sqrt(2). Glass multiplies amplitude by i. Add simultaneous amplitudes at the same position and outgoing direction before squaring the magnitude. Detectors, exclusion cells, the source and edges absorb incoming light. The simulation stops when light vanishes or after 1000 ticks, dropping intensity below 0.00001.
+- `place mirror 2 3` drags one mirror from stock to an empty cell. Replace `mirror` with `splitter` or `glass` as needed.
+- `rotate 2 3` clicks a movable component. Mirrors cycle through horizontal `=`, slash `/`, vertical `|` and backslash `\`. Splitters cycle through horizontal `~`, slash `+`, vertical `:` and backslash `-`. A glass slab `g` has one setting.
+- `move 2 3 4 5` drags a component to the new cell without changing its rotation. Dropping on itself rotates it. Dropping outside the board returns it to stock.
+- `return 2 3` returns a component to stock. A later placement starts at rotation zero.
+- `fire` evaluates the board. Empty stock, frozen or missing pieces and occupied destinations leave the layout unchanged.
 
-Use fire to evaluate the current settings. Each detector must absorb more than 0.01 probability, their total must exceed 0.99, and all X cells together must absorb less than 0.01. The reading gives hits (i=x, j=y, probability), forbidden probability, traced segments [x1, y1, x2, y2] and won. A miss lets you continue. Editing clears the reading. In NEXT status only fire advances to the next map, other keys consume a step. Each successful pulse earns 0.25 exactly once. The last pass ends the episode with WIN. The map number starts at 1. Cleared maps and spent actions count across the whole run. No reset.
+## Light and scoring
+
+A unit-amplitude pulse travels one cell per simulation tick. A mirror reflects across its line and multiplies amplitude by -1. For a beam parallel to the mirror the original tensor has no reflected output. A splitter transmits straight with factor 1/sqrt(2) and contributes i/sqrt(2) along the reflected path when it exists. Glass multiplies amplitude by i. Add simultaneous amplitudes in the same cell and outgoing direction before squaring their magnitude. Detectors, mines, the source and edges absorb incoming light. The simulation keeps components with intensity above 0.00001 and runs for at most 1000 ticks per pulse.
+
+Each detector must absorb more than 0.01 probability, their total must exceed 0.99, and mines together must absorb less than 0.01. The `reading` gives detector hits (i=x, j=y, probability), forbidden probability, traced segments [x1,y1,x2,y2] and the win flag. A miss allows another attempt. Editing clears the reading. On success the solved board stays visible with status NEXT. Use `fire` again to advance and receive the new board's stock. Other actions in NEXT cost one decision without effect. The fourth pass ends the episode with WIN. The score is the number of cleared boards divided by four, including partial progress at a limit.
 
 ## Client
 

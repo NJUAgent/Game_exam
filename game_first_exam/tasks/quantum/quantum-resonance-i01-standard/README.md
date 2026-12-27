@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | Quantum Game with Photons · Fixed sockets |
+| Benchmark | Quantum Game with Photons |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Quantum Game with Photons has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `quantum` / `game-agent` |
@@ -15,10 +15,10 @@
 Resolve dense splitter networks and a first coupled interferometer.
 
 ## Difficulty
-The four levels share 68 decisions.
+The four levels share 105 decisions.
 
 ## Reference solution
-The oracle replays a route through the public client.
+The [reference route](solution/route.json) uses 85 public commands.
 
 ## Verification
 Each of four boards earns 0.25 when solved. Progress survives the decision or time limit. The task ends on the fourth pass.

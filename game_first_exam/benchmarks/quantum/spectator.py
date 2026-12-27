@@ -25,10 +25,8 @@ def draw(state):
         for x in range(w):
             l, t = left + x*unit, top + y*unit
             d.rectangle((l,t,l+unit-1,t+unit-1), fill="#203e50", outline=INK)
-    for letter, (x, y, _) in state["sockets"].items():
-        l, t = left + x*unit, top + y*unit
-        d.rectangle((l+1,t+1,l+unit-2,t+unit-2), outline="#7398aa")
-        d.text((l+2,t+1), letter, PAPER, font=small)
+            if state["fixed"][y][x] != ".":
+                d.rectangle((l+1,t+1,l+unit-2,t+unit-2), outline="#7398aa")
     reading = state["reading"]
     if reading:
         for x, y, u, v in reading["rays"]:
@@ -45,11 +43,16 @@ def draw(state):
                 d.rectangle(box, fill={"D":TEAL, "X":"#fc8a78", "g":"#b3adff"}[c])
                 d.text((a,b), c, INK, font=body, anchor="mm")
             elif c!='.':
-                slope = 1 if c in '/+' else -1
-                d.line((a-r,b+slope*r,a+r,b-slope*r),fill=TEAL if c in '+-' else PAPER,width=4)
-    for n,(legend,color) in enumerate([("Source",GOLD),("Mirror",PAPER),("Splitter",TEAL),
-                                       ("g    Glass","#b3adff"),("X    Exclusion","#fc8a78"),("D    Detector",TEAL)]):
-        d.text((675,98+31*n),legend,color,font=body)
+                dx, dy = {"=":(r, 0), "/":(r, -r), "|":(0, r), "\\":(r, r),
+                          "~":(r, 0), "+":(r, -r), ":":(0, r), "-":(r, r)}[c]
+                d.line((a-dx,b-dy,a+dx,b+dy), fill=TEAL if c in "~+:-" else PAPER, width=4)
+    stock = state["stock"]
+    legend = [("Source", GOLD), ("D    Detector", TEAL), ("X    Mine", "#fc8a78"),
+              ("Outline    Fixed", "#91aec0"), ("Stock", GOLD),
+              (f"Mirrors       {stock['mirror']}", PAPER), (f"Splitters     {stock['splitter']}", TEAL),
+              (f"Glass          {stock['glass']}", "#b3adff")]
+    for n,(label,color) in enumerate(legend):
+        d.text((675,68+29*n),label,color,font=body)
     d.text((675,321),"Detected", PAPER,font=title)
     if reading:
         p=sum(hit["probability"] for hit in reading["hits"])

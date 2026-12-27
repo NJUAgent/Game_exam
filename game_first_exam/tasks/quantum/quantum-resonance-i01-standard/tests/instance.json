@@ -5,7 +5,7 @@
   "adapter_version": "1.0.0",
   "capabilities": {
     "images": false,
-    "action_mode": "enum",
+    "action_mode": "text",
     "timing": "action-stepped",
     "native_truncation": false
   },
@@ -13,7 +13,7 @@
   "env_id": "quantum-resonance",
   "family": "resonance",
   "seed": 42,
-  "max_steps": 68,
+  "max_steps": 105,
   "observation_profile": "native-state-v1",
   "metric_spec": {
     "primary": "fraction_cleared",
@@ -21,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "dbc67223c9119f32554ebe0053563161fc6df55f8df3aea2f493e70c5f804ecd"
+  "initial_state_sha256": "66db4bec8970ab7c4d99f8acc519e67d8bbb67922b4c5e8669604b26fff40d1c"
 }

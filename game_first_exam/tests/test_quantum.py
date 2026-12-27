@@ -16,7 +16,7 @@ TASKS = EXAM / "tasks/quantum"
 sys.path[:0] = [str(EXAM / "benchmarks/quantum"), str(EXAM / "runtime"), str(ROOT / "shared/connection")]
 
 import instance_schema
-from adapter import Adapter
+from adapter import Adapter, Board, KINDS
 from config_schema import register_instance_schema, validate_instance
 from game_client import GameClient
 from grade import grade
@@ -62,6 +62,57 @@ class NativeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_instance(config)
 
+    def test_unrestricted_placement_and_rotation(self):
+        game = Adapter(load(CONTROL))
+        self.addCleanup(game.close)
+        before = game.observe()
+        self.assertEqual(before["stock"], {"mirror": 1, "splitter": 0, "glass": 0})
+        self.assertNotIn("sockets", before)
+        game.step("place mirror 0 0")
+        game.step("place mirror 1 0")  # Empty stock.
+        self.assertEqual(game.observe()["grid"][0], "=.D..")
+        game.step("move 0 0 2 0")  # Frozen detector is occupied.
+        game.step("rotate 2 0")
+        self.assertEqual(game.observe()["grid"][0], "=.D..")
+        for symbol in "/|\\=":
+            game.step("rotate 0 0")
+            self.assertEqual(game.observe()["grid"][0][0], symbol)
+        game.step("move 0 0 0 0")
+        game.step("move 0 0 2 2")
+        self.assertEqual(game.observe()["grid"][2], ">./..")
+        game.step("move 2 2 -1 0")
+        self.assertEqual(game.observe()["stock"], before["stock"])
+        game.step("place mirror 2 2")
+        self.assertEqual(game.observe()["grid"][2][2], "=")
+        game.step("return 2 2")
+        self.assertEqual(game.observe()["grid"], before["grid"])
+        self.assertEqual(game.observe()["stock"], before["stock"])
+        self.assertEqual(game.observe()["fixed"], before["fixed"])
+        with self.assertRaises(ValueError):
+            game.step("a")
+
+    def test_inventory_is_conserved_on_all_boards(self):
+        source = EXAM / "benchmarks/quantum/boards.json"
+        for levels in json.loads(source.read_text()).values():
+            self.assertEqual(len(levels), 4)
+            for recipe in levels:
+                board = Board(recipe)
+                empty = [(x, y) for y, row in enumerate(board.fixed)
+                         for x, symbol in enumerate(row) if symbol == "."]
+                for kind, count in recipe["stock"].items():
+                    for _ in range(count):
+                        x, y = empty.pop()
+                        self.assertTrue(board.edit(f"place {kind} {x} {y}"))
+                        self.assertEqual(KINDS[board.grid[y][x]], kind)
+                        self.assertTrue(board.edit(f"rotate {x} {y}"))
+                    self.assertEqual(board.stock[kind], 0)
+                for y, row in enumerate(board.fixed):
+                    for x, symbol in enumerate(row):
+                        if symbol == "." and board.grid[y][x] != ".":
+                            self.assertTrue(board.edit(f"return {x} {y}"))
+                self.assertEqual(board.rows(), recipe["grid"])
+                self.assertEqual(board.stock, recipe["stock"])
+
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
         with tempfile.TemporaryDirectory() as directory:
@@ -84,7 +135,7 @@ class NativeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output:
             game = Game.open(Adapter, config, None, Path(output), wall_clock=60)
             try:
-                for i, action in enumerate(route[:2]):
+                for i, action in enumerate(route[:route.index("fire") + 1]):
                     game.submit({"action": action, "expected_step": i, "request_id": str(i)})
                 game.started -= 61
                 self.assertTrue(game.observe()["done"])
