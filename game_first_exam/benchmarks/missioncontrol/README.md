@@ -4,8 +4,12 @@ This flight benchmark uses a separately supplied, trusted local installation of
 [Mission Control at b0f2bb0](https://github.com/inkorange/mission-control/tree/b0f2bb005db1f6c0bbb2cd6f3e7655a32abb3865).
 No game source, assets or stored game builds are distributed. No public redistribution
 license was identified. Run only with authorized access to the original. Point
-`RCB_MISSIONCONTROL_SRC` at the installation root. The simulator mounts it at
-`/opt/game` read-only. Game code must remain outside the Docker build context.
+`RCB_MISSIONCONTROL_SRC` at the installation root. The simulator reads it from a local image at
+`/opt/game`. Game code must remain outside the Docker build context.
+
+## Local preparation
+
+After setting `RCB_MISSIONCONTROL_SRC`, run `python scripts/prepare_local_assets.py missioncontrol` from the repository root before starting Harbor. This verifies the exact files in `local-assets.json` and loads a digest-pinned image into the local Docker store. The simulator build reads that image without mounting a host directory at runtime. Neither the controller nor the verifier receives the assets. Do not push, export or share the local asset image, derived simulator images or their build cache. Re-run preparation after clearing Docker's image store.
 
 ## Dynamics and observation
 

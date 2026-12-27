@@ -10,7 +10,6 @@ services:
     pids_limit: 128   # rcb-monitor
     volumes:   # rcb-monitor
       - rcb_observe:/run/rcb-observe:ro   # rcb-monitor
-      - "${RCB_MISSIONCONTROL_SRC:?Set RCB_MISSIONCONTROL_SRC}:/opt/game:ro"
     build:
       context: sim
       dockerfile: Dockerfile
