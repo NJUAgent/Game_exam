@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/Farama-Foundation/PettingZoo",
+  "environment": "classic/connect_four-v3",
+  "package": "pettingzoo==1.26.1",
+  "opponent": {
+    "fixed-opponent": "block-win-hash-v1 in opponent.py",
+    "search-four": "4-ply center-weighted search in opponent.py",
+    "search-seven, search-nine, search-ten": "7-, 9- and 10-ply threat-aware search in threat/opponent.py"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "connectfour",
+  "env_id": "connect_four_v3",
+  "family": "search-ten",
+  "seed": 42,
+  "max_steps": 63,
+  "observation_profile": "native-rgb-board-v1",
+  "metric_spec": {
+    "primary": "win_rate",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "three_red_wins"
+  },
+  "initial_state_sha256": "9c282284318ae2956c9b03b12253d455e45343b852ea1b2fbddb0b8fea1313f0",
+  "engine_version": "1.26.1",
+  "controlled_agent": "player_0",
+  "opponent_policy": "search-ten",
+  "opponent_seed": 2117382936
+}

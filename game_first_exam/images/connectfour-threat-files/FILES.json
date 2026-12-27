@@ -1,0 +1,7 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:connectfour-threat-files-1.0.0@sha256:12cfafc6e78f98f774757b9169037032d4becc3ac963e81a321bb20e17ea98fc",
+  "source": "game_first_exam/benchmarks/connectfour/threat",
+  "files": {
+    "opponent.py": "71d57698242563a1796399e6bd4fffb6ff9476fed17c72ae7e1ca528a8ee5dd4"
+  }
+}
