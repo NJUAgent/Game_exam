@@ -1,0 +1,16 @@
+[
+  "aim -320",
+  "spin -1",
+  "weight guard",
+  "arm",
+  "charge 61",
+  "release",
+  "coast 9999",
+  "aim -590",
+  "spin -1",
+  "weight guard",
+  "arm",
+  "charge 61",
+  "release",
+  "coast 9999"
+]

@@ -278,13 +278,17 @@ def oci(name: str) -> tuple[bytes, dict[str, bytes]]:
     """(manifest, {digest: blob}) of the image, from FILES.json's file list and the sources alone: the same bytes from
     any checkout of the same sources (see the module docstring). Refuses sources that no longer match FILES.json."""
     sys.path.insert(0, str(ROOT / "scripts"))
-    import stamp_mtimes
     bad = check(name)
     if bad:
         raise SystemExit("\n".join(bad))
     s = spec(name)
     src = ROOT / s["source"]
-    files = sorted(s["files"])
+    return oci_from_files(src, sorted(s["files"]))
+
+
+def oci_from_files(src: Path, files: list[str]) -> tuple[bytes, dict[str, bytes]]:
+    """Build the same deterministic layer for repository files and local assets."""
+    import stamp_mtimes
     dirs = sorted({"/".join(f.split("/")[:i]) for f in files for i in range(1, f.count("/") + 1)})
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as t:
@@ -312,7 +316,12 @@ def archive(name: str, out) -> str:
     """Write the image as an OCI image-layout archive (with docker's manifest.json, for `docker load`) to the binary
     file object out; the image's digest."""
     manifest, blobs = oci(name)
-    d, ref = _digest(manifest), tag(name)
+    return write_archive(tag(name), manifest, blobs, out)
+
+
+def write_archive(ref: str, manifest: bytes, blobs: dict[str, bytes], out) -> str:
+    """Write a single OCI manifest and its blobs to a Docker load stream."""
+    d = _digest(manifest)
     m = json.loads(manifest)
     index = _json({"schemaVersion": 2, "mediaType": "application/vnd.oci.image.index.v1+json",
                    "manifests": [{"mediaType": MANIFEST, "digest": d, "size": len(manifest),

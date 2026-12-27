@@ -1,0 +1,25 @@
+{
+  "schema_version": "game-instance/2.2",
+  "early_stop_policy": "drills_resolved",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "curling",
+  "env_id": "curling-freezes",
+  "family": "freezes",
+  "seed": 0,
+  "max_steps": 64,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "medal_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "01d46938e97e839c35a9a9ad2319b6ca4727e31b5f5002b5fd2b7b269b036c9c"
+}

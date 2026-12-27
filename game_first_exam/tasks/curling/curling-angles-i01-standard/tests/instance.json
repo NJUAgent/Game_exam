@@ -1,0 +1,25 @@
+{
+  "schema_version": "game-instance/2.2",
+  "early_stop_policy": "drills_resolved",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "curling",
+  "env_id": "curling-angles",
+  "family": "angles",
+  "seed": 0,
+  "max_steps": 64,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "medal_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "2d34fece8dc7169d842ef8928ff725c3b6e2d42f890b1c8f509980991325d0c2"
+}

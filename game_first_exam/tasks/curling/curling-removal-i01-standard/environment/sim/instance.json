@@ -1,0 +1,25 @@
+{
+  "schema_version": "game-instance/2.2",
+  "early_stop_policy": "drills_resolved",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "curling",
+  "env_id": "curling-removal",
+  "family": "removal",
+  "seed": 0,
+  "max_steps": 64,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "medal_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "359d9257cb79c86a9a5c6be24d72e6baf5b34a1f9006ad561f3243dd1e90ed9b"
+}
