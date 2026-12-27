@@ -78,3 +78,5 @@ python /repo/game_first_exam/tests/native_ygoenv.py
 - [YGOEnv-MirrorMatch](demo-mirror-match.md) — Win a mirror match with the Blue-Eyes deck against the native GreedyAI rule opponent (YGOEnv).
 - [YGOEnv-RLBestOf5](demo-rl-best-of-5.md) — Win at least 3 of 5 consecutive YGOEnv duels with the Blue-Eyes deck against the pretrained RL opponent (YGOEnv).
 - [YGOEnv-RLThreeDecks](demo-rl-three-decks.md) — Win one duel with each of three hidden-until-runtime YGOEnv decks against the pretrained RL opponent (YGOEnv).
+
+[Isolated Harbor run and regrade results](VALIDATION.md)
