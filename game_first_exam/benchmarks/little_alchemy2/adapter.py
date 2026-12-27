@@ -57,6 +57,7 @@ class Adapter:
         self._game = load_game(assets, instance["release"]["asset_sha256"])
         self._initial_size = len(self._game.inventory)
         self._attempts = 0
+        self._limit = instance["max_steps"]
         self._last = None
         self._closed = False
         self._targets = dict(instance["targets"])
@@ -66,7 +67,7 @@ class Adapter:
             "adapter_version": ADAPTER_VERSION, "capabilities": dict(CAPABILITIES),
             "action_schema": {"type": "string", "pattern": ACTION_PATTERN, "max_length": 256},
             "actions": "Combine two inventory elements by name, separated by +.",
-            "observation": "Current inventory, attempt count and last combination feedback.",
+            "observation": "Settled inventory, attempt count, feedback and next decision unlocks.",
             "targets": dict(self._targets),
         }
 
@@ -80,15 +81,24 @@ class Adapter:
             raise ValueError("expected two element names separated by +")
         a, b = (token.strip().lower() for token in action.split("+"))
         before = set(self._game.inventory)
-        if a in before and b in before:
+        # The research loop unlocks just before a new decision. A read, a
+        # rejected request or collection must never create an additional turn.
+        self._game.check_goals()
+        if a in self._game.inventory and b in self._game.inventory:
             success, result, message = self._game.check_combination(a, b)
         else:
             success, result, message = 0, None, "Both elements must be in the inventory."
-        # Also settle milestones on the final allowed action.
-        self._game.check_goals()
         added = sorted(self._game.inventory - before)
         self._attempts += 1
         self._last = {"pair": [a, b], "match": bool(success), "result": result, "message": message, "added": added}
+        # Report the same ingredient choices as the upstream next decision,
+        # without crediting a milestone until that decision really happens.
+        next_unlocks = []
+        if self._attempts < self._limit and not (self._targets and self.success()):
+            preview = deepcopy(self._game)
+            preview.check_goals()
+            next_unlocks = sorted(preview.inventory - self._game.inventory)
+        self._last["next_unlocks"] = next_unlocks
         if self._targets:
             reward = sum(self._targets.get(name, 0) for name in added)
             return Transition(float(reward), terminated=self.success())

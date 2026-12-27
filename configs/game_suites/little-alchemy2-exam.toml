@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "2.0.0"
+version = "3.0.0"
 tier = "evaluation"
-name = "games-little-alchemy2-exam-v2.0.0"
+name = "games-little-alchemy2-exam-v3.0.0"
 files_images = ["connection-files", "game-files", "little-alchemy2-files", "live-replay-files", "scoreboard-files"]
 
 [[tasks]]

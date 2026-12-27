@@ -10,16 +10,16 @@ def validate_metrics(final, instance):
     discoveries, size, steps = (metrics[k] for k in ("discoveries", "inventory_size", "attempts"))
     if any(type(v) is not int for v in (discoveries, size, steps)):
         raise ValueError("invalid inventory or attempt count")
-    # From four starters, at most one direct discovery per step. Inventory 50
-    # can add metal at step 46 and inventory 100 can add time at step 95.
-    upper = steps + (steps >= 46) + (steps >= 95)
+    # From four starters, a direct discovery can first reach 50 on step
+    # 46 and 100 on step 95. Only a subsequent decision earns the unlock.
+    upper = steps + (steps >= 47) + (steps >= 96)
     if not 0 <= discoveries <= upper or size != 4 + discoveries or steps != final["steps"]:
         raise ValueError("inconsistent inventory growth")
     inventory = metrics["inventory"]
     required = {"water", "fire", "air", "earth"}
-    if size >= 50:
+    if size > 50:
         required.add("metal")
-    if size >= 100:
+    if size > 100:
         required.add("time")
     if (not isinstance(inventory, list) or len(inventory) != size
             or not all(isinstance(x, str) and x for x in inventory)

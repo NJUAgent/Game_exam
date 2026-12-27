@@ -9,7 +9,7 @@ PROFILES = {"experiment-inventory-v1"}
 REDUCERS = {("family_macro", "1.0.0")}
 CAPABILITIES = {"images": False, "action_mode": "text", "timing": "action-stepped", "native_truncation": False}
 SOURCE_COMMIT = "d6a685c8219ef5cbe01fe83939fcfba05f064397"
-ENGINE_VERSIONS = {"experiment-adapter": "2.0.0"}
+ENGINE_VERSIONS = {"experiment-adapter": "3.0.0"}
 ASSET_SHA256 = {
     "gpt_gameprocess.py": "4b7abc2977e39e0ec454bea2dead248377d5981cd448629e312381f9d6c77f0c",
     "alchemy2Gametree.json": "897e36c0354a1ddad607bcb556da9fd5f3bb6464ae395642281471a74366a16a",

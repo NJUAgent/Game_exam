@@ -1,6 +1,6 @@
 # Little Alchemy 2
 
-[标准试卷 v2.0.0](../../../configs/game_suites/little-alchemy2-exam.toml) 使用 [LLMs-Exploration 固定源码](https://github.com/Louanna1208/LLMs-Exploration/tree/d6a685c8219ef5cbe01fe83939fcfba05f064397) 的 `Game` 规则和作者发布的 [OSF 数据](https://osf.io/9swmp/)。原实验的自由探索任务保留在 L1。L2、L3 是本项目设计的定向任务，不能与原研究成绩直接比较。
+[标准试卷 v3.0.0](../../../configs/game_suites/little-alchemy2-exam.toml) 使用 [LLMs-Exploration 固定源码](https://github.com/Louanna1208/LLMs-Exploration/tree/d6a685c8219ef5cbe01fe83939fcfba05f064397) 的 `Game` 规则和作者发布的 [OSF 数据](https://osf.io/9swmp/)。原实验的自由探索任务保留在 L1。L2、L3 是本项目设计的定向任务，不能与原研究成绩直接比较。
 
 ## 任务和计分
 
@@ -20,7 +20,7 @@
 
 - 公开观测为库存、尝试数和上次反馈。客户端提供步数、剩余时间与动作格式。选手可编程连续尝试。禁止查询配方、现成答案或跨局共享记录。熟悉原作仍可能影响成绩。
 - 只载入固定实验源码中初始化、组合和里程碑方法。与原研究脚本相比，未拥有的元素不允许直接查询，格式合法的此类请求会消耗一次尝试。相同配方可以按固定顺序发现不同结果。相同请求 ID 与相同内容的重发不额外执行。
-- 达到库存 50 和 100 且相应元素未拥有时分别解锁 metal 和 time。研究脚本在下一次决策前结算，本套在动作后立即结算，末步也适用。100 次最多新增 102 种。目标题的满分终止由本套适配器实现。
+- 与研究脚本一致，库存达到 50 和 100 后，下一次接受组合时先解锁尚未拥有的 metal 和 time。last.next_unlocks 预告下一次决策可用的材料，已结算库存和分数不提前变化。末步、超时或主动结束均不追加解锁。100 次最多新增 102 种。目标题的满分终止由本套适配器实现。
 - 验证器在独立断网环境核对冻结实例与封存终局，从最终库存重算分值。汇总脚本检查任务副本、任务锁、模型配置、轨迹首尾和奖励，依赖可信模拟器及收集流程。验证器不加载配方。
 
 ## 准备模拟器
@@ -55,3 +55,19 @@ python game_first_exam/benchmarks/little_alchemy2/score_exam.py jobs/alchemy-thr
 ```
 
 也可用 `-k 1` 和不同作业名分三轮运行，评分时一次传入所有作业目录。仅可对明确的基础设施故障按相同配置补跑，保留原记录并一并传入。缺失证据会阻止整卷出分，重复有效作答、证据矛盾或版本混用会报错。
+
+## Harbor 0.31.0 接入
+
+本卷 v3.0.0 的 5 个任务声明 `coding`。按库存名组合两个元素，文本反馈。每题 600 秒，上限 60 或 100 步。定向任务达标提前结束。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite little-alchemy2-exam --standard --for-agent-type coding --list
+harbor run --game-suite little-alchemy2-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/little_alchemy2/test_exam.py

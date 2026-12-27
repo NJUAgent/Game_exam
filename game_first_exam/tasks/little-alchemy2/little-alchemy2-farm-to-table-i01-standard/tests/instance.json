@@ -23,7 +23,7 @@
   },
   "source_commit": "d6a685c8219ef5cbe01fe83939fcfba05f064397",
   "engine_versions": {
-    "experiment-adapter": "2.0.0"
+    "experiment-adapter": "3.0.0"
   },
   "release": {
     "asset_sha256": {
