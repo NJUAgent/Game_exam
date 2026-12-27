@@ -1,0 +1,170 @@
+schema_version = "game-suite/2.1"
+version = "0.2.6"
+tier = "development"
+name = "games-vmage-v0.2.6"
+files_images = ["connection-files", "game-files", "vmage-files"]
+
+[[tasks]]
+name = "vmage-flappybird-l01-i01-standard"
+benchmark = "vmage"
+family = "flappybird-l01"
+
+[[tasks]]
+name = "vmage-flappybird-l02-i01-standard"
+benchmark = "vmage"
+family = "flappybird-l02"
+
+[[tasks]]
+name = "vmage-flappybird-l03-i01-standard"
+benchmark = "vmage"
+family = "flappybird-l03"
+
+[[tasks]]
+name = "vmage-flappybird-l04-i01-standard"
+benchmark = "vmage"
+family = "flappybird-l04"
+
+[[tasks]]
+name = "vmage-flappybird-l05-i01-standard"
+benchmark = "vmage"
+family = "flappybird-l05"
+
+[[tasks]]
+name = "vmage-flappybird-l06-i01-standard"
+benchmark = "vmage"
+family = "flappybird-l06"
+
+[[tasks]]
+name = "vmage-flappybird-l07-i01-standard"
+benchmark = "vmage"
+family = "flappybird-l07"
+
+[[tasks]]
+name = "vmage-supermario-l01-i01-standard"
+benchmark = "vmage"
+family = "supermario-l01"
+
+[[tasks]]
+name = "vmage-supermario-l02-i01-standard"
+benchmark = "vmage"
+family = "supermario-l02"
+
+[[tasks]]
+name = "vmage-supermario-l03-i01-standard"
+benchmark = "vmage"
+family = "supermario-l03"
+
+[[tasks]]
+name = "vmage-supermario-l04-i01-standard"
+benchmark = "vmage"
+family = "supermario-l04"
+
+[[tasks]]
+name = "vmage-supermario-l05-i01-standard"
+benchmark = "vmage"
+family = "supermario-l05"
+
+[[tasks]]
+name = "vmage-supermario-l06-i01-standard"
+benchmark = "vmage"
+family = "supermario-l06"
+
+[[tasks]]
+name = "vmage-supermario-l07-i01-standard"
+benchmark = "vmage"
+family = "supermario-l07"
+
+[[tasks]]
+name = "vmage-supermario-l08-i01-standard"
+benchmark = "vmage"
+family = "supermario-l08"
+
+[[tasks]]
+name = "vmage-supermario-l09-i01-standard"
+benchmark = "vmage"
+family = "supermario-l09"
+
+[[tasks]]
+name = "vmage-supermario-l00-i01-standard"
+benchmark = "vmage"
+family = "supermario-l00"
+
+[[tasks]]
+name = "vmage-pong-l01-i01-standard"
+benchmark = "vmage"
+family = "pong-l01"
+
+[[tasks]]
+name = "vmage-pong-l02-i01-standard"
+benchmark = "vmage"
+family = "pong-l02"
+
+[[tasks]]
+name = "vmage-pong-l03-i01-standard"
+benchmark = "vmage"
+family = "pong-l03"
+
+[[tasks]]
+name = "vmage-race-l01-i01-standard"
+benchmark = "vmage"
+family = "race-l01"
+
+[[tasks]]
+name = "vmage-race-l02-i01-standard"
+benchmark = "vmage"
+family = "race-l02"
+
+[[tasks]]
+name = "vmage-race-l03-i01-standard"
+benchmark = "vmage"
+family = "race-l03"
+
+[[tasks]]
+name = "vmage-race-l04-i01-standard"
+benchmark = "vmage"
+family = "race-l04"
+
+[[tasks]]
+name = "vmage-race-l05-i01-standard"
+benchmark = "vmage"
+family = "race-l05"
+
+[[tasks]]
+name = "vmage-race-l06-i01-standard"
+benchmark = "vmage"
+family = "race-l06"
+
+[[tasks]]
+name = "vmage-race-l07-i01-standard"
+benchmark = "vmage"
+family = "race-l07"
+
+[[tasks]]
+name = "vmage-race-l08-i01-standard"
+benchmark = "vmage"
+family = "race-l08"
+
+[[tasks]]
+name = "vmage-race-l09-i01-standard"
+benchmark = "vmage"
+family = "race-l09"
+
+[[tasks]]
+name = "vmage-tempestrun-l01-i01-standard"
+benchmark = "vmage"
+family = "tempestrun-l01"
+
+[[tasks]]
+name = "vmage-tempestrun-l02-i01-standard"
+benchmark = "vmage"
+family = "tempestrun-l02"
+
+[[tasks]]
+name = "vmage-tempestrun-l03-i01-standard"
+benchmark = "vmage"
+family = "tempestrun-l03"
+
+[[tasks]]
+name = "vmage-tempestrun-l04-i01-standard"
+benchmark = "vmage"
+family = "tempestrun-l04"

@@ -4,3 +4,7 @@
 # [example]
 # group_by = ["split"]
 # macro_by = "family"
+
+# Raw native units differ across games. Only compare them within one game.
+[vmage]
+group_by = ["native_game"]

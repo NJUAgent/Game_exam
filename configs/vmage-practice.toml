@@ -1,0 +1,38 @@
+version = "0.3.2"
+practice_seconds = 600
+formal_seconds = 600
+standard_share = 0.70
+anchor_score = 0.30
+reference_trials = 10
+reference_model = "deepseek-flash"
+reference_agent = "codex 0.167.1, high"
+
+[games.race]
+reference_wins = { l04 = 10, l07 = 4, l08 = 0, l09 = 0 }
+standard = { l04 = 15, l07 = 20, l08 = 30, l09 = 35 }
+practice = ["l07"]
+formal = ["l08", "l09"]
+
+[games.flappybird]
+anchors = { l02 = 25.9, l03 = 79.2, l05 = 1.4, l07 = 7.8 }
+standard = { l02 = 15, l03 = 20, l05 = 25, l07 = 40 }
+practice = ["l05"]
+formal = ["l07"]
+
+[games.pong]
+anchors = { l01 = 45.1, l02 = 74.6, l03 = 26.1 }
+standard = { l01 = 15, l02 = 25, l03 = 60 }
+practice = ["l02"]
+formal = ["l03"]
+
+[games.supermario]
+anchors = { l01 = 280, l04 = 500, l08 = 500, l09 = 980 }
+standard = { l01 = 15, l04 = 20, l08 = 30, l09 = 35 }
+practice = ["l03", "l04"]
+formal = ["l08", "l09"]
+
+[games.tempestrun]
+anchors = { l01 = 446, l03 = 180, l04 = 298, l05 = 148 }
+standard = { l01 = 15, l03 = 20, l04 = 30, l05 = 35 }
+practice = ["l03"]
+formal = ["l04", "l05"]

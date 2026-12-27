@@ -1,0 +1,12 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:vmage-files-0.3.0@sha256:ab288c03011ee41db3c884974f7fd821b5a2c23c81dbfbb10c4c98b8286d365b",
+  "source": "game_first_exam/benchmarks/vmage",
+  "files": {
+    "common/SOURCE.json": "8e1222100f13554a88177337f444460c80d93dac8f3f086c7a605f1e51bee5d9",
+    "common/adapter.py": "58608b59b7ca4d9a0fe40e0e333b741db748ccb27249a8abec5cd68a702fda00",
+    "common/instance_schema.py": "ab5d3b9fc8386b8103e6a78c09787a8073da3d3417045b13ffd18fc6bf98742b",
+    "common/metric_rules.py": "89816067bcd2652d96e88dbccd9d19bd18bbbd77fe878bf7a2548b45f517f698",
+    "common/requirements.txt": "0fd9964e298d98ea42f99f0e195cae36e2527132280b0bdf1a16a83aa589bb88",
+    "common/source_loader.py": "9bc07af22bf56009fccc879e637b168806139b30f8e710a97d3ea7d7bcd0d820"
+  }
+}

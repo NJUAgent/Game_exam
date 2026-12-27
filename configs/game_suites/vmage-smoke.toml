@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "0.2.6"
+tier = "smoke"
+name = "games-vmage-smoke-v0.2.6"
+files_images = ["connection-files", "game-files", "vmage-files"]
+
+[[tasks]]
+name = "vmage-race-l01-i01-standard"
+benchmark = "vmage"
+family = "race-l01"
+
+[[tasks]]
+name = "vmage-flappybird-l01-i01-standard"
+benchmark = "vmage"
+family = "flappybird-l01"
+
+[[tasks]]
+name = "vmage-pong-l01-i01-standard"
+benchmark = "vmage"
+family = "pong-l01"
+
+[[tasks]]
+name = "vmage-supermario-l01-i01-standard"
+benchmark = "vmage"
+family = "supermario-l01"
+
+[[tasks]]
+name = "vmage-tempestrun-l01-i01-standard"
+benchmark = "vmage"
+family = "tempestrun-l01"
