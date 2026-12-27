@@ -1,4 +1,6 @@
-# Fish Fillets NG
+# Fish Fillets NG · Authored rooms
+
+This room uses the Fish Fillets NG engine and a custom layout. The grid shows the collision cells. You can move either fish, undo and redo. Saving, loading and restarting are unavailable.
 
 See the [native integration](../../benchmarks/fillets/README.md) for scoring, verification and limitations.
 

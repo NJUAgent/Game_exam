@@ -6,7 +6,7 @@ from contracts import Capabilities, Transition
 from encoding import state_hash
 from native import Native
 
-ACTIONS = "udlrUDLR"
+ACTIONS = (*"udlrUDLR", "undo", "redo")
 
 
 class Adapter:
@@ -28,10 +28,10 @@ class Adapter:
         return self.success() or not self.engine.state["solvable"]
 
     def step(self, action):
-        if self.over() or len(action) != 1 or action not in ACTIONS:
+        if self.over() or action not in ACTIONS:
             raise ValueError("Invalid or late fish movement")
         old = self.score()
-        self.engine.step(action)
+        self.engine.step({"undo": "-", "redo": "+"}.get(action, action))
         self.tick += 1
         return Transition(self.score() - old, self.over())
 

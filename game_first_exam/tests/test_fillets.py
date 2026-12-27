@@ -62,6 +62,44 @@ class NativeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_instance(config)
 
+    def test_native_checkpoints_and_branch(self):
+        game = Adapter(load(CONTROL))
+        self.addCleanup(game.close)
+        self.assertEqual(game.spec()["action_schema"]["enum"][-2:], ["undo", "redo"])
+        opening = game.observe()
+        for action in ("undo", "redo"):
+            game.step(action)
+            self.assertEqual(game.observe(), opening)
+        for _ in range(6):
+            game.step("R")
+        escaped = game.observe()
+        self.assertEqual(game.score(), 0.5)
+        # prog_save.lua coalesces ordinary swimming. A single undo here
+        # restores the opening, including the fish's original direction.
+        self.assertEqual(game.step("undo").reward, -0.5)
+        self.assertEqual(game.observe(), dict(opening, moved=1))
+        self.assertEqual(game.step("redo").reward, 0.5)
+        self.assertEqual(game.observe(), escaped)
+        game.step("undo")
+        game.step("d")
+        branch = game.observe()
+        game.step("redo")
+        self.assertEqual(game.observe(), dict(branch, moved=0))
+        self.assertEqual(game.tick, 13)
+        self.assertEqual(game.score(), 0)
+
+    def test_recorded_undo_and_redo(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            final = play(CONTROL, EXAM / "tests/benchmarks/fillets/history.py", output)
+            events = [json.loads(line) for line in (output / "episode.jsonl").read_text().splitlines()]
+            steps = [event for event in events if event["event"] == "step"]
+            self.assertEqual(len(steps), 20)
+            self.assertEqual([(e["action"], e["reward"]) for e in steps[5:8]],
+                             [("R", 0.5), ("undo", -0.5), ("redo", 0.5)])
+            self.assertEqual(grade(final, load(CONTROL), validate_metrics)["primary_score"], 1)
+            self.assertGreater((output / "replay.mp4").stat().st_size, 0)
+
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
         with tempfile.TemporaryDirectory() as directory:

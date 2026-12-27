@@ -8,15 +8,17 @@ from pathlib import Path
 def level(rows, weights):
     assert len(set(map(len, rows))) == 1
     code = ['file_include("script/share/level_creation.lua")',
+            'file_include("script/share/prog_compatible.lua")',
+            'file_include("script/share/prog_save.lua")',
             f'createRoom({len(rows[0])}, {len(rows)}, "images/hole/pozadi.png")']
     for char, kind in zip("#sbABCDEFGH", ["item_fixed", "fish_small", "fish_big", *weights]):
         cells = [(x, y) for y, row in enumerate(rows) for x, c in enumerate(row) if c == char]
         xs, ys = zip(*cells)
         shape = "\n".join("".join("X" if (x, y) in cells else "." for x in range(min(xs), max(xs)+1))
                           for y in range(min(ys), max(ys)+1))
-        code.append(f'local m = game_addModel("{kind}", {min(xs)}, {min(ys)}, [[{shape}]])')
+        code.append(f'local m = addModel("{kind}", {min(xs)}, {min(ys)}, [[{shape}]])')
         if char in "sb":
-            code.append('model_setGoal(m, "goal_escape")')
+            code.append('m:setGoal("goal_escape")')
     return "\n".join(code) + "\n"
 
 

@@ -4,7 +4,7 @@ and docker read it, and nothing else.
 
 - task.toml has no `[metadata.resources]` (no minimums, no soft limits, no copy of the caps);
 - main's caps in `[environment]`: `cpus` (a whole number), `memory_mb`, `storage_mb` (disk), and `gpu_types` (RTX-class
-  models, task_conventions.RTX_GPU_MODELS) only on a task with a GPU; never `gpus` (Harbor 0.23's local docker refuses
+  models, task_conventions.RTX_GPU_MODELS) only on a task with a GPU; never `gpus` (Harbor's local docker refuses
   it: the GPU is a compose device reservation, never `gpus:` or `runtime: nvidia`);
 - every other compose service (the monitor's own aside, check-monitor.py) sets `cpus`, `mem_limit` and `pids_limit`, main
   sets `pids_limit` (its CPU and memory are Harbor's, from `[environment]`), none sets `deploy.resources.limits`; the
@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from task_conventions import (  # noqa: E402  (one renderer of the paragraph and the README section, one rule reader)
     CUTOFF_HEADING, RESOURCES_HEADING, RTX_GPU_MODELS, iter_tasks, mode_of, readme_resources, render_external,
-    render_resources, rule_for, task_caps)
+    render_resources, resource_rule_errors, task_caps)
 from rcb_monitor import inject  # noqa: E402  (one reader of the compose file's services and caps)
 
 FLOW_DEPLOY_RE = re.compile(r"^\s+(deploy|resources|reservations|devices|limits|capabilities):\s*[\[{]")
@@ -163,26 +163,7 @@ def check(task: Path) -> list[str]:
             errs.append(f"tests/docker-compose.yaml: {e}")
     if errs:
         return errs
-    # the rule's caps are the applied ones
-    try:
-        r = rule_for(task)
-    except RuntimeError as e:
-        return [str(e)]
-    if r is not None:
-        want = r["services"]
-        if set(want) != set(caps):
-            errs.append(f"scripts/task_resources.toml gives services {sorted(want)}, the compose file has {sorted(caps)}")
-        for svc, c in want.items():
-            for k, v in c.items():
-                got = (caps.get(svc) or {}).get(k)
-                if got is None or abs(float(got) - float(v)) > 1e-6:
-                    where = ("[environment]" if svc == "main" and k in ("cpus", "memory_gb", "disk_gb")
-                             else f"docker-compose.yaml service {svc}")
-                    errs.append(f"{svc}.{k} = {v:g} in scripts/task_resources.toml but {where} applies "
-                                f"{'nothing' if got is None else f'{got:g}'}: declare the cap that is applied, or apply "
-                                f"the declared one (python3 scripts/task_conventions.py {rel(task)})")
-        if (r.get("gpu_types") or None) != (gt or None):
-            errs.append(f"[environment].gpu_types {gt} differs from scripts/task_resources.toml {r.get('gpu_types')}")
+    errs.extend(resource_rule_errors(task, caps, gt))
     if errs:
         return errs
     # instruction.md: `## External material`, then `## Resources`, before the closing `## Time limit`

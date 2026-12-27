@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | Fish Fillets NG |
+| Benchmark | Fish Fillets NG · Authored rooms |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Fish Fillets NG has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `fillets` / `game-agent` |
@@ -21,7 +21,7 @@ The decision budget is 36.
 The oracle replays a route through the public client.
 
 ## Verification
-Get the small and big fish safely out through an open boundary. Each escaped fish earns 0.5. The game ends when both have escaped or a fish dies. Escaped fish still count after a death or a budget limit. There is no reset.
+Get the small and big fish safely out through an open boundary. Each fish out of the room in the final state earns 0.5. The game ends when both have escaped or a fish dies. Escaped fish still count after a death or a budget limit. There is no reset.
 
 ## Resources
 Caps per container (PROTOCOL §6).

@@ -1,8 +1,10 @@
-# Fish Fillets NG · ballast
+# Fish Fillets NG · Authored rooms · ballast
+
+This room uses the Fish Fillets NG engine and a custom layout. The grid shows the collision cells. You can move either fish, undo and redo. Saving, loading and restarting are unavailable.
 
 Clear a heavy obstruction and lead both fish to open water.
 
-Get the small and big fish safely out through an open boundary. Each escaped fish earns 0.5. The game ends when both have escaped or a fish dies. Escaped fish still count after a death or a budget limit. There is no reset.
+Get the small and big fish safely out through an open boundary. Each fish out of the room in the final state earns 0.5. The game ends when both have escaped or a fish dies. Escaped fish still count after a death or a budget limit. There is no reset.
 
 ## Observations
 
@@ -10,7 +12,9 @@ Grid rows run top to bottom and columns left to right. A dot is water, # is a fi
 
 ## Actions and feedback
 
-Send one character. Use u, d, l or r to move the small fish up, down, left or right. Use U, D, L or R for the big fish. A horizontal command opposite the current facing turns the fish in place. Otherwise one command attempts one cell of translation. A fish pushed against a wall or its companion cannot move through it. Each command costs one decision. The moved flag shows whether the engine accepted it, including a turn.
+Use u, d, l or r to move the small fish up, down, left or right. Use U, D, L or R for the big fish. A horizontal command opposite the current facing turns the fish in place. Otherwise one command attempts one cell of translation. A fish pushed against a wall or its companion cannot move through it. Each command costs one decision. The moved flag is 1 for an accepted move, including a turn.
+
+Send `undo` to return to the previous native checkpoint or `redo` to restore the next one. The game groups stretches of ordinary swimming, so one undo can rewind several moves. A new move after undo discards the redo branch. If no such checkpoint exists, the board stays put and moved is 0. Undo and redo each cost one decision, even when unavailable. Neither restores time or decisions. Undoing an escape removes its 0.5 points until the fish escapes again. You cannot undo after the episode ends.
 
 Only the big fish can move heavy cargo. Either fish can push light objects into free space. Unsupported objects fall. A falling object that lands on a fish can kill it. Each observation comes after gravity and exit movement have settled. Swim beyond an open edge with enough clearance to leave.
 
@@ -40,4 +44,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 85 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
+The wall-clock budget includes service startup, planning, waiting and tool execution. At the cutoff, the live episode is sealed and graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).
