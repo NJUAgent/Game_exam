@@ -1,14 +1,14 @@
 # Evolution Gym · EvoGym-WalkerEasy
 
-You control a soft robot in the native Evolution Gym simulator. The native Walker-v0 simulation uses the frozen 2x3 robot body (3 actuators); the numeric observation vector is the only native state input.
+You control a soft robot in the native Evolution Gym simulator. Walker-v0 starts at centre of mass (COM) x = 0.25 m. The top row has three actuators, horizontal, vertical and horizontal from left to right. The bottom row is rigid.
 
 **Task.** Drive the fixed EvoGym Walker robot so its centre of mass reaches the frozen target x threshold (0.40 m) within the 500-step budget.
 
 ## Rules
 - **Drive the robot with a program.** Use the Python client to read the numeric observation vector and progress fields, then submit actuator targets. Your program may run many steps in one execution.
 - **No reset or undo.** You get one episode. Stop submitting actions when `done` is true.
-- **One action = one native simulation step.** Each accepted action advances EvoGym one step. The budget is 500 steps (one episode, 600 s wall clock).
-- **Action format.** Submit a string of exactly 3 space-separated floats, each finite and in [0.6, 1.6] (the native EvoGym actuator range). For example `"1.0 0.8 1.2"` for a 3-actuator body. Wrong count/range raises `ValueError` without stepping.
+- **One action = one native simulation step.** Each accepted action advances EvoGym one step. The budget is 500 steps (one episode).
+- **Action format.** Submit a string of at most 512 characters containing exactly 3 decimal targets in left-to-right order separated by single spaces, each finite and in [0.6, 1.6] (the native EvoGym actuator range). For example `"1.0 0.8 1.2"` for a 3-actuator body. Wrong count/range raises `ValueError` without stepping.
 - Reach the frozen target COM x threshold: `robot_com[0] >= 0.40 m`. The native `Walker-v0` episode also truncates at 500 steps.
 - The service records your live episode and grades it. Leave your main control script at `/app/output/gen.py` for the record.
 - **Nothing is put into your context automatically.** Observations come back as a Python dictionary with the native numeric vector and task-progress fields; what you print, inspect and store is your code's decision.
@@ -31,12 +31,12 @@ if not obs["done"]:
     data = obs["observation"]                 # native vector + progress fields
     print(data["action_dim"], len(data["observation"]))
     print(data["robot_com"], data["max_com_x"], data["max_com_y"])
-    # For the Catcher exam also inspect data["package_com"], data["hold_streak"].
+    print(data["target_x"])
     # obs = game.step("1.0 0.8 1.2", expected_step=obs["step"])
 ```
 
 ### Observations
-`observation` holds `observation` (the native EvoGym numeric observation vector as a list of floats), `action_dim`, `steps_left`, `time`, `robot_com` ([x, y]), `max_com_x`, `max_com_y`. Catcher additionally exposes `package_com` ([x, y]), `hold_streak`, `best_hold_streak`, `min_height`, `hold_steps`; Walker/PlatformJumper expose `target_x`; Climber exposes `target_height`. The native observation vector is the only raw simulator state; no hidden seed/body JSON is exposed.
+Inside `observation`, read the native 26-number vector `observation`, `action_dim`, `steps_left`, simulator `time`, `robot_com` ([x, y] in metres), `max_com_x`, `max_com_y` and `target_x`. The native reward measures horizontal displacement with native termination adjustments. Only the objective above determines the grade.
 
 ### Actions and feedback
 Each `step()` applies one native EvoGym step and returns the next snapshot with the same fields as `observe()` (`observation`, `step`, `done`, `steps_remaining`, `time_left_s`). `step` counts accepted actions; the native episode limit is 500 steps. `done` becomes true when the objective succeeds, the native simulator fails/truncates, or the budget is exhausted. `steps_remaining` is `None` because the service adds no cap beyond the native limit.

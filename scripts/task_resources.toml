@@ -6,6 +6,12 @@ main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
 measured = "CPU-only initial integration; caps chosen conservatively, to be measured during trials"
 
+[[cap]]
+match = "^evogym-.*-standard$"
+main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
+sim = { cpus = 1, memory_gb = 1, pids = 128 }
+measured = "Initial CPU-only game integration caps; measure during validation"
+
 # Initial CPU-only game integration caps; measure before increasing concurrency.
 
 [[cap]]
@@ -21,9 +27,3 @@ match = "^minihack-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
 measured = "Initial CPU-only integration caps; measure during validation"
-
-[[cap]]
-match = "^evogym-.*-standard$"
-main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
-sim = { cpus = 1, memory_gb = 1, pids = 128 }
-measured = "Initial CPU-only game integration caps; measure during validation"

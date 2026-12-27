@@ -4,12 +4,12 @@
 
 ## Rules
 - **Drive the robot with a program.** Use the Python client and leave your control script at `/app/output/gen.py`. Your program may submit many actions in one execution. Print the observations you need.
-- **One episode.** No reset or undo. Each accepted action advances the native simulator by one step. Stop at `done`. You have 400 steps and 600 seconds of wall time.
+- **One episode.** No reset or undo. Each accepted action advances the native simulator by one step. Stop at `done`. You have 400 native steps.
 - The 6×6 robot starts with centre of mass (COM) x = 2.50 m. Its rigid U-shaped tray has a 0.40 m opening and 0.30 m sides. Below it are six vertical actuators and then six horizontal actuators touching the ground.
-- **Action format.** Send a string of 12 space-separated finite decimal targets in [0.6, 1.6]. Use the six vertical targets from left to right, then the six horizontal targets from left to right. A target of 1.0 is neutral. Values below 1 shorten an actuator and values above 1 lengthen it along its axis.
+- **Action format.** Send a string of at most 512 characters with 12 finite decimal targets separated by single spaces in [0.6, 1.6]. Use the six vertical targets from left to right, then the six horizontal targets from left to right. A target of 1.0 is neutral. Values below 1 shorten an actuator and values above 1 lengthen it along its axis.
 
 ## Scoring
-You earn **100 points** for completing all three conditions without a native failure. Otherwise you earn **0 points**. Native return is reported separately.
+You earn **100 points** for completing all three conditions without a native failure. Otherwise you earn **0 points**. Native return tracks reduction in horizontal separation, with a vertical displacement term for a low package and penalties for instability. It is reported separately.
 
 1. When the package COM first falls below y = 1.00 m, robot COM x must already be at least 2.70 m. This approach check happens once. Standing still or moving after impact cannot qualify.
 2. Keep the lowest package vertex strictly above 0.12 m throughout the attempt. A drop to this floor margin permanently disqualifies the attempt.
@@ -30,7 +30,7 @@ if not obs["done"]:
 ```
 
 ### Observations
-Inside `observation`, the native numeric vector is `observation`. The service also returns `action_dim`, `steps_left`, `time`, `robot_com`, `max_com_x`, `max_com_y`, `package_com`, `package_bottom` and `tray`. Positions are [x, y] in metres. The tray contains the two inner bottom corners in left-to-right material order.
+Inside `observation`, the 87-number native vector is `observation`. The service also returns `action_dim`, `steps_left`, `time`, `robot_com`, `max_com_x`, `max_com_y`, `package_com`, `package_bottom` and `tray`. Positions are [x, y] in metres. The tray contains the two inner bottom corners in left-to-right material order.
 
 `descended` indicates that the approach check has occurred. `in_position` records whether it passed and `dropped` records any floor violation. Track `hold_streak` and `best_hold_streak` against `hold_steps`. The approach and height thresholds are `target_x` and `min_height`. A failed approach or floor violation prevents success but does not stop physics.
 

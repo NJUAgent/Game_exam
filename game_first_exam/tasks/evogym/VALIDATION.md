@@ -1,6 +1,12 @@
 # Integration check
 
-## Offline coding interface
+## Suite 0.5.0 verification
+
+Catcher, seed 1, Python client in offline Compose. The simulator ran with `init: true`, Xvfb and a live server PID. The monitor started 6.23 seconds after simulator container creation, following successful health checks. A short vector and an out-of-range vector both returned `invalid_action` at step zero. The initial state remained unchanged. The next 198 actions passed with a return of 0.649089 and a primary score of 100. The video decoded to 199 frames. The observation lengths for Walker, Catcher, PlatformJumper and Climber were 26, 87, 46 and 82. Native EvoGym did not declare a playback FPS. The service records at 6 fps without changing physics.
+
+The 414 files under `evogym/` present in the pinned upstream tree matched the local source comparison after line-ending normalization. The service uses the packaged 2.0.0 engine. The native simulator identifies itself as v2.2.5. These are separate version strings.
+
+## Earlier offline coding check
 
 Walker, seed 0. A fixed control sequence completed 307 submissions in 7.32 service seconds. The live return was 0.15045791 and the primary score was 100. The MP4 decoded to 308 frames. The monitor started 2.95 seconds after the simulator container. The simulator ran with an init process, Xvfb and a working server. Only the health check hit `GET /status` before first use.
 
@@ -40,9 +46,13 @@ The [native regression test](../../tests/native_evogym.py) keeps eight represent
 
 Six additional isolated Compose trials exercised the Python client, simulation, monitor, recording and separate network-disabled verifier. Neutral targets of 1.0 scored 0 at steps 500, 1000 and 1000 for Walker, PlatformJumper and Climber respectively. Active inputs scored 100 at steps 307, 719 and 143. The recorded actions matched the submitted prefixes. Accumulated rewards matched the final and verifier records. Every video decoded to the action count plus one initial frame. No resource violations were recorded.
 
+## Evidence checks
+
+On the isolated coding run, the accepted sequence matched the step events. Adding the reward increments in order reproduced the final return and the independent grade. Rejected commands were logged separately and produced no video frame. The monitor found no violations. No paid model or interactive agent was run.
+
 ## Scope
 
 - Merged `NJUAgent/main` at `a95d802`. The registry uses the shared client contract. Each task selects `coding`. Agent rationale and aggregation are in the [benchmark README](README.md).
-- `python ci_checks/check-games.py` passed for 48 tasks. The common suite and all 57 tests in `test_game_harbor.py` passed under the respective test environment and Harbor 0.31.0.
+- `python ci_checks/check-games.py` passed for 48 tasks. All 127 common and scoring tests and all 57 tests in `test_game_harbor.py` passed under the respective test environment and Harbor 0.31.0.
 - The minimal run used a restricted staging copy, a Docker internal bridge with no default route, the task health check and the Python client in main. Compose supplied the main image, log volume and process. Monitor and main depended on simulator readiness. The monitor sealed before simulator collection. A separate verifier ran with `--network none`. The step-event count matched the final record, the initial frame plus one frame per submission decoded successfully, and `recording.json` reported no error. Resource enforcement was on. The verifier reported a valid live grade, monitor present and no violations.
-- The native Harbor restricted launcher was blocked before trial execution on Docker Desktop with WSL2 kernel `6.6.87.2`. Harbor's kernel probe requires `CONFIG_NFT_FIB_INET`, absent here. No unrestricted fallback was used. The Compose run cannot establish that Harbor job results and artifacts agree. Model and privilege-trajectory review were outside this round.
+- Harbor 0.31.0 was retried with restricted networking and an offline calibration controller. The native Harbor restricted launcher was blocked before trial execution on Docker Desktop with WSL2 kernel `6.6.87.2`. Harbor's kernel probe requires `CONFIG_NFT_FIB_INET`, absent here. No unrestricted fallback was used. The Compose run cannot establish that Harbor job results and artifacts agree. Model and privilege-trajectory review were outside this round.

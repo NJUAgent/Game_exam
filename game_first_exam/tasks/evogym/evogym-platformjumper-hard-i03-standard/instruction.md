@@ -6,7 +6,7 @@ Your robot starts at COM (0.25, 0.75). All positions are in metres. The top row 
 
 ## Rules
 - Write your controller in `/app/output/gen.py`. Use the Python client to read observations and submit actions. Your program chooses what to print.
-- You have one episode, 1000 native steps and 600 seconds. There is no reset or undo.
+- You have one episode, 1000 native steps. There is no reset or undo.
 - Each accepted action advances one native step. Stop when `done` is true. Success, native termination or exhaustion of the budget ends the episode.
 
 ## Scoring
@@ -36,7 +36,7 @@ if not obs["done"]:
 The snapshot includes `step`, `done`, `time_left_s`, `steps_remaining` (None because there is no extra service cap) and `observation`. Inside `observation` you receive the 46-number native vector `observation`, `action_dim`, `steps_left`, `time`, `robot_com` ([x, y]), `max_com_x` and `max_com_y`. The vertex extremes are `robot_left`, `robot_right` and `robot_bottom`. Compare `hold_streak` with `hold_steps`. `gap_cleared` records the airborne sample. `target_x` is the landing COM threshold and `min_height` is the landing surface height.
 
 ### Actions and feedback
-Send exactly 7 finite decimal values in [0.6, 1.6] in native actuator order, separated by single spaces, at most 512 characters total. `step()` returns an updated snapshot. The native reward tracks horizontal displacement with native failure penalties. Only the objective above determines the grade.
+Send exactly 7 finite decimal values in [0.6, 1.6] in row order from top to bottom and left to right, skipping empty cells, separated by single spaces, at most 512 characters total. `step()` returns an updated snapshot. The native reward tracks horizontal displacement with native failure penalties. Only the objective above determines the grade.
 
 Invalid actions or stale step numbers raise `ValueError` without advancing the simulation. If a response is lost, call `observe()` to check the current step before acting again.
 

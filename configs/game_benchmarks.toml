@@ -5,6 +5,11 @@ label = "MiniGrid"
 schema = "game_first_exam/benchmarks/minigrid/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
 
+[benchmarks.evogym]
+label = "Evolution Gym"
+schema = "game_first_exam/benchmarks/evogym/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
+
 [benchmarks.crafter]
 cutoff_notes = { crafter-survival-i01-realtime = "live_plan" }
 label = "Crafter"
@@ -25,9 +30,4 @@ contract = "scripts/benchmark_tools/client_exam.py"
 cutoff_notes = { minihack-room-i01-standard = "session" }
 label = "MiniHack"
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
-contract = "scripts/benchmark_tools/client_exam.py"
-
-[benchmarks.evogym]
-label = "Evolution Gym"
-schema = "game_first_exam/benchmarks/evogym/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"

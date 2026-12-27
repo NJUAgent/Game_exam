@@ -67,6 +67,13 @@ class EvoGymScoring(unittest.TestCase):
             a._update_progress()
             a.success_flag = a._success_condition() and not a.native_terminated
 
+    def test_bad_targets_are_rejected_before_stepping(self):
+        self.start('platform')
+        for action in ['1.0', '1 ' * 6 + '1.61', '1 ' * 6 + 'nan']:
+            self.assertFalse(self.robot.is_legal_action(action))
+        self.assertTrue(self.robot.is_legal_action('0.6 1 1 1 1 1 1.6'))
+        self.assertEqual(self.robot.steps, 0)
+
     def test_catcher_must_approach_before_impact(self):
         self.start('catcher')
         self.catch(x=2.8, py=1.0, bottom=0.85)

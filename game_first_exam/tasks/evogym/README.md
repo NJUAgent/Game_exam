@@ -2,7 +2,7 @@
 
 Source: `https://github.com/EvolutionGym/evogym` at commit `f63c649c688adda1accad5f86731aad96606388a` (MIT; PyPI release `evogym==2.0.0`, installed inside the sim image).
 
-## Exams in suite 0.4.0
+## Exams in suite 0.5.0
 
 Each trial has one episode and 600 seconds. Passing earns 100 points and any other valid result earns 0. Native return is reported separately. A native failure ends the attempt.
 
@@ -13,7 +13,7 @@ Each trial has one episode and 600 seconds. Passing earns 100 points and any oth
 | [PlatformJumper](demo-platformjumper-hard.md) | `PlatformJumper-v0` | `jumper3x3` | 7 | Clear the first gap and land on the next platform for 20 consecutive steps | 1000 | 719 |
 | [Climber](demo-climber-expert.md) | `Climber-v2` | `climber5x5` | 25 | Climb the pipe and brace against both walls for 30 consecutive steps | 1000 | 143 |
 
-Suite 0.4.0 replaces the passive Catcher platform. Its scores are incompatible with earlier Catcher scores. See [validation](VALIDATION.md).
+Suite 0.5.0 rejects invalid actuator counts and values before charging a step. Suite 0.4.0 replaced the passive Catcher platform. Its scores are incompatible with earlier Catcher scores. See [validation](VALIDATION.md).
 
 ## Geometry and scoring
 
@@ -47,6 +47,8 @@ All tasks declare `coding` through `metadata.agent_instructions.by_type` and use
 
 Use the default `restricted` launch. The public source template is rewritten by `game_network.stage` before trial execution. Setup and the separate verifier are offline. The agent reaches `sim` and at most the approved model host. The simulator has only an internal bridge. Both main and the resource monitor depend on the simulator's HTTP health check. The check uses `/status` so warm-up spends no game time.
 
-Rank by descending mean primary score per family, then average families equally within one complete suite and observation mode. Equal scores tie. The report exposes a partial observed macro when families are missing. An incomplete run has no official macro score. Keep native returns and binary success rates separate.
+Rank by descending mean primary score per family, then average families equally within one complete suite and observation mode. Equal scores tie. The report exposes a partial observed macro when families are missing. For one task, average the primary metric over valid repetitions. A selected subset can be complete for its own report, so compare the selected task list with the frozen suite before publishing a full-suite score. Never count missing infrastructure results as losses. Keep native returns and binary success rates separate.
+
+The shared `Game` service validates the public grammar before it counts a submission. An optional read-only `is_legal_action` check handles state-dependent constraints. A rejected action leaves the observation and step intact. A simulator exception invalidates the trial. The monitor starts after the simulator becomes healthy. The service timer starts on first observation or accepted action. The client caps its displayed time by the remaining session budget.
 
 See [validation and limitations](VALIDATION.md).

@@ -246,6 +246,13 @@ class Adapter:
             return self.hold_streak >= self.hold_steps
         return False
 
+    def is_legal_action(self, action):
+        try:
+            self._parse(action)
+        except ValueError:
+            return False
+        return True
+
     def step(self, action):
         if self.ended:
             raise ValueError('episode closed')
