@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "5.0.0"
+version = "5.1.0"
 tier = "development"
-name = "games-hungrygeese-v5.0.0"
+name = "games-hungrygeese-v5.1.0"
 files_images = ["connection-files", "game-files", "hungrygeese-files"]
 
 [[tasks]]
