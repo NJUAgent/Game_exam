@@ -93,3 +93,13 @@ harbor run --game-suite messenger-exam --standard -l 1 -a codex --show-instructi
 ### 收卷与独立验分
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
+
+### 固定输入复核（v1.4.2）
+
+基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 1/1 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
+
+提交仓库的示例控制器。对照 60 局的 785 个原生动作、逐步奖励、对局状态链与分数。
+
+| 任务 | 种子 | 过程 | 判分字段与结果 | 录像 |
+|---|---:|---|---|---|
+| `messenger-program-i01-standard` | 75001 | 60 局，原生终局 | `exam_score` = 2.77777778 | 验分回放 1205 帧 |
