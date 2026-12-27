@@ -18,6 +18,14 @@ SEALED_DIRS = ("/logs/artifacts", "/app/output/")
 
 
 class GameDockerEnvironment(DockerEnvironment):
+    @classmethod
+    def _egress_control_kernel_support(cls):
+        plan = prepared.get()
+        tested = getattr(plan, "checked_wsl_sidecar", None)
+        if tested and plan and all(row.get(SIDECAR) == tested for row in plan.values()):
+            return True
+        return super()._egress_control_kernel_support()
+
     def __init__(self, *args, mounts=None, auto_mounts=None, **kwargs):
         # RCB identifies main by /logs/agent on its first sighting of the
         # container. Harbor's ensure_dirs runs later, after Compose is up.
@@ -133,6 +141,8 @@ class GameDockerEnvironment(DockerEnvironment):
         await super().start(force_build=force_build)
         if self._offline_images:
             evidence = await asyncio.to_thread(audit, self.session_id.lower(), self._offline_images, self._model_route)
+            if getattr(images, "checked_wsl_sidecar", None):
+                evidence["egress_policy"] = "harbor-0.31.0-wsl2-loopback"
             self._isolation = evidence
             evidence["policy_sequence"] = []
             sink = phase_records.get()
