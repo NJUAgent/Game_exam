@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "6.0.2"
+version = "6.0.3"
 tier = "evaluation"
-name = "games-screeps-exam-v6.0.2"
-files_images = ["connection-files", "game-files", "live-replay-files", "screeps-files", "viewer-files"]
+name = "games-screeps-exam-v6.0.3"
+files_images = ["connection-files", "episode-evidence-files", "game-files", "live-replay-files", "screeps-files", "viewer-files"]
 
 [[tasks]]
 name = "screeps-expand-i01-standard"

@@ -1,6 +1,6 @@
 # Screeps
 
-[screeps-exam](../../../configs/game_suites/screeps-exam.toml) v6.0.2 共 9 题，每题 3 局。每轮每题一次，三轮共 27 局。每局是一个独立的 900 秒会话，按原生 tick 推进。出生点位于 (25, 25)，控制器从 1 级开始。两名工人合计贡献 200 点升级时控制器达到 2 级，当步立即结束，不能补交。用尽步数、到时或提前结束时按当时状态计分。
+[screeps-exam](../../../configs/game_suites/screeps-exam.toml) v6.0.3 共 9 题，每题 3 局。每轮每题一次，三轮共 27 局。每局是一个独立的 900 秒会话，按原生 tick 推进。出生点位于 (25, 25)，控制器从 1 级开始。两名工人合计贡献 200 点升级时控制器达到 2 级，当步立即结束，不能补交。用尽步数、到时或提前结束时按当时状态计分。
 
 ## 任务和权重
 
@@ -96,7 +96,7 @@ python game_first_exam/benchmarks/screeps/score_exam.py \
 
 ## Harbor 0.31.0 接入
 
-本卷 v6.0.2 的 11 个任务声明 `coding`。每个 tick 组合多个单位命令，900 秒。各图动作上限不同，含第 299 步阶段约束。
+本卷 v6.0.3 的 11 个任务声明 `coding`。每个 tick 组合多个单位命令，900 秒。各图动作上限不同，含第 299 步阶段约束。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -109,3 +109,9 @@ harbor run --game-suite screeps-exam --standard -l 1 -a codex --show-instruction
 
     python game_first_exam/tests/test_exam_binding.py
     python game_first_exam/benchmarks/screeps/test_exam.py
+
+### 收卷与独立验分
+
+模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
+
+原生回放在独立验分完成后离线生成。301 步样例在双核 CPU 上连同验分约需 207 秒。最长题目为 460 步，回放预算为 420 秒，验分总上限为 480 秒。玩家决策时间、原生 tick 和分数不变。回放超时会记录退出码，并保留模拟器已录制的视频。
