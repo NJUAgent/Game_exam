@@ -1,0 +1,5 @@
+[
+  "black_down", "black_left", "yellow_right", "black_right", "black_up", "yellow_left", "black_down", "yellow_right", "yellow_up", "yellow_left",
+  "yellow_down", "yellow_left", "yellow_down", "black_left", "black_down", "black_right", "yellow_up", "yellow_right", "yellow_down", "black_down",
+  "black_left", "yellow_right", "yellow_up", "yellow_left", "yellow_up"
+]

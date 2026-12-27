@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "ronikira",
+  "env_id": "ronikira-crossroads",
+  "family": "crossroads",
+  "seed": 42,
+  "max_steps": 29,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "win",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "08b55edfcee7f0e0bddc558ce6d0cdbec9f312437e9c2b56c380db7a7322c9d8"
+}
