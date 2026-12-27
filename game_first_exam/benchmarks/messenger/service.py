@@ -1,10 +1,12 @@
-"""Receive a snapshot. Start the hidden schedule only on Harbor's private collection signal."""
-import hashlib
+"""Seal the submission and start the hidden schedule only on the private collection signal."""
 import json
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import signal
+
+from collect import freeze
+
 
 class Receiver(BaseHTTPRequestHandler):
     def log_message(self, *_):
@@ -32,39 +34,7 @@ class Receiver(BaseHTTPRequestHandler):
         self.send_error(405)
 
     def do_PUT(self):
-        try:
-            size = int(self.headers.get("Content-Length", ""))
-        except ValueError:
-            self.send_error(400)
-            return
-        if (self.path not in ("/submission", "/missing") or self.headers.get("Transfer-Encoding")
-                or not 0 <= size <= 2**31 or (self.path == "/missing" and size)):
-            self.send_error(400)
-            return
-        target = self.server.directory / "solution.py"
-        pending = target.with_suffix(".part")
-        digest = hashlib.sha256()
-        if self.path == "/missing":
-            target.unlink(missing_ok=True)
-            receipt = "missing"
-        else:
-            try:
-                with pending.open("wb") as f:
-                    while size:
-                        data = self.rfile.read(min(size, 65536))
-                        if not data:
-                            self.send_error(400)
-                            return
-                        f.write(data)
-                        digest.update(data)
-                        size -= len(data)
-                pending.chmod(0o444)
-                pending.replace(target)
-            finally:
-                pending.unlink(missing_ok=True)
-            receipt = digest.hexdigest()
-        self.server.receipt = receipt
-        self.reply(200, {"sha256": receipt})
+        self.send_error(405)
 
 
 def main():
@@ -87,16 +57,12 @@ def main():
     try:
         with HTTPServer(("0.0.0.0", 8000), Receiver) as service:
             service.game = game
-            service.directory = Path("/submission")
-            service.receipt = None
             service.timeout = 0.05
             signal.signal(signal.SIGUSR1, seal)
             (output / "server.pid").write_text(str(os.getpid()))
             while not collect:
                 service.handle_request()
-            if service.receipt is None:
-                raise RuntimeError("No collection receipt")
-            game.adapter.receipt = service.receipt
+        game.adapter.receipt = freeze()
         restrict_network(simulator=True)
         for step in range(instance["max_steps"]):
             game.submit({"action": "evaluate", "expected_step": step, "request_id": f"match-{step}"})

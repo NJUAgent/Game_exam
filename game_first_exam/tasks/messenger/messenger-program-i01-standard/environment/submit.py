@@ -41,6 +41,6 @@ if __name__ == "__main__":
     if len(sys.argv) == 4 and sys.argv[1] == "--check":
         check(Path(sys.argv[2]), sys.argv[3])
     elif len(sys.argv) == 2:
-        submit(Path(sys.argv[1]), Path("/submission/solution.py"))
+        submit(Path(sys.argv[1]), Path("/app/output/solution.py"))
     else:
         sys.exit("Usage: python /app/submit.py PATH_TO_CONTROLLER")

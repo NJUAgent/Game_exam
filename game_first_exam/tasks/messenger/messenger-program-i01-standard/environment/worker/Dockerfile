@@ -1,5 +1,5 @@
 FROM game-exam-messenger:8b1b767e01cc23cb7b2cb6c184cde2d8c6b7b49a AS sdk
-COPY --from=ghcr.io/mll-lab-nu/efe:messenger-files-0.4.0@sha256:0f8f09ecbda9d098483f143ada1ca4b98965223b7e3bb06de3aeba60e65e01b9 /public_sdk.py /public_sdk.py
+COPY --from=ghcr.io/mll-lab-nu/efe:messenger-files-0.4.3@sha256:7f31d1b5686bd0010a929e8981254e8bf9796b03792ebb5462c984436d3ab101 /public_sdk.py /public_sdk.py
 RUN python /public_sdk.py
 
 # Use a clean final stage so test assets do not appear in any image layer.
@@ -10,5 +10,5 @@ COPY --from=sdk /public /sdk
 ENV PYTHONPATH=/sdk:/vgdl SDL_VIDEODRIVER=dummy
 ENTRYPOINT []
 USER root
-COPY --from=ghcr.io/mll-lab-nu/efe:messenger-files-0.4.0@sha256:0f8f09ecbda9d098483f143ada1ca4b98965223b7e3bb06de3aeba60e65e01b9 /worker.py /offline.py /
+COPY --from=ghcr.io/mll-lab-nu/efe:messenger-files-0.4.3@sha256:7f31d1b5686bd0010a929e8981254e8bf9796b03792ebb5462c984436d3ab101 /worker.py /offline.py /
 ENV CALLBACK_CPU=0.1

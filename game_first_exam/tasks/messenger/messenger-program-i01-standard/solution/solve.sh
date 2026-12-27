@@ -1,3 +1,3 @@
 #!/bin/sh
 set -eu
-cp /app/example.py /submission/solution.py
+cp /app/example.py /app/output/solution.py

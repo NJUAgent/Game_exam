@@ -1,6 +1,6 @@
 # Deliver the message
 
-Write `/submission/solution.py` defining `act(obs, manual)`. Your controller plays 60 unseen Stage Three games, 20 per group. Each game ends at delivery, death or **28 moves**, whichever comes first. A delivery on move 28 counts.
+Write `/app/output/solution.py` defining `act(obs, manual)`. Your controller plays 60 unseen Stage Three games, 20 per group. Each game ends at delivery, death or **28 moves**, whichever comes first. A delivery on move 28 counts.
 
 Distinguish the real message and recipient from their decoys. The English manual includes an extra false description of a message or recipient, equally often in each group. Touching the enemy, either decoy or the recipient before pickup ends the game. The group is hidden. The number of pursuers counts only the enemy and the two decoys.
 
@@ -16,7 +16,7 @@ Pick up the real message for one third of the points, then deliver it for the re
 
 Save a working controller early, before long experiments. Run `python /app/submit.py /app/controller.py` with your own file path. This optional helper runs up to three consecutive steps on one public validation game per group, each in a fresh process. It replaces the submission only if every call returns a valid action. Repeat after improvements. You can also write the file directly.
 
-Only the last saved regular file at `/submission/solution.py` is graded. Files left under `/tmp` or `/app` alone earn zero. Check `time_left_s` in `/run/rcb-limits/usage.json`. Submit one self-contained Python file. The offline callback limit is 0.1 CPU seconds per decision. The helper does not check this limit.
+Only the last saved regular file at `/app/output/solution.py` is graded. Files left under `/tmp` or `/app` alone earn zero. Check `time_left_s` in `/run/rcb-limits/usage.json`. Submit one self-contained Python file. The offline callback limit is 0.1 CPU seconds per decision. The helper does not check this limit.
 
 ## External material
 The network is open during development. You may use public tools, install dependencies and inspect the supplied training and validation SDK. Do not obtain, reconstruct or embed the test corpus, its labels, test scenarios or ready-made solutions. This includes lookup tables built from the test split. Describe any external materials you used. Trials are reviewed.
@@ -27,4 +27,4 @@ Your container: **2 CPUs**, **4 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 1500 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-Save your submission before the deadline. Hidden matches run offline after your session ends.
+The wall-clock budget covers development, local tests and saving /app/output/solution.py. Harbor stops your session at the deadline. The last regular file is evaluated in hidden offline matches after the session. Match limits are separate. Check /run/rcb-limits/usage.json for the remaining development time.

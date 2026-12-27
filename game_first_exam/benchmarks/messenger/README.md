@@ -2,7 +2,7 @@
 
 [标准考试](../../../configs/game_suites/messenger-exam.toml) · [任务与预算](../../tasks/messenger/messenger-program-i01-standard/README.md) · [题面](../../tasks/messenger/messenger-program-i01-standard/instruction.md)
 
-`messenger-exam` v1.4.0 包含一道编程题。提交一个 Python 控制器，在 60 局原生 Stage Three 游戏中根据手册找出真信件并送到真正的收件人。
+`messenger-exam` v1.4.1 包含一道编程题。提交一个 Python 控制器，在 60 局原生 Stage Three 游戏中根据手册找出真信件并送到真正的收件人。
 
 环境绑定到 [MESSENGER `8b1b767`](https://github.com/ahjwang/messenger-emma/tree/8b1b767e01cc23cb7b2cb6c184cde2d8c6b7b49a) 和作者的 [PyVGDL fork `fd1198c`](https://github.com/ahjwang/py-vgdl/tree/fd1198c93efd27cb465c7f0b05e07a6e9cda8cea)，提交和 URL 见 [SOURCE.json](SOURCE.json)。前者使用 MIT，后者的许可见其 `LICENSE.txt`。测试环境从固定提交获取原版地图、手册、规则与渲染资产。[考试镜像](Dockerfile.runtime) 使用 Python 3.10、Gym 0.23.1、NumPy 1.23.5 和 Pygame 2.6.1。
 
@@ -24,7 +24,7 @@
 
 答题与执行器镜像使用 [公开 SDK](public_sdk.py)，只保留训练和验证数据以及这些环境所需的规则和地图。完整测试材料只供模拟器和验证器使用。答题阶段保留模型所需的公开网络，禁止另行获取、重建或打包测试数据，需结合运行记录审核。离线执行时不允许访问网络。
 
-每组得分为 `100 × (取信率 + 2 × 送达率) / 3`，三组等权。只有最后保存的常规文件 `/submission/solution.py` 参与评分。缺交记零分。每组的 `missing_submission` 和 `episodes_with_actions` 分别记录缺交标记和执行过动作的局数。收集失败、程序摘要不一致或局数不完整会使成绩无效。完整试卷包含三次独立作答，各轮同权。
+每组得分为 `100 × (取信率 + 2 × 送达率) / 3`，三组等权。只有最后保存的常规文件 `/app/output/solution.py` 参与评分。缺交记零分。每组的 `missing_submission` 和 `episodes_with_actions` 分别记录缺交标记和执行过动作的局数。收集失败、程序摘要不一致或局数不完整会使成绩无效。完整试卷包含三次独立作答，各轮同权。
 
 - Harbor 结束答题后，由主容器通过 GameClient 确认服务就绪，再单向交付程序。模拟器使用独立的接收目录，答题容器无法挂载它。交卷时没有隐藏测试反馈。
 - 模拟器只在收集信号到达后启动判分。外部不能请求推进隐藏对局。标准服务的一步对应一局自动测评。控制器仍按每个原生 tick 观察和行动。60 步与 1,500 秒编程预算分别统计。
@@ -33,7 +33,7 @@
 
 ## 从仓库根目录运行
 
-按仓库说明安装 Harbor 0.23.0。首次执行需要用 Docker BuildKit 构建 Python 3.10 环境。构建会从上游获取固定提交。
+按仓库说明安装 Harbor 0.31.0。首次执行需要用 Docker BuildKit 构建 Python 3.10 环境。构建会从上游获取固定提交。
 
 ```bash
 python ci_checks/check-games.py
@@ -73,3 +73,19 @@ python game_first_exam/benchmarks/messenger/score_exam.py \
 ```
 
 请保留三轮的原始作业、任务副本与锁文件。只汇总相同任务摘要和 agent 配置的独立作答。缺轮时查看 `missing`。
+
+## Harbor 0.31.0 接入
+
+本卷 v1.4.1 的 1 个任务声明 `coding`。1,500 秒写 Python 的 act(obs, manual)。模型交一次文件，回调读网格与手册。公共 60 步表示 60 场，每场最多 28 次决策。 使用独立程序执行器。截止后主容器停止，GameDockerEnvironment 通过公共封存目录检查取出单个常规文件。模拟器计算文件摘要，执行器只读封存副本。开发容器与模拟器不共享可写目录，收卷无需外网。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite messenger-exam --standard --for-agent-type coding --list
+harbor run --game-suite messenger-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/messenger/test_exam.py
