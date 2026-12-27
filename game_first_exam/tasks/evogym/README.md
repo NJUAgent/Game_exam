@@ -2,7 +2,7 @@
 
 Source: `https://github.com/EvolutionGym/evogym` at commit `f63c649c688adda1accad5f86731aad96606388a` (MIT; PyPI release `evogym==2.0.0`, installed inside the sim image).
 
-## Exams in suite 0.2.0
+## Exams in suite 0.3.0
 
 Each trial has one episode and 600 seconds. Passing earns 100 points and any other valid result earns 0. Native return is reported separately. A native failure ends the attempt.
 
@@ -12,6 +12,8 @@ Each trial has one episode and 600 seconds. Passing earns 100 points and any oth
 | [Catcher](demo-catcher-medium.md) | `Catcher-v0` | `body6x16` | 16 | After descent, keep the package COM at y ≥ 0.50 m for 50 consecutive steps | 400 | 165 |
 | [PlatformJumper](demo-platformjumper-hard.md) | `PlatformJumper-v0` | `jumper3x3` | 7 | Clear the first gap and land on the next platform for 20 consecutive steps | 1000 | 719 |
 | [Climber](demo-climber-expert.md) | `Climber-v2` | `climber5x5` | 25 | Climb the pipe and brace against both walls for 30 consecutive steps | 1000 | 143 |
+
+The fixed Catcher drop also passes with neutral controls. See the [calibration caveat](VALIDATION.md).
 
 ## Geometry and scoring
 
@@ -37,3 +39,13 @@ The table gives one successful local calibration per task using the native servi
 | `evogym-catcher-medium-i02-standard` | `catcher-medium` | `EvoGym-CatcherMedium` | 400 steps |
 | `evogym-platformjumper-hard-i03-standard` | `platformjumper-hard` | `EvoGym-PlatformJumperHard` | 1000 steps |
 | `evogym-climber-expert-i04-standard` | `climber-expert` | `EvoGym-ClimberExpert` | 1000 steps |
+
+## Harbor 0.31.0 and agent selection
+
+All tasks declare `coding` through `metadata.agent_instructions.by_type` and use `client_exam.py` with `GameClient`. The controller submits 3, 16, 7 or 25 decimal targets per step from numeric state. A program can control hundreds of native steps per episode. These tasks have action-stepped time and no image input, canvas or viewer. No direct model or desktop interface is registered.
+
+Use the default `restricted` launch. The public source template is rewritten by `game_network.stage` before trial execution. Setup and the separate verifier are offline. The agent reaches `sim` and at most the approved model host. The simulator has only an internal bridge. Both main and the resource monitor depend on the simulator's HTTP health check. The check uses `/status` so warm-up spends no game time.
+
+Rank by descending mean primary score per family, then average families equally within one complete suite and observation mode. Equal scores tie. The report exposes a partial observed macro when families are missing. An incomplete run has no official macro score. Keep native returns and binary success rates separate.
+
+See [validation and limitations](VALIDATION.md).

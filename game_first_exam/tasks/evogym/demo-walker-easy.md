@@ -67,4 +67,4 @@ Last recorded frame: step 307, action `1.50141 1.07545 0.72314`, robot_com=[0.40
 
 ![recorded demo](demo-walker-easy.png)
 
-The PNG above is a contact sheet of the genuine recorded run rendered by the adapter frame()/recorded trajectory as a game-style board (state-only observations; authored display, not native game pixels).
+The PNG above is a contact sheet of the genuine recorded run rendered by the adapter frame()/recorded trajectory for inspection. Agent observations contain numeric state only.

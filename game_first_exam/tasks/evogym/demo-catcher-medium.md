@@ -15,10 +15,13 @@ import gymnasium as gym
 import evogym.envs
 import numpy as np
 
-body = np.array([[3, 4, 3], [1, 1, 1]], dtype=int)
-env = gym.make("Walker-v0", body=body, render_mode=None)
-obs, info = env.reset()
-obs, reward, terminated, truncated, info = env.step(np.array([1.1, 1.4, 0.8]))
+import random
+random.seed(1)
+body = np.array([[1] * 16] * 5 + [[3, 4] * 8], dtype=int)
+env = gym.make("Catcher-v0", body=body, render_mode=None)
+random.seed(1)
+obs, info = env.reset(seed=1)
+obs, reward, terminated, truncated, info = env.step(np.ones(16))
 print(obs.shape, reward, terminated, truncated)
 ```
 
@@ -67,4 +70,4 @@ Last recorded frame: step 165, action `1.10000 1.10000 1.10000 1.10000 1.10000 1
 
 ![recorded demo](demo-catcher-medium.png)
 
-The PNG above is a contact sheet of the genuine recorded run rendered by the adapter frame()/recorded trajectory as a game-style board (state-only observations; authored display, not native game pixels).
+The PNG above is a contact sheet of the genuine recorded run rendered by the adapter frame()/recorded trajectory for inspection. Agent observations contain numeric state only.
