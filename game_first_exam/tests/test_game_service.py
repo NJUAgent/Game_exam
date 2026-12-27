@@ -19,7 +19,7 @@ from game_schemas import register_schemas
 register_schemas()
 from contracts import Capabilities, Transition
 from grade import grade
-from server import Game, Handler, HTTPServer, compress_response, restore_response
+from server import EnvironmentFault, InvalidAction, Game, Handler, HTTPServer, compress_response, restore_response
 
 
 class Backend:
@@ -159,6 +159,30 @@ class ServiceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.send(action)
         self.assertEqual((self.game.steps, self.backend.position), (0, 0))
+
+    def test_dynamic_rejection_preserves_turn_and_retry(self):
+        self.backend.is_legal_action = lambda action: action == "forward"
+        before = self.game.observe()
+        with self.assertRaises(InvalidAction):
+            self.send("noop")
+        self.assertEqual((self.game.steps, self.game.invalid_actions), (0, 1))
+        self.assertEqual(self.game.observe()["observation"], before["observation"])
+        self.assertIsNone(self.game.final)
+        response = self.send("forward", "ok")
+        self.backend.is_legal_action = lambda action: False
+        self.assertEqual(response, self.game.submit(
+            {"action": "forward", "expected_step": 0, "request_id": "ok"}))
+        self.assertEqual((self.game.steps, self.backend.position), (1, 1))
+
+    def test_action_check_failure_is_an_environment_fault(self):
+        def broken(action):
+            raise ValueError("engine failure")
+
+        self.backend.is_legal_action = broken
+        with self.assertRaises(EnvironmentFault):
+            self.send("forward")
+        self.assertEqual((self.game.steps, self.game.invalid_actions), (0, 0))
+        self.assertFalse(self.game.final["result_valid"])
 
     def test_final_is_immutable_and_grade_binds_instance(self):
         self.send("forward")
