@@ -1,0 +1,20 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:vvvvvv-files-0.6.1@sha256:b6337fb7008143d78d0fe8fb80e9025df370f15056bd0607bafc37e3c00e9f40",
+  "source": "game_first_exam/benchmarks/vvvvvv",
+  "files": {
+    "adapter.py": "88f9eccd331780e29210cc8ede8536abbd3121456f0b0b9f60f0955705ea3c14",
+    "gauntlet.vvvvvv": "8480f7d7c6609d7203a6ca332858dbf3b6a5332d91796a8ab83a7ac15a06a7b7",
+    "input.inc": "cc4704b57fde3e88408390cad5af1c1c2160800e58df0164d19d1cf3dac01673",
+    "instance_schema.py": "576ce1a18f94a026ad468ac86b5f665604592529b9c842407b4bc1839ad27e14",
+    "instrument.py": "0c172d8be2952ec1cc9cfe9afcda2e2b36cd48f2a65d668d27259abb732fbc2d",
+    "metric_rules.py": "5bbfdfd7bfb9eecc2e85905cc41ea24d483af2a865754a99d785b59ed250e83f",
+    "native_game.py": "be250ed56429bfd0ba5a9ccebb6e310379d62a501e73265666b4a39f75b4a2fe",
+    "needle.vvvvvv": "35d8a488c0bcf525d93d1c2ed12a213458bcbaee6a468a48be23f85e0c16b435",
+    "pendulum.vvvvvv": "072b713f4c754b376bbcac34eb01b4944b65a006e47edec4cd441f111e51a27c",
+    "relay.vvvvvv": "3ca94a0ae7501ff815d89d783f8e6d8d22c129933736245d53f0c04b3ba5df70",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "spectator.py": "a0c9c73ebf78a1bdf21265c954cd5cb22a33b6280acd58dbb883e208b4b37ed1",
+    "switchback.vvvvvv": "39f71d9a1d8a8262b6d0f02de4686f91fd2613a462f830bc5d2d660a28a11067",
+    "undertow.vvvvvv": "4d06d5fdc399dafdaf06facb70e83e293ea7008326a9bc910584685f99b38542"
+  }
+}

@@ -1,0 +1,32 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "vvvvvv-switchback-i02-standard"
+source_task = "VVVVVV-switchback"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vvvvvv-pendulum-i02-standard"
+source_task = "VVVVVV-pendulum"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vvvvvv-gauntlet-i01-standard"
+source_task = "VVVVVV-gauntlet"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vvvvvv-relay-i01-standard"
+source_task = "VVVVVV-relay"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vvvvvv-undertow-i01-standard"
+source_task = "VVVVVV-undertow"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vvvvvv-needle-i01-standard"
+source_task = "VVVVVV-needle"
+protocol = "game-standard/2.2"
