@@ -1,5 +1,39 @@
 # Integration check
 
+## Restricted Oracle verification on WSL2
+
+Branch suite 0.4.1. The selected 16 exams used native Harbor 0.31.0 with Docker Desktop and a separate network-disabled verifier. Resource enforcement was enabled. The Oracle used the public coding interface with no model host. Only the internal `sim` service was allowed during execution. Setup and grading had no egress.
+
+Run from a clean checkout after preparing the dependencies described in the README. Use a new job name for each run.
+
+```bash
+python ci_checks/check-games.py
+RCB_LIMITS_ENFORCE=1 harbor run --game-suite vgc --standard -x '*vs-llm*' -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --jobs-dir jobs --job-name vgc-local -y
+```
+
+Static checks passed for all 62 tasks in this branch. Common tests and the Harbor integration tests passed. Independent regrading used a second Harbor job with `source_jobs` set to `regrade` and the frozen task and environment configuration. We matched source trial IDs and compared reward and metrics files byte for byte. Each row below has a valid grade, a sealed monitor record without reported violations and a video with one initial frame plus one per accepted step. Scores are single reference runs. They do not estimate model performance.
+
+| Exam | Seed | Steps | MP4 frames | Native return | Primary | End | Monitor samples |
+|---|---:|---:|---:|---:|---:|---|---:|
+| `vgc-vs-bc-heldout-i01-standard` | 0 | 22 | 23 | 0 | 0 | native_terminated | 10 |
+| `vgc-vs-bc-i01-standard` | 0 | 12 | 13 | 0 | 0 | native_terminated | 9 |
+| `vgc-vs-bcsp-heldout-i01-standard` | 0 | 118 | 119 | 0 | 0 | native_terminated | 18 |
+| `vgc-vs-bcsp-i01-standard` | 0 | 68 | 69 | 0 | 0 | native_terminated | 10 |
+| `vgc-vs-bcsp16-heldout-i01-standard` | 0 | 74 | 75 | 0 | 0 | native_terminated | 11 |
+| `vgc-vs-bcsp16-i01-standard` | 0 | 98 | 99 | 0 | 0 | native_terminated | 11 |
+| `vgc-vs-maxbasepower-heldout-i01-standard` | 0 | 16 | 17 | 0 | 0 | native_terminated | 7 |
+| `vgc-vs-maxbasepower-i01-standard` | 0 | 8 | 9 | 0 | 0 | native_terminated | 5 |
+| `vgc-vs-random-heldout-i01-standard` | 0 | 20 | 21 | 0 | 0 | native_terminated | 3 |
+| `vgc-vs-random-i01-standard` | 0 | 10 | 11 | 0 | 0 | native_terminated | 9 |
+| `vgc-vs-simpleheuristics-heldout-i01-standard` | 0 | 14 | 15 | 0 | 0 | native_terminated | 13 |
+| `vgc-vs-simpleheuristics-i01-standard` | 0 | 18 | 19 | 0 | 0 | native_terminated | 7 |
+| `vgc-vs-sp-heldout-i01-standard` | 0 | 84 | 85 | 0 | 0 | native_terminated | 10 |
+| `vgc-vs-sp-i01-standard` | 0 | 66 | 67 | 0 | 0 | native_terminated | 15 |
+| `vgc-vs-sp16-heldout-i01-standard` | 0 | 84 | 85 | 0 | 0.2 | native_terminated | 17 |
+| `vgc-vs-sp16-i01-standard` | 0 | 80 | 81 | 0 | 0 | native_terminated | 16 |
+
+The initial batch recorded interrupted connections for BCSP16, Random held-out and SP held-out. Docker also stopped during SP16. The four incomplete attempts are excluded. Their replacement trials use the same request ID, step and command when a response disconnects. The twelve uninterrupted results used the previous Oracle with identical move selection. The solver changed, the engine and grading did not. The seed-zero Random run complements the negative switch tests below. We checked the native replay winner against the sealed outcome of each battle, including all five battles in each series.
+
 ## Native Harbor 0.31.0 on WSL2
 
 This is the VGC subset of one seven-task Oracle job across the PTCG and VGC branches. The test used Docker Desktop on kernel `6.6.87.2-microsoft-standard-WSL2` with resource enforcement enabled. API counts include warm-ups. One sample per exam verifies execution and scoring only.
