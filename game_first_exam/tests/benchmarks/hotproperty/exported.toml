@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "hotproperty-alarm-i01-standard"
+source_task = "Hot Property-alarm"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "hotproperty-river-i01-standard"
+source_task = "Hot Property-river"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "hotproperty-containment-i01-standard"
+source_task = "Hot Property-containment"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "hotproperty-resupply-i01-standard"
+source_task = "Hot Property-resupply"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "hotproperty-nightwatch-i01-standard"
+source_task = "Hot Property-nightwatch"
+protocol = "game-standard/2.2"

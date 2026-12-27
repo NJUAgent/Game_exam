@@ -1,0 +1,15 @@
+[
+  "halfleft+down", "down+drop", "halfdown+drop", "down", "down", "up", "up", "right", "tapright", "wait+drop",
+  "wait", "wait", "wait", "wait", "right+halfup", "right+tapdown", "tapright+drop", "down", "down", "halfdown",
+  "up", "left+up", "left", "left", "left", "left", "halfleft", "wait+drop", "wait", "wait",
+  "wait", "wait", "right+tapup", "right", "right", "right", "tapright", "wait+drop", "halfright+tapup", "tapleft",
+  "wait+drop", "down", "down", "down", "tapdown", "tapright+up", "up+drop", "halfup+drop", "down", "down",
+  "down", "up", "left+up", "left", "left", "left", "left", "left", "left", "wait+drop",
+  "halfright", "tapleft", "wait+drop", "down", "down", "right+up", "right+up", "right+up", "wait+drop", "wait+drop",
+  "down", "down", "down", "halfdown", "left+up", "left+up", "tapright+tapdown", "wait+drop", "wait", "wait",
+  "wait", "wait", "right+up", "right", "right", "right", "wait+drop", "down", "down", "down",
+  "up", "halfright+up", "tapright", "wait", "wait", "wait", "wait", "halfright+down", "tapup+drop", "up",
+  "wait", "wait", "wait", "left+tapup", "left+tapup", "tapleft", "tapleft+drop", "down", "down", "down",
+  "up", "left+halfup", "left", "wait+drop", "up", "wait", "wait", "wait", "right+halfup", "right",
+  "right", "halfright", "tapright", "wait+drop"
+]
