@@ -70,7 +70,7 @@ class Adapter:
             cycle = CYCLES[kind]
             self.grid[y][x] = cycle[(cycle.index(self.grid[y][x]) + 1) % len(cycle)]
             self.reading = None
-        return Transition((len(self.cleared) - previous) / len(self.boards), self.success())
+        return Transition((len(self.cleared) - previous) / len(self.boards), policy_stop=self.success())
 
     def metrics(self):
         return {"family": self.family, "win": int(self.success()), "tick": self.tick,

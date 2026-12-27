@@ -106,7 +106,7 @@ class NativeTests(unittest.TestCase):
             with self.subTest(task=task.name, score=expected), tempfile.TemporaryDirectory() as directory:
                 output = Path(directory)
                 final = play(task, script, output)
-                self.assertIn(final["reason"], ("native_terminated", "step_limit"), final.get("error"))
+                self.assertIn(final["reason"], ("policy_stop", "step_limit"), final.get("error"))
                 result = grade(final, load(task), validate_metrics)
                 self.assertEqual(result["primary_score"], expected)
                 self.assertTrue(result["result_valid"])

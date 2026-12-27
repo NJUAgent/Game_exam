@@ -1,4 +1,6 @@
-# Quantum Game with Photons
+# Quantum Game with Photons · Fixed sockets
+
+These 32 authored boards test optical routing with a known set of components. Only the listed sockets are editable. The free placement, inventory and drag controls of the original game are unavailable. This narrows the solution space. The symbolic grid exposes all socket positions. Original photon transport and detector checks decide each board, and the Exam counts completed boards.
 
 Version 4.0.0 has 32 levels in eight equally weighted exams. Each of four boards earns 0.25 when solved. Progress survives the decision or time limit. The task ends on the fourth pass. Multiply the mean of the eight primary scores by 100 for the percentage.
 

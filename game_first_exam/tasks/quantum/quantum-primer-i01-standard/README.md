@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | Quantum Game with Photons |
+| Benchmark | Quantum Game with Photons · Fixed sockets |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Quantum Game with Photons has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `quantum` / `game-agent` |

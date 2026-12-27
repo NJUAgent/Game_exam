@@ -45,7 +45,8 @@ def validate_metrics(final, instance):
     if (
         metrics["win"] != int(win)
         or final["success"] != win
-        or final["terminated"] != win
+        or final["terminated"]
+        or (final["reason"] == "policy_stop") != win
         or final["truncated"]
         or (win and previous != final["steps"])
     ):

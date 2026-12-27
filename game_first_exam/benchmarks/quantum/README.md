@@ -1,4 +1,6 @@
-# Quantum Game with Photons
+# Quantum Game with Photons · Fixed sockets
+
+These 32 authored boards test optical routing with a known set of components. Only the listed sockets are editable. The free placement, inventory and drag controls of the original game are unavailable. This narrows the solution space. The symbolic grid exposes all socket positions. Original photon transport and detector checks decide each board, and the Exam counts completed boards.
 
 The benchmark evaluates [the original 2016 game](https://v2016.quantumgame.io/) on 32 newly authored optical boards. Each board starts with an empty set of editable sockets and fixed optics. The agent reads a symbolic grid and rotates or inserts elements at these positions. The [task index](../../tasks/quantum/README.md) lists the eight independent exams and recordings.
 
@@ -28,3 +30,9 @@ Version 4.0.0 regroups the 19 previous boards and adds 13 boards. Each of the ei
 | 8. coupled | Pass light through two coupled interferometers and feed all outputs. | 80 | 35 | 66 |
 
 Run `bash game_first_exam/tests/benchmarks/quantum/verify_harbor.command` with the project Harbor environment active and Docker running. It verifies all eight reference runs, a losing control and their recordings without a model call.
+
+## Comparing the photon solver with upstream
+
+Run `python game_first_exam/tests/benchmarks/quantum/compare_native.py SOURCE.tar.gz LODASH.tgz` with the GitHub source archive for revision `531710c7b2eff76f61ea2afc036398abf4741b34` and the Lodash package named in its lockfile. The offline test checks both digests and uses the original Tile, Simulation and WinningStatus classes. It rewrites module paths for Node and stubs browser URL and sound access.
+
+It checks 32 opening grids, 480 seeded configurations, 253 intermediate edits and 32 successful final layouts. The integration and upstream solver must agree on each propagation state, measurement, detector probability, mine probability, outcome and visible ray segment. This checks optical behavior on identical grids. The authored layouts, restricted edits, 0.25 reward per cleared board and policy stop after four passes are specific to this variant.
