@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:dicevault-files-0.1.1@sha256:0ce49734701ab3692d6361209b28da9817430b58980f4ff321bae8933b6f670a",
+  "source": "game_first_exam/benchmarks/dicevault",
+  "files": {
+    "adapter.py": "78e526a15fca376e6e6d933c41c41961b7e7c634df29b2401f6aedc461c2325c",
+    "dungeon.cjs": "2cd9a3584fbcba0f088fb744ed225dcecf06b5f1d0473b7e4d7549a9eac0b4b3",
+    "instance_schema.py": "ca2f90bfc5401a22d49ac73f10e3e5b5d0df7ccc241929ea65518f8ceadddd5b",
+    "metric_rules.py": "c77fea1c45875a6e02613f664687c2b832a4ae7b8a6316a87743541f42e76ebd",
+    "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
+    "runtime_files.py": "e8c0a752efe841072792baa273d3e8e5e0ccb341599f9b6ba9dc1b5d74964b4f",
+    "spectator.py": "7ff946eb2cf77d0c0989ec1779916a48e0966a983c57226cb18f292c06e631ed"
+  }
+}

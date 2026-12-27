@@ -1,0 +1,11 @@
+[
+  "route1", "use15", "end", "use13", "use11", "end", "use14", "use22", "take3", "route1",
+  "take3", "route1", "take2", "route2", "use15", "end", "use24", "use11", "end", "use31",
+  "use21", "take2", "route2", "use14", "end", "use13", "use11", "end", "use35", "use13",
+  "use13", "take2", "route2", "use15", "end", "use21", "use11", "end", "use33", "use22",
+  "use11", "end", "use33", "take2", "route2", "take2", "route3", "use13", "end", "use15",
+  "use11", "end", "use11", "use22", "use13", "end", "use14", "take2", "route3", "leave",
+  "route3", "use11", "end", "use11", "use12", "end", "use24", "use24", "use11", "end",
+  "use44", "use22", "use11", "use12", "end", "use53", "take3", "route4", "use11", "end",
+  "use23", "use12", "end", "use12", "use22", "use12", "end", "use35", "take2"
+]
