@@ -8,7 +8,29 @@ Run from a clean checkout after preparing the dependencies described in the READ
 
 ```bash
 python ci_checks/check-games.py
-RCB_LIMITS_ENFORCE=1 harbor run --game-suite vgc --standard -x '*vs-llm*' -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --jobs-dir jobs --job-name vgc-local -y
+RCB_LIMITS_ENFORCE=1 harbor run --game-suite vgc --standard --game-network restricted -x '*vs-llm*' -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --jobs-dir jobs --job-name vgc-local -y
+```
+
+The explicit network flag takes precedence over shell and project defaults. The restricted launcher prepares the task before starting Harbor. To grade the same sealed evidence in a separate job, keep the prepared task directories, Docker images and source job until verification finishes. The following command does not start another player.
+
+```bash
+export RCB_LIMITS_ENFORCE=1
+python - <<'PY'
+import json
+from pathlib import Path
+
+job = Path("jobs/vgc-local").resolve()
+config = json.loads((job / "config.json").read_text())
+regrade = {
+    "schema_version": 2,
+    "source_jobs": [{"type": "local", "action": "regrade", "path": str(job)}],
+    "tasks": config["tasks"],
+    "environment": config["environment"],
+    "retry": {"max_retries": 0},
+}
+(job.parent / "vgc-regrade.json").write_text(json.dumps(regrade))
+PY
+harbor run -c jobs/vgc-regrade.json --plugin game_network:AgentNetwork --jobs-dir jobs --job-name vgc-regrade -y
 ```
 
 Static checks passed for all 62 tasks in this branch. Common tests and the Harbor integration tests passed. Independent regrading used a second Harbor job with `source_jobs` set to `regrade` and the frozen task and environment configuration. We matched source trial IDs and compared reward and metrics files byte for byte. Each row below has a valid grade, a sealed monitor record without reported violations and a video with one initial frame plus one per accepted step. Scores are single reference runs. They do not estimate model performance.
