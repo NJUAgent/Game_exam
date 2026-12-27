@@ -52,7 +52,8 @@ class GameClient:
 
     def observe(self):
         return {"step": 0, "done": False,
-                "observation": {"observation": {"available_actions": ["0: pass"]}}}
+                "observation": {"observation": {"available_actions": ["0: pass"],
+                                                "opponent_active": [None, None]}}}
 
     def step(self, action, expected_step, request_id=None):
         assert request_id and expected_step == 0

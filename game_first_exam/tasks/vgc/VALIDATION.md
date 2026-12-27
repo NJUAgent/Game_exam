@@ -1,10 +1,73 @@
 # Integration check
 
+## Suite 0.5.2 on native Harbor 0.31.0 in WSL2
+
+Oracle used the public coding interface on revision `cbac41a`. Each trial ran
+with `--game-network restricted` and `RCB_LIMITS_ENFORCE=1`. During play
+the agent could reach only `sim`. The two remote matches used a trusted host
+service for 33 DeepSeek requests in total. Neither the agent nor the simulator
+received the API key or direct Internet access. The launcher enforced a
+no-network baseline before and after play and a separate offline verifier. The isolation records identify the
+`harbor-0.31.0-wsl2-loopback` policy. Each monitor was sealed without violations.
+
+All 18 trials produced valid scores. A second Harbor job per batch used
+`regrade` on sealed artifacts without an agent. Each pair of `reward.json` and
+`metrics.json` files matched byte for byte. This checks grading from sealed
+evidence without re-running the game. Every action sequence had contiguous steps,
+unique request IDs, zero invalid actions and the reported reward sum. All MP4s
+decoded at 6 fps with one initial frame plus one per submission. The decoded last
+frame was compared with `replay.last.png` after lossy compression.
+
+The last four columns show the native wins, scheduled games, win fraction
+and number of opponent requests. The first four submissions of each game
+matched the recorded team order. Showdown replay outcomes agreed with all
+per-game results. Both teams had six distinct
+species in each replay. We checked the fixed rosters and the first two player
+leads against the selected order. The Oracle won 29 of 50 games and succeeded
+on 11 of 18 exams (one win for a single game or at least three of five).
+These single episodes do not estimate model strength.
+
+| Exam | Steps | Frames | Wins | Games | Primary | Host calls |
+|---|---:|---:|---:|---:|---:|---:|
+| `vgc-vs-bc-heldout-i01-standard` | 20 | 21 | 1 | 1 | 1.0 | 0 |
+| `vgc-vs-bc-i01-standard` | 26 | 27 | 1 | 1 | 1.0 | 0 |
+| `vgc-vs-bcsp-heldout-i01-standard` | 164 | 165 | 1 | 5 | 0.2 | 0 |
+| `vgc-vs-bcsp-i01-standard` | 104 | 105 | 4 | 5 | 0.8 | 0 |
+| `vgc-vs-bcsp16-heldout-i01-standard` | 114 | 115 | 1 | 5 | 0.2 | 0 |
+| `vgc-vs-bcsp16-i01-standard` | 112 | 113 | 3 | 5 | 0.6 | 0 |
+| `vgc-vs-llm-heldout-i01-standard` | 18 | 19 | 0 | 1 | 0.0 | 14 |
+| `vgc-vs-llm-i01-standard` | 26 | 27 | 1 | 1 | 1.0 | 19 |
+| `vgc-vs-maxbasepower-heldout-i01-standard` | 20 | 21 | 0 | 1 | 0.0 | 0 |
+| `vgc-vs-maxbasepower-i01-standard` | 22 | 23 | 0 | 1 | 0.0 | 0 |
+| `vgc-vs-random-heldout-i01-standard` | 22 | 23 | 1 | 1 | 1.0 | 0 |
+| `vgc-vs-random-i01-standard` | 24 | 25 | 1 | 1 | 1.0 | 0 |
+| `vgc-vs-simpleheuristics-heldout-i01-standard` | 20 | 21 | 0 | 1 | 0.0 | 0 |
+| `vgc-vs-simpleheuristics-i01-standard` | 20 | 21 | 0 | 1 | 0.0 | 0 |
+| `vgc-vs-sp-heldout-i01-standard` | 170 | 171 | 3 | 5 | 0.6 | 0 |
+| `vgc-vs-sp-i01-standard` | 112 | 113 | 4 | 5 | 0.8 | 0 |
+| `vgc-vs-sp16-heldout-i01-standard` | 104 | 105 | 3 | 5 | 0.6 | 0 |
+| `vgc-vs-sp16-i01-standard` | 110 | 111 | 5 | 5 | 1.0 | 0 |
+
+### Fixes verified by this run
+
+The first 0.5.0 batch exposed two problems. Species aliases expanded the
+fixed team to eight entries, and both players could receive the first roster.
+Version 0.5.1 passes the packed teams through unchanged and assigns the second
+player its own team. Its first-legal-action Oracle lost all 50 games and
+sometimes targeted its own partner. Version 0.5.2 changes the reference policy
+to prefer opposing targets using only visible information. It leaves the
+action space, opponents and scoring unchanged. We reran all 18 tasks for the
+table above and excluded earlier attempts.
+
+The WSL2 snapshot passed 62 task checks, 126 common tests (including eight
+VGC tests), 57 Harbor tests and six opponent tests. The lost-reply fixture
+includes the public active slots used by the updated Oracle.
+
 ## Suite 0.5.0 local checks
 
-This release changes team selection, the player view and verifier evidence.
-Older Harbor results below apply only to the versions shown. No Docker, live
-Showdown, learned policy inference, DeepSeek or Harbor job was run for 0.5.0.
+Suite 0.5.0 changed team selection, the player view and verifier evidence.
+These local checks preceded the Harbor trials above. Older Harbor results
+below apply only to the versions shown.
 The rematch statistics test uses synthetic reports and cannot establish a win rate.
 
 The WSL2 Git snapshot passed 62/62 frozen task checks and 125/125 common tests,
@@ -31,7 +94,7 @@ pinned reference without loading or publishing an image.
   at zero, two and four selections yielded identical 6,936-element arrays
   in all three cases. The last fixture also set Trick Room and an attack boost.
   All five checkpoint archives declare preview support and the same input sizes.
-  The full live comparison in `native_vgc.py` still requires a Showdown service.
+  The optional second-stream mirror comparison is separate from Oracle grading.
 
 ## Historical restricted Oracle verification on WSL2
 
