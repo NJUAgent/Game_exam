@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "mission404",
+  "env_id": "mission404-reef",
+  "family": "reef",
+  "seed": 61,
+  "max_steps": 100,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "recovery",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "116a1bf3096cae775c5326b144bfcd1bd9baad00bb8c64e2975bf1b2a0fc2a4a"
+}
