@@ -1,8 +1,11 @@
 # Balatro · eight antes
 
 Use Balatro 1.0.1o-FULL with the pinned RealMyth21/balatro-bot engine. Set
-`RCB_BALATRO_SRC` to a licensed local game directory containing `main.lua`. Only the
-simulator mounts the game, read-only. No commercial game files are distributed.
+`RCB_BALATRO_SRC` to a licensed local game directory containing `main.lua`. Only the simulator has access to the local game files. No commercial game files are distributed.
+
+## Local preparation
+
+After setting `RCB_BALATRO_SRC`, run `python scripts/prepare_local_assets.py balatro` from the repository root before starting Harbor. This verifies the exact files in `local-assets.json` and loads a digest-pinned image into the local Docker store. The simulator build reads that image without mounting a host directory at runtime. Neither the controller nor the verifier receives the assets. Do not push, export or share the local asset image, derived simulator images or their build cache. Re-run preparation after clearing Docker's image store.
 
 ## What the agent controls
 

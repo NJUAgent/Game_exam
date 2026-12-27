@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "7.0.0"
+version = "7.1.0"
 tier = "development"
-name = "games-balatro-v7.0.0"
+name = "games-balatro-v7.1.0"
 files_images = ["connection-files", "game-files", "balatro-files"]
 
 [[tasks]]
