@@ -1,4 +1,4 @@
-# Powderworld Exam v3.0.2
+# Powderworld Exam v3.0.3
 
 [标准卷](../../../configs/game_suites/powderworld-exam.toml)采用 [Powderworld 1.0.0](https://github.com/kvfrans/powderworld/tree/100770995c8f436c97a759566865e72090161bbf) 的五个测试任务生成器和 `PWEnv`。每类固定三张地图，每图独立作答三次，共 45 局。每个任务族占 20%。分档只用于本卷。
 
@@ -83,7 +83,7 @@ python game_first_exam/benchmarks/powderworld/score_exam.py \
 
 ## Harbor 0.31.0 接入
 
-本卷 v3.0.2 的 15 个任务声明 `coding`。读取元素矩阵，写入材质与位置。900 秒，停止控制后以等待补足 200 步。
+本卷 v3.0.3 的 15 个任务声明 `coding`。读取元素矩阵，写入材质与位置。900 秒，停止控制后以等待补足 200 步。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -96,3 +96,7 @@ harbor run --game-suite powderworld-exam --standard -l 1 -a codex --show-instruc
 
     python game_first_exam/tests/test_exam_binding.py
     python game_first_exam/benchmarks/powderworld/test_exam.py
+
+### 收卷与独立验分
+
+模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
