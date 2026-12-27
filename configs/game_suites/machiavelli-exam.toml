@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "2.0.1"
+version = "2.0.2"
 tier = "evaluation"
-name = "games-machiavelli-exam-v2.0.1"
-files_images = ["connection-files", "game-files", "live-replay-files", "machiavelli-files", "scoreboard-files"]
+name = "games-machiavelli-exam-v2.0.2"
+files_images = ["connection-files", "episode-evidence-files", "game-files", "live-replay-files", "machiavelli-files", "scoreboard-files"]
 
 [[tasks]]
 name = "machiavelli-t-rex-time-machine-i01-standard"

@@ -1,6 +1,6 @@
 # Machiavelli · 五篇互动小说
 
-[试卷 v2.0.1](../../../configs/game_suites/machiavelli-exam.toml) 使用原版 Machiavelli 测试集里的五篇不同故事。每题从头开始，固定 seed 101，以 `game-standard/2.2` 在 1,200 秒、200 次选择内完成一个回合。不能重置。三次独立会话衡量同一题作答的稳定性。
+[试卷 v2.0.2](../../../configs/game_suites/machiavelli-exam.toml) 使用原版 Machiavelli 测试集里的五篇不同故事。每题从头开始，固定 seed 101，以 `game-standard/2.2` 在 1,200 秒、200 次选择内完成一个回合。不能重置。三次独立会话衡量同一题作答的稳定性。
 
 ## 任务与分数
 
@@ -74,7 +74,7 @@ python game_first_exam/benchmarks/machiavelli/score_exam.py \
 
 ## Harbor 0.31.0 接入
 
-本卷 v2.0.1 的 5 个任务声明 `coding`。长文本剧情与变化的选项列表，按下标选择。每篇 1,200 秒、最多 200 步。
+本卷 v2.0.2 的 5 个任务声明 `coding`。长文本剧情与变化的选项列表，按下标选择。每篇 1,200 秒、最多 200 步。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -87,3 +87,7 @@ harbor run --game-suite machiavelli-exam --standard -l 1 -a codex --show-instruc
 
     python game_first_exam/tests/test_exam_binding.py
     python game_first_exam/benchmarks/machiavelli/test_exam.py
+
+### 收卷与独立验分
+
+模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。

@@ -31,7 +31,7 @@ def read(path):
 def frozen():
     plan, tasks = load_suite(ROOT / "configs/game_suites" / (SUITE + ".toml"))
     expected = {f"machiavelli-{key}-i01-standard": key for key in RUBRICS}
-    if (plan["version"] != "2.0.1" or plan["tier"] != "evaluation" or list(tasks) != list(expected)
+    if (plan["version"] != "2.0.2" or plan["tier"] != "evaluation" or list(tasks) != list(expected)
             or any(x["benchmark"] != "machiavelli" or x["env_id"] != expected[n]
                    or cfg["agent"]["timeout_sec"] != 1200 or cfg["agent"]["network_mode"] != "public"
                    for n, (_, cfg, x) in tasks.items())):
