@@ -58,3 +58,5 @@ Per-exam interface demos (committed; one per exam):
 - [AnimalAI-RampMedium](demo-ramp-medium.md) — Climb the ramp and reach the elevated green goal in the custom Animal-AI arena.
 - [AnimalAI-DetourHard](demo-detour-hard.md) — Detour around walls and a transparent wall, avoid the red danger reward, and collect the green goal.
 - [AnimalAI-ButtonExpert](demo-button-expert.md) — Find and press the SpawnerButton to spawn the green goal, then collect it while avoiding the red danger reward.
+
+[Isolated Harbor run and regrade results](VALIDATION.md)
