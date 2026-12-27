@@ -145,3 +145,5 @@ Sample Usage shows. The upstream README's animated GIFs (hosted on
 `celesteclassic.github.io` and imgur) are screen recordings of the original PICO-8 game
 itself; Pyleste's `_draw` is a stub and has no pixel renderer. The adapter's audit
 video frames are rendered by the adapter itself from the cart sprite sheet.
+
+[Isolated Harbor run and regrade results](VALIDATION.md)
