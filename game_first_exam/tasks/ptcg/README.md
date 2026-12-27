@@ -21,4 +21,4 @@ Only the host calls `api.deepseek.com/chat/completions` with `deepseek-flash` (t
 
 All eight tasks declare coding. A program parses structured states and submits changing legal indices through GameClient. No image or desktop control is required. Reflexion and ExpeL each learn over five unscored seeded games against the basic harness. Reflexion retains lessons. ExpeL also retains heuristics. Only learned skills carry into the scored match. The memory layer uses a compact JSON reflection prompt, bounded history and at most 300 actions per warm-up. The service and monitor wait for warm-up. The separate verifier checks the sealed native outcome, action count and reward accounting without replaying inference.
 
-See [remote trial results and launcher limitations](VALIDATION.md).
+See [remote trial results and Harbor validation](VALIDATION.md).

@@ -4,7 +4,7 @@ You control Player 1 in a full Pokemon TCG match (the native ptcg-engine) agains
 
 **Task.** Win the match. Drive Player 1 with a program that reads each observation and submits one legal action index per decision, until `done` is true. You win when you take all prize cards, knock out all of the opponent's Pokemon, or the opponent decks out.
 
-The opponent uses DeepSeek Flash through a private service. Five unscored warm-up games finish before the simulator becomes ready. ExpeL retains lessons and reusable decision rules. Waiting for its decisions during the scored game counts against your time. Use the game client only.
+The opponent uses DeepSeek Flash through a private service. Five unscored warm-up games finish before the simulator becomes ready. ExpeL retains lessons and reusable decision rules. Waiting for its decisions during the scored game counts against your time. Use the game client only. For each submission, pass a unique `request_id` to `game.step`. If the connection closes before the reply arrives, retry with exactly the same action, expected step and request ID so the server can return the original result without playing twice.
 
 ## Rules
 - **Drive the game with a program.** Use the Python client to read observations and execute actions. Your program may loop over turns.
@@ -33,7 +33,7 @@ if not obs["done"]:
     print(data["available_actions"][:3])   # legal actions: '0: ...', '1: ...', ...
 
 # if not obs["done"]:
-#     obs = game.step("0", expected_step=obs["step"])   # play legal action index 0
+#     obs = game.step("0", expected_step=obs["step"], request_id=f"move-{obs['step']}")   # play legal action index 0
 #     print(obs["step"], obs["done"])
 ```
 

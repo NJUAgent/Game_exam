@@ -1,6 +1,35 @@
 # PTCG integration check
 
-## Remote opponent validation
+## Native Harbor 0.31.0 on WSL2
+
+This is the PTCG subset of one seven-task Oracle job across the PTCG and VGC branches. The test used Docker Desktop on kernel `6.6.87.2-microsoft-standard-WSL2` with resource enforcement enabled. API counts include warm-ups. One sample per exam verifies execution and scoring only.
+
+| Exam | Seed | API calls | Steps | MP4 frames | Native return | Win | Monitor samples |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ptcg-vs-llm-expel-i01-standard | 9 | 870 | 87 | 88 | 1.4 | 1 | 42 |
+| ptcg-vs-llm-i01-standard | 3 | 38 | 118 | 119 | 0.75 | 0 | 7 |
+| ptcg-vs-llm-react-i01-standard | 7 | 40 | 93 | 94 | 1.06 | 1 | 14 |
+| ptcg-vs-llm-reasoning-i01-standard | 4 | 12 | 14 | 15 | 0.17 | 0 | 4 |
+| ptcg-vs-llm-reflexion-i01-standard | 8 | 558 | 23 | 24 | 0.995 | 0 | 8 |
+
+Reflexion completed five unscored games (137, 180, 109, 52 and 52 actions). ExpeL also completed five (160, 143, 160, 162 and 125). Main and the monitor started after readiness. The ReAct win and the losses all passed the same verifier.
+
+All seven trials ended at native termination without a Harbor exception, rejected action, resource violation or retry of a trial. Every distinct accepted step had one request ID. Reward sums agreed with final returns. The video decoded to one initial frame and one frame per step. Harbor recorded separate verifiers, valid live grades and a complete GameRecords report.
+
+A second Harbor job used `source_jobs` with action `regrade`, the same staged tasks and no opponent credential. It restored evidence without executing an agent. All seven pairs of `reward.json` and `metrics.json` files matched byte for byte. See [regrade instructions](../../../docs/VALIDATION.md).
+
+The agent policy went from no network to only `sim` and back to no network. The verifier remained on no network throughout. The two internal agent bridges and one verifier bridge were distinct in each trial, with 21 unique bridge IDs. No agent model route was granted. The host alone handled DeepSeek opponent calls.
+
+The first diagnostic batch was discarded after an interrupted ReAct reply and a failing post-revocation test. The reported run used stable request IDs and kernel-level denial on revocation. The closed-bridge regression tested an authorized service and an unapproved peer across both transitions. The two branches independently passed `check-games.py`, 57 Harbor tests, nine offline tests, six opponent tests and five WSL tests including the Docker check.
+
+To run the combined selection in a checkout containing both suites, set `GAME_OPPONENT_DEEPSEEK_KEY` on the trusted host and run the following command. This incurs API charges. For one branch use the corresponding suite and family commands below.
+
+```bash
+RCB_LIMITS_ENFORCE=1 harbor run --game-suite all --standard -i 'ptcg-vs-llm*' -i 'vgc-vs-llm*' -n 5 \
+  -c configs/harbor/oracle.json --plugin game_harbor:GameRecords -y
+```
+
+## Earlier Compose validation
 
 The reference programs played against real DeepSeek Flash opponents. These single trials check the protocol and grading. They cannot estimate win rates. Calls include all inference during warm-up.
 
@@ -16,7 +45,7 @@ The run used Harbor 0.31.0 task staging in restricted mode, then Docker Compose 
 
 Each run ended by native termination. The count of accepted actions and the sum of their rewards agreed with the final record. The decoded video contained the initial frame plus one per action. A separate verifier ran with `--network none`, read-only evidence, one CPU and 1 GiB RAM. Each grade had `result_valid=true`, `graded_by_live=1`, zero infrastructure errors, a present monitor and no resource violations. A fresh offline verifier reproduced the reward record. Flipping only the win flag on an evidence copy invalidated that grade.
 
-The native Harbor launch stopped before execution with `network_mode='allowlist' is not supported`. Docker Desktop on WSL2 kernel 6.6.87.2 lacks Harbor's required NFT_FIB_INET support. There is no successful Harbor job result for these trials. No public mode fallback was used. Recheck the launcher on a supported Docker kernel before certifying Harbor job artifacts.
+The native Harbor launch stopped before execution with `network_mode='allowlist' is not supported`. Docker Desktop on WSL2 kernel 6.6.87.2 lacks Harbor's required NFT_FIB_INET support. That historical run used Compose only. The Harbor run above supersedes this limitation on the tested WSL2 kernel.
 
 Self-checks on the branch covered 52 frozen tasks with `python ci_checks/check-games.py`, 121 common and scoring tests, 57 Harbor integration tests and 5 opponent tests. To reproduce the checks from the repository root with the project installed, run the following commands. The final launch commands require the dedicated host credential and incur API charges.
 
