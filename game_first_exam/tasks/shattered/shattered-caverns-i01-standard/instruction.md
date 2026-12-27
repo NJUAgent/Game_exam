@@ -1,20 +1,24 @@
-# Shattered Pixel Dungeon · Static scouting · caverns
+# Shattered Pixel Dungeon · Single-floor expeditions · caverns
 
-This single-floor variant measures route planning with partial visibility. The hero flies and the actor scheduler is paused. Enemies, hunger, combat and ground traps pose no risk. The symbolic map uses native field of view. You are graded only on sampling distinct piles and reaching the stairs, independent of campaign survival.
+Guide a fresh Warrior through one generated floor. The game runs its normal turn order, including enemy actions, combat, hunger and floor effects. The exam ends at extraction, death or a public limit. There is no prior campaign inventory.
 
 Collect loot at 5 distinct floor locations and reach the down stairs on floor 12.
 
-Explore a single Shattered Pixel Dungeon floor as a flying scout. Reach the down stairs after taking one sample from each of enough distinct loose item piles to meet quota. You earn 1 for reaching the stairs with enough samples. Before completion you earn 0.3 times the fraction of the quota collected, capped at 0.3. A zero quota awards points only at the stairs. Your score survives the time or step limit. You cannot reset.
+Reach the down stairs alive after collecting from at least the required number of distinct loose pile locations. A successful extraction earns 1. Otherwise the score is 0.3 times the fraction of the quota collected, capped at 0.3. With a zero quota the only points are for extraction. Death, a time limit or a decision limit preserves partial credit. You cannot reset.
 
 ## Observations
 
-Read grid from top to bottom and left to right. Coordinates x and y give your current column and row, both zero-based. The map shows terrain seen so far through the original field of view. Unknown cells are ?, blocked cells #, traversable ground ., automatic doors +, the entrance <, the down stairs > and available loose piles *. The scout does not replace the symbol on the map. The remaining fields are depth, quota, taken, pack and stairs. The pack lists samples taken. The stairs flag is true only while standing on the down stairs.
+The grid runs top to bottom, with zero-based column x and row y. The terrain shows the last view of each seen cell. The current position is given separately. `?` means unknown, `#` blocked, `.` open ground, `+` a door, `<` the entrance and `>` the down stairs. A visible active trap is `!`. Hidden traps can still trigger. A loose pile is `*`. Visible hostile creatures are `M` and other visible creatures are `N`. Creatures cover terrain symbols while in view.
+
+You see the floor depth, hp, max_hp, hunger status, rooted flag, elapsed game turns, quota, taken and stairs. The pack lists the displayed names of the first items taken at distinct locations. It records progress even if the item is lost later. Unidentified potions and scrolls keep their in-game names.
 
 ## Actions and feedback
 
-Move one tile with N, NE, E, SE, S, SW, W or NW. North decreases y and east increases x. Diagonal movement is allowed if the destination is passable. Doors open when entered. Flight avoids traps and floor effects while keeping the same passable cells. Enemies and hunger are paused. Send take while standing on * to collect one sample. A tile counts only once. Chests are excluded. There is no equipment or consumable command. Visiting the exit early lets you keep exploring.
+Use N, NE, E, SE, S, SW, W or NW for an adjacent move. North decreases y and east increases x. A direction toward a visible enemy attempts a melee attack. Walls, neutral creatures and pits block movement. Ordinary doors open on entry. You can walk onto traps. If rooted, you can wait for the effect to wear off.
 
-Each decision costs one step, even when a wall blocks movement or no sample is present. Read the returned coordinates and pack to check progress. The episode finishes as soon as both the required count and staircase condition hold.
+Send `take` on a loose pile to attempt the native pickup. A cell can earn credit only once. Send `search` to check for hidden features or `wait` to rest for one turn. This single-floor exam omits jumping into pits, campaign transitions, chests, shopping, equipment changes and item use. Visiting the down stairs before meeting the quota lets you continue exploring.
+
+Every accepted command costs one decision. A blocked move or an empty pickup may spend no game time. A normal move takes one turn, an intentional search takes two and some effects force extra turns. The game resolves automatic actions before the next observation. Monitor hp and stop on done.
 
 ## Client
 

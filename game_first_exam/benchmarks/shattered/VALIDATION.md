@@ -1,6 +1,8 @@
-# Shattered Pixel Dungeon · Static scouting verification
+# Shattered Pixel Dungeon · Single-floor expeditions verification
 
-This single-floor variant measures route planning with partial visibility. The hero flies and the actor scheduler is paused. Enemies, hunger, combat and ground traps pose no risk. The symbolic map uses native field of view. You are graded only on sampling distinct piles and reaching the stairs, independent of campaign survival.
+The original 3.2.3 scheduler handles movement, attacks, enemy turns, hunger, traps and damage. A fresh Warrior starts on the selected floor. The Exam ends at death, the specified stair objective or the budget. This single-floor task excludes campaign progression, equipment changes, consumables and chest interactions. The headless hooks and random stream are documented in the benchmark README.
+
+The level, collection quota and decision budget are unchanged. New native seeds for reservoir, ruins and caverns are 11, 84 and 173. The other seeds stay at 42. Two repetitions of each of six successful routes matched every state fingerprint. End health ranged from 9 to 20. A losing control earned zero. In 18 additional runs, engaging enemies caused four deaths in six attempts. The wait and exploration traces accumulated hunger.
 
 ## Entry points
 

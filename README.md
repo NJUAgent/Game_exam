@@ -11,7 +11,7 @@ Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏�
 | TextWorld | 9 | 文字冒险、收集与烹饪 |
 | Baba Is AI | 2 | 移动文字块改变规则 |
 | MiniHack | 11 | 房间导航、迷宫与解谜，包含 1 道特权任务 |
-| [Shattered Pixel Dungeon · Static scouting](game_first_exam/benchmarks/shattered/) | 6 | 地牢侦察、拾取和撤离，暂停战斗 |
+| [Shattered Pixel Dungeon · Single-floor expeditions](game_first_exam/benchmarks/shattered/) | 6 | 地牢生存、拾取与撤离 |
 
 ## 跑通第一局
 

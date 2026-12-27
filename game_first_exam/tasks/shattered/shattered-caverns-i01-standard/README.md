@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Benchmark | Shattered Pixel Dungeon · Static scouting |
+| Benchmark | Shattered Pixel Dungeon · Single-floor expeditions |
 | Mode | standard (`game-standard/2.2`) |
-| Twin | — (none: Shattered Pixel Dungeon · Scouting has no privileged mode, PROTOCOL §2) |
+| Twin | — (none: Shattered Pixel Dungeon · Single-floor expeditions has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `shattered` / `game-agent` |
-| Family / instance | `caverns` / seed 42 |
+| Family / instance | `caverns` / seed 173 |
 | Oracle | `full` |
 | Agent time budget | 55 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
@@ -21,7 +21,7 @@ The decision budget is 73.
 The oracle replays a route through the public client.
 
 ## Verification
-Explore a single Shattered Pixel Dungeon floor as a flying scout. Reach the down stairs after taking one sample from each of enough distinct loose item piles to meet quota. You earn 1 for reaching the stairs with enough samples. Before completion you earn 0.3 times the fraction of the quota collected, capped at 0.3. A zero quota awards points only at the stairs. Your score survives the time or step limit. You cannot reset.
+Reach the down stairs alive after collecting from at least the required number of distinct loose pile locations. A successful extraction earns 1. Otherwise the score is 0.3 times the fraction of the quota collected, capped at 0.3. With a zero quota the only points are for extraction. Death, a time limit or a decision limit preserves partial credit. You cannot reset.
 
 ## Resources
 Caps per container (PROTOCOL §6).

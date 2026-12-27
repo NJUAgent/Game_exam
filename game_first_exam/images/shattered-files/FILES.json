@@ -1,14 +1,14 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:shattered-files-0.2.2@sha256:e6ee24eb49a89149523c73c8ed9843bcc4d446b9b17e63f1cf965029c7ef0fff",
+  "image": "ghcr.io/mll-lab-nu/efe:shattered-files-0.2.3@sha256:ed8ad0c134e92306421b6c0cac97f0958ecc790f5699ada8e250dcbe2cbdd946",
   "source": "game_first_exam/benchmarks/shattered",
   "files": {
-    "Expedition.java": "2e8a427e1b1d296c796400705b6c80c7f3d39a053c3165ba0d9020e6a647579a",
-    "adapter.py": "491fdd490e66e15692375143994d512e44863bc82e4d0f258d6c0c8994874d3e",
-    "build.sh": "536eadc8c15218af51b47596ed5a3389dadaf89ec9d5a35d77c1c9176b0e2830",
-    "instance_schema.py": "5e11eafa940584d27673883d1285adce05356152172fa93c71795a8208f381ca",
+    "Expedition.java": "e6ad8a2d03ea4daac95639cc3c56b3748fa7fcbd3293b9732dea5a3af0e38000",
+    "adapter.py": "c9133483ee01c13750669e9375182e126252656a6731682b12cbdc67224ae935",
+    "build.sh": "f5545814f0506af457486d9a295b4f0d7ccbe471a88bb0cd590c63721a9a0d61",
+    "instance_schema.py": "f4b84e07e5be412009a3aed207a216c3c32085ea03fd1dc799646524a3d52c7a",
     "maps.py": "224ac67f153aa7e14cea042764bbe2b901f34969b979a6adac6158a5ecb2a5af",
-    "metric_rules.py": "124c55360145214ed06cd8ba8d54152de953b9c1dd5dd9a1896ac85cbf44742e",
+    "metric_rules.py": "3024dd9064c57fbeaa7cd2278e650794955ae510f570186912d289a211ce2406",
     "requirements.txt": "c1c025d0e394a2a56e7729e133bad492b9e16a0df7926826f72ffa8d7cdb83ee",
-    "spectator.py": "7b06065df9ea8cef87faf8265d80803507eaabbbeeb6c0ad33a2ff45198875ff"
+    "spectator.py": "b287f89c10e2f370ba319acded24b829230ac281ebd2768c8aac02d8584b51c3"
   }
 }

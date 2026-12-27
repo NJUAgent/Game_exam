@@ -12,7 +12,7 @@
   "benchmark": "shattered",
   "env_id": "shattered-caverns",
   "family": "caverns",
-  "seed": 42,
+  "seed": 173,
   "max_steps": 73,
   "observation_profile": "native-state-v1",
   "metric_spec": {
@@ -21,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "ccf4c08ed2db52596e4f8391ba10326c56d84c5a7d7e557d7ee79e676e5a087b"
+  "initial_state_sha256": "3f51b2c9d20f6ddd8f6da90e5d083678e9d549be55f4611559a4574525b49d6b"
 }

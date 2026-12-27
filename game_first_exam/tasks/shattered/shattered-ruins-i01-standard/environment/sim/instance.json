@@ -12,7 +12,7 @@
   "benchmark": "shattered",
   "env_id": "shattered-ruins",
   "family": "ruins",
-  "seed": 42,
+  "seed": 84,
   "max_steps": 54,
   "observation_profile": "native-state-v1",
   "metric_spec": {
@@ -21,5 +21,5 @@
     "reducer_version": "1.0.0",
     "success_label": "task_solved"
   },
-  "initial_state_sha256": "846b2a148f429d7430aba7a82863e5424448e26760b802567340da8675a7a5b9"
+  "initial_state_sha256": "5ba738b4255be1c20431bfd859a924573b51bcdf1d1b43828c058884d3e2b3f0"
 }

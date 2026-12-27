@@ -1,4 +1,4 @@
-"""Count distinct loot locations and check whether the scout reached the stairs."""
+"""Count distinct loot locations and check whether the Warrior reached the stairs."""
 
 import math
 from maps import MAPS
@@ -12,6 +12,12 @@ def validate_metrics(final, instance):
         or metrics["tick"] != final["steps"]
         or (metrics["depth"], metrics["quota"]) != (depth, quota)
         or type(metrics["stairs"]) is not bool
+        or any(type(metrics[k]) is not int for k in ("tick", "hp", "max_hp", "hunger"))
+        or not 0 <= metrics["hp"] <= metrics["max_hp"]
+        or metrics["max_hp"] <= 0
+        or metrics["hunger"] < 0
+        or type(metrics["turns"]) not in (int, float)
+        or not math.isfinite(metrics["turns"]) or metrics["turns"] < 0
     ):
         raise ValueError("Unexpected floor or step count")
     cells = set()
@@ -29,12 +35,13 @@ def validate_metrics(final, instance):
             raise ValueError("Invalid loot record")
         cells.add(row["cell"])
         previous = row["step"]
-    win = metrics["stairs"] and len(cells) >= quota
+    dead = metrics["hp"] == 0
+    win = not dead and metrics["stairs"] and len(cells) >= quota
     score = 1.0 if win else 0.3 * min(quota, len(cells)) / max(1, quota)
     if (
         metrics["win"] != int(win)
         or final["success"] != win
-        or final["terminated"]
+        or final["terminated"] != dead
         or (final["reason"] == "policy_stop") != win
         or final["truncated"]
         or metrics["expedition_score"] != score

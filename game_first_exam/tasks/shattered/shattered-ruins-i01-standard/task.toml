@@ -20,7 +20,7 @@ family = "ruins"
 dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "full"
-instance_seed = 42
+instance_seed = 84
 expert_time_estimate_hours = 0.5
 
 [metadata.agent_instructions.by_type]

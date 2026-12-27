@@ -4,7 +4,7 @@ FIELDS = {"early_stop_policy"}
 PROFILES = {"native-state-v1"}
 METRICS = {"expedition_score"}
 REDUCERS = {("family_macro", "1.0.0")}
-SCENARIOS = {'drain': (42, 31), 'reservoir': (42, 39), 'stockade': (42, 35), 'cells': (42, 49), 'ruins': (42, 54), 'caverns': (42, 73)}
+SCENARIOS = {'drain': (42, 31), 'reservoir': (11, 39), 'stockade': (42, 35), 'cells': (42, 49), 'ruins': (84, 54), 'caverns': (173, 73)}
 
 
 def validate(value):

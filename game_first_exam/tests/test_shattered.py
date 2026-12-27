@@ -62,6 +62,40 @@ class NativeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_instance(config)
 
+    def test_search_wait_and_empty_pickup(self):
+        game = Adapter(load(CONTROL))
+        self.addCleanup(game.close)
+        self.assertEqual(game.observe()["turns"], 0)
+        game.step("search")
+        self.assertEqual(game.metrics()["hunger"], 6)
+        self.assertEqual(game.observe()["turns"], 2)
+        game.step("wait")
+        self.assertEqual(game.metrics()["hunger"], 7)
+        game.step("take")
+        self.assertEqual(game.observe()["turns"], 3)
+        self.assertEqual(game.metrics()["tick"], 3)
+        self.assertEqual(game.observe()["pack"], [])
+
+    def test_old_route_trap_and_death(self):
+        # The former reservoir opening remains a native regression fixture.
+        # This diagnostic runs below the instance validator on purpose.
+        game = Adapter({"family": "reservoir", "seed": 42})
+        self.addCleanup(game.close)
+        for action in "N NW N N N N N NW W".split():
+            game.step(action)
+        self.assertLess(game.observe()["hp"], game.observe()["max_hp"])
+        self.assertGreater(game.observe()["turns"], 9)
+        for action in "W W SW SW S".split() + ["wait"] * 25:
+            transition = game.step(action)
+            if transition.terminated:
+                break
+        self.assertTrue(transition.terminated)
+        self.assertFalse(transition.policy_stop)
+        self.assertEqual(game.observe()["hp"], 0)
+        self.assertFalse(game.success())
+        with self.assertRaises(ValueError):
+            game.step("wait")
+
     def test_expired_session_cannot_win(self):
         task = sorted(TASKS.glob("*-standard"))[-1]
         with tempfile.TemporaryDirectory() as directory:
@@ -92,6 +126,11 @@ class NativeTests(unittest.TestCase):
                 self.assertTrue(result["result_valid"])
                 self.assertGreater((output / "replay.mp4").stat().st_size, 0)
                 self.assertFalse(json.loads((output / "recording.json").read_text())["render_error"])
+                self.assertGreater(final["metrics"]["hp"], 0)
+                final["metrics"]["hp"] = 0
+                with self.assertRaises(ValueError):
+                    grade(final, load(task), validate_metrics)
+                final["metrics"]["hp"] = 20
                 final["metrics"]["win"] = 1 - expected
                 with self.assertRaises(ValueError):
                     grade(final, load(task), validate_metrics)
