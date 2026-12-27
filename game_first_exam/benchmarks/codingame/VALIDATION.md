@@ -8,7 +8,7 @@
 
 - 使用公共 `game-submission/1.0`、任务生成规范、独立验分、监控与 GameRecords。专用练习服务负责把原生标准流转给作者侧程序并保存可信回放。正式赛需要等待多个独立作者提交、校验凭据和轮换座位，由外部竞技场统一运行。
 - 源任务采用项目统一白名单。通过项目默认 restricted 入口发起试次时，公共暂存步骤将标准白名单收紧到练习服务。模型推理路由由主仓管理。本轮 oracle 和 nop 不需要模型出网。作者、sim 之间没有共享提交卷。设置和独立验分阶段禁网。
-- 作者容器 2 CPU、1.5 GiB、128 PID、2 GiB 写入额度，模拟器 2 CPU、1 GiB、128 PID。监控封存后停止作者，再由 sim 封存收据。验分器检查源码、摘要、练习原生分及回放帧数。竞技场按题目和席位核对快照、裁判版本和独立验分，要求发布赛有有效采样，且停止后的封存时间仍在预算内。靠近截止时间时，采集开销可能导致拒绝入赛。
+- 作者容器 2 CPU、1.5 GiB、128 PID、2 GiB 写入额度，模拟器 2 CPU、1 GiB、128 PID。实测试次先收集作者输出并停止作者容器，再由监控和 sim 依次封存采样与练习收据。验分器检查源码、摘要、练习原生分及回放帧数。竞技场按题目和席位核对快照、裁判版本和独立验分，要求发布赛有有效采样，且停止后的封存时间仍在预算内。靠近截止时间时，采集开销可能导致拒绝入赛。
 - Harbor 的 0 或 1 分仅表示是否完成练习和有效交付。正式赛按[三卷规则](TRACKS.zh.md)独立计分。单卷缺题不出总分。单人、双人、三人分开排行，双人换边，三人全排列。胜负积分为主，分差榜需要预注册校准。
 
 ## 原生对照
@@ -40,21 +40,52 @@ Minesweeper 固定随机种子并沿用首击安全重采样，Potion Brewing �
 ## 自检与复现
 
 - `python ci_checks/check-games.py` 通过全部 60 份冻结任务。三个 `harbor run --game-suite codingame-{one,two,three} --standard --list` 入口分别列出 5、6、5 题。
-- `bash game_first_exam/tests/run.sh common` 在 Python 3.12 环境通过 116 项。`python game_first_exam/tests/test_game_harbor.py` 通过 57 项。`python -m unittest discover -s game_first_exam/benchmarks/codingame` 通过 20 项，包括练习回放冲突、无练习、无效程序、封存超时和策略替换。
+- `bash game_first_exam/tests/run.sh common` 在 Python 3.12 环境通过 116 项。`python game_first_exam/tests/test_game_harbor.py` 通过 57 项。`python -m unittest discover -s game_first_exam/benchmarks/codingame` 通过 23 项，包括双端口握手和双向首行传输、错误端点及响应拒绝、练习回放冲突、无练习、无效程序、封存超时和策略替换。
 - 对留存的三卷共 340 局评分夹具调用本版汇总器。73 组检查包含 3 组完整对照、3 组缺题无总分和 67 组错误记录拒绝输出。覆盖单字段冲突、缺局、重复、换座、替换回放或策略等情况。没有把这些历史夹具当成本版 Harbor 正式赛。
 
-## 练习链路
+## 宿主机练习对照
 
-将练习客户端和原生裁判通过宿主机回环接口连接，使用生成的参考程序逐款运行，核对练习收据、原生回放和交付校验。该测试将容器地址和路径映射到本机测试目录。Mean Max 和 Code à la Mode 在小包传输时反复超时，练习连接两端启用 TCP_NODELAY 后复测。默认 JVM 参数和限制即时编译的诊断参数各跑一轮，每轮 15 局，无原生超时。两轮各席动作、终局分数和帧数均与上表对照相符。Minesweeper 的参考策略原生失败，仍完成有效练习。另对 15 款裁判各提交一组无效或不完整的指令，均取得原生终局，包含无效动作、未及时提供足够行数和出局。未穷举终局后多余输出。
+此前将练习客户端和原生裁判通过宿主机回环接口连接，使用生成的参考程序逐款运行，核对练习收据、原生回放和交付校验。该测试将容器地址和路径映射到本机测试目录。Mean Max 和 Code à la Mode 在小包传输时反复超时，练习连接两端启用 TCP_NODELAY 后复测。默认 JVM 参数和限制即时编译的诊断参数各跑一轮，每轮 15 局，无原生超时。两轮各席动作、终局分数和帧数均与上表对照相符。Minesweeper 的参考策略原生失败，仍完成有效练习。另对 15 款裁判各提交一组无效或不完整的指令，均取得原生终局，包含无效动作、未及时提供足够行数和出局。未穷举终局后多余输出。
 
-## 最小运行记录
+## Harbor 0.31.0 容器复测
 
-按 [运行说明](README.md) 使用 Selenia City 和 GameRecords。4090 使用经典 Docker 镜像存储。实测构建时，本机辅助程序按仓库清单重建三个文件镜像，验证 OCI manifest 摘要和 Docker 镜像配置 ID 后，仅在临时构建文件中按本地标签引用这些文件层。提交的 Dockerfile 仍固定摘要。未发布镜像，未验证从远程仓库拉取新镜像。
+2026-12-27 在 4090 上复测。此前高负载时，Harbor 的网络能力探测超过 30 秒而失败。本轮启动前，系统 Docker 的同一探测在 0.778 秒返回支持。随后用旧版客户端复现了另一处故障。它直接发送 `start`，透明代理只能识别目标 IP，无法匹配白名单里的 `sim`。作者没有完成练习，验分器给出 0 分。
 
-| 层级 | 最小记录 | 结论 |
-|---|---|---|
-| 选题与暂存 | `codingame-one-selenia-standard`，`coding`，600 秒，restricted，Agent 仅可达 sim，独立 verifier 禁网 | 16 项实际暂存件均通过检查 |
-| 参考程序与练习链路 | Selenia City 公开 test1，联赛 1，原生通关标记 1，27,400 点，401 帧，未超时，交付校验返回 1 | 原生 JSON 的 SHA-256 为 `d6506eee8a92424f4a76c45f752f36fae4c5dbde3ab0bab7335a49c4d8d60497` |
-| Harbor 0.31.0 | `harbor run --game-suite codingame-one --standard --family selenia -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --jobs-dir "$JOBS" --job-name ready-oracle -y` | 默认 restricted，1 项计划，0 项完成，未产生奖励。未调用模型 |
+`codingame-files-1.0.3` 让控制和玩家连接分别向 `sim:8787` 和 `sim:8788` 发送 HTTP Upgrade 请求。服务核对路径、主机和协议，客户端确认 101 响应后才启动原生数据流。复测日志显示两个端口均按 `sim` 转发。保留 Harbor 的网络策略、600 秒预算、原生回合时限和评分逻辑。
 
-首次预构建超过 1,200 秒，镜像导出完成后重启。Harbor 在启动作者前拒绝了无法确认支持的 allowlist。对系统 Docker 和 containerd 存储分别调用同版本的 `_egress_control_kernel_support`，在 30.032 秒和 30.031 秒返回 False。单独计时同一 Alpine 探测命令，240 秒仍未完成。未关闭网络限制或修改 Harbor。现有记录不能证明主机缺少 nftables 功能，也不能证明运行时隔离、资源采样和独立验分已在真实试次中通过。需在 Docker 可正常响应时复跑并检查完整记录，正式评测暂不开放。
+### 复现
+
+按[运行说明](README.md)准备全部练习引擎。使用仓库的单并发、无重试配置，每题运行一次独立参考策略。双人和三人任务各验证一个独立作者席位。负对照和 Selenia City 单题正对照采用默认资源监控配置，三套卷另启用资源超限强制执行。
+
+```bash
+for agent in oracle nop; do
+  harbor run --game-suite codingame-one --standard --family selenia --game-network restricted \
+    -c "configs/harbor/$agent.json" --plugin game_harbor:GameRecords \
+    --jobs-dir "$JOBS" --job-name "selenia-$agent" -y
+done
+for track in one two three; do
+  RCB_LIMITS_ENFORCE=1 harbor run --game-suite "codingame-$track" --standard --game-network restricted \
+    -c configs/harbor/oracle.json --plugin game_harbor:GameRecords \
+    --jobs-dir "$JOBS" --job-name "$track-oracle" -y
+done
+```
+
+4090 的系统 Docker 使用经典镜像存储，无法按本地未发布的仓库摘要解析文件镜像。本机辅助程序在构建阶段核对三个文件镜像的 OCI manifest 摘要和本地镜像配置 ID，仅在临时 Dockerfile 中改用已核对的本地标签。仓库仍固定摘要。没有修改 Harbor 或 Docker 守护进程配置，未发布镜像，未验证从远端拉取新镜像。
+
+### 验证记录
+
+| 运行 | 有效试次 | 有效交付 | 练习回放帧数 | 资源采样数 | 最长封存用时 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Selenia City 正对照 | 1/1 | 1 | 401 | 4 | 15.107 秒 |
+| Selenia City 空提交 | 1/1 | 0 | 0 | 3 | 无可用策略 |
+| `codingame-one` | 5/5 | 5 | 709 | 15 | 10.334 秒 |
+| `codingame-two` | 6/6 | 6 | 1,517 | 19 | 14.786 秒 |
+| `codingame-three` | 5/5 | 5 | 2,078 | 19 | 15.233 秒 |
+
+Selenia City 正对照在公开 test1 获得 27,400 点，原生通关标记为 1，练习回放 SHA-256 为 `d6506eee8a92424f4a76c45f752f36fae4c5dbde3ab0bab7335a49c4d8d60497`。空提交无练习收据，独立验分器记录 `missing submission: bot.py`。三卷中 Minesweeper 的练习原生分为 0，策略仍完成有效交付。
+
+- 各作业的 `game-report/summary.json` 均为 `complete`。试次记录显示，作者网络策略依次为禁网、仅允许 `sim`、禁网。验分器使用独立容器、独立网桥并全程禁网。监控采样已封存，无资源越限或缺失记录。
+- 逐试次对照 `result.json`、`verifier/final.json`、`verifier/resource_limits.json`、冻结的 `bot.py` 和 `artifacts/data/` 下的原生回放与收据。三卷 16 份策略均通过竞技场的 `practice_provenance(..., require_cutoff=True)`。封存用时从作者开始算到 sim 封存，包含停止和采集开销。
+- 三卷共 4,304 帧，含两次不同配置的 Ants。未发现原生超时。与此前宿主机默认 JVM 练习逐项比较，玩家输出、原生分和帧数均一致。1,876 帧的原始绘制记录不同。抽查 Bender 可见实体更新和子节点顺序差异，未验证像素级等价。Poker 的 916 条裁判输出中有 1 条不同，包含日志时间戳、Java 对象标识等差异。三席玩家输出均一致。
+
+本轮覆盖练习、交付、独立验分和竞技场入场校验。没有调用真实模型，也没有重跑正式赛或生成新的排名。

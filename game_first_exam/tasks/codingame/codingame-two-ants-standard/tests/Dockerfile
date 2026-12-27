@@ -5,9 +5,9 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd0
 COPY --from=ghcr.io/mll-lab-nu/efe:game-submission-files-0.1.2@sha256:ed417c322a56eca60d7b6d627574e8262aca55320dd26053ab6f484d0a6fb246 /sandbox.py /tests/sandbox.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-submission-files-0.1.2@sha256:ed417c322a56eca60d7b6d627574e8262aca55320dd26053ab6f484d0a6fb246 /submission_config.py /tests/submission_config.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-submission-files-0.1.2@sha256:ed417c322a56eca60d7b6d627574e8262aca55320dd26053ab6f484d0a6fb246 /submission_grade.py /tests/submission_grade.py
-COPY --from=ghcr.io/mll-lab-nu/efe:codingame-files-1.0.2@sha256:2d2fb546d0dee98290bdfff5cbcaace5072e803476f9a8659f52fdd7db83a108 /instance_schema.py /tests/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:codingame-files-1.0.2@sha256:2d2fb546d0dee98290bdfff5cbcaace5072e803476f9a8659f52fdd7db83a108 /adapter.py /tests/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:codingame-files-1.0.2@sha256:2d2fb546d0dee98290bdfff5cbcaace5072e803476f9a8659f52fdd7db83a108 /catalog.json /tests/catalog.json
+COPY --from=ghcr.io/mll-lab-nu/efe:codingame-files-1.0.3@sha256:3522248d945fc09276220d4534b034580f5d72e9fac16bec690d2dc00e228803 /instance_schema.py /tests/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:codingame-files-1.0.3@sha256:3522248d945fc09276220d4534b034580f5d72e9fac16bec690d2dc00e228803 /adapter.py /tests/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:codingame-files-1.0.3@sha256:3522248d945fc09276220d4534b034580f5d72e9fac16bec690d2dc00e228803 /catalog.json /tests/catalog.json
 RUN chmod +x /tests/test.sh
 # resources (PROTOCOL §6) # rcb-monitor
 COPY --from=ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a /opt/rcb_monitor/rcb_limits.py /tests/rcb_limits.py

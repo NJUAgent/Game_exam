@@ -1,17 +1,71 @@
 """CodinGame's isolated practice and verifier boundary."""
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import hashlib
 import json
 from pathlib import Path
+import socket
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+
+import practice
+import practice_client
 
 ROOT = Path(__file__).resolve().parents[3]
 with patch.object(sys, "path", [str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime/submissions"), *sys.path]):
     import adapter
     from instance_schema import instance
     from sandbox import SubmissionError
+
+
+@contextmanager
+def practice_pair():
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        with socket.create_connection(server.getsockname(), timeout=2) as client:
+            peer, _ = server.accept()
+            with peer:
+                yield client, peer
+
+
+class PracticeTransportTests(unittest.TestCase):
+    def test_upgrade_preserves_first_line_in_both_directions(self):
+        for port in (8787, 8788):
+            with self.subTest(port=port), practice_pair() as (client, peer):
+                def serve():
+                    practice.accept_practice(peer, port)
+                    peer.settimeout(2)
+                    peer.sendall(b"first line\n")
+                    with peer.makefile("rb") as incoming:
+                        return incoming.readline()
+
+                with ThreadPoolExecutor(max_workers=1) as worker:
+                    reply = worker.submit(serve)
+                    with patch.object(socket, "create_connection", return_value=client) as dial:
+                        with practice_client.connect(port) as stream, stream.makefile("rb") as incoming:
+                            dial.assert_called_once_with(("sim", port), timeout=10)
+                            stream.settimeout(2)
+                            self.assertEqual(incoming.readline(), b"first line\n")
+                            stream.sendall(b"action\n")
+                    self.assertEqual(reply.result(timeout=3), b"action\n")
+
+    def test_reject_unidentified_or_misdirected_connection(self):
+        for request in (b"start\n", b"GET /practice HTTP/1.1\r\nHost: sim:8788\r\n"
+                         b"Connection: Upgrade\r\nUpgrade: codingame-practice/1\r\n\r\n"):
+            with self.subTest(request=request), practice_pair() as (client, peer):
+                client.sendall(request)
+                client.shutdown(socket.SHUT_WR)
+                with self.assertRaises(ValueError):
+                    practice.accept_practice(peer, 8787)
+
+    def test_reject_non_upgrade_response(self):
+        with practice_pair() as (client, peer):
+            peer.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n")
+            with patch.object(socket, "create_connection", return_value=client):
+                with self.assertRaisesRegex(RuntimeError, "rejected"):
+                    practice_client.connect(8787)
+            self.assertEqual(client.fileno(), -1)
 
 
 class AuthoringTests(unittest.TestCase):

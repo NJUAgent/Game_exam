@@ -27,7 +27,7 @@ CodinGame 共有 15 款游戏和 16 个配置项。Ants 在单 Agent 和双 Agen
 
 ## 执行与回放
 
-三套试卷均为 2.0.0。通过 `scripts/prepare_codingame_suite.py --render` 生成 16 份冻结任务。每题只声明 `coding`，因为作者需要提交完整程序。练习进程从标准输入接收本席信息，向标准输出写入动作。回放只供赛后检查。使用 Harbor 0.31.0 的 restricted 模式，每个席位单独启动一个试次。公共采集流程依次封存监控、停止作者进程、封存练习凭据。独立验分容器核对源码、练习收据和原生回放。Harbor 的 0 或 1 分仅表示交付情况。
+三套试卷均为 2.0.0。通过 `scripts/prepare_codingame_suite.py --render` 生成 16 份冻结任务。每题只声明 `coding`，因为作者需要提交完整程序。练习进程从标准输入接收本席信息，向标准输出写入动作。回放只供赛后检查。使用 Harbor 0.31.0 的 restricted 模式，每个席位单独启动一个试次。Harbor 先采集作者输出并停止作者容器，再依次封存监控记录和练习凭据。独立验分容器核对源码、练习收据和原生回放。Harbor 的 0 或 1 分仅表示交付情况。
 
 `scripts/run_codingame_arena.py --require-cutoff` 从每个试次的 `artifacts/app/output/bot.py` 读取源码，复核题目、独立验分结果、资源采样、练习回放、策略摘要和截止时间。作者开始到停止后收据封存超过 600 秒时拒绝入赛。BlockOut 与 Minesweeper 通过重复的 `--case` 传入私有用例，Selenia City 与 Bender 用 `--solo-schedule` 传入带摘要与逐图目标的私有清单。正式策略运行在无网络、只读根文件系统的独立席位，席位间只通过原生裁判交互。裁判与席位建议绑定不同物理核。
 

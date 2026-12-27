@@ -1,6 +1,7 @@
 """Expose one practice seat and a public score over the isolated trial network."""
 from contextlib import contextmanager
 import hashlib
+import http.client
 import time
 import json
 from pathlib import Path
@@ -26,6 +27,24 @@ def listener(path):
             yield sock
         finally:
             path.unlink(missing_ok=True)
+
+
+def accept_practice(sock, port):
+    """Only switch the fixed sim endpoint to the practice protocol."""
+    sock.settimeout(10)
+    sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    with sock.makefile("rb") as request:
+        if request.readline(128) != b"GET /practice HTTP/1.1\r\n":
+            raise ValueError("Expected a practice request")
+        headers = http.client.parse_headers(request)
+        if (headers.get_all("Host") != [f"sim:{port}"] or headers.get("Upgrade") != "codingame-practice/1"
+                or headers.get("Connection", "").lower() != "upgrade"):
+            raise ValueError("Unexpected practice endpoint or protocol")
+        sock.sendall(b"HTTP/1.1 101 Switching Protocols\r\n"
+                     b"Connection: Upgrade\r\nUpgrade: codingame-practice/1\r\n\r\n")
+        if request.readline(16) != b"start\n":
+            raise ValueError("Missing practice acknowledgement")
+    sock.settimeout(None)
 
 
 def relay(source, destination):
@@ -64,8 +83,7 @@ def play(control, config):
             control.sendall(b"ready\n")
             player, _ = waiting.accept()
             with player:
-                # Forward the last part of a turn immediately, even for small writes.
-                player.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                accept_practice(player, 8788)
                 bridge = threading.Thread(target=attach, args=(referee, player), daemon=True)
                 bridge.start()
                 command = f"python3 -I -u {ROOT}/seat.py proxy {directory}"
@@ -93,14 +111,12 @@ def serve():
         Path("/tmp/practice-ready").touch()
         while True:
             control, _ = server.accept()
-            with control, control.makefile("rb") as request:
-                control.settimeout(10)
+            with control:
                 try:
-                    if request.readline(16) != b"start\n":
-                        continue
+                    accept_practice(control, 8787)
                     result = play(control, config)
                     control.sendall(json.dumps(result).encode() + b"\n")
-                except (OSError, KeyError, ValueError, subprocess.SubprocessError):
+                except (OSError, KeyError, ValueError, http.client.HTTPException, subprocess.SubprocessError):
                     try:
                         control.sendall(b'{"error":"Practice match failed"}\n')
                     except OSError:
