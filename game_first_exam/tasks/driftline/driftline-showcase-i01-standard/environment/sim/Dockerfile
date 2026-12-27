@@ -5,11 +5,15 @@ RUN pip install --no-cache-dir Pillow==11.3.0 imageio-ffmpeg==0.6.0 quickjs==1.1
 RUN pip install --no-cache-dir playwright==1.66.0
 RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 && python -m playwright install-deps chromium && rm -rf /var/lib/apt/lists/*
 RUN python -m playwright install --only-shell chromium
+RUN apt-get update && apt-get install -y --no-install-recommends libegl1 libvulkan1 && rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /etc/vulkan/icd.d /usr/share/glvnd/egl_vendor.d \
+    && echo '{"file_format_version":"1.0.1","ICD":{"library_path":"libGLX_nvidia.so.0","api_version":"1.4.312"}}' > /etc/vulkan/icd.d/nvidia_icd.json \
+    && echo '{"file_format_version":"1.0.0","ICD":{"library_path":"libEGL_nvidia.so.0"}}' > /usr/share/glvnd/egl_vendor.d/10_nvidia.json
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /reducers.py /srv/reducers.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /config_schema.py /srv/config_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:driftline-files-1.2.0@sha256:331aff997802792bc5dfb505441255d39562daa8be59b71a211361b1a75e1978 /native/ /srv/native/
-COPY --from=ghcr.io/mll-lab-nu/efe:driftline-files-1.2.0@sha256:331aff997802792bc5dfb505441255d39562daa8be59b71a211361b1a75e1978 /LICENSE /adapter.py /engine.mjs /instance_schema.py /metric_rules.py /native_screen.py /screen.zip /player.html /practice.py /program.py /progress.py /race.py /replay.py /resolve.mjs /sandbox.py /scene.js /vision.py /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:driftline-files-1.3.0@sha256:0477304354d0b8405e68b67a1bcd1b1bfffc9dbee789c4a8d2d4545a18c19b0d /native/ /srv/native/
+COPY --from=ghcr.io/mll-lab-nu/efe:driftline-files-1.3.0@sha256:0477304354d0b8405e68b67a1bcd1b1bfffc9dbee789c4a8d2d4545a18c19b0d /LICENSE /adapter.py /engine.mjs /instance_schema.py /metric_rules.py /native_screen.py /screen.zip /player.html /practice.py /program.py /progress.py /race.py /replay.py /resolve.mjs /sandbox.py /scene.js /vision.py /srv/
 COPY instance.json /srv/instance.json
 WORKDIR /srv
 RUN mkdir -m 700 /data

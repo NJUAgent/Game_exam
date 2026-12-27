@@ -29,7 +29,8 @@ Caps per container (PROTOCOL §6).
 | Container | CPUs | Memory | Processes | GPU memory | Disk |
 |---|---|---|---|---|---|
 | `main` (the agent's) | 2 | 4 GiB | 256 | no GPU | 2 GiB |
-| `sim` | 2 | 2 GiB | 256 | no GPU | — |
+| `sim` | 2 | 2 GiB | 256 | 1 GiB | — |
 | verifier (as `main`) | 2 | 4 GiB | no cap | no GPU | 2 GiB |
 
-- GPU: not needed.
+- GPU: any NVIDIA GPU, held by `sim`.
+- Recommended GPU: NVIDIA GeForce RTX 4090 with Vulkan graphics enabled.

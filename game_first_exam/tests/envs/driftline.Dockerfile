@@ -5,4 +5,5 @@ RUN pip install --no-cache-dir Pillow==11.3.0 imageio-ffmpeg==0.6.0 quickjs==1.1
 RUN pip install --no-cache-dir playwright==1.66.0
 RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 && python -m playwright install-deps chromium && rm -rf /var/lib/apt/lists/*
 RUN python -m playwright install --only-shell chromium
+ENV DRIFTLINE_TEST_RENDERER=swiftshader
 WORKDIR /repo

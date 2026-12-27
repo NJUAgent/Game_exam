@@ -10,7 +10,7 @@ FIELDS = {
     "track_sha256",
 }
 METRICS = {"progress"}
-PROFILES = {"native-webgl2-hud-960x540-v1"}
+PROFILES = {"native-webgl2-hud-960x540-v2"}
 REDUCERS = {("family_macro", "1.0.0")}
 TRACKS = {
     "crossover": (

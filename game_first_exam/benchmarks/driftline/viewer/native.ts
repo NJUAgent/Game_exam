@@ -41,6 +41,25 @@ window.setTimeout = ((callback: () => void, delay = 0) => {
   return serial
 }) as typeof window.setTimeout
 window.clearTimeout = (id) => { if (id !== undefined) timers.delete(id) }
+// A browser's document timeline normally runs while the client thinks.
+// Keep upstream keyframes, easing, delays, fill modes and transitions. Discover
+// them at their creating physics tick, even in a 1,000-action request.
+const animationStarts = new WeakMap<Animation, number>()
+let needsPaint = false
+function syncHud() {
+  for (const anim of document.getAnimations()) {
+    let start = animationStarts.get(anim)
+    if (start === undefined) {
+      start = now
+      animationStarts.set(anim, start)
+      anim.pause()
+    }
+    // A transition can start and finish inside a batch. Even then Chromium
+    // needs a paint to settle the transformed speedometer ticks on the GPU.
+    if (anim instanceof CSSTransition) needsPaint = true
+    anim.currentTime = now - start
+  }
+}
 const race = initRace(sim, track, {
   laps: 1, listeners: [recorder.listener(() => sim.state), ghosts.listener()],
 })
@@ -66,6 +85,7 @@ function tick(input: typeof NO_INPUT) {
     }
   }
   race.frame(dt, input)
+  syncHud()
   recorder.consume(sim.fed)
   ghosts.frame(dt, { paused: false, hold: false, selected: settings.ghosts, laps: 1 })
   const s = sim.render()
@@ -73,9 +93,10 @@ function tick(input: typeof NO_INPUT) {
   braking = input.brake > 0
 }
 race.start()
+syncHud()
 for (let i = 0; i < COUNTDOWN_TICKS; i++) tick(NO_INPUT)
 Object.assign(window, {
-  drawRace(actions: [number, number, number, boolean, boolean][]) {
+  async drawRace(actions: [number, number, number, boolean, boolean][]) {
     for (const [throttle, brake, steer, handbrake, recover] of actions) {
       if (recover) sim.state = race.loop.respawn(sim.state.tick)
       tick({ throttle, brake, steer, handbrake })
@@ -84,6 +105,12 @@ Object.assign(window, {
     view.start?.update(race.board())
     view.frame(s, dt, materialUnder(s, sim.surface), braking)
     ghosts.drawTags(view.camera)
+    syncHud()
+    if (needsPaint) {
+      // The second callback follows a paint. Neither callback advances physics.
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+      needsPaint = false
+    }
     return sim.state
   },
 })

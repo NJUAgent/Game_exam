@@ -21,6 +21,7 @@ class Session:
         self.practice = None
         self.locked = self.collect = False
         self.version = 0
+        self.session_id = 0
         self.snapshot = self.receipt = None
 
     def remaining(self):
@@ -40,10 +41,41 @@ class Session:
     def reset(self):
         self.close()
         self.practice = Adapter(self.instance)
+        self.session_id += 1
         if self.practice.fingerprint() != self.instance["initial_state_sha256"]:
             raise RuntimeError("GO mismatch")
 
     def handle(self, op, value):
+        # Private evidence only. No control data or messages from the candidate are logged.
+        if op not in ("spec", "observe", "step", "reset", "run", "submit", "finalize"):
+            raise ValueError("operation")
+        began = time.time()
+        ok = False
+        try:
+            result = self._handle(op, value)
+            ok = True
+            return result
+        finally:
+            g = self.practice
+            screen = g.screen if g else None
+            record = {
+                "op": op,
+                "accepted": ok,
+                "start": began,
+                "end": time.time(),
+                "session": self.session_id,
+                "tick": g.ticks if g else 0,
+                "state": g.status if g else None,
+                "metrics": g.metrics() if g else None,
+                "frames": screen.captures if screen else 0,
+                "renderer": screen.renderer if screen else None,
+                "render_s": g.render_seconds if g else 0,
+                "version": self.version,
+            }
+            with (self.root / "practice.jsonl").open("a") as log:
+                log.write(json.dumps(record, separators=(",", ":")) + "\n")
+
+    def _handle(self, op, value):
         if self.remaining() <= 0:
             raise ValueError("closed")
         if op == "submit":

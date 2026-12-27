@@ -1,5 +1,6 @@
 """Trusted browser for a single lap. Neither scripts nor URLs come from submissions."""
 
+import base64
 import io
 import math
 from concurrent.futures import ThreadPoolExecutor
@@ -38,8 +39,42 @@ class ScreenError(RuntimeError):
     """Trusted rendering failed before a driver received its observation."""
 
 
+class Frame:
+    """One immutable lossless observation shared by the public client and driver."""
+
+    def __init__(self, encoded):
+        self.encoded = encoded
+        self._image = None
+        # Check the canonical 8-bit RGB IHDR before forwarding a browser PNG.
+        head = base64.b64decode(encoded[:36], validate=True)
+        if head[:26] != (
+            b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR"
+            + WIDTH.to_bytes(4, "big")
+            + HEIGHT.to_bytes(4, "big")
+            + b"\x08\x02"
+        ):
+            raise ScreenError("invalid native frame format")
+
+    def rgb(self):
+        if self._image is None:
+            with io.BytesIO(base64.b64decode(self.encoded, validate=True)) as stream:
+                image = Image.open(stream, formats=("PNG",))
+                image.load()
+            self._image = image
+        return self._image
+
+
 class Screen:
     """Keep the browser, Playwright dispatch and teardown on a single owner thread."""
+
+    browser_args = ("--enable-gpu", "--use-angle=vulkan", "--disable-dev-shm-usage")
+
+    @staticmethod
+    def _check_renderer(attrs):
+        renderer = attrs["auxAttributes"].get("glRenderer", "")
+        if "NVIDIA" not in renderer or attrs["featureStatus"].get("webgl") != "enabled":
+            raise ScreenError("hardware WebGL2 required")
+        return renderer
 
     def __init__(self, family):
         self.worker = ThreadPoolExecutor(max_workers=1)
@@ -55,12 +90,7 @@ class Screen:
         try:
             self.runtime = sync_playwright().start()
             self.browser = self.runtime.chromium.launch(
-                args=[
-                    "--enable-unsafe-swiftshader",
-                    "--use-angle=swiftshader",
-                    "--disable-dev-shm-usage",
-                ],
-                timeout=90000,
+                args=list(self.browser_args), timeout=90000,
             )
             self.page = self.browser.new_page(
                 viewport={"width": WIDTH, "height": HEIGHT}, service_workers="block"
@@ -70,6 +100,14 @@ class Screen:
                 "http://driftline.test/?renderer=webgl2&track=" + family, timeout=90000
             )
             self.page.wait_for_function("!!window.drawRace", timeout=90000)
+            gpu = self.browser.new_browser_cdp_session()
+            try:
+                attrs = gpu.send("SystemInfo.getInfo", timeout=30000)["gpu"]
+                self.renderer = self._check_renderer(attrs)
+            finally:
+                gpu.detach()
+            self.captures = 0
+            self.cdp = self.page.context.new_cdp_session(self.page)
         except BaseException:
             self._close()
             raise
@@ -96,8 +134,22 @@ class Screen:
             raise RuntimeError(
                 "native camera and physics disagree at tick " + str(state["tick"])
             )
-        data = self.page.screenshot(type="png", timeout=30000)
-        return Image.open(io.BytesIO(data)).convert("RGB")
+        frame = Frame(self._capture())
+        self.captures += 1
+        return frame
+
+    def _capture(self):
+        # Full viewport composite keeps the native DOM instruments and ghost tags.
+        return self.cdp.send(
+            "Page.captureScreenshot",
+            {
+                "format": "png",
+                "fromSurface": True,
+                "captureBeyondViewport": False,
+                "optimizeForSpeed": True,
+            },
+            timeout=30000,
+        )["data"]
 
     def close(self):
         try:

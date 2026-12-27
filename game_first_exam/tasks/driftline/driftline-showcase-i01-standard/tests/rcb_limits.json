@@ -9,6 +9,7 @@
   },
   "sim": {
    "cpus": 2.0,
+   "gpu_memory_gb": 1.0,
    "memory_gb": 2.0,
    "pids": 256
   }

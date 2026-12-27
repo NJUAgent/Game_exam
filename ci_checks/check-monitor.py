@@ -57,8 +57,9 @@ def check(task: Path) -> tuple[list[str], list[str]]:
             if need not in blk:
                 (err if "RCB_LIMITS_ENFORCE" in need else inv).append(f"rcb_monitor service: missing `{need.strip()}`")
         # the whole service is the generator's (its code from the pinned image, nothing else mounted, no other command)
-        gen = [inject.monitor_block(gpu, observe, inject.monitor_start_after(task))
-               for gpu in (False, True) for observe in (False, True)]
+        device = inject.monitor_device(text)
+        gen = [inject.monitor_block(gpu, observe, inject.monitor_start_after(task), device)
+               for gpu in ((True,) if device is not None else (False, True)) for observe in (False, True)]
         if not any(blk + "\n" == "".join(g) for g in gen):
             inv.append("rcb_monitor service: not the block images/monitor/rcb_monitor/inject.py writes (another image, mount, "
                        "command or entrypoint)")

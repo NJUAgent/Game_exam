@@ -10,7 +10,6 @@ from contracts import Transition
 from metric_rules import action
 from native_screen import Screen, ScreenError
 from progress import Progress
-from vision import png
 
 ROOT = Path(__file__).resolve().parent
 
@@ -77,21 +76,25 @@ class Adapter:
             "tick": self.ticks,
             "done": self.status != "running",
             "finished": self.status == "finished",
-            "image": png(self.image()),
+            "image": self._observation(rgb=False),
         }
 
     def image(self):
-        if self.cached is None:
-            begin = time.monotonic()
-            try:
+        return self._observation(rgb=True)
+
+    def _observation(self, *, rgb):
+        begin = time.monotonic()
+        try:
+            if self.cached is None:
                 if self.screen is None:
                     self.screen = Screen(self.instance["family"])
                 self.cached = self.screen.image(self.pending, self.row["state"])
-            except Exception as exc:  # Renderer failure invalidates a run.
-                raise ScreenError("native observation failed") from exc
-            self.pending.clear()
+                self.pending.clear()
+            return self.cached.rgb() if rgb else self.cached.encoded
+        except Exception as exc:
+            raise ScreenError("native observation failed") from exc
+        finally:
             self.render_seconds += time.monotonic() - begin
-        return self.cached
 
     def frame(self):
         return (

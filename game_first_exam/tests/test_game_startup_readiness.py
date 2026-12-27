@@ -51,6 +51,26 @@ class Startup(unittest.TestCase):
         original=conventions.render_cutoff(600,'standard')
         self.assertIn(conventions.CUTOFF_NOTE['standard'],original)
 
+    def test_monitor_follows_one_pinned_gpu_without_copying_untrusted_yaml(self):
+        gpu = COMPOSE + """    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${TEST_SIM_GPU:-0}"]
+              capabilities: [gpu]
+"""
+        for device in ('0', '3', '${TEST_SIM_GPU:-0}'):
+            text = inject.render_compose(gpu.replace('${TEST_SIM_GPU:-0}', device), 'standard', CAPS)
+            self.assertEqual(inject.monitor_device(text), device)
+            self.assertEqual(text.count(f'device_ids: ["{device}"]'), 2)
+            self.assertEqual(inject.render_compose(text, 'standard', CAPS), text)
+        for invalid in ('1", "2', '${TEST_SIM_GPU:-all}', '3"] #', 'other'):
+            self.assertIsNone(inject.monitor_device(gpu.replace('${TEST_SIM_GPU:-0}', invalid)))
+        count = gpu.replace('device_ids: ["${TEST_SIM_GPU:-0}"]', 'count: 1')
+        self.assertEqual(inject.render_compose(count, 'standard', CAPS).count('count: 1'), 2)
+        self.assertIsNone(inject.monitor_device(COMPOSE))
+
     def test_only_opted_in_monitor_waits_for_existing_native_readiness(self):
         text=inject.render_compose(COMPOSE,'standard',CAPS,monitor_after='sim')
         block=text[text.index(inject.BEGIN):text.index(inject.END)]

@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import sys
 import tempfile
 import threading
@@ -31,6 +32,7 @@ from game_schemas import load_schema
 from grade import grade
 from instance_schema import frozen
 from metric_rules import ZERO, validate_metrics, verify
+from native_screen import Screen, ScreenError
 from practice import Handler, HTTPServer, Session
 from program import run, validate
 from race import official, save
@@ -52,7 +54,38 @@ def program(actions):
     return {"manifest.json": {"version": 1, "mode": "actions"}, "actions.json": actions}
 
 
+class SoftwareTestScreen(Screen):
+    """Run the same browser payload on CPU-only CI workers, outside the simulator."""
+
+    browser_args = (
+        "--enable-unsafe-swiftshader",
+        "--use-angle=swiftshader",
+        "--disable-dev-shm-usage",
+    )
+
+    @staticmethod
+    def _check_renderer(attrs):
+        renderer = attrs["auxAttributes"]["glRenderer"]
+        if "SwiftShader" not in renderer:
+            raise AssertionError(renderer)
+        return renderer
+
+
 class DriftlineTests(unittest.TestCase):
+    def setUp(self):
+        if os.environ.get("DRIFTLINE_TEST_RENDERER") == "swiftshader":
+            self.enterContext(patch("adapter.Screen", SoftwareTestScreen))
+
+    def test_production_requires_accelerated_nvidia(self):
+        for name, status in (("SwiftShader", "enabled"), ("NVIDIA", "disabled")):
+            with self.assertRaises(ScreenError):
+                Screen._check_renderer(
+                    {
+                        "auxAttributes": {"glRenderer": name},
+                        "featureStatus": {"webgl": status},
+                    }
+                )
+
     def game(self, track="crossover"):
         instance = validate_instance(frozen(track))
         g = Adapter(instance)
@@ -68,7 +101,11 @@ class DriftlineTests(unittest.TestCase):
         ]:
             g = self.game(name)
             h = g.fingerprint()
-            self.assertEqual(g.observe(), g.observe())
+            first = g.observe()
+            self.assertEqual(first, g.observe())
+            with Image.open(io.BytesIO(base64.b64decode(first["image"]))) as png:
+                self.assertEqual(png.tobytes(), g.image().tobytes())
+            self.assertEqual(g.screen.captures, 1)
             self.assertIsNone(g.frame())
             # Exercise native DOM overlays as well as the WebGL canvas.
             screen = g.screen
@@ -89,6 +126,7 @@ class DriftlineTests(unittest.TestCase):
                 )
             self.assertEqual(sorted(best), best)
             self.assertEqual(g.observe()["tick"], ticks)
+            self.assertEqual(g.screen.captures, 2)
             self.assertEqual(g.splits, splits)
             self.assertEqual(g.row["ms"], ticks * 10)
             self.assertEqual(g.ticks, ticks)
@@ -161,6 +199,9 @@ class DriftlineTests(unittest.TestCase):
         self.assertGreater(game.progress.best, 0)
         self.assertGreater(game.metrics()["progress"], 0)
         self.assertEqual(game.metrics()["rank_time_ms"], 180000)
+        # This test uses three independent drivers. Release each browser before
+        # opening the next one, as the single-session practice service does.
+        game.close()
         for source in [
             "function act(){while(true){}}",
             "function act(){return [1,0,2,false,false]}",
@@ -168,6 +209,7 @@ class DriftlineTests(unittest.TestCase):
             g = self.game()
             run(g, {**bundle, "driver.js": source})
             self.assertEqual((g.status, g.ticks), ("policy_error", 0))
+            g.close()
 
     def race(self, folder, bundle):
         inst = validate_instance(frozen("crossover"))
@@ -507,6 +549,18 @@ class DriftlineTests(unittest.TestCase):
             self.assertTrue(c.finalize(receipt)["sealed"])
             with self.assertRaises(ValueError):
                 c.reset()
+            audit = [
+                json.loads(line) for line in (out / "practice.jsonl").read_text().splitlines()
+            ]
+            self.assertEqual(audit[0]["op"], "spec")
+            self.assertEqual(audit[0]["frames"], 0)
+            steps = [r for r in audit if r["op"] == "step"]
+            self.assertEqual([r["accepted"] for r in steps], [True, False])
+            self.assertEqual([r["frames"] for r in steps], [2, 2])
+            self.assertTrue(steps[0]["renderer"])
+            self.assertEqual(audit[-1]["op"], "reset")
+            self.assertFalse(audit[-1]["accepted"])
+            self.assertFalse(any("image" in r or "actions" in r for r in audit))
             save(out / "end.json", {"ended": time.time()})
             with patch("replay.video", return_value=1):
                 final = session.finish()

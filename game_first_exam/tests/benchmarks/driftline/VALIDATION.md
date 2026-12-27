@@ -1,6 +1,6 @@
-# Driftline validation for the native HUD profile
+# Driftline validation for the GPU and native HUD profile
 
-Use the [benchmark protocol](../../../benchmarks/driftline/README.md) for the observation, scoring, clock and isolation boundaries. Do not mix results from the previous chase renderer with this profile.
+Use the [benchmark protocol](../../../benchmarks/driftline/README.md) for the observation, scoring, clock and isolation boundaries. Use separate leaderboards for the previous chase view, software-rendered v1 and GPU v2.
 
 ## Independent engine comparison
 
@@ -23,7 +23,30 @@ Use the test environments specified by CI for each command. Both deterministic t
 | Recovery at tick 901 then 790 actions | 1,691 ticks, 1 respawn | 1,691 ticks, 2 respawns |
 | No input | 18,000 ticks, no finish | 18,000 ticks, no finish |
 
-All 52,936 transitions plus the six initial states matched on Linux x86-64. During idle runs only the benchmark terminates at its time budget. The reference does not synthesize a native timeout. This is a dynamics test, not a claim of pixel identity between renderers or hardware. Browser checks sampled both courses at ticks 0, 1, 9, 100, 600, 1,300 and finish. Native UI, pace ghost, camera and geometry are used. The fixed resolution, graphics preset, browser, on-demand rendering and driver observation budget are documented in the benchmark protocol.
+All 52,936 transitions plus the six initial states matched on Linux x86-64. During idle runs only the benchmark terminates at its time budget. The reference does not synthesize a native timeout. These comparisons cover dynamics. Different graphics drivers can produce different pixels. Browser checks sampled both courses at ticks 0, 1, 9, 100, 600, 1,300 and finish. Native UI, pace ghost, camera and geometry are used. The fixed resolution, graphics preset, browser, on-demand rendering and driver observation budget are documented in the benchmark protocol.
+
+## Browser and GPU checks
+
+The adapter test image sets `DRIFTLINE_TEST_RENDERER=swiftshader` for CPU-only CI. Only the test module reads that variable. Its test subclass runs the real browser scene and verifies the SwiftShader renderer. Production requires NVIDIA hardware. The tests also verify that the production check rejects SwiftShader and disabled WebGL, that the public PNG decodes to the driver's RGB pixels and that repeated reads share one capture per tick.
+
+```sh
+docker build -f game_first_exam/tests/envs/driftline.Dockerfile -t game-tests:driftline .
+docker run --rm --network none -v "$PWD:/repo:ro" game-tests:driftline bash game_first_exam/tests/run.sh driftline
+```
+
+For a hardware check, use the prepared simulator image for either course as `SIM_IMAGE` and the assigned NVIDIA index as `GPU`. The tests load the checked-out adapter and both courses from the read-only mount. The separate Harbor run below uses the packaged code.
+
+```sh
+docker run --rm --init --network none --gpus "device=$GPU" \
+  --cpus 2 --memory 2g --pids-limit 256 \
+  -e NVIDIA_DRIVER_CAPABILITIES=graphics,compute,utility \
+  -e VK_ICD_FILENAMES=/etc/vulkan/icd.d/nvidia_icd.json \
+  -e VK_DRIVER_FILES=/etc/vulkan/icd.d/nvidia_icd.json \
+  -e __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json \
+  -v "$PWD:/bench:ro" -w /bench "$SIM_IMAGE" bash game_first_exam/tests/run.sh driftline
+```
+
+On each course, request a GO image from the public client, then make 60 five-tick steps. Check tick 300, 61 captures and an NVIDIA renderer in the private simulator log. Verify that the monitor and simulator see the assigned card and that `observe.gpu_memory_gb` is positive during rendering. The 1 GiB simulator VRAM declaration is observational. The agent and independent verifier have no GPU. A frozen action sequence needs no browser, so an oracle run alone cannot exercise this path.
 
 ## Coding interface controls
 

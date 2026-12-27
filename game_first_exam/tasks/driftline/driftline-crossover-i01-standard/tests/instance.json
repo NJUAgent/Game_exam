@@ -7,7 +7,7 @@
   "family": "crossover",
   "seed": 0,
   "max_steps": 18000,
-  "observation_profile": "native-webgl2-hud-960x540-v1",
+  "observation_profile": "native-webgl2-hud-960x540-v2",
   "program_protocol": "driftline-program/1.1",
   "development_s": 1800,
   "engine_commit": "efeedc54cfc58c968c4d9ada6fef8aacdbcb690f",
