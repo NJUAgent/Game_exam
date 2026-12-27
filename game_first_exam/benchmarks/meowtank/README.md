@@ -106,37 +106,44 @@ schedule. Keep raw submissions and logs private. To render a game, copy
 ```bash
 python ci_checks/check-games.py
 bash game_first_exam/tests/run.sh common
+python -m unittest discover -s game_first_exam/tests -p test_game_harbor.py
 python game_first_exam/benchmarks/meowtank/test_meowtank.py
 (cd game_first_exam/benchmarks/meowtank/kit && sha256sum -c UPSTREAM.sha256)
 ```
 
+The Harbor 0.31.0 run at `75734bc` used two separate Oracle jobs with
+`--game-network restricted`, `--game-agent-type coding`, enforced monitoring
+and no model endpoints. Both used the prepared main, sim and verifier
+images. All 45 frozen tasks passed the game check. The common runner passed
+116 tests, the Harbor module 57 and the Tank suite 13.
 
-The Harbor 0.31.0 restricted preview selected one task with
-`agent=oracle`, `type=coding` and `instruction.md`. All 45 frozen tasks
-passed the game check. The Tank suite passed 12 tests, the common runner
-116, and Harbor, offline, instruction, Agent configuration and selection
-modules 112 combined.
+| Stage | Oracle A | Oracle B |
+| --- | --- | --- |
+| Harbor trial suffix | `gRUGxyi` | `uMt5mHw` |
+| Practice on public seed 8 | baseline won in 36 turns | baseline won in 36 turns |
+| Sealed monitor samples / violations | 4 / 0 | 4 / 0 |
+| Peak sampled CPU / GiB / processes | 0.72 / 0.146 / 7 | 0.89 / 0.144 / 7 |
+| Offline eligibility / fresh regrade | 1 / 1 | 1 / 1 |
+| Official wins / draws / losses | 15 / 0 / 15 | 15 / 0 / 15 |
 
-A Docker component run used the cached Tank development and baseline images
-with the current practice handler and oracle. UID 10001 played seed 8 against
-the private service on an internal network. The baseline won by base
-destruction after 36 turns. Both JSON and HTML were generated. The
-submitted starter SHA-256 was
+Each job produced a complete GameRecords report, image and provenance
+records and a JSON and HTML practice replay. Fresh offline verifiers
+rechecked both sealed sources and resource records. The grades and metrics
+matched. Both Oracles submitted the same public starter with SHA-256
 `08715287f91f232a1ca48594666c2253a032ac9c89cf08f8b97b3d92a9aa31e4`.
-The client could not read the baseline files. The service rejected a
-connection after sealing. A separate network-disabled grader with the
-current SDK and shared grading code returned 1 for the starter and 0 for
-both malformed and missing source.
+This run tests integration and seat swapping. It does not measure model strength.
 
-All 14 source hashes matched the upstream commit. Independently built
-upstream and integrated referees replayed two archived 30-game series.
-The starting states, applied orders, per-turn states, points, signatures
-and results matched across 3,124 turns. All 60 viewer expansions matched
-terminal state and turn count. Both series remained 15–15. A missing
-game yielded no winner. Duplicate games and conflicting points were rejected.
+The fresh 15-map schedule had SHA-256
+`8ec4a47553d519d77e2643c29d5dab79a50e9edab309272af4134abb71c1fa3e`.
+Both builds and all 60 bot containers ran offline with read-only root
+filesystems. All 30 games finished on the first attempt with zero faults.
+The series ended 15-15 over 1,860 turns (450 open, 378 brick, 698 water,
+334 steel). Per-turn cgroup CPU readings stayed within budget.
 
-The component checks and archive replays do not certify a full run of the
-new images. The shared validation host stalled during Docker preparation.
-A complete restricted Harbor job with sealed monitoring evidence and a
-fresh paired run are still required before publishing competitive results.
-No live model was used in these checks.
+All 14 upstream hashes matched. A separately compiled upstream referee
+replayed both practice games and all 30 official games, checking starting
+states, orders, results and signatures. Both practice HTML files reproduced
+byte for byte. All 30 official replays expanded to the expected frame
+counts. Scores reconstructed from the native results agreed with the CSV
+and series verdict. Removing a game left the series incomplete with no
+winner. Duplicate games, conflicting points and seat mismatches were rejected.
