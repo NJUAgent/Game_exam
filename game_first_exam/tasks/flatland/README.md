@@ -1,0 +1,30 @@
+# Flatland
+
+Deliver every train to its destination before the native episode ends.
+
+| Exam | Seed | Decisions | Goal and Oracle replay |
+|---|---:|---:|---|
+| [commuter](flatland-commuter-i01-standard/) | 8 | 56 | [Win](../../../docs/demos/flatland/commuter-win.mp4) |
+| [express](flatland-express-i01-standard/) | 16 | 117 | [Win](../../../docs/demos/flatland/express-win.mp4) |
+| [junction](flatland-junction-i01-standard/) | 33 | 120 | Deliver every one of the 14 trains by tick 120 of the native schedule. The action string has 14 digits. [Win](../../../docs/demos/flatland/junction-win.mp4) |
+| [rushhour](flatland-rushhour-i01-standard/) | 29 | 103 | Deliver every one of the 22 trains by tick 103 of the native schedule. The action string has 22 digits. [Win](../../../docs/demos/flatland/rushhour-win.mp4) |
+| [terminal](flatland-terminal-i01-standard/) | 39 | 149 | Deliver every one of the 32 trains by tick 149 of the native schedule. The action string has 32 digits. [Win](../../../docs/demos/flatland/terminal-win.mp4) |
+| [platforms](flatland-platforms-i01-standard/) | 52 | 257 | Dispatch all 15 trains by tick 257 while meeting every public operating constraint. 15 station calls, 0 track closures and 0 arrival-gap constraints. [Win](../../../docs/demos/flatland/platforms-win.mp4) |
+| [maintenance](flatland-maintenance-i01-standard/) | 65 | 151 | Dispatch all 17 trains by tick 151 while meeting every public operating constraint. 17 station calls, 24 track closures and 0 arrival-gap constraints. [Win](../../../docs/demos/flatland/maintenance-win.mp4) |
+| [connections](flatland-connections-i01-standard/) | 77 | 185 | Dispatch all 19 trains by tick 185 while meeting every public operating constraint. 38 station calls, 24 track closures and 7 arrival-gap constraints. [Win](../../../docs/demos/flatland/connections-win.mp4) |
+| [freight](flatland-freight-i01-standard/) | 91 | 131 | Dispatch all 22 trains by tick 131 while meeting every public operating constraint. 44 station calls, 36 track closures and 11 arrival-gap constraints. [Win](../../../docs/demos/flatland/freight-win.mp4) |
+| [nightshift](flatland-nightshift-i01-standard/) | 117 | 134 | Dispatch all 24 trains by tick 134 while meeting every public operating constraint. 72 station calls, 44 track closures and 14 arrival-gap constraints. [Win](../../../docs/demos/flatland/nightshift-win.mp4) |
+| [interchange](flatland-interchange-i01-standard/) | 165 | 159 | Dispatch all 28 trains by tick 159 while meeting every public operating constraint. 84 station calls, 60 track closures and 20 arrival-gap constraints. [Win](../../../docs/demos/flatland/interchange-win.mp4) |
+| [platform-order](flatland-platform-order-i01-standard/) | 189 | 172 | Dispatch all 18 trains by tick 172 while meeting every public operating constraint. Coordinate shared platforms at (21, 6), (7, 11) and (15, 2). Their 10, 7 and 10 scheduled calls have fixed time slots. Preserve the required arrival spacing while multiple trains use the same platform. [Win](../../../docs/demos/flatland/platform-order-win.mp4) |
+| [counterflow](flatland-counterflow-i01-standard/) | 202 | 175 | Dispatch all 20 trains by tick 175 while meeting every public operating constraint. Plan opposing movements between (7, 9) and (11, 11). Five trains have scheduled stops at those two ends in one order and eight in reverse order. The seven-cell link has intermittent closures. Use the published graph to avoid blocking an approaching train. [Win](../../../docs/demos/flatland/counterflow-win.mp4) |
+| [arrival-pulse](flatland-arrival-pulse-i01-standard/) | 188 | 134 | Dispatch all 24 trains by tick 134 while meeting every public operating constraint. Maintain a chain of 23 exact arrival gaps across all 24 trains. Eight groups include simultaneous arrivals. Trains with the same arrival time must finish on the same tick, while intermediate stops and closures still apply. [Win](../../../docs/demos/flatland/arrival-pulse-win.mp4) |
+| [recovery](flatland-recovery-i01-standard/) | 332 | 115 | Dispatch all 12 trains by tick 115. Meet all service obligations with a total delay of at most 19 train-ticks. 0 stops, 0 track closures, 0 headway constraints. Native breakdowns enabled. [Reference](./flatland-recovery-i01-standard/solution/route.json) |
+| [possession](flatland-possession-i01-standard/) | 356 | 115 | Dispatch all 19 trains by tick 115. Meet all service obligations with a total delay of at most 25 train-ticks. 19 stops, 33 track closures, 3 headway constraints. [Reference](./flatland-possession-i01-standard/solution/route.json) |
+| [headway](flatland-headway-i01-standard/) | 385 | 147 | Dispatch all 24 trains by tick 147. Meet all service obligations with a total delay of at most 29 train-ticks. 24 stops, 12 track closures, 16 headway constraints. [Reference](./flatland-headway-i01-standard/solution/route.json) |
+| [cascade](flatland-cascade-i01-standard/) | 425 | 131 | Dispatch all 16 trains by tick 131. Meet all service obligations with a total delay of at most 23 train-ticks. 29 stops, 20 track closures, 0 headway constraints. Native breakdowns enabled. [Reference](./flatland-cascade-i01-standard/solution/route.json) |
+| [peak](flatland-peak-i01-standard/) | 433 | 162 | Dispatch all 36 trains by tick 162. Meet all service obligations with a total delay of at most 43 train-ticks. 36 stops, 40 track closures, 18 headway constraints. [Reference](./flatland-peak-i01-standard/solution/route.json) |
+| [resilience](flatland-resilience-i01-standard/) | 643 | 148 | Dispatch all 22 trains by tick 148. Meet all service obligations with a total delay of at most 33 train-ticks. 27 stops, 25 track closures, 12 headway constraints. Native breakdowns enabled. [Reference](./flatland-resilience-i01-standard/solution/route.json) |
+
+[Failure control](../../../docs/demos/flatland/commuter-loss.mp4) · [Engine and evaluation](../../benchmarks/flatland/README.md)
+
+Each family has one fixed instance. The suite averages all binary outcomes with equal weight. The clips are silent recordings from local reference runs. Short clips are slowed for review.
