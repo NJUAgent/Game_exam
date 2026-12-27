@@ -16,6 +16,7 @@ from game_schemas import load_schema
 from grade import grade
 from metric_rules import validate_metrics
 import task_conventions as tc
+from benchmark_tools.exam_binding import consistent_jobs, exam_digest
 from write_task_results import classify, load_json
 
 SUITE = "selenia-city-exam"
@@ -78,11 +79,12 @@ def check_binding(task):
     if expected != (original / "DIGEST").read_text().strip():
         raise ValueError(f"{name}: stale digest")
 
-    if task["digest"] != expected:
+    if exam_digest(task, original) != expected:
         raise ValueError(f"{name}: trial from another edition or task package")
 
 
 def score(jobs):
+    jobs = consistent_jobs(jobs)
     agent = None
     trial_ids = set()
     counts = Counter()

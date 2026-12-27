@@ -1,9 +1,9 @@
 FROM game-tests:selenia-city
 USER root
 COPY test.sh /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /grade.py /tests/grade.py
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /reducers.py /tests/reducers.py
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /config_schema.py /tests/config_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /grade.py /tests/grade.py
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /reducers.py /tests/reducers.py
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /config_schema.py /tests/config_schema.py
 COPY --from=ghcr.io/mll-lab-nu/efe:selenia-city-files-0.5.0@sha256:67d418f166b2dea13ddae5f9b6cc2a87af03b4652c6f77dcaacfc8dcc51438a6 /instance_schema.py /tests/instance_schema.py
 COPY --from=ghcr.io/mll-lab-nu/efe:selenia-city-files-0.5.0@sha256:67d418f166b2dea13ddae5f9b6cc2a87af03b4652c6f77dcaacfc8dcc51438a6 /metric_rules.py /tests/metric_rules.py
 RUN chmod +x /tests/test.sh

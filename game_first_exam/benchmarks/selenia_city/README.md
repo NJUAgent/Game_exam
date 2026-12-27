@@ -11,7 +11,7 @@
 
 ## 标准模式考试
 
-[selenia-city-exam](../../../configs/game_suites/selenia-city-exam.toml) v5.0.2 包含 13 张不同的地图，每图独立作答一次。每局 900 秒，共 20 个月，每月提交一行指令。考生仅能看到当月可用资金、已有交通网和当月新增的建筑。
+[selenia-city-exam](../../../configs/game_suites/selenia-city-exam.toml) v5.0.3 包含 13 张不同的地图，每图独立作答一次。每局 900 秒，共 20 个月，每月提交一行指令。考生仅能看到当月可用资金、已有交通网和当月新增的建筑。
 
 - 基础分流占 20%。在同类模块之间分配客流，应对通勤方向与抵达批次的变化。
 - 动态扩张占 40%。新增停机坪、目的地和分批客流会改变运力需求。管道和传送门建成后会保留到终局。
@@ -41,7 +41,7 @@
 
 ## 准备与运行
 
-按[项目说明](../../../README.md)安装 Python 3.12 和 Harbor 0.23.0。从仓库根目录列出 13 题，此步骤无需 Docker 或模型凭据。
+按[项目说明](../../../README.md)安装 Python 3.12 和 Harbor 0.31.0。从仓库根目录列出 13 题，此步骤无需 Docker 或模型凭据。
 
 ```bash
 harbor run --game-suite selenia-city-exam --standard --list
@@ -75,3 +75,19 @@ python game_first_exam/benchmarks/selenia_city/score_exam.py jobs/selenia-city-r
 保留原始作业目录、锁文件和终局记录。分批运行时只合并相同 agent 和模型配置下互不重叠的题目。缺题或证据不完整时不出总分，重复作答、任务版本不符或评分记录冲突时会报错。
 
 每局的 `artifacts/data/replay.mp4` 记录实况面板。验证器完成评分后，用原生裁判重放指令，核对积分、完成月份和终局判定，再用官方视图渲染 `verifier/replay.mp4`。原生回放依赖 Linux x86-64 版 esbuild 和 Chromium。回放不可用时可查阅 `verifier/recording.json` 和实况录像，评分保持不变。
+
+## Harbor 0.31.0 接入
+
+本卷 v5.0.3 的 13 个任务声明 `coding`。按月读取文本，拼装多条建设命令。900 秒、20 个月。
+
+使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
+
+```bash
+harbor run --game-suite selenia-city-exam --standard --for-agent-type coding --list
+harbor run --game-suite selenia-city-exam --standard -l 1 -a codex --show-instruction
+```
+
+以下回归检查不调用模型。
+
+    python game_first_exam/tests/test_exam_binding.py
+    python game_first_exam/benchmarks/selenia_city/test_exam.py
