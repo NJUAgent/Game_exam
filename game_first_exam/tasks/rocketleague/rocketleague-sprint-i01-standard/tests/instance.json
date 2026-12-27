@@ -1,0 +1,25 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "rocketleague",
+  "env_id": "rocket-league-2d",
+  "family": "sprint",
+  "seed": 42,
+  "max_steps": 114,
+  "engine_commit": "e5ddb16df85b91a1d17bb0577621cc7c5e65d738",
+  "initial_state_sha256": "738e3973516166a125771c63ea778431fea194a28bb7f6bb13d13047a9705455",
+  "observation_profile": "native-rgb-v1",
+  "metric_spec": {
+    "primary": "goal_share",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "match_won"
+  }
+}
