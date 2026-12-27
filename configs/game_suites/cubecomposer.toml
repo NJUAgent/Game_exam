@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "4.1.0"
+version = "4.2.0"
 tier = "development"
-name = "games-cubecomposer-v4.1.0"
+name = "games-cubecomposer-v4.2.0"
 files_images = ["connection-files", "game-files", "cubecomposer-files"]
 
 [[tasks]]
