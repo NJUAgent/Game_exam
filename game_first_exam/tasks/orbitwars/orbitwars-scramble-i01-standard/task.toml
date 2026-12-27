@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/orbitwars-scramble-i01-standard"
-description = "Win 3 matches of up to 80 turns each. Start with 7 ships against navigator (14 ships), vanguard (15 ships), starter (20 ships)."
+description = "Win 3 matches of up to 80 turns each. Each seat starts with 10 ships. Opponents in seat order are navigator, vanguard, starter."
 keywords = ["game", "orbitwars", "strategy", "standard-mode"]
 
 [metadata]

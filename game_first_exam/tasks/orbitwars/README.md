@@ -14,20 +14,20 @@ Finish first outright while meeting the objectives of each match or series.
 | [supply](orbitwars-supply-i01-standard/) | 30 | 100 | Finish first and meet all 7 control windows during this 100-turn match. Build up garrisons on rotating planets while maintaining fleet strength and quadrant coverage. [Win](../../../docs/demos/orbitwars/supply-win.mp4) |
 | [hegemony](orbitwars-hegemony-i01-standard/) | 24 | 100 | Finish first and meet all 7 control windows during this 100-turn match. Hold specified rotating planets, then coordinate production, reserves, expansion and four-quadrant control. [Win](../../../docs/demos/orbitwars/hegemony-win.mp4) |
 
-## Handicap series
+## Fixed series
 
-Report two separate family means. The orbitwars suite contains the nine single games with native openings. The orbitwars-handicap suite contains seven series with adjusted garrisons. Do not pool those scores. Ties and unplayed matches earn zero. Each series receives one vote regardless of its match count.
+Report two separate family means. The orbitwars suite contains the nine single games with native openings. The orbitwars-series suite contains seven series with the same native starting rules. Do not pool those scores. Ties and unplayed matches earn zero. Each series receives one vote regardless of its match count.
 
 | Exam | Seed | Decisions | Goal and Oracle replay |
 |---|---:|---:|---|
-| [frontier](orbitwars-frontier-i01-standard/) | 120, 121 | 150 | Win 2 matches of up to 75 turns each. Start with 7 ships against starter (22 ships). [Reference](./orbitwars-frontier-i01-standard/solution/route.json) |
-| [economy](orbitwars-economy-i01-standard/) | 810, 812, 813 | 255 | Win 3 matches of up to 85 turns each. Start with 8 ships against navigator (17 ships). [Reference](./orbitwars-economy-i01-standard/solution/route.json) |
-| [duress](orbitwars-duress-i01-standard/) | 867, 868, 891 | 261 | Win 3 matches of up to 87 turns each. Start with 6 ships against vanguard (22 ships). [Reference](./orbitwars-duress-i01-standard/solution/route.json) |
-| [scramble](orbitwars-scramble-i01-standard/) | 910, 918, 919 | 240 | Win 3 matches of up to 80 turns each. Start with 7 ships against navigator (14 ships), vanguard (15 ships), starter (20 ships). [Reference](./orbitwars-scramble-i01-standard/solution/route.json) |
-| [encircled](orbitwars-encircled-i01-standard/) | 961, 964, 968 | 255 | Win 3 matches of up to 85 turns each. Start with 6 ships against vanguard (16 ships), navigator (16 ships), sentinel (20 ships). [Reference](./orbitwars-encircled-i01-standard/solution/route.json) |
-| [outnumbered](orbitwars-outnumbered-i01-standard/) | 1013, 1014, 1015, 1021 | 360 | Win 4 matches of up to 90 turns each. Start with 5 ships against navigator (19 ships), vanguard (19 ships), sentinel (22 ships). [Reference](./orbitwars-outnumbered-i01-standard/solution/route.json) |
-| [gauntlet](orbitwars-gauntlet-i01-standard/) | 1075, 1076, 1084, 1085 | 380 | Win 4 matches of up to 95 turns each. Start with 4 ships against vanguard (21 ships), navigator (21 ships), navigator (21 ships). [Reference](./orbitwars-gauntlet-i01-standard/solution/route.json) |
+| [frontier](orbitwars-frontier-i01-standard/) | 120, 121 | 150 | Win 2 matches of up to 75 turns each. Each seat starts with 10 ships. Your opponent is starter. [Reference](./orbitwars-frontier-i01-standard/solution/route.json) |
+| [economy](orbitwars-economy-i01-standard/) | 810, 812, 813 | 255 | Win 3 matches of up to 85 turns each. Each seat starts with 10 ships. Your opponent is navigator. [Reference](./orbitwars-economy-i01-standard/solution/route.json) |
+| [duress](orbitwars-duress-i01-standard/) | 867, 868, 891 | 261 | Win 3 matches of up to 87 turns each. Each seat starts with 10 ships. Your opponent is vanguard. [Reference](./orbitwars-duress-i01-standard/solution/route.json) |
+| [scramble](orbitwars-scramble-i01-standard/) | 910, 918, 919 | 240 | Win 3 matches of up to 80 turns each. Each seat starts with 10 ships. Opponents in seat order are navigator, vanguard, starter. [Reference](./orbitwars-scramble-i01-standard/solution/route.json) |
+| [encircled](orbitwars-encircled-i01-standard/) | 961, 964, 968 | 255 | Win 3 matches of up to 85 turns each. Each seat starts with 10 ships. Opponents in seat order are vanguard, navigator, sentinel. [Reference](./orbitwars-encircled-i01-standard/solution/route.json) |
+| [outnumbered](orbitwars-outnumbered-i01-standard/) | 1013, 1014, 1015, 1021 | 360 | Win 4 matches of up to 90 turns each. Each seat starts with 10 ships. Opponents in seat order are navigator, vanguard, sentinel. [Reference](./orbitwars-outnumbered-i01-standard/solution/route.json) |
+| [gauntlet](orbitwars-gauntlet-i01-standard/) | 1075, 1076, 1084, 1085 | 380 | Win 4 matches of up to 95 turns each. Each seat starts with 10 ships. Opponents in seat order are vanguard, navigator, navigator. [Reference](./orbitwars-gauntlet-i01-standard/solution/route.json) |
 
 [Failure control](../../../docs/demos/orbitwars/duel-loss.mp4) · [Engine and evaluation](../../benchmarks/orbitwars/README.md)
 
-Each family has one fixed instance. Each of the nine single matches earns 0 or 1. Each of the seven series earns the fraction of scheduled matches won. Average the 16 scores with equal weight. The clips are silent recordings from local reference runs. Short clips are slowed for review.
+Each family has one fixed instance. Each of the nine single matches earns 0 or 1. Each of the seven series earns the fraction of scheduled matches won. Report the mean of the nine single matches and the mean of the seven series separately. The clips are silent recordings from local reference runs. Short clips are slowed for review.

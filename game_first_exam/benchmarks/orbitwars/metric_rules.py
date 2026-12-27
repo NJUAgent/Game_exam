@@ -86,47 +86,41 @@ def mission_complete(family, metrics):
     return family in ("duel", "arena")
 
 
-# Per-match ship allocations are in seat order, including seat zero.
+# Opponents occupy seats 1 onward. All starting planets come from the native reset.
 SERIES = {
-    "frontier": {"seeds": [120, 121], "stock": [7, 22], "opponents": ["starter"], "turns": 75},
+    "frontier": {"seeds": [120, 121], "opponents": ["starter"], "turns": 75},
     "economy": {
         "seeds": [810, 812, 813],
-        "stock": [8, 17],
         "opponents": ["navigator"],
         "turns": 85,
         "fingerprint_digits": 10,
     },
     "duress": {
         "seeds": [867, 868, 891],
-        "stock": [6, 22],
         "opponents": ["vanguard"],
         "turns": 87,
         "fingerprint_digits": 10,
     },
     "scramble": {
         "seeds": [910, 918, 919],
-        "stock": [7, 14, 15, 20],
         "opponents": ["navigator", "vanguard", "starter"],
         "turns": 80,
         "fingerprint_digits": 10,
     },
     "encircled": {
         "seeds": [961, 964, 968],
-        "stock": [6, 16, 16, 20],
         "opponents": ["vanguard", "navigator", "sentinel"],
         "turns": 85,
         "fingerprint_digits": 10,
     },
     "outnumbered": {
         "seeds": [1013, 1014, 1015, 1021],
-        "stock": [5, 19, 19, 22],
         "opponents": ["navigator", "vanguard", "sentinel"],
         "turns": 90,
         "fingerprint_digits": 10,
     },
     "gauntlet": {
         "seeds": [1075, 1076, 1084, 1085],
-        "stock": [4, 21, 21, 21],
         "opponents": ["vanguard", "navigator", "navigator"],
         "turns": 95,
         "fingerprint_digits": 10,
@@ -143,7 +137,7 @@ def validate_series(final, series):
     metrics = final["metrics"]
     games = metrics["completed_matches"]
     count = len(series["seeds"])
-    seats = len(series["stock"])
+    seats = 1 + len(series["opponents"])
     complete = len(games) == count
     if len(games) > count or final["terminated"] != complete or final["truncated"]:
         raise ValueError("Inconsistent series length")

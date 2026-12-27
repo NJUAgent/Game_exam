@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "5.1.0"
+version = "5.2.0"
 tier = "development"
-name = "games-orbitwars-handicap-v5.1.0"
+name = "games-orbitwars-series-v5.2.0"
 files_images = ["connection-files", "game-files", "orbitwars-files"]
 
 [[tasks]]

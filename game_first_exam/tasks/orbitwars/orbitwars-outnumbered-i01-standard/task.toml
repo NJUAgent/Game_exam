@@ -9,7 +9,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/orbitwars-outnumbered-i01-standard"
-description = "Win 4 matches of up to 90 turns each. Start with 5 ships against navigator (19 ships), vanguard (19 ships), sentinel (22 ships)."
+description = "Win 4 matches of up to 90 turns each. Each seat starts with 10 ships. Opponents in seat order are navigator, vanguard, sentinel."
 keywords = ["game", "orbitwars", "strategy", "standard-mode"]
 
 [metadata]

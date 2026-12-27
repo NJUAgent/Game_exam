@@ -21,7 +21,7 @@ class Adapter:
         self.results = []
         self.tick = 0
         if self.series:
-            self.count = len(self.series["stock"])
+            self.count = 1 + len(self.series["opponents"])
             self.open_match(instance["seed"], self.series["turns"])
         else:
             self.count = 2 if self.family == "duel" else 4
@@ -35,11 +35,6 @@ class Adapter:
                                html_renderer=native.html_renderer)
         self.env.reset(self.count)
         self.targets = [{} for _ in range(self.count)]
-        if self.series:
-            for seat in self.env.state:
-                for planet in seat.observation.planets:
-                    if planet[1] >= 0:
-                        planet[5] = self.series["stock"][planet[1]]
 
     def spec(self):
         public = {"campaign": self.campaign.windows} if self.campaign else {}

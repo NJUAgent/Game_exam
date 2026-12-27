@@ -20,7 +20,7 @@ from adapter import Adapter
 from config_schema import register_instance_schema, validate_instance
 from game_client import GameClient
 from grade import grade
-from metric_rules import validate_metrics
+from metric_rules import SERIES, validate_metrics
 from server import Game, Handler
 
 register_instance_schema(instance_schema)
@@ -72,12 +72,38 @@ class NativeTests(unittest.TestCase):
         self.assertFalse(run(weak_turn=45))
         self.assertFalse(run(missing_turn=61, end=61))
 
+    def test_native_series_openings(self):
+        from kaggle_environments.core import Environment
+        from kaggle_environments.envs.orbit_wars import orbit_wars as native
+
+        for family, rules in SERIES.items():
+            task = TASKS / f"orbitwars-{family}-i01-standard"
+            config = load(task)
+            game = Adapter(config)
+            self.addCleanup(game.close)
+            self.assertEqual(game.fingerprint(), config["initial_state_sha256"])
+            self.assertEqual(config["seed"], rules["seeds"][0])
+            self.assertEqual(config["max_steps"], rules["turns"] * len(rules["seeds"]))
+            seats = 1 + len(rules["opponents"])
+            for seed in rules["seeds"]:
+                with self.subTest(family=family, seed=seed):
+                    game.open_match(seed, rules["turns"])
+                    baseline = Environment(
+                        specification=native.specification,
+                        configuration={"episodeSteps": rules["turns"] + 1, "seed": seed},
+                        interpreter=native.interpreter, renderer=native.renderer,
+                        html_renderer=native.html_renderer,
+                    )
+                    baseline.reset(seats)
+                    self.assertEqual(game.env.state, baseline.state)
+                    starting = {p[1]: p[5] for p in game.observe()["planets"] if p[1] >= 0}
+                    self.assertEqual(starting, dict.fromkeys(range(seats), 10))
+
     def test_series(self):
         task = TASKS / "orbitwars-frontier-i01-standard"
         config = load(task)
         game = Adapter(config)
         self.addCleanup(game.close)
-        rules = game.spec()["series"]
         self.assertEqual(game.fingerprint(), config["initial_state_sha256"])
         for move in json.loads((task / "solution/route.json").read_text()):
             result = game.step(move)
@@ -88,7 +114,7 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(game.observe()["match_number"], 2)
         self.assertEqual(game.observe()["step"], 0)
         self.assertEqual({p[1]: p[5] for p in game.observe()["planets"] if p[1] >= 0},
-                         dict(enumerate(rules["stock"])))
+                         {0: 10, 1: 10})
         self.assertEqual(game.metrics()["win"], 0.5)
         evidence = {"metrics": game.metrics(), "steps": game.tick, "return": 1.0,
                     "success": False, "terminated": False, "truncated": False}

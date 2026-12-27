@@ -1,6 +1,10 @@
 # Orbit Wars verification
 
-The orbitwars suite covers nine native openings. Score the seven adjusted openings separately with orbitwars-handicap. The duress series sets the player's opening garrison to 6 and the opponent's to 22 instead of 10 each. Standings use outright match wins. Ties and unplayed rounds earn zero. Each series counts once, independently of its number of games.
+The Kaggle interpreter creates all 31 openings. No post-reset ship edits are applied. In duress both home planets start with 10 ships. The reference controller won its opening match 535 to 525. The same public observations drive the opponents and controller. The nine individual games use the native Starter. The seven series introduce stronger policies with the same actions and resources. The upstream comparison covered all 16 exams and 31 matches.
+
+A separate strength check rotated seats. The nine duel maps used every ordered pair of distinct policies, 108 games. Navigator won 40, Vanguard 39, Sentinel 21, Starter 0 and eight were tied. Across 22 four-player maps with eight seat orders each, Vanguard won 82, Navigator 55, Starter 20 and Sentinel 19. These are match counts from a fixed schedule. The results support using Navigator and Vanguard for hard matches. They are separate from controller grades.
+
+Report the single-match and series family means separately. A series earns its outright wins divided by scheduled matches. Ties and unplayed matches earn zero. Each series carries one vote regardless of length.
 
 ## Entry points
 
@@ -30,6 +34,6 @@ Run from the repository root with the benchmark prerequisites installed.
 python ci_checks/check-games.py
 harbor run --game-suite orbitwars --standard --for-agent-type coding --list
 harbor run --game-suite orbitwars --standard --family duel -c configs/harbor/oracle.json --plugin game_harbor:GameRecords -y
-harbor run --game-suite orbitwars-handicap --standard --for-agent-type coding --list
-harbor run --game-suite orbitwars-handicap --standard --family duress -c configs/harbor/oracle.json --plugin game_harbor:GameRecords -y
+harbor run --game-suite orbitwars-series --standard --for-agent-type coding --list
+harbor run --game-suite orbitwars-series --standard --family duress -c configs/harbor/oracle.json --plugin game_harbor:GameRecords -y
 ```

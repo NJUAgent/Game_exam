@@ -1,12 +1,10 @@
-# Orbit Wars · encircled · Handicap series
+# Orbit Wars · encircled · Fixed series
 
-This separate suite tests recovery from an opening disadvantage. After every native reset, each owned starting planet receives [6, 16, 16, 20] ships by seat (you are first) instead of 10 each. The new counts are visible to all seats and affect early attacks. Orders and the native battle rules are unchanged. Only this suite uses the handicap.
-
-Win 3 matches of up to 85 turns each. Start with 6 ships against vanguard (16 ships), navigator (16 ships), sentinel (20 ships).
+Win 3 matches of up to 85 turns each. Each seat starts with 10 ships. Opponents in seat order are vanguard, navigator, sentinel.
 
 Each match uses a fresh map. A sole first place by total ships on planets and in flight earns one win. Ties, defeats and unplayed matches earn none. The primary score is wins divided by the number of scheduled matches. The binary success flag requires winning every match.
 
-Read game.spec()["series"] for map seeds, opening ship counts, opponent styles and the per-match turn cap. Each side starts on one planet. Only the opening stock differs from the native setup. A match ends at the turn cap or once at most one side survives. The next match then starts automatically inside the same session and time budget. In the observation, match_number starts at 1, step is the current map's turn, and completed_matches lists the results. Clear any map-specific plans at a change of match_number. For expected_step always use the outer state["step"], which counts all decisions across matches.
+Read game.spec()["series"] for map seeds, opponent styles and the per-match turn cap. Each side starts on one planet with 10 ships. A match ends at the turn cap or once at most one side survives. The next match then starts automatically inside the same session and time budget. In the observation, match_number starts at 1, step is the current map's turn, and completed_matches lists the results. Clear any map-specific plans at a change of match_number. For expected_step always use the outer state["step"], which counts all decisions across matches.
 
 All bots plan independently from the same public board before a turn. Starter is the native starter bot. Navigator favors high production. Vanguard gives priority to vulnerable rivals. Sentinel holds a local reserve. The three custom strategies use fleet size to estimate travel time, predict orbital motion, avoid the sun and account for visible incoming fleets. Each tracks its own recent orders until their estimated arrival and clears this memory between matches.
 
