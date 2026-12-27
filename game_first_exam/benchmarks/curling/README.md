@@ -1,11 +1,13 @@
-# Curling Simulator
+# Curling Simulator · Delivery only
+
+This mode isolates shot selection. A single command fixes aim, charge and rotation, replacing frame-by-frame controls. The simulator resolves the entire delivery without sweeping or mid-shot adjustments. You see the resulting stone positions. The Exam converts the medals from the two drills to the score below.
 
 The adapter requires a separate authorized local installation of
 [Curling Simulator at cc2567b](https://github.com/DaveHomeAssist/curling-simulator/tree/cc2567b4cfad713401a4a4bf68b2a71c3c827bd3).
 The upstream author reserves all rights. The integration contains no upstream game
 code, graphics or audio. No build or test fetches the game. Set `RCB_CURLING_SRC`
 to a trusted installation root containing `package.json` and `src/`. The simulator
-mounts this location read-only as `/opt/game` and verifies the modules against
+reads the local image at `/opt/game` and verifies the modules against
 `upstream.json` before importing them. Never include a private game copy in the
 repository or Docker build context.
 
@@ -15,6 +17,10 @@ native test container, mount the same game root read-only at `/opt/game`.
 Run `bash game_first_exam/tests/benchmarks/curling/verify_harbor.command` for
 ten oracle sessions and a losing control. Public CI can check the suite inventory
 without access to the external installation.
+
+## Local preparation
+
+After setting `RCB_CURLING_SRC`, run `python scripts/prepare_local_assets.py curling` from the repository root before starting Harbor. This verifies the exact files in `local-assets.json` and loads a digest-pinned image into the local Docker store. The simulator build reads that image without mounting a host directory at runtime. Neither the controller nor the verifier receives the assets. Do not push, export or share the local asset image, derived simulator images or their build cache. Re-run preparation after clearing Docker's image store.
 
 ## Native challenge mode
 

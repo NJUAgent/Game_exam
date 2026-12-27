@@ -1,0 +1,11 @@
+{
+  "schema_version": 2,
+  "agents": [{
+    "import_path": "agents.direct.agent:DirectModelAgent",
+    "model_name": "deepseek/deepseek-flash",
+    "kwargs": {"input_mode": "image", "max_tokens": 16}
+  }],
+  "n_samples": 1,
+  "n_concurrent_trials": 1,
+  "retry": {"max_retries": 0}
+}

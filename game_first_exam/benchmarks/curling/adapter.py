@@ -82,7 +82,7 @@ class Adapter:
         if self.index == 0 and self._resolved():
             self.index = 1
             self._open()
-        return Transition(self.score() - old, self.finished())
+        return Transition(self.score() - old, policy_stop=self.finished())
 
     def success(self):
         return self.score() == 1

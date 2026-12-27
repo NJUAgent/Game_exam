@@ -1,4 +1,6 @@
-# Curling Simulator
+# Curling Simulator · Delivery only
+
+This mode isolates shot selection. A single command fixes aim, charge and rotation, replacing frame-by-frame controls. The simulator resolves the entire delivery without sweeping or mid-shot adjustments. You see the resulting stone positions. The Exam converts the medals from the two drills to the score below.
 
 The two shots are graded independently by the best medal earned across retries. No medal, bronze, silver and gold are worth 0, 1, 2 and 4 points. Each drill earns half the ratio of its points to its goal, capped at half the task score. Progress is retained at the limit. Average all 10 tasks and multiply by 100. [Engine and interface notes](../../benchmarks/curling/README.md)
 

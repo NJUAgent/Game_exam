@@ -47,7 +47,8 @@ def validate_metrics(final, instance):
         or final["return"] != total
         or final["success"] != (total == 1)
         or metrics["win"] != int(total == 1)
-        or final["terminated"] != resolved
+        or final["terminated"]
+        or (final["reason"] == "policy_stop") != resolved
         or final["truncated"]
     ):
         raise ValueError("Invalid result")

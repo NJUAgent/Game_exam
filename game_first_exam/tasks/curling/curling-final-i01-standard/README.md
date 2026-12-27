@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | Curling Simulator |
+| Benchmark | Curling Simulator · Delivery only |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Curling Simulator has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `curling` / `game-agent` |
