@@ -2,10 +2,23 @@
 import base64
 import ctypes as c
 import json
+import os
 from pathlib import Path
 import re
 import sys
 import quickjs
+
+# Set these before loading EGL, including for standalone adapter runs. The
+# llvmpipe defaults depend on the host CPU. Wider x86 paths shift particles
+# enough to change eight frozen openings after just four frames.
+os.environ.update(
+    EGL_PLATFORM="surfaceless",
+    LIBGL_ALWAYS_SOFTWARE="true",
+    GALLIUM_DRIVER="llvmpipe",
+    GALLIUM_OVERRIDE_CPU_CAPS="sse2",
+    LP_NATIVE_VECTOR_WIDTH="128",
+    LP_NUM_THREADS="1",
+)
 
 P = c.c_void_p
 I = c.c_int

@@ -18,7 +18,7 @@ Clear native board 8 by guiding green particles to the exit. A native win earns 
 420 drags of four frames each. Watch the currents and avoid losing all green particles.
 
 ## Reference solution
-The oracle replays a route through the public client.
+The oracle follows its route through the public client. At the last turn, it checks the particle centroid across the horizontal boundary. If the group is short of the turn, it uses the observed position and velocity to steer toward the exit.
 
 ## Verification
 The verifier checks the sealed episode and the game-specific metrics.

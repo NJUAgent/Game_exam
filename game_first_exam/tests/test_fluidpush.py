@@ -1,5 +1,6 @@
 """Exercise the native engine, public HTTP protocol, recording and isolated grade."""
 
+from contextlib import closing
 import json
 import subprocess
 import sys
@@ -10,6 +11,8 @@ from pathlib import Path
 from threading import Thread
 import runpy
 from unittest.mock import patch
+
+from imageio_ffmpeg import count_frames_and_secs
 
 ROOT = Path(__file__).resolve().parents[2]
 EXAM = ROOT / "game_first_exam"
@@ -52,13 +55,19 @@ def play(task, script, output):
 
 class NativeTests(unittest.TestCase):
     def test_opening(self):
+        tasks = sorted(TASKS.glob("*-standard"))
+        self.assertEqual(len(tasks), 12)
+        for task in tasks:
+            config = load(task)
+            for run in (1, 2):
+                with self.subTest(task=task.name, run=run), closing(Adapter(config)) as game:
+                    game.spec()
+                    game.observe()
+                    self.assertEqual(game.frame().shape[2], 3)
+                    self.assertEqual(game.fingerprint(), config["initial_state_sha256"])
+
+    def test_seed_is_frozen(self):
         config = load(CONTROL)
-        game = Adapter(config)
-        self.addCleanup(game.close)
-        game.spec()
-        game.observe()
-        self.assertEqual(game.frame().shape[2], 3)
-        self.assertEqual(game.fingerprint(), config["initial_state_sha256"])
         config["seed"] += 1
         with self.assertRaises(ValueError):
             validate_instance(config)
@@ -106,6 +115,16 @@ class NativeTests(unittest.TestCase):
             finally:
                 game.close()
 
+    def check_recording(self, output, final):
+        events = [json.loads(line) for line in (output / "episode.jsonl").read_text().splitlines()]
+        moves = [entry for entry in events if entry["event"] == "step"]
+        self.assertEqual(events[-1], {"event": "final", **final})
+        self.assertEqual([entry["step"] for entry in moves], list(range(1, final["steps"] + 1)))
+        self.assertEqual(sum(entry["reward"] for entry in moves), final["return"])
+        self.assertFalse(json.loads((output / "recording.json").read_text())["render_error"])
+        frames, _ = count_frames_and_secs(str(output / "replay.mp4"))
+        self.assertEqual(frames, len(moves) + 1)  # Opening, then one frame per accepted action.
+
     def test_oracles_and_control(self):
         cases = [(task, task / "solution/solve.py", 1) for task in sorted(TASKS.glob("*-standard"))]
         self.assertEqual(len(cases), 12)
@@ -118,8 +137,7 @@ class NativeTests(unittest.TestCase):
                 result = grade(final, load(task), validate_metrics)
                 self.assertEqual(result["primary_score"], expected)
                 self.assertTrue(result["result_valid"])
-                self.assertGreater((output / "replay.mp4").stat().st_size, 0)
-                self.assertFalse(json.loads((output / "recording.json").read_text())["render_error"])
+                self.check_recording(output, final)
                 final["metrics"]["win"] = 1 - expected
                 with self.assertRaises(ValueError):
                     grade(final, load(task), validate_metrics)
