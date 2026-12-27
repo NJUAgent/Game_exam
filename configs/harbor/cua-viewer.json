@@ -1,0 +1,10 @@
+{
+  "schema_version": 2,
+  "agents": [{
+    "import_path": "agents.cua.viewer:ViewerAgent",
+    "kwargs": {"interface": "canvas"}
+  }],
+  "n_samples": 1,
+  "n_concurrent_trials": 1,
+  "retry": {"max_retries": 0}
+}

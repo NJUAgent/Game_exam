@@ -5,15 +5,35 @@ import hashlib
 import json
 import math
 import os
+import pickle
 import re
 import signal
 import time
+import zlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from config_schema import PROTOCOL, positive, validate_instance, validate_spec
 from contracts import Transition
 from recording import Recorder
+
+
+def compress_response(response):
+    # Private in-process cache only: serialize trusted JSON-compatible snapshots.
+    # Never deserialize externally supplied bytes with this helper.
+    return zlib.compress(pickle.dumps(response, protocol=5), level=1)
+
+
+def restore_response(encoded):
+    return pickle.loads(zlib.decompress(encoded))
+
+
+def snapshot_observation(observation):
+    # Only trusted adapter observations enter here, after JSON validation.
+    # A pickle roundtrip preserves the same containers/scalars as deepcopy,
+    # while avoiding Python recursion over every pixel of large RGB lists.
+    # Never call this helper on unvalidated external objects or serialized data.
+    return pickle.loads(pickle.dumps(observation, protocol=5))
 
 
 class EnvironmentFault(RuntimeError):
@@ -92,14 +112,14 @@ class Game:
         elapsed = 0 if self.started is None else time.monotonic() - self.started
         return {"step": self.steps, "done": self.final is not None,
                 "steps_remaining": None if self.max_steps is None else self.max_steps - self.steps,
-                "time_left_s": max(0, self.wall_clock - elapsed), "observation": copy.deepcopy(self._observation)}
+                "time_left_s": max(0, self.wall_clock - elapsed), "observation": snapshot_observation(self._observation)}
 
     def capture_observation(self):
         observation = self.adapter.observe()
         if not isinstance(observation, dict):
             raise TypeError("observation must be an object")
         json.dumps(observation, allow_nan=False)
-        self._observation = copy.deepcopy(observation)
+        self._observation = snapshot_observation(observation)
 
     def record_frame(self):
         frame = self.adapter.frame()
@@ -123,7 +143,7 @@ class Game:
             old_body, response = self.requests[rid]
             if old_body != body:
                 raise ValueError("request_id reused with different payload")
-            return copy.deepcopy(response)
+            return restore_response(response)
         if self.final is not None:
             raise ValueError("episode closed")
         if step != self.steps:
@@ -145,6 +165,9 @@ class Game:
                 raise TypeError("native flags must be boolean")
             if transition.truncated and not self.instance["capabilities"]["native_truncation"]:
                 raise ValueError("adapter returned undeclared native truncation")
+            if type(transition.policy_stop) is not bool or (transition.policy_stop and
+                    ('early_stop_policy' not in self.instance or transition.terminated or transition.truncated)):
+                raise ValueError("invalid or undeclared evaluation stop")
             self.reward += float(transition.reward)
             self.terminated, self.truncated = transition.terminated, transition.truncated
             self.recorder.event({"event": "step", "step": self.steps, "action": action,
@@ -156,13 +179,15 @@ class Game:
                 self.finalize("native_terminated")
             elif self.truncated:
                 self.finalize("native_truncated")
+            elif transition.policy_stop:
+                self.finalize("policy_stop")
             elif self.max_steps is not None and self.steps >= self.max_steps:
                 self.finalize("step_limit")
         except Exception as exc:
             self.fault(exc, "step")
             raise EnvironmentFault("environment execution failed; attempt is invalid") from exc
         response = self.observe()
-        self.requests[rid] = (copy.deepcopy(body), copy.deepcopy(response))
+        self.requests[rid] = (copy.deepcopy(body), compress_response(response))
         return response
 
     def fault(self, exc, phase):
@@ -187,7 +212,7 @@ class Game:
 
     def _seal(self, reason, success, metrics, error=None):
         source = {"native_terminated": "native", "native_truncated": "native", "step_limit": "budget",
-                  "time_limit": "budget", "agent_finished": "agent", "environment_error": "environment"}[reason]
+                  "policy_stop": "policy", "time_limit": "budget", "agent_finished": "agent", "environment_error": "environment"}[reason]
         final = {"schema": PROTOCOL, "finalized": True, "benchmark": self.instance["benchmark"],
                  "env_id": self.instance["env_id"], "seed": self.instance["seed"],
                  "instance_sha256": digest(self.instance), "initial_state_sha256": self.initial_hash,

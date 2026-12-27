@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "3.0.0"
+version = "3.1.0"
 tier = "development"
-name = "games-hotproperty-v3.0.0"
+name = "games-hotproperty-v3.1.0"
 files_images = ["connection-files", "game-files", "hotproperty-files"]
 
 [[tasks]]

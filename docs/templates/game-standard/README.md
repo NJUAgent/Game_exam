@@ -15,8 +15,11 @@
 本仓库的 [MiniHack Room](../../../game_first_exam/tasks/minihack/minihack-room-i01-standard/instruction.md) 和
 [River](../../../game_first_exam/tasks/minihack/minihack-river-i01-standard/instruction.md) 是当前游戏示例。
 
+多个 Agent 可复用一份说明。有专属交互说明时，参考[按 Agent 选择题面](../../game_framework.md#按-agent-选择题面)，在任务目录添加正文并在 `task.toml` 声明适用对象。
+
 模板用于现有 `game-standard/2.2`、Harbor 原生 coding agent、隔离游戏服务的任务。
 它不是上游官方通用模板，也不适用于直接 LLM、RL、privileged 或 realtime 任务。
+原生 CLI/文件提交游戏应参考 [独立模板](../game-submission/instruction.md.template) 与[契约说明](../../game_submissions.md)，不要照抄 live 客户端 API。
 其他 benchmark 可以参考结构，但不能照抄 MiniHack 的观测、奖励、步数或网络条件。
 
 ## 逐句精简标准
@@ -94,6 +97,7 @@ Agent 必须知道的评分规则、可见反馈、重置权限和操作限制�
   开放网络任务可以保留自己的真实使用规则。不要因为示例开放网络就照抄该权限。
 - `## Resources`：由 `scripts/task_resources.toml` 和规范化工具维护，不手改任务资源数字。
 - `## Time limit`：由任务的 `[agent] timeout_sec` 生成，放在最后。主体引用此节，不另写一套秒数。
+- 时间段落按任务声明的协议区分 live episode 和文件提交。声明 `metadata.monitor_start_after` 的任务还会说明原生初始化先于会话监控启动；不要在正文另写冲突的启动计时说明。
 - 有其他专门结束策略时，先核对服务支持，再按现有协议填写；不要仅靠 prompt 宣称已实现。
 
 填写模板的 `{{...}}` 占位符，删除作者注释及不适用条目，然后执行现有工具。
