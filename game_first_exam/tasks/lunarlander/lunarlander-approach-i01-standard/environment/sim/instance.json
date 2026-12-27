@@ -1,0 +1,24 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "lunarlander",
+  "env_id": "lunarlander-approach",
+  "family": "approach",
+  "seed": 46,
+  "max_steps": 340,
+  "observation_profile": "native-state-v1",
+  "metric_spec": {
+    "primary": "landing_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_solved"
+  },
+  "initial_state_sha256": "5b5ff3a01717dd027c4dc7343a34fdc87ffc0689912f149e7e223b2f41df676e"
+}

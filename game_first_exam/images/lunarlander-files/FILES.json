@@ -1,0 +1,10 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:lunarlander-files-0.4.1@sha256:c02cf1e91134a1e6f225ed0f278b5d733db5cfe0c72e9b6327a9aa2e6ddec4e3",
+  "source": "game_first_exam/benchmarks/lunarlander",
+  "files": {
+    "adapter.py": "d8e5bb5af24013c43c5176a5f2535253aedd9e031988ede8537beb0e63295203",
+    "instance_schema.py": "09b8566ae6f8eb631814aed3c1604bf4f68bc48dc84155b7a3dac204eac5ae69",
+    "metric_rules.py": "c18411505f6ec04f0126d5787fa2811951de88e121c9761142724e71fbe35247",
+    "requirements.txt": "c24e71ff92fea9620d7c7babf63640cc9bdd295bec2a1690abd0ea99576c40c3"
+  }
+}
