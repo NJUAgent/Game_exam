@@ -13,3 +13,5 @@ Independent restricted Harbor runs passed Overcooked 2/2, MicroRTS 2/2 and Footb
 The source network setting is transformed by upstream run policy. Acceptance uses GAME_NETWORK=restricted, no extra hosts, a separate no-network verifier, sealed resource records, one CPU and one GiB for agent/sim, 256/128 PID limits and a 2 GiB agent storage budget. Monitor penalties use upstream defaults. No model evaluation was run.
 
 The verifier validates trusted live records separately from the agent. It does not re-simulate the entire episode. Action traces, final records and movies stay outside the source repository.
+
+Football runs headless during scoring. Its recorded frames are a diagram of the same native tracking state, not the native 3D camera. The coding agent receives structured state only. Overcooked and MicroRTS use their native visualizers for recording. This rendering difference does not alter their exposed observations, actions or score.
