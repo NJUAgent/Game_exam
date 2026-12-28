@@ -13,3 +13,9 @@ This CoinRun implementation supersedes standalone PR 1. Distinct seeds and easy/
 The source network setting is transformed by upstream run policy. Acceptance uses GAME_NETWORK=restricted, no extra hosts, a separate no-network verifier, sealed resource records, one CPU and one GiB for agent/sim, 256/128 PID limits and a 2 GiB agent storage budget. Monitor penalties use upstream defaults. No model evaluation was run.
 
 The verifier validates trusted live records separately from the agent. It does not re-simulate the entire episode. Action traces, final records and movies stay outside the source repository.
+
+## Restricted Harbor acceptance
+
+The 25 successful reference programs completed through Harbor 0.31.0 with 25/25 valid episodes and full image, instruction, score and audit coverage. This includes all six CoinRun Tasks and 19 Tasks spanning the other 15 Procgen games. The 11 remaining recorded strategies were replayed through the standard HTTP client and graded in separate offline containers. Each produced a valid failure with no simulator error. These 11 diagnostics are not full Harbor runs and do not establish successful solutions.
+
+The verifier keeps partial native rewards separate from level completion. A valid losing strategy may earn a nonzero native return. No difficulty, seed or win condition was changed to obtain these results.
