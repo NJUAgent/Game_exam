@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | Google Research Football |
+| Benchmark | Football Academy |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Google Research Football has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `football` / `footballer` |
@@ -29,7 +29,7 @@ Caps per container (PROTOCOL §6).
 | Container | CPUs | Memory | Processes | GPU memory | Disk |
 |---|---|---|---|---|---|
 | `main` (the agent's) | 1 | 1 GiB | 256 | no GPU | 2 GiB |
-| `sim` | 1 | 2 GiB | 128 | no GPU | — |
+| `sim` | 1 | 1 GiB | 128 | no GPU | — |
 | verifier (as `main`) | 1 | 1 GiB | no cap | no GPU | 2 GiB |
 
 - GPU: not needed.

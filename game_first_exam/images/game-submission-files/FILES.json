@@ -1,0 +1,10 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:game-submission-files-0.1.2@sha256:ed417c322a56eca60d7b6d627574e8262aca55320dd26053ab6f484d0a6fb246",
+  "source": "game_first_exam/runtime/submissions",
+  "files": {
+    "__init__.py": "ba2634dd3c18dffa0619803d0f44eea1d6879ed8d1baf2271d8b6bf922642a78",
+    "sandbox.py": "0aa44605452c81426aa3b2e19c9db5bfca283fcf3ab42019004806c4dcea269d",
+    "submission_config.py": "0a384240e5a9c8c943b826aed37814b996247b49d501308381d4d97544842d33",
+    "submission_grade.py": "8c42d9f45c51899b54d7d92da0f26bf92f93baa854d0e95c8051a986d67b31ed"
+  }
+}

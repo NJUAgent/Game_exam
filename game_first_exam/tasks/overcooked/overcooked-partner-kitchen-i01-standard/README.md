@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Benchmark | Overcooked-AI |
+| Benchmark | Overcooked |
 | Mode | standard (`game-standard/2.2`) |
 | Twin | — (none: Overcooked-AI has no privileged mode, PROTOCOL §2) |
 | Simulator / robot | `overcooked` / `chef` |

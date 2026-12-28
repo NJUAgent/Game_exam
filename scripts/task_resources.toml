@@ -26,16 +26,16 @@ measured = "Initial CPU-only integration caps; measure during validation"
 match = "^overcooked-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
-measured = "Initial CPU-only kitchen integration caps"
+measured = "CPU native game integration"
 
 [[cap]]
 match = "^microrts-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
-measured = "Initial CPU-only Java game integration caps"
+measured = "CPU native game integration"
 
 [[cap]]
 match = "^football-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
-sim = { cpus = 1, memory_gb = 2, pids = 128 }
-measured = "Initial CPU-only football integration caps"
+sim = { cpus = 1, memory_gb = 1, pids = 128 }
+measured = "CPU native game integration"
