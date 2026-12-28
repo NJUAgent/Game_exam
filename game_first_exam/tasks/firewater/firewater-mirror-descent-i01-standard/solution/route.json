@@ -1,0 +1,55 @@
+[
+  {
+    "section": "Paired native inputs",
+    "moves": [
+      [
+        26,
+        "right/left"
+      ],
+      [
+        8,
+        "wait/wait"
+      ],
+      [
+        15,
+        "left/right"
+      ],
+      [
+        8,
+        "jump_left/jump_right"
+      ],
+      [
+        14,
+        "left/right"
+      ],
+      [
+        6,
+        "wait/wait"
+      ],
+      [
+        17,
+        "right/left"
+      ],
+      [
+        8,
+        "wait/wait"
+      ],
+      [
+        14,
+        "left/right"
+      ],
+      [
+        6,
+        "wait/wait"
+      ],
+      [
+        3,
+        "right/left"
+      ],
+      [
+        39,
+        "wait/wait"
+      ]
+    ]
+  }
+]

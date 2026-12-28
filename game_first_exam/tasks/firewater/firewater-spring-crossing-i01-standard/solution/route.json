@@ -1,0 +1,102 @@
+[
+  {
+    "section": "Cross below the doors and jump onto the outer ledges",
+    "moves": [
+      [
+        27,
+        "right/left"
+      ],
+      [
+        8,
+        "jump_right/jump_left"
+      ],
+      [
+        17,
+        "right/left"
+      ],
+      [
+        6,
+        "wait/wait"
+      ],
+      [
+        8,
+        "jump_left/jump_right"
+      ]
+    ]
+  },
+  {
+    "section": "Ride the first updraft against the outer walls",
+    "moves": [
+      [
+        3,
+        "right/left"
+      ],
+      [
+        6,
+        "jump_right/jump_left"
+      ],
+      [
+        8,
+        "right/left"
+      ]
+    ]
+  },
+  {
+    "section": "Turn at the top and drop through the central gap",
+    "moves": [
+      [
+        23,
+        "left/right"
+      ],
+      [
+        2,
+        "wait/wait"
+      ],
+      [
+        7,
+        "left/right"
+      ],
+      [
+        10,
+        "wait/wait"
+      ]
+    ]
+  },
+  {
+    "section": "Leave the pools and line up with the matching exits",
+    "moves": [
+      [
+        27,
+        "left/right"
+      ],
+      [
+        8,
+        "wait/wait"
+      ],
+      [
+        9,
+        "right/left"
+      ],
+      [
+        15,
+        "wait/wait"
+      ],
+      [
+        16,
+        "left/right"
+      ],
+      [
+        8,
+        "wait/wait"
+      ],
+      [
+        3,
+        "right/left"
+      ],
+      [
+        40,
+        "wait/wait"
+      ]
+    ]
+  }
+]

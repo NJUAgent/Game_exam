@@ -1,0 +1,26 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "firewater",
+  "env_id": "forest-temple-level-12",
+  "family": "mirror-descent",
+  "seed": 0,
+  "max_steps": 800,
+  "engine_commit": "e5ddb16df85b91a1d17bb0577621cc7c5e65d738",
+  "initial_state_sha256": "d4ca2fa0e178a6addbf2e841d002410514efc4ba51f261d96ed6d052b3e31e5b",
+  "observation_profile": "native-rgb-v1",
+  "metric_spec": {
+    "primary": "success",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_target_reached"
+  },
+  "level": 12
+}
