@@ -19,6 +19,7 @@ case "${1:-common}" in
   tetris|game2048|coinrun)
     python3 game_first_exam/tests/test_${1}_contract.py
     python3 game_first_exam/tests/test_${1}_native.py
+    if [ "$1" = tetris ] || [ "$1" = game2048 ]; then python3 game_first_exam/tests/compare_frozen_tasks.py "$1"; fi
     if [ "$1" = coinrun ] && [ -d game_first_exam/benchmarks/procgen ]; then python3 game_first_exam/tests/compare_frozen_procgen.py; fi
     ;;
   overcooked|microrts|football)

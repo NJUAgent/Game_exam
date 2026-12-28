@@ -1,0 +1,38 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "game2048",
+  "seed": 5455,
+  "max_steps": 4096,
+  "engine_versions": {
+    "gymnasium-2048": "0.1.2",
+    "gymnasium": "1.3.0",
+    "numpy": "1.26.4",
+    "pygame": "2.6.1"
+  },
+  "env_id": "gymnasium_2048/TwentyFortyEight-v0",
+  "family": "2048-classic",
+  "board_size": 4,
+  "native_max_power": 16,
+  "native_render_shape": [
+    460,
+    400,
+    3
+  ],
+  "target_power": 11,
+  "observation_profile": "native-rgb-board-score-v1",
+  "metric_spec": {
+    "primary": "native_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "2048_tile_reached"
+  },
+  "initial_state_sha256": "816072502db7594670898bf14e264d337108a8437c11e89aff639a6d6b76bf4e"
+}

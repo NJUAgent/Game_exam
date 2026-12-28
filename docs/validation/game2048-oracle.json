@@ -1,0 +1,134 @@
+{
+  "benchmark": "game2048",
+  "harbor_version": "0.31.0",
+  "upstream_main": "a95d802ad08697cb8d41b5cb886ce3cdf12651e2",
+  "agent": "oracle",
+  "job_id": "7a9ed0e4-7048-4b2f-a751-930a209cdc94",
+  "model_evaluation": false,
+  "complete": true,
+  "evidence_complete": true,
+  "score_complete": true,
+  "trials": [
+    {
+      "task": "game2048-2048-i01-standard",
+      "trial": "game2048-2048-i01-standard__dsQfVhM",
+      "task_digest": "sha256:695241eb54982957a2dc2b1b36e56922e99887efaf1d05f7bb87cc0485e3e0a7",
+      "instance_sha256": "8ad052968dbff87197feecf2b2e107b98e22b256a0a22dcf62473ff74459a146",
+      "initial_state_sha256": "816072502db7594670898bf14e264d337108a8437c11e89aff639a6d6b76bf4e",
+      "valid": true,
+      "success": 1.0,
+      "steps": 1222,
+      "primary_score": 24428,
+      "native_metrics": {
+        "target_reached": 1,
+        "native_score": 24428,
+        "max_tile": 2048,
+        "valid_moves": 1222,
+        "invalid_moves": 0,
+        "native_return": 24428.0
+      },
+      "terminal_reason": "agent_finished",
+      "native_terminated": false,
+      "decoded_frames": 1223,
+      "sealed_monitor": true,
+      "monitor_samples": 15,
+      "monitor_violations": [],
+      "resource_enforced": 0,
+      "network": {
+        "isolation": {
+          "agent": {
+            "bridges": {
+              "default": "59e3166e5f7fe8a4701b9111a6e9dd8d8c202023f953ffd11513bfd5c59c1174"
+            },
+            "services": {
+              "main": {
+                "image_id": "sha256:cbaf91a040da94e65a556f9fb17ff18e071011e32c7de185a88bdcd266ea5a8a",
+                "networks": [
+                  "harbor"
+                ]
+              },
+              "sim": {
+                "image_id": "sha256:a003cbb2bfdf1bbcc2d8da4124e16ee0e1bd27ccf10ce8e537a688f51ad7cda9",
+                "networks": [
+                  "default"
+                ]
+              },
+              "harbor-docker-egress-control-sidecar": {
+                "image_id": "sha256:0e11d8897be17b840a99667d4338c0ab3607d6c8cedb47e1adc355542a1c318d",
+                "networks": [
+                  "default"
+                ]
+              },
+              "rcb_monitor": {
+                "image_id": "sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a",
+                "networks": []
+              }
+            },
+            "baseline": "no-network",
+            "policy_sequence": [
+              {
+                "network_mode": "no-network",
+                "allowed_hosts": []
+              },
+              {
+                "network_mode": "allowlist",
+                "allowed_hosts": [
+                  "sim"
+                ]
+              },
+              {
+                "network_mode": "no-network",
+                "allowed_hosts": []
+              }
+            ]
+          },
+          "verifier": {
+            "bridges": {
+              "default": "78740deae34efeccd7200f1fb36bfbb5aaab46f85494bf31bd3df48623ad814d"
+            },
+            "services": {
+              "main": {
+                "image_id": "sha256:2b6bb182ef5a06c40eddc7be74a0fa8fe2feb219e6689872a5f1ea2aa67d8edf",
+                "networks": [
+                  "harbor"
+                ]
+              },
+              "harbor-docker-egress-control-sidecar": {
+                "image_id": "sha256:0e11d8897be17b840a99667d4338c0ab3607d6c8cedb47e1adc355542a1c318d",
+                "networks": [
+                  "default"
+                ]
+              }
+            },
+            "baseline": "no-network",
+            "policy_sequence": [
+              {
+                "network_mode": "no-network",
+                "allowed_hosts": []
+              }
+            ]
+          }
+        },
+        "agent": {
+          "network_mode": "allowlist",
+          "allowed_hosts": [
+            "sim"
+          ]
+        },
+        "verifier": {
+          "network_mode": "no-network",
+          "allowed_hosts": []
+        },
+        "explicit_model_hosts": [],
+        "inferred_model_hosts": [],
+        "unknown_model_hosts": []
+      },
+      "artifacts_sha256": {
+        "final.json": "2a6433ae3066a9e500e683d067cf91ae6855dde04e4fd664641d8fcc787305a3",
+        "episode.jsonl": "306ab8188259a36809ddcf52fd1807443308fe7005c4d25b1fe181f15537612e",
+        "recording.json": "309f3a5515123201a1a6adf80f1b67f911991b348d8eb59eb6ce865273100b41",
+        "replay.mp4": "6f677e35541fcbc23950398e7be49cc4e8d3ccda7cc1aaaf2da034cf5a57677c"
+      }
+    }
+  ]
+}
