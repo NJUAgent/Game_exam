@@ -1,0 +1,10 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-game2048-v1.0.0"
+files_images = ["connection-files", "game-files", "game2048-files"]
+
+[[tasks]]
+name = "game2048-2048-i01-standard"
+benchmark = "game2048"
+family = "2048-classic"

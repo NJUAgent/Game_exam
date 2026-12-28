@@ -1,0 +1,5 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "game2048-2048-i01-standard"
