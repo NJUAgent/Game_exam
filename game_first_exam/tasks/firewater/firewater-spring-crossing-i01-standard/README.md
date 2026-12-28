@@ -15,7 +15,7 @@
 Complete Forest Temple level 3 with both characters.
 
 ## Difficulty
-Trade sides on the first floor, ride the springs and drop through the narrow gap between the high platforms.
+Trade sides on the first floor, ride the updrafts and drop through the narrow gap between the high platforms.
 
 ## Reference solution
 Replay the recorded actions through the public GameClient. See `solution/`.

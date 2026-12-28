@@ -21,7 +21,7 @@ dynamics = "static"
 protocol = "game-standard/2.2"
 oracle = "full"
 instance_seed = 0
-instruction_sources_sha256 = "89acdd95e749ab50781e54c062be32d3710dfc88ceb189e031ce705aa30197c1"
+instruction_sources_sha256 = "95ee94319dda736b4dcfeb9e4a217b69a76023c9eff8d4ac2f4257bdd747e33f"
 expert_time_estimate_hours = 0.5
 
 [metadata.agent_instructions.by_type]
