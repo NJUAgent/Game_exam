@@ -51,17 +51,18 @@ def main():
         concurrency = int(os.environ.get("GAME_ORACLE_WORKERS", "1"))
         subprocess.run(["harbor", "run", *args, "--n-concurrent", str(concurrency), "-c", "configs/harbor/oracle.json",
                         "--plugin", "game_harbor:GameRecords", "--jobs-dir", str(batch),
-                        "--job-name", label, "-y"], cwd=ROOT, check=True)
+                        "--job-name", label, "-y"], cwd=ROOT, env={**os.environ, "GAME_NETWORK": "restricted"}, check=True)
         verify(batch / label, expected, score)
 
     run("wins", ["--game-suite", "fluidpush", "--standard"], {row["name"] for row in suite["tasks"]}, 1)
 
     # Replace only the staged oracle. The original task and scenario stay fixed.
     rows = [row for row in suite["tasks"] if row["name"] == CONTROL]
-    config = prepare(suite, plans, rows, batch / "control.json")
+    config = prepare(suite, plans, rows, batch / "control.json", network="restricted")
     task = Path(json.loads(config.read_text())["tasks"][0]["path"])
     shutil.copyfile(Path(__file__).with_name("loss.py"), task / "solution/solve.py")
-    task_conventions.normalize(task)
+    # Preserve the restricted instructions produced by prepare(). Only the solver changed.
+    (task / "DIGEST").write_text(task_conventions.digest(task) + "\n")
     stamp_mtimes.stamp_tree(str(task), full=True)
     run("loss", ["-c", str(config)], {CONTROL}, 0)
     print(f"PASS: 12 wins and one loss. Results in {batch}")
