@@ -1,0 +1,36 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "tetris",
+  "seed": 6173,
+  "max_steps": 1000,
+  "engine_versions": {
+    "tetris-gymnasium": "0.2.1",
+    "gymnasium": "1.4.0",
+    "numpy": "1.26.4",
+    "opencv-python": "4.10.0.84"
+  },
+  "env_id": "tetris_gymnasium/Tetris",
+  "family": "tetris-classic",
+  "board_width": 10,
+  "board_height": 20,
+  "gravity": true,
+  "native_queue_size": 4,
+  "native_holder_size": 1,
+  "target_lines": 10,
+  "observation_profile": "native-rgb-board-queue-holder-v1",
+  "metric_spec": {
+    "primary": "lines_cleared",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "target_lines_reached"
+  },
+  "initial_state_sha256": "ac42396ad337118f3c1b0a9b65f212a4ce5e53e496b4e65d593b6d5cc9eb35e2"
+}
