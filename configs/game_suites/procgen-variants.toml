@@ -1,0 +1,65 @@
+schema_version = "game-suite/2.1"
+version = "0.1.0"
+tier = "evaluation"
+name = "games-procgen-variants-v0.1.0"
+files_images = ["connection-files", "game-files", "coinrun-files", "procgen-files"]
+
+[[tasks]]
+name = "procgen-bigfish-i02-standard"
+benchmark = "procgen"
+family = "procgen-bigfish"
+
+[[tasks]]
+name = "procgen-bossfight-i02-standard"
+benchmark = "procgen"
+family = "procgen-bossfight"
+
+[[tasks]]
+name = "procgen-caveflyer-i02-standard"
+benchmark = "procgen"
+family = "procgen-caveflyer"
+
+[[tasks]]
+name = "procgen-chaser-i02-standard"
+benchmark = "procgen"
+family = "procgen-chaser"
+
+[[tasks]]
+name = "procgen-climber-i02-standard"
+benchmark = "procgen"
+family = "procgen-climber"
+
+[[tasks]]
+name = "procgen-dodgeball-i02-standard"
+benchmark = "procgen"
+family = "procgen-dodgeball"
+
+[[tasks]]
+name = "procgen-fruitbot-i02-standard"
+benchmark = "procgen"
+family = "procgen-fruitbot"
+
+[[tasks]]
+name = "procgen-jumper-i02-standard"
+benchmark = "procgen"
+family = "procgen-jumper"
+
+[[tasks]]
+name = "procgen-miner-i02-standard"
+benchmark = "procgen"
+family = "procgen-miner"
+
+[[tasks]]
+name = "procgen-ninja-i02-standard"
+benchmark = "procgen"
+family = "procgen-ninja"
+
+[[tasks]]
+name = "procgen-plunder-i02-standard"
+benchmark = "procgen"
+family = "procgen-plunder"
+
+[[tasks]]
+name = "procgen-starpilot-i02-standard"
+benchmark = "procgen"
+family = "procgen-starpilot"

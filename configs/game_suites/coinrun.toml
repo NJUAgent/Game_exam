@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.1.1"
+tier = "smoke"
+name = "games-coinrun-native-smoke-v0.1.1"
+files_images = ["connection-files", "game-files", "coinrun-files"]
+
+[[tasks]]
+name = "coinrun-easy-i01-standard"
+benchmark = "coinrun"
+family = "coinrun-easy"
+
+[[tasks]]
+name = "coinrun-hard-i01-standard"
+benchmark = "coinrun"
+family = "coinrun-hard"
+
+[[tasks]]
+name = "coinrun-hard-i02-standard"
+benchmark = "coinrun"
+family = "coinrun-hard"

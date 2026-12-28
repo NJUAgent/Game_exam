@@ -1,0 +1,31 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "procgen",
+  "env_id": "procgen-heist-v0",
+  "family": "procgen-heist",
+  "seed": 102,
+  "max_steps": 1000,
+  "game": "heist",
+  "distribution_mode": "hard",
+  "engine_versions": {
+    "procgen": "0.10.7",
+    "gym3": "0.3.3",
+    "numpy": "1.26.4"
+  },
+  "initial_state_sha256": "f4593451b06e166f684867d075716ffa4f5938488b8ed67f7b5978165d5260a0",
+  "observation_profile": "native-rgb-64-v1",
+  "metric_spec": {
+    "primary": "native_return",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_level_complete"
+  }
+}

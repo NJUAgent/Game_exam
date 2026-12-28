@@ -1,0 +1,92 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "procgen-bigfish-i01-standard"
+
+[[tasks]]
+name = "procgen-bossfight-i01-standard"
+
+[[tasks]]
+name = "procgen-caveflyer-i01-standard"
+
+[[tasks]]
+name = "procgen-chaser-i01-standard"
+
+[[tasks]]
+name = "procgen-climber-i01-standard"
+
+[[tasks]]
+name = "procgen-dodgeball-i01-standard"
+
+[[tasks]]
+name = "procgen-fruitbot-i01-standard"
+
+[[tasks]]
+name = "procgen-heist-i01-standard"
+
+[[tasks]]
+name = "procgen-jumper-i01-standard"
+
+[[tasks]]
+name = "procgen-leaper-i01-standard"
+
+[[tasks]]
+name = "procgen-maze-i01-standard"
+
+[[tasks]]
+name = "procgen-miner-i01-standard"
+
+[[tasks]]
+name = "procgen-ninja-i01-standard"
+
+[[tasks]]
+name = "procgen-plunder-i01-standard"
+
+[[tasks]]
+name = "procgen-starpilot-i01-standard"
+
+[[tasks]]
+name = "procgen-maze-i02-standard"
+
+[[tasks]]
+name = "procgen-heist-i02-standard"
+
+[[tasks]]
+name = "procgen-leaper-i02-standard"
+
+[[tasks]]
+name = "procgen-bigfish-i02-standard"
+
+[[tasks]]
+name = "procgen-bossfight-i02-standard"
+
+[[tasks]]
+name = "procgen-caveflyer-i02-standard"
+
+[[tasks]]
+name = "procgen-chaser-i02-standard"
+
+[[tasks]]
+name = "procgen-climber-i02-standard"
+
+[[tasks]]
+name = "procgen-dodgeball-i02-standard"
+
+[[tasks]]
+name = "procgen-fruitbot-i02-standard"
+
+[[tasks]]
+name = "procgen-jumper-i02-standard"
+
+[[tasks]]
+name = "procgen-miner-i02-standard"
+
+[[tasks]]
+name = "procgen-ninja-i02-standard"
+
+[[tasks]]
+name = "procgen-plunder-i02-standard"
+
+[[tasks]]
+name = "procgen-starpilot-i02-standard"

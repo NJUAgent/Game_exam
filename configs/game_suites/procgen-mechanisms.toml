@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.1.0"
+tier = "evaluation"
+name = "games-procgen-mechanisms-v0.1.0"
+files_images = ["connection-files", "game-files", "coinrun-files", "procgen-files"]
+
+[[tasks]]
+name = "procgen-maze-i02-standard"
+benchmark = "procgen"
+family = "procgen-maze"
+
+[[tasks]]
+name = "procgen-heist-i02-standard"
+benchmark = "procgen"
+family = "procgen-heist"
+
+[[tasks]]
+name = "procgen-leaper-i02-standard"
+benchmark = "procgen"
+family = "procgen-leaper"

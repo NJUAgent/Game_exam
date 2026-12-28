@@ -1,0 +1,31 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "procgen",
+  "env_id": "procgen-climber-v0",
+  "family": "procgen-climber",
+  "seed": 101,
+  "max_steps": 1000,
+  "game": "climber",
+  "distribution_mode": "easy",
+  "engine_versions": {
+    "procgen": "0.10.7",
+    "gym3": "0.3.3",
+    "numpy": "1.26.4"
+  },
+  "initial_state_sha256": "14c6d51985e7d12482d08cc6149f6e968448307986edc8403fd0bfdd837f37fa",
+  "observation_profile": "native-rgb-64-v1",
+  "metric_spec": {
+    "primary": "native_return",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_level_complete"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:procgen-files-0.1.0@sha256:a3871f84e09a063b2094dd6f37bb1d085014bd839543642607fa8602ecd7f6c5",
+  "source": "game_first_exam/benchmarks/procgen",
+  "files": {
+    "adapter.py": "2cf2eff68c29eb8a5c2fa9e4553a51140b55c57026c9a8b37c7112b24a29f3e2",
+    "instance_schema.py": "ae53f5330400d085a897728afcf261f724f23d6b2cd0ff77f7102e3e835ef945",
+    "metric_rules.py": "afbf2640865c1af33679ea7082f61249aa9978d554295735c5fb74c06b6c8b9f"
+  }
+}

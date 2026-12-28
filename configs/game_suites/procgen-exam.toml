@@ -1,0 +1,95 @@
+schema_version = "game-suite/2.1"
+version = "0.1.0"
+tier = "evaluation"
+name = "games-procgen-exam-v0.1.0"
+files_images = ["connection-files", "game-files", "coinrun-files", "procgen-files"]
+
+[[tasks]]
+name = "procgen-bigfish-i01-standard"
+benchmark = "procgen"
+family = "procgen-bigfish"
+
+[[tasks]]
+name = "procgen-bossfight-i01-standard"
+benchmark = "procgen"
+family = "procgen-bossfight"
+
+[[tasks]]
+name = "procgen-caveflyer-i01-standard"
+benchmark = "procgen"
+family = "procgen-caveflyer"
+
+[[tasks]]
+name = "procgen-chaser-i01-standard"
+benchmark = "procgen"
+family = "procgen-chaser"
+
+[[tasks]]
+name = "procgen-climber-i01-standard"
+benchmark = "procgen"
+family = "procgen-climber"
+
+[[tasks]]
+name = "procgen-dodgeball-i01-standard"
+benchmark = "procgen"
+family = "procgen-dodgeball"
+
+[[tasks]]
+name = "procgen-fruitbot-i01-standard"
+benchmark = "procgen"
+family = "procgen-fruitbot"
+
+[[tasks]]
+name = "procgen-heist-i01-standard"
+benchmark = "procgen"
+family = "procgen-heist"
+
+[[tasks]]
+name = "procgen-jumper-i01-standard"
+benchmark = "procgen"
+family = "procgen-jumper"
+
+[[tasks]]
+name = "procgen-leaper-i01-standard"
+benchmark = "procgen"
+family = "procgen-leaper"
+
+[[tasks]]
+name = "procgen-maze-i01-standard"
+benchmark = "procgen"
+family = "procgen-maze"
+
+[[tasks]]
+name = "procgen-miner-i01-standard"
+benchmark = "procgen"
+family = "procgen-miner"
+
+[[tasks]]
+name = "procgen-ninja-i01-standard"
+benchmark = "procgen"
+family = "procgen-ninja"
+
+[[tasks]]
+name = "procgen-plunder-i01-standard"
+benchmark = "procgen"
+family = "procgen-plunder"
+
+[[tasks]]
+name = "procgen-starpilot-i01-standard"
+benchmark = "procgen"
+family = "procgen-starpilot"
+
+[[tasks]]
+name = "coinrun-easy-i02-standard"
+benchmark = "coinrun"
+family = "coinrun-easy"
+
+[[tasks]]
+name = "coinrun-easy-i03-standard"
+benchmark = "coinrun"
+family = "coinrun-easy"
+
+[[tasks]]
+name = "coinrun-hard-i03-standard"
+benchmark = "coinrun"
+family = "coinrun-hard"

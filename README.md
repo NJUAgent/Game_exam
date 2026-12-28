@@ -2,7 +2,7 @@
 
 Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏评测。选择任务与 Agent 后，Harbor 启动容器、执行任务并收集结果。游戏保留原生环境和评分，公共框架负责题面分发、资源限制、记录核对和汇总。
 
-当前发布范围为 **5 个 Benchmark、8 个套件、44 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
+当前发布范围为 **7 个 Benchmark、12 个套件、80 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
 
 | Benchmark | 任务数 | 评测内容 |
 | --- | ---: | --- |
@@ -11,6 +11,8 @@ Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏�
 | TextWorld | 9 | 文字冒险、收集与烹饪 |
 | Baba Is AI | 2 | 移动文字块改变规则 |
 | MiniHack | 11 | 房间导航、迷宫与解谜，包含 1 道特权任务 |
+| CoinRun | 6 | Native platform game |
+| Procgen | 30 | Fifteen native games, two frozen instances each |
 
 ## 跑通第一局
 
@@ -66,3 +68,5 @@ python game_first_exam/tests/test_game_harbor.py
 ```
 
 本项目沿用 [Embodied First Exam](https://github.com/mll-lab-nu/embodied-first-exam) 的任务组织和评测流程。框架使用 [MIT 许可证](LICENSE)，上游环境及依赖的来源见 [UPSTREAM.md](UPSTREAM.md)。
+
+本分支新增 CoinRun, Procgen。适配器使用当前公共 contract，冻结题目的入口、评分和限制见各自 instruction.md。

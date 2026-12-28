@@ -1,0 +1,31 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "procgen",
+  "env_id": "procgen-dodgeball-v0",
+  "family": "procgen-dodgeball",
+  "seed": 101,
+  "max_steps": 1000,
+  "game": "dodgeball",
+  "distribution_mode": "easy",
+  "engine_versions": {
+    "procgen": "0.10.7",
+    "gym3": "0.3.3",
+    "numpy": "1.26.4"
+  },
+  "initial_state_sha256": "a2baa7b5f9e53748cebfa49be1116c6fd586805ce678ab9828f96b41d1d8c594",
+  "observation_profile": "native-rgb-64-v1",
+  "metric_spec": {
+    "primary": "native_return",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_level_complete"
+  }
+}
