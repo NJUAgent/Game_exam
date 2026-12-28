@@ -1,11 +1,16 @@
-# CoinRun native smoke suite
+# CoinRun native suite
 
-The suite freezes easy seed 7 and hard seeds 16 and 20 under Procgen 0.10.7. It uses the shared standard coding-agent interface, native 64×64 pixels and 15 native action combinations. Each formal episode has one opportunity, with a native 1000-action timeout and a separate 600-second agent budget.
+Six fixed instances use Procgen 0.10.7, a single native episode and a 600-second coding-agent session. Native completion earns 100 points and native return 10. Unsuccessful valid episodes earn zero completion points. The easy and hard families are aggregated by the shared family macro.
 
-Native completion earns 100 points and native return 10. Valid unsuccessful episodes earn 0 points. The family_macro reducer groups the easy and hard native distributions. These fixed smoke instances require difficulty review before use in a model benchmark.
+| Task | Mode | Seed | Reference actions |
+| --- | --- | ---: | ---: |
+| coinrun-easy-i01-standard | easy | 7 | 96 |
+| coinrun-easy-i02-standard | easy | 1579179986 | 20 |
+| coinrun-easy-i03-standard | easy | 1787306033 | 126 |
+| coinrun-hard-i01-standard | hard | 16 | 98 |
+| coinrun-hard-i02-standard | hard | 20 | 59 |
+| coinrun-hard-i03-standard | hard | 1408960431 | 104 |
 
-The frozen references finish in 96, 98 and 59 actions. Continuous RIGHT and continuous RIGHT_UP both fail on each selected seed. A single policy that repeats ten RIGHT_UP actions followed by ten RIGHT actions solves all three without using image content. Formal exam selection needs stronger difficulty screening. This smoke suite uses fixed instances and has its own evaluation conditions.
+All six reference programs succeeded through restricted Harbor. Their results establish working fixed instances. They do not validate a model difficulty target or distribution-wide generalization.
 
-Instructions expose public images and interface feedback. Seed configuration, serialized engine state, oracle actions and grading rules stay outside the agent image. At the native episode boundary, Gym3 automatically resets its engine. The adapter seals the first result and keeps the last pre-action image.
-
-See the benchmark README for native compatibility and dependency details. Run tests/test_coinrun_contract.py and tests/test_coinrun_native.py in the pinned native environment.
+Only native RGB and the public interface are exposed to the agent. Native state, seeds and reference data stay in trusted services or the Oracle fixture. At a native automatic reset, the adapter ends the episode and retains the last pre-action frame.

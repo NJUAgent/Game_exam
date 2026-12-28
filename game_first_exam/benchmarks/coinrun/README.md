@@ -1,8 +1,6 @@
 # CoinRun native integration
 
-This integration follows the MiniHack Room Adapter contract and shared runtime. The coinrun suite contains three frozen standard tasks. Cross-review determines whether their difficulty is suitable for model evaluation.
-
-A deterministic agent using RIGHT_UP for the first ten steps of every twenty-step cycle and RIGHT for the remaining ten solves all three smoke tasks. It uses public step feedback and ignores image content. These instances establish integration coverage. Formal exam selection needs stronger difficulty screening.
+Six fixed Tasks use the native Procgen Gym3 engine and the current shared client_exam contract. Their revalidated action sequences are reference solutions for integration checks. They do not estimate model success rates.
 
 ## Reference and compatibility
 
@@ -42,7 +40,7 @@ requirements.txt pins the Python 3.10 simulator dependencies. Host Harbor and ag
 
 Gym3 requires imageio-ffmpeg 0.3.x. imageio is pinned to 2.19.5 for compatibility with the shared Recorder. Test setup pins setuptools 80.9.0 and wheel 0.45.1. Native tests install tomli 2.2.1 for Python 3.10 access to host TOML registration tools.
 
-CoinRun Dockerfiles use the Tsinghua Debian mirror because the default CDN stalled in the validation environment. APT signature checking remains enabled.
+CoinRun Dockerfiles use the official Debian package sources with signature verification enabled.
 
 ## Validation commands
 
