@@ -2,7 +2,7 @@
 
 Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏评测。选择任务与 Agent 后，Harbor 启动容器、执行任务并收集结果。游戏保留原生环境和评分，公共框架负责题面分发、资源限制、记录核对和汇总。
 
-当前发布范围为 **5 个 Benchmark、8 个套件、51 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
+当前发布范围为 **8 个 Benchmark、11 个套件、51 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
 
 | Benchmark | 任务数 | 评测内容 |
 | --- | ---: | --- |
@@ -11,6 +11,9 @@ Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏�
 | TextWorld | 9 | 文字冒险、收集与烹饪 |
 | Baba Is AI | 2 | 移动文字块改变规则 |
 | MiniHack | 11 | 房间导航、迷宫与解谜，包含 1 道特权任务 |
+| Overcooked | 2 | Joint control and fixed partner |
+| MicroRTS | 2 | WorkerRush and LightRush |
+| Football Academy | 3 | Native Academy goal scenarios |
 
 ## 跑通第一局
 
