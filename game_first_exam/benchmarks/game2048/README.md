@@ -1,8 +1,7 @@
 # Gymnasium 2048 native integration
 
 This directory adds a thin adapter, trusted schema, metric validation and source provenance for the MIT-licensed
-[`gymnasium-2048`](https://github.com/Quentin18/gymnasium-2048) environment. Frozen Harbor tasks, a game suite and
-benchmark registration are intentionally deferred.
+[`gymnasium-2048`](https://github.com/Quentin18/gymnasium-2048) environment. The adapter is registered with the shared host contract. Frozen Harbor tasks and a game suite remain deferred.
 
 ## Frozen native profile
 
