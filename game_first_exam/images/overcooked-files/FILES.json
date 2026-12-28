@@ -1,0 +1,10 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:overcooked-files-1.0.0@sha256:c9b97e6ef8d26be82507bb9e6803bd3ef93f4abed78e340e09472dad455d3af2",
+  "source": "game_first_exam/benchmarks/overcooked",
+  "files": {
+    "adapter.py": "9c89af1486cc537c53fa01c73543fe060d8e62cb0dd95702b7fdd95cce9ff072",
+    "instance_schema.py": "29e5c4593b557034f4100c9c0d71690129657937dff12c19ac7fcdc921c94513",
+    "metric_rules.py": "7a4371229825e81e073bc810ba8e2fadaa92825e414f8f527051db07c5d30592",
+    "requirements.txt": "92fb41ab1c4e6af273d912cefd9ca695fea8f0abc205961e42d93036f63bcb58"
+  }
+}

@@ -16,6 +16,14 @@ case "${1:-common}" in
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_connection.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_modes.py'
     ;;
+  tetris|game2048|coinrun)
+    python3 game_first_exam/tests/test_${1}_contract.py
+    python3 game_first_exam/tests/test_${1}_native.py
+    if [ "$1" = coinrun ] && [ -d game_first_exam/benchmarks/procgen ]; then python3 game_first_exam/tests/compare_frozen_procgen.py; fi
+    ;;
+  overcooked|microrts|football)
+    python3 game_first_exam/tests/test_${1}_native.py
+    ;;
   minihack)
     export GAME_TEST_BENCHMARK=minihack
     python3 game_first_exam/tests/test_game_adapters.py

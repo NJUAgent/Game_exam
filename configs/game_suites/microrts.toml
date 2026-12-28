@@ -1,0 +1,15 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-microrts-v1.0.0"
+files_images = ["connection-files", "game-files", "microrts-files"]
+
+[[tasks]]
+name = "microrts-worker-rush-i01-standard"
+benchmark = "microrts"
+family = "worker-rush"
+
+[[tasks]]
+name = "microrts-light-rush-i01-standard"
+benchmark = "microrts"
+family = "light-rush"

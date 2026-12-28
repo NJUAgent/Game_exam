@@ -1,0 +1,15 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "development"
+name = "games-overcooked-v1.0.0"
+files_images = ["connection-files", "game-files", "overcooked-files"]
+
+[[tasks]]
+name = "overcooked-joint-kitchen-i01-standard"
+benchmark = "overcooked"
+family = "joint-kitchen"
+
+[[tasks]]
+name = "overcooked-partner-kitchen-i01-standard"
+benchmark = "overcooked"
+family = "partner-kitchen"

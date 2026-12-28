@@ -1,0 +1,28 @@
+{
+  "env_id": "cramped_room",
+  "family": "joint-kitchen",
+  "seed": 42,
+  "max_steps": null,
+  "engine_version": "1.1.0",
+  "native_max_steps": 200,
+  "control": "joint",
+  "target_deliveries": 2,
+  "initial_state_sha256": "b3407479585d8469dd7fda1f9eae4f4a3219ff627e4f48e9c7803741d1b23408",
+  "benchmark": "overcooked",
+  "observation_profile": "kitchen-state-v1",
+  "metric_spec": {
+    "primary": "deliveries",
+    "reducer": "family_macro",
+    "success_label": "delivery_target_met",
+    "reducer_version": "1.0.0"
+  },
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  }
+}

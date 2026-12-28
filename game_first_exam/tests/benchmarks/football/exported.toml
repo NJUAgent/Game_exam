@@ -1,0 +1,17 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "football-run-and-finish-i01-standard"
+source_task = "academy_run_to_score_with_keeper"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "football-pass-and-finish-i01-standard"
+source_task = "academy_pass_and_shoot_with_keeper"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "football-three-on-one-i01-standard"
+source_task = "academy_3_vs_1_with_keeper"
+protocol = "game-standard/2.2"

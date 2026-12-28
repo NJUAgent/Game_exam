@@ -1,0 +1,27 @@
+{
+  "env_id": "maps/16x16/basesWorkers16x16.xml",
+  "family": "light-rush",
+  "seed": 42,
+  "max_steps": null,
+  "engine_version": "0.6.0",
+  "native_max_steps": 2000,
+  "opponent": "lightRushAI",
+  "initial_state_sha256": "ecb18af1d5a2e6bfb8467e6be1652d4622b47a1b15d96591bf2bf6b8df0505b4",
+  "benchmark": "microrts",
+  "observation_profile": "native-grid-v1",
+  "metric_spec": {
+    "primary": "success",
+    "reducer": "family_macro",
+    "success_label": "match_won",
+    "reducer_version": "1.0.0"
+  },
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  }
+}
