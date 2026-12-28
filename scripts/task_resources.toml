@@ -1,12 +1,6 @@
 # Game task resource caps; shared rendering and monitor enforcement are inherited from upstream.
 
 [[cap]]
-match = "^coinrun-.*-standard$"
-main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
-sim = { cpus = 1, memory_gb = 1, pids = 128 }
-measured = "CPU-only native CoinRun integration; validate resource usage during trials"
-
-[[cap]]
 match = "^minigrid-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
@@ -29,7 +23,13 @@ sim = { cpus = 1, memory_gb = 1, pids = 128 }
 measured = "Initial CPU-only integration caps; measure during validation"
 
 [[cap]]
+match = "^coinrun-.*-standard$"
+main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
+sim = { cpus = 1, memory_gb = 1, pids = 128 }
+measured = "CPU native game integration"
+
+[[cap]]
 match = "^procgen-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
-measured = "Native Procgen CPU integration."
+measured = "CPU native game integration"

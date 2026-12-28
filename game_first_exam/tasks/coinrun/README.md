@@ -8,4 +8,4 @@ The frozen references finish in 96, 98 and 59 actions. Continuous RIGHT and cont
 
 Instructions expose public images and interface feedback. Seed configuration, serialized engine state, oracle actions and grading rules stay outside the agent image. At the native episode boundary, Gym3 automatically resets its engine. The adapter seals the first result and keeps the last pre-action image.
 
-See the benchmark README for native compatibility and dependency details, and docs/coinrun-acceptance.md for validation commands.
+See the benchmark README for native compatibility and dependency details. Run tests/test_coinrun_contract.py and tests/test_coinrun_native.py in the pinned native environment.

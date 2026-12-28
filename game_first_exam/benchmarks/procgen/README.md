@@ -8,11 +8,4 @@ The trusted task copies the adapter and schema into the simulator and the metric
 
 `harbor run --game-suite procgen-exam --standard --list` lists the main suite. The remaining tasks are in `coinrun`, `procgen-mechanisms` and `procgen-variants`. All four suites use Harbor's standard agent allowlist and independent verifier.
 
-For the repository's DeepSeek profile, allow its API host for the run using Harbor's native option. The frozen task allowlist is shared with the other benchmarks.
-
-```bash
-harbor run --game-suite procgen-exam --standard \
-  -c configs/harbor/codex-deepseek.json \
-  --allow-agent-host api.deepseek.com \
-  --plugin game_harbor:GameRecords
-```
+The coding entry uses GameClient and returns native RGB frames. The current direct image agent does not accept the frozen native-rgb-64-v1 profile, so it is not declared. There is no browser or live GUI entry. This freezes 30 tasks, with six CoinRun tasks supplied by the coinrun suite. The existing public release has no reference solution for these 36 tasks. Historical local replay data require revalidation before publishing an Oracle.

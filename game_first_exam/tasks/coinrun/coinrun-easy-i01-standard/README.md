@@ -7,7 +7,7 @@
 | Twin | — (none: this release evaluates a single action-stepped visual episode) |
 | Simulator / robot | `coinrun` / `game-agent` |
 | Family / instance | `coinrun-easy` / seed 7 |
-| Oracle | `none` — No reference solution is included in the public task. |
+| Oracle | `full` |
 | Agent time budget | 600 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
 | Base image | `docker.io/library/python:3.10.18-slim-bookworm@sha256:445b9efb2c047a7ccdb30d293fd6b1aa0f62a55062dc2b69051df91e10848749` |
 
