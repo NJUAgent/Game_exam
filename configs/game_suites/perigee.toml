@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "2.2.0"
+tier = "development"
+name = "games-perigee-v2.2.0"
+files_images = ["connection-files", "game-files", "perigee-files"]
+
+[[tasks]]
+name = "perigee-single-slingshot-i01-standard"
+benchmark = "perigee"
+family = "single-slingshot"
+
+[[tasks]]
+name = "perigee-twin-well-balance-i01-standard"
+benchmark = "perigee"
+family = "twin-well-balance"
+
+[[tasks]]
+name = "perigee-threading-pass-i01-standard"
+benchmark = "perigee"
+family = "threading-pass"

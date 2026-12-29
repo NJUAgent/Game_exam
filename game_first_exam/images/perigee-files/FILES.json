@@ -1,0 +1,12 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:perigee-files-2.1.0@sha256:794a6313ee60d54c58ad3ce66fe7e8448591934a7e3b2e22af40688107037872",
+  "source": "game_first_exam/benchmarks/perigee",
+  "files": {
+    "adapter.py": "a9d58ad46d4ae1d37ac7c42f58f2c58638c767277b611138ef35ec4e4ee78584",
+    "flight.mjs": "1a49dc0dc3bdc27bf16bc8fb52291744dc169c11591aa5051c6fa35050cc2a3e",
+    "instance_schema.py": "97dd6ee59333f18357e1146e900bd684be3892bca7c88ed02a84648d01e2be55",
+    "metric_rules.py": "e1957355b2c7728e9ed7eccc940ab074f660901cac74d578ede63c188f18f59b",
+    "replay.html": "a27cc05d367565eca914c6e462c9e284775a72a0becb6e6777884bd07791cfed",
+    "requirements.txt": "3fd2b444510301df4a446cf0443b97d5dedc306a585f5c581d62e22e3df1f527"
+  }
+}
