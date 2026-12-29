@@ -1,0 +1,11 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:elevator-saga-files-3.0.0@sha256:0e24eb6a78c9087c7ba46bdef9b42803b4de0489fcffe49059e591e7dfe7d9c8",
+  "source": "game_first_exam/benchmarks/elevator-saga",
+  "files": {
+    "adapter.py": "c04c1ad3668b49e2340fc352a085a4050f7e283d3f005b97048f9977e7d7affc",
+    "engine.js": "6b68094b33c0cc537b5a03a74d8d35f5225af02231a7031b092f98630af4b01c",
+    "instance_schema.py": "4af3b0b81d645c8756125109c3d500c65c0b24a92374e10309cffdf7ec407852",
+    "metric_rules.py": "309d6157cc20f0bb1efc0ced05ed6e8b0389b5794419771f3c7f6542d22835b3",
+    "requirements.txt": "3fd2b444510301df4a446cf0443b97d5dedc306a585f5c581d62e22e3df1f527"
+  }
+}
