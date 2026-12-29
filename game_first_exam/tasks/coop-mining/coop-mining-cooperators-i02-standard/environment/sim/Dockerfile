@@ -10,12 +10,12 @@ FROM docker.io/library/python:3.9.25-slim-bookworm@sha256:03dee9ce00747bb5390e7b
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 PYTHONPATH=/opt/meltingpot \
     CUDA_VISIBLE_DEVICES=-1 TF_ENABLE_ONEDNN_OPTS=0 TF_CPP_MIN_LOG_LEVEL=2 \
     TF_NUM_INTRAOP_THREADS=1 TF_NUM_INTEROP_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-COPY --from=ghcr.io/mll-lab-nu/efe:coop-mining-files-1.0.2@sha256:d0c3e8ae75dc48648d441977c5ee38a6e7a5e22d16e34586b3252e97f98e670d /meltingpot/requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:coop-mining-files-2.0.0@sha256:adccb1fa6bbd26bdef3fc88dfaeda16bd6c88e01dc30153023f55a10cedee9e4 /meltingpot/requirements.txt /srv/requirements.txt
 RUN pip install --no-cache-dir --no-build-isolation --no-deps -r /srv/requirements.txt && pip check
 COPY --from=upstream /upstream/meltingpot /opt/meltingpot/meltingpot
 COPY --from=upstream /upstream/LICENSE /opt/meltingpot/LICENSE
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /server.py /contracts.py /config_schema.py /reducers.py /encoding.py /recording.py /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:coop-mining-files-1.0.2@sha256:d0c3e8ae75dc48648d441977c5ee38a6e7a5e22d16e34586b3252e97f98e670d /coop-mining/adapter.py /coop-mining/instance_schema.py /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /server.py /contracts.py /config_schema.py /reducers.py /encoding.py /recording.py /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:coop-mining-files-2.0.0@sha256:adccb1fa6bbd26bdef3fc88dfaeda16bd6c88e01dc30153023f55a10cedee9e4 /coop-mining/adapter.py /coop-mining/instance_schema.py /srv/
 COPY instance.json /srv/instance.json
 WORKDIR /srv
 CMD ["python3", "/srv/server.py"]

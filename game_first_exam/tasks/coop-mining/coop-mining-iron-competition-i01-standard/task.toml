@@ -24,6 +24,9 @@ oracle_evidence = "Frozen replay scoring 35 native points in 1000 actions."
 instance_seed = 3
 expert_time_estimate_hours = 0.5
 
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
+
 [verifier]
 timeout_sec = 120.0
 environment_mode = "separate"
@@ -47,8 +50,7 @@ timeout_sec = 40
 
 [agent]
 timeout_sec = 3600.0
-network_mode = "allowlist"
-allowed_hosts = []
+network_mode = "public"
 
 [environment]
 build_timeout_sec = 1200.0

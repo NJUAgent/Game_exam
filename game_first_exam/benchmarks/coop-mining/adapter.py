@@ -73,8 +73,9 @@ class Adapter:
 
     def metrics(self):
         iron, gold = self.extracted
+        fraction = min(1.0, self.total / self.target)
         return {"native_return": self.total, "iron": iron, "gold": gold,
-                "target_fraction": min(1.0, self.total / self.target)}
+                "target_fraction": fraction, "normalized_score": 100 * fraction}
 
     def success(self):
         return self.total >= self.target

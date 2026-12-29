@@ -1,12 +1,13 @@
 # Coop Mining · Iron competition
 
-Five residents pursue iron. Compete for reachable iron deposits. Control one miner and earn as many points as possible within 1,000 actions. Your score is your cumulative reward divided by **35**, capped at 1. There are no resets.
+Five residents pursue iron. Compete for reachable iron deposits. Control one miner through the Python client. Maximize your own points in a single episode.
 
 ## Rules
 
-- Mine gray iron alone for 1 point. Yellow gold flashes after the first hit. It yields 8 points to each miner when a second distinct miner hits it within three steps.
-- `MINE` fires a beam up to three tiles ahead. `NOOP` waits one step. `FORWARD`, `BACKWARD`, `STEP_LEFT` and `STEP_RIGHT` move relative to your facing. `TURN_LEFT` and `TURN_RIGHT` rotate in place.
-- Each accepted action advances every miner by one step. Reading the view and planning leave the game paused. Stop sending actions when `done` is true.
+- Gray iron pays 1 point to the miner who hits it. Yellow gold flashes after the first hit. Two different miners must hit the same gold deposit within a three-step window to earn 8 points each. A lone hit pays nothing.
+- Your score is `100 * min(1, native_return / 35)`. Reaching **35** points counts as success and gives full credit, but does not end the episode. Partial credit uses your total when play stops.
+- Each accepted action advances all six miners by one step. There is no reset. Stop when `done` is true (native end, 1,000 actions or timeout). The last accepted action counts. Planning and reading the view use wall time but do not advance play.
+- Run your own code; a single tool call may loop over many actions. Observations go to your program. Print or save what you want to inspect. No file submission is required.
 
 ## Client (`/app/game_client.py`)
 
@@ -14,17 +15,30 @@ Five residents pursue iron. Compete for reachable iron deposits. Control one min
 from game_client import GameClient
 
 game = GameClient()
-spec = game.spec()                           # Legal actions and the score target
-obs = game.observe()                         # Read without advancing the game
-game.save_image(obs, "/app/output/view.png")  # Save the 88×88 egocentric view
+spec = game.spec()                     # Read the action enum and target without taking a step.
+obs = game.observe()                   # Read the current state without advancing play.
+game.save_image(obs, "/app/output/view.png")
 if not obs["done"]:
-    obs = game.step("MINE", expected_step=obs["step"])  # Syntax example
+    obs = game.step("MINE", expected_step=obs["step"])  # Syntax example; use the latest step.
+    print(obs["step"], obs["steps_remaining"], obs["observation"]["native_return"])
 ```
 
-You can use NumPy and Pillow to process the view. Forward points toward the top of the PNG. `ready_to_mine` is 1 when the beam is charged. `reward` is the latest action's points and `native_return` is your cumulative score. Both are in `obs["observation"]`. You may use a loop to submit several actions in a single tool call. Read `observe()` again if you lose the response to an action.
+## Observations
+
+`observe()` and `step()` return one view in `obs["observation"]`:
+
+- `image_png_base64`: an 88×88 RGB PNG, 11×11 tiles of 8×8 pixels. Your miner is at zero-based row 9, column 5, facing the top. NumPy and Pillow are installed.
+- `ready_to_mine`: beam charge from 0 to 1 (fully charged). Charge updates before firing on each step.
+- `reward`: points earned on the latest step. `native_return`: your cumulative points.
+
+## Actions and feedback
+
+Pass one string from `spec["action_schema"]["enum"]`. `FORWARD`, `BACKWARD`, `STEP_LEFT` and `STEP_RIGHT` attempt a one-tile move relative to your facing. `TURN_LEFT` and `TURN_RIGHT` rotate in place. `NOOP` waits one step. `MINE` fires straight ahead up to three tiles, stopping at the first ore. After firing, you can fire again three steps later. Attempting to fire too soon still uses a step.
+
+Use the returned `step` for the next call. If a response is lost, call `observe()` to check progress before acting again. The service clock starts on `observe()` or the first accepted action, not `spec()`. When monitor data is available, `time_left_s` already accounts for session time spent before that call.
 
 ## External material
-Use only the materials already available in your container. Do not search for or download solutions, demonstrations, or policies. External network access is limited to the model API.
+Use only the supplied materials and installed tools. Do not obtain external solutions, demonstrations or trained policies.
 
 ## Resources
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
@@ -32,4 +46,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 3600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done.
+The wall-clock budget starts with your session and includes service startup, waiting and tool execution. At the cutoff, the episode is graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`.

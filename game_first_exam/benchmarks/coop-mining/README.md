@@ -20,27 +20,44 @@ to each of the two miners who extract a gold deposit together. Native endings
 are preserved. Game Exam applies a common 1,000-action cap and a 3,600-second
 wall-clock backstop. Reading observations and planning leave native time paused.
 
-The primary metric is `min(1, native_return / target)`. Each target is an
+Suite 2.0.0 uses `normalized_score = 100 * target_fraction` as its primary
+metric. `target_fraction = min(1, native_return / target)`. Each target is an
 attained total from an independently generated frozen reference action trace.
 The first three references use upstream mining policies. The iron-competition
 reference uses a local planner with the full board and positions for verification.
-The verifier checks the focal score against native ore extraction counts and
-the bound instance. Game Exam aggregates each family separately.
+Reaching the target is a success flag, not a native termination. The verifier
+checks the sealed focal return against `iron + 8 * gold`, the beam cooldown,
+the two score fields and the bound instance. It does not replay the policy.
+The `family_macro` score averages the four family means with equal weight;
+a filtered run is not a full-suite score or an official Melting Pot result.
+
+The native game has stochastic endings from 1,000 frames and an upper bound
+of 5,000. The 1,000-action Game Exam cap can end a still-live game; on that
+step a native ending takes precedence. Harbor counts startup and planning
+against the session. The service clock starts with the first observation or
+accepted action; the client caps remaining seconds using the session monitor.
+Only coding agents have a task instruction. Image-only delivery would omit
+beam readiness and reward feedback.
 
 ```bash
 harbor run --game-suite coop-mining --standard --list
 harbor run --game-suite coop-mining --standard -c configs/harbor/oracle.json \
-  --plugin game_harbor:GameRecords --plugin game_spectator:GameSpectator
+  --plugin game_harbor:GameRecords --plugin mining_spectator:GameSpectator
 harbor run --game-suite coop-mining --standard -c configs/harbor/codex-deepseek-high.json \
-  --plugin game_harbor:GameRecords --plugin game_spectator:GameSpectator
+  --plugin game_harbor:GameRecords --plugin mining_spectator:GameSpectator
 ```
 
-The task allowlists start empty. The calibration profile supplies the selected
-model API host and disables web search and external connectors. The spectator
-plugin writes `live/<trial>.png`, and Harbor collects the native MP4 and final
-frame.
+Use Harbor 0.31.0 and Linux amd64 (the pinned Lab2D wheel uses CPython 3.9).
+The source tasks declare `public` for assembly. The default restricted run
+allows only the simulator and, for a model agent, its configured API host;
+setup and verification are offline. The optional read-only spectator writes
+`live/<trial>.png` outside the agent. Harbor collects the MP4 and final frame.
+For a one-episode Oracle check add `--family cooperators` to the Oracle command.
+Expect 1,000 actions, 348 points, a primary score of 100 and a complete
+`game-report/summary.json`. Keep the prepared tasks and native records.
 
-At intake, Codex 0.167.1 with `deepseek-flash` at high reasoning effort scored
+Historical results **before suite 2.0.0** (different instructions and runtime):
+Codex 0.167.1 with `deepseek-flash` at high reasoning effort scored
 32.04% on cooperators (2 trials), 29.79% on partner choice (4), 16.59% on
 mixed residents (2) and 12.86% on iron competition (4). These are mean
 target fractions across equivalent frozen instances, including earlier

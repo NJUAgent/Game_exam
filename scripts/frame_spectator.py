@@ -1,4 +1,4 @@
-"""Export local Coop Mining snapshots from Harbor's native simulator container."""
+"""Mirror a benchmark's trusted simulator PNGs to a host-only Harbor live directory."""
 import asyncio
 import base64
 import json
@@ -10,7 +10,9 @@ from pathlib import Path
 from game_runtime import command
 
 
-class GameSpectator:
+class FrameSpectator:
+    benchmarks = ()
+
     async def on_job_start(self, job):
         self.job_dir = Path(job.job_dir)
         self.directory = self.job_dir / "live"
@@ -19,17 +21,19 @@ class GameSpectator:
         self.worker = asyncio.create_task(self._run())
 
     def _trials(self):
-        for path in self.job_dir.glob("coop-mining-*__*"):
-            if not path.is_dir() or not (path / "config.json").is_file():
-                continue
-            try:
-                task = json.loads((path / "lock.json").read_text())["task"]["name"].rsplit("/", 1)[-1]
-            except FileNotFoundError:
-                task = path.name.rsplit("__", 1)[0]
-            except (OSError, ValueError, KeyError, TypeError, AttributeError):
-                continue
-            if task.startswith("coop-mining-") and task.endswith("-standard"):
-                yield path
+        for benchmark in self.benchmarks:
+            for path in self.job_dir.glob(f"{benchmark}-*__*"):
+                if not path.is_dir() or not (path / "config.json").is_file():
+                    continue
+                try:
+                    task = json.loads((path / "lock.json").read_text())["task"]["name"].rsplit("/", 1)[-1]
+                except FileNotFoundError:
+                    # Older jobs or trials that have not yet written their native lock.
+                    task = path.name.rsplit("__", 1)[0]
+                except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                    continue
+                if task.startswith(f"{benchmark}-") and task.endswith("-standard"):
+                    yield path
 
     def _save_frame(self, trial, frame):
         if not frame.startswith(b"\x89PNG\r\n\x1a\n") or not frame.endswith(b"\0\0\0\0IEND\xaeB`\x82"):
@@ -52,11 +56,12 @@ class GameSpectator:
             container, _, project = line.partition("\t")
             if not re.fullmatch(r"[0-9a-f]{64}", container) or project not in trials:
                 continue
+            trial = trials[project]
             try:
                 raw = command(["docker", "exec", container, "base64", "-w0", "/data/replay.last.png"])
-                self._save_frame(trials[project], base64.b64decode(raw, validate=True))
-            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-                continue  # The frame may not exist yet or Harbor may have removed the container.
+                self._save_frame(trial, base64.b64decode(raw, validate=True))
+            except (subprocess.SubprocessError, ValueError):
+                continue  # The snapshot may not exist yet or Harbor may have removed the container.
 
     async def _run(self):
         while not self.stop.is_set():
@@ -70,12 +75,14 @@ class GameSpectator:
                 pass
 
     async def on_job_end(self, job_result):
+        # Wait for the active read before sealing from Harbor's collected artifacts.
         self.stop.set()
         await self.worker
         for trial in self._trials():
             try:
-                self._save_frame(trial.name, (trial / "artifacts/data/replay.last.png").read_bytes())
+                artifacts = trial / "artifacts/data"
+                self._save_frame(trial.name, (artifacts / "replay.last.png").read_bytes())
             except FileNotFoundError:
                 continue
-            except OSError:
+            except (OSError, ValueError):
                 logging.getLogger(__name__).warning("Could not collect a final game spectator snapshot")

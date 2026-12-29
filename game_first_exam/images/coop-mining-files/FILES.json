@@ -1,10 +1,10 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:coop-mining-files-1.0.2@sha256:d0c3e8ae75dc48648d441977c5ee38a6e7a5e22d16e34586b3252e97f98e670d",
+  "image": "ghcr.io/mll-lab-nu/efe:coop-mining-files-2.0.0@sha256:adccb1fa6bbd26bdef3fc88dfaeda16bd6c88e01dc30153023f55a10cedee9e4",
   "source": "game_first_exam/benchmarks",
   "files": {
-    "coop-mining/adapter.py": "924513348e81d7f30a91fb3d9d47cc07550b2cc504b900502c33f6bf7a89888d",
-    "coop-mining/instance_schema.py": "363d2290e3dd5c79dcc5b0f412504cdfcea35851207636c313b66e0d0bc8e059",
-    "coop-mining/metric_rules.py": "0d19f1697b78d4642085025c5cb5b75fe82d985c6fd3a12fdb02e6e22f450ba2",
+    "coop-mining/adapter.py": "f96f26adda86694c3d9cdfdebe2640d26ae7f30caf022971b5f0f5ee68ab74fa",
+    "coop-mining/instance_schema.py": "d32652b881f3cc44cedc55d442a57d990a7649dd510274712d1cfaf0acfd55b5",
+    "coop-mining/metric_rules.py": "f72f06ddda4294f935bf6899940093353e75d02266dd43ba13052946ae069328",
     "meltingpot/requirements.txt": "008bcb2f916e1da8a1a7e19b832dcdbe3b41bd1a0c8b7946e87cbfbb7d02e29b"
   }
 }
