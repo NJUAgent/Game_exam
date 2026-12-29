@@ -26,3 +26,7 @@ measured = "Initial CPU-only integration caps; measure during validation"
 match = "^(oware|dots-and-boxes|backgammon)-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
+
+[[cap]]
+match = "^(oware|dots-and-boxes|backgammon)-controller-standard$"
+main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }

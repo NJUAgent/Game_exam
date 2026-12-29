@@ -56,15 +56,19 @@ def dots_policy(rows, cols, depth):
     return move
 
 
+def checker_counts(board, offset):
+    # OpenSpiel 2.0.2 encodes [n == 1, n == 2, n == 3, max(n - 3, 0)].
+    return [3 + board[i + 3] if board[i + 3] else board[i] + 2 * board[i + 1] + 3 * board[i + 2]
+            for i in range(offset, offset + 96, 4)]
+
+
 def backgammon_value(state, seat):
     if state.is_terminal():
         return state.player_return(seat) * 40
     board = state.observation_tensor(seat)
 
     def side(offset, bar, off, player):
-        # Four native slots per point encode stacks of 1, 2, 3, and checkers beyond 3.
-        points = [sum(board[i:i + 4]) if not board[i + 2] else 3 + board[i + 3]
-                  for i in range(offset, offset + 96, 4)]
+        points = checker_counts(board, offset)
         if player == 1:
             points.reverse()
         pips = sum((24 - i) * count for i, count in enumerate(points)) + 25 * bar

@@ -24,7 +24,7 @@
     "native_truncation": false
   },
   "metric_spec": {
-    "primary": "win",
+    "primary": "normalized_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "native_win"

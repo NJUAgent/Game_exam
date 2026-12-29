@@ -4,9 +4,9 @@
 
 ## Rules
 
-- Play a single match against the built-in opponent. The game advances only on valid submissions, and there is no reset.
-- A native win scores 1. A draw, loss or incomplete match scores 0.
-- You can submit up to 1000 actions. An action that ends the native match at this limit still counts. No file submission is required.
+- Use a Python program to play one match against the built-in opponent. You can call the client repeatedly in a loop. The game advances only on valid submissions, and there is no reset.
+- A native win scores 100. A draw, loss or incomplete match scores 0.
+- The client allows at most 1000 accepted submissions. The engine also has a 1000-move history bound counting both players. An action that ends the native match at this limit still counts. No file submission is required.
 
 ## Client
 
@@ -25,16 +25,16 @@ print(view["board"], view["legal_actions"])
 
 `board` is the native `to_move | score0 score1 | seeds...` string. The seeds are ordered as player 0's houses A onward, then player 1's houses a onward. The legal labels name houses on your side.
 
-Sow seeds from a chosen house around the circle in that order, skipping the source house if you come around again. Capture from the opponent's side by ending on a house with two or three seeds and collecting consecutive qualifying houses backwards. The native rules require feeding an empty opposing side when possible and disallow captures that would empty the entire opposing side. Win by finishing with more seeds than the opponent.
+Sow seeds from a chosen house around the circle in that order, skipping the source house if you come around again. Capture from the opponent's side by ending on a house with two or three seeds and collecting consecutive qualifying houses backwards. The native rules require feeding an empty opposing side when possible and disallow captures that would empty the entire opposing side. If a position repeats or the next player has no legal action, each side collects its remaining seeds. Capturing more than half the seeds wins; an equal split is a draw.
 
-`seat` is your player index. `outcome` is null until the engine ends the match, then it is `win`, `draw` or `loss` from your seat's perspective.
+Your program receives the observation; print the fields you need. `seat` is your player index. `outcome` is null until the engine ends the match, then it is `win`, `draw` or `loss` from your seat's perspective.
 
 ## Actions and feedback
 
-Submit one `legal_actions` entry's `id` as a string. `step` returns the same fields as `observe` after your move and any intervening opponent moves or dice rolls. Re-read the current legal list after every action. `done` also becomes true on budget exhaustion. If a request fails, read the latest observation before submitting again. Invalid actions do not advance the board.
+Submit one `legal_actions` entry's `id` as a string. `step` returns the same fields as `observe` after your move and any intervening opponent moves. Re-read the current legal list after every action. Stop when `done` is true: the game ended or a budget was exhausted. `step` counts accepted actions and `steps_remaining` is the remaining submission budget. If a request fails, read the latest observation before submitting again. Invalid actions do not advance the board.
 
 ## External material
-Use only the materials already available in your container. Do not search for or download solutions, demonstrations, or policies. External network access is limited to the model API.
+Use the installed tools and the supplied game client. Do not look up or download solutions, demonstrations or policies.
 
 ## Resources
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
@@ -42,4 +42,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done.
+The wall-clock budget starts with your session and includes service startup, waiting and tool execution. At the cutoff, the episode is graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`.

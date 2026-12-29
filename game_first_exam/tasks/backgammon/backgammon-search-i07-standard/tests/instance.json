@@ -23,10 +23,10 @@
     "native_truncation": false
   },
   "metric_spec": {
-    "primary": "win",
+    "primary": "normalized_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "native_win"
   },
-  "initial_state_sha256": "c4c66c6dd9cd8753270151a54aa17832dafcc7b41002e6b7cd96771b5b6c3362"
+  "initial_state_sha256": "fa0c2277cee51ecf6e7bcbf60ccb779a4970bae098593597b277a210de4b4a24"
 }

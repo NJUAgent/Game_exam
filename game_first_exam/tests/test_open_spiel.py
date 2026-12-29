@@ -15,7 +15,7 @@ sys.path[:0] = [str(ROOT / name) for name in
                 ("scripts", "game_first_exam/runtime", "game_first_exam/benchmarks/open_spiel")]
 from game_schemas import load_schema
 from grade import grade
-from opponent import make_opponent
+from opponent import checker_counts, make_opponent
 from server import InvalidAction
 from spiel_adapter import Adapter
 from spiel_metrics import validate_metrics
@@ -23,6 +23,25 @@ from spiel_server import OpenSpielGame
 
 
 class OpenSpielTests(unittest.TestCase):
+    def test_native_checker_encoding_and_search(self):
+        state = pyspiel.load_game("backgammon").new_initial_state()
+        for seat in (0, 1):
+            tensor = state.observation_tensor(seat)
+            for offset in (0, 96):
+                self.assertEqual(sorted(n for n in checker_counts(tensor, offset) if n), [2, 3, 5, 5])
+        state.apply_action(9)
+        self.assertEqual(make_opponent("backgammon", {}, 8)(state), 995)
+
+    def test_only_a_native_win_scores(self):
+        for returns, terminated in (([0, 0], False), ([0, 0], True), ([-1, 1], True)):
+            final = dict(terminated=terminated, success=False, metrics=dict(
+                win=0, normalized_score=0, native_returns=returns))
+            final["return"] = returns[0]
+            validate_metrics(final, {"seat": 0})
+            final["metrics"]["normalized_score"] = 100
+            with self.assertRaises(ValueError):
+                validate_metrics(final, {"seat": 0})
+
     def test_frozen_oracles_and_native_equivalence(self):
         for benchmark in ("oware", "dots-and-boxes", "backgammon"):
             load_schema(benchmark)
@@ -86,7 +105,9 @@ class OpenSpielTests(unittest.TestCase):
                     self.assertEqual(game.observe()["observation"]["legal_actions"], [])
                     self.assertTrue(state.is_terminal())
                     self.assertEqual(game.final["reason"], "native_terminated")
-                    self.assertEqual(grade(game.final, instance, validate_metrics)["primary_score"], 1)
+                    verdict = grade(game.final, instance, validate_metrics)
+                    self.assertEqual(verdict["primary_score"], 100)
+                    self.assertEqual(verdict["native_metrics"]["win"], 1)
                     self.assertIsNone(json.loads((Path(tmp) / "recording.json").read_text())["render_error"])
                     self.assertGreater((Path(tmp) / "replay.mp4").stat().st_size, 0)
                     tampered = copy.deepcopy(game.final)

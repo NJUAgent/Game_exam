@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Manage task agent egress (PROTOCOL Appendix H.6).
+"""The agent's network egress of tasks: `allowlist` (the model APIs and the package registries; what every task in
+tasks/ has, PROTOCOL Appendix H.6), or, for a run's own copy of a task, `only <hosts>` / `public`.
 
     scripts/set_agent_egress.py allowlist    [task dirs...]     # default: all tasks/*/*
     scripts/set_agent_egress.py only <host>[,<host>]  <task dirs...>   # a run's copy: exactly these hosts
@@ -7,8 +8,9 @@
     scripts/set_agent_egress.py network <task dir>              # prints the task's declared egress: allowlist or open
     scripts/set_agent_egress.py public       <task dirs...>     # a run's copy with no restriction: network_mode = "public"
 
-OpenSpiel tasks freeze an empty allowlist. Harbor adds the selected model API host at launch.
-Other allowlisted tasks default to HOSTS, which includes the model APIs and PACKAGE_HOSTS, the
+HOSTS below is the one list, and the one switch: every task ships with it, ci_checks/check-verifier-isolation.sh requires
+exactly it of every allowlist task in tasks/ (reading it from this file's text), and the usage gateway imports it. It
+is the model APIs (the hosts Codex with a ChatGPT login, Claude Code and OpenRouter need) and PACKAGE_HOSTS, the
 package registries (installing packages is part of what an agent may do): PyPI (pip contacts pypi.org for the index
 and files.pythonhosted.org for the files) and the apt archives the images' distributions name in their sources
 (Debian: deb.debian.org; Ubuntu: archive / security / snapshot.ubuntu.com; plain HTTP, which Harbor's egress control
@@ -38,7 +40,8 @@ try:
 except ModuleNotFoundError:
     tomllib = None
 
-# PACKAGE_HOSTS is the package-registry subset of the default allowlist.
+# Two literal lists (the CI check reads them from this file's text; the usage gateway imports them): HOSTS is every
+# task's allowlist; PACKAGE_HOSTS, its last entries, is the part that is not a model API.
 HOSTS = ["chatgpt.com", "*.chatgpt.com", "auth.openai.com", "api.openai.com", "*.openai.com",
          "api.anthropic.com", "*.anthropic.com", "openrouter.ai",
          "*.openai.azure.com", "*.cognitiveservices.azure.com",
@@ -48,16 +51,7 @@ PACKAGE_HOSTS = ["pypi.org", "files.pythonhosted.org", "deb.debian.org", "securi
                  "security.ubuntu.com", "snapshot.ubuntu.com"]
 assert not PACKAGE_HOSTS or HOSTS[-len(PACKAGE_HOSTS):] == PACKAGE_HOSTS
 COMMENT = "# model APIs and package registries (scripts/set_agent_egress.py); PROTOCOL Appendix H.6"
-MODEL_ONLY_COMMENT = "# API hosts are supplied by the run; PROTOCOL Appendix H.6"
 root = pathlib.Path(__file__).resolve().parents[1]
-
-
-def model_api_only(task_name: str) -> bool:
-    return task_name.startswith(("oware-", "dots-and-boxes-", "backgammon-"))
-
-
-def frozen_hosts(task_name: str) -> list[str]:
-    return [] if model_api_only(task_name) else HOSTS
 
 
 def network_of(d: pathlib.Path) -> str:
@@ -111,13 +105,10 @@ def main(argv: list) -> None:
         if re.search(r"(?m)^\s*allowed_hosts\s*=\s*\[[^\]\n]*$", block):      # a list over several lines: not rewritten line by line
             sys.exit(f"{d}: [agent] allowed_hosts spans several lines; write it on one line; nothing written")
         if mode == "allowlist":          # already on an allowlist: only its host list changes
-            hosts = frozen_hosts(d.name)
-            comment = MODEL_ONLY_COMMENT if model_api_only(d.name) else COMMENT
             m = re.search(r'(?m)^allowed_hosts[ \t]*=[ \t]*\[(.*)\][ \t]*$', block)
             if re.search(r'(?m)^network_mode\s*=\s*"allowlist"', block) and m:
-                block2 = block[:m.start()] + "allowed_hosts = [" + ", ".join(f'"{h}"' for h in hosts) + "]" + block[m.end():]
-                block2 = block2.replace(COMMENT, comment)
-                if block2 != block:
+                if re.findall(r'"([^"]+)"', m.group(1)) != hosts:
+                    block2 = block[:m.start()] + "allowed_hosts = [" + ", ".join(f'"{h}"' for h in hosts) + "]" + block[m.end():]
                     s2 = head + "[agent]\n" + block2 + (("\n[" + tail) if sep2 else "")
                     if tomllib is not None:
                         tomllib.loads(s2)
@@ -126,7 +117,7 @@ def main(argv: list) -> None:
         lines = [l for l in block.splitlines() if not re.match(r"\s*(network_mode|allowed_hosts)\s*=", l) and "set_agent_egress" not in l]
         lines = [l for l in lines if l.strip()]
         if mode == "allowlist":
-            lines.append('network_mode = "allowlist"      ' + comment)
+            lines.append('network_mode = "allowlist"      ' + COMMENT)
             lines.append("allowed_hosts = [" + ", ".join(f'"{h}"' for h in hosts) + "]")
         elif mode == "only":
             lines.append('network_mode = "allowlist"      # this run\'s copy: the usage gateway and the package registries (scripts/set_agent_egress.py only)')

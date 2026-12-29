@@ -18,7 +18,7 @@ Play classic backgammon with fifteen checkers per side, controlling seat 1. Cont
 Frozen match against a deterministic opponent at search setting 6.
 
 ## Reference solution
-The oracle executes a frozen 27-action native win.
+The oracle executes a frozen 28-action native win.
 
 ## Verification
 The isolated verifier checks the trusted outcome. Game settings and evidence are documented in the [benchmark README](../../../benchmarks/backgammon/README.md).

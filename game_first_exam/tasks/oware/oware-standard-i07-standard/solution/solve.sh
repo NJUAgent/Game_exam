@@ -8,6 +8,6 @@ obs=client.observe()
 for action in json.load(open("/solution/actions.json")):
     if obs["done"]: break
     obs=client.step(action,obs["step"])
-assert obs["done"], "reference trajectory did not terminate"
+assert obs["done"] and obs["observation"]["outcome"] == "win", "reference trajectory did not win"
 print("Reference episode completed in",obs["step"],"steps")
 PYCODE

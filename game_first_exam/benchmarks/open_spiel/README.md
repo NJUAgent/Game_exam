@@ -17,7 +17,9 @@ harbor run --game-suite open-spiel --standard -c configs/harbor/oracle.json \
   --job-name open-spiel-oracle
 ```
 
-接入校准使用 `configs/harbor/codex-deepseek-high.json`。该配置为当次运行放行 DeepSeek API，并关闭 Codex 搜索和连接器。冻结任务默认白名单为空，正式评测可用 `--allow-agent-host` 或 agent profile 的 `extra_allowed_hosts` 放行所选模型的 API。Verifier 离线。
+`0.9.0` 使用 Harbor 0.31.0、`game-files-0.7.3` 和 `open-spiel-files-0.9.0`。各档只提供 coding 题面，动态合法动作不支持直接文本、视觉或窗口 Agent。源任务声明 `public`；入口默认装配 `restricted` 副本，准备和独立 verifier 离线，Agent 只可访问本局 sim 和至多一个匹配的模型 API。Oracle 不需要 API。历史校准配置 `configs/harbor/codex-deepseek-high.json` 已迁移到原生 schema 2。
+
+标准局按同一游戏、模式、观测条件分别汇总。原生胜局 `win=1`，其他有效结果（含和棋、落败和未完成）为 0；主指标 `normalized_score = 100 × win`。保留 `native_returns`、受评方原生回报和终止原因。只在所选计划全部有效时给出 `family_macro`，完整游戏套件按三个任务族等权平均。局部筛选只代表选中范围。环境、收集和证据故障不记为游戏落败。
 
 ## 程序锦标赛
 
@@ -25,20 +27,26 @@ harbor run --game-suite open-spiel --standard -c configs/harbor/oracle.json \
 
 每对程序按固定赛程换边比赛。播棋和点格棋各取三个合法开局，双陆棋取三个掷骰种子。赛程在编程开始前固定，只有裁判读取正式种子和开局。换边两局使用相同的种子，实际骰序在每次原生掷骰节点推进。原生胜局得 1 分，平局各得 0.5 分。控制器给出非法动作、崩溃或决策超时时，该席位判负。各游戏单独排名，同分并列。
 
-在仓库根目录安装 Harbor 及 OpenSpiel 依赖，并启动 Docker。宿主机需安装 DejaVu Sans Mono 字体以生成棋盘录像。`--model` 可重复传入不同模型的 Harbor 配置，也可用 `--entry NAME=/path/to/controller.py` 提交已冻结的程序。编程容器只放行配置中 `extra_allowed_hosts` 指定的模型 API。以下用 Harbor 参考程序验证编程、冻结和对局全流程。
+在仓库根目录安装 Harbor 及 OpenSpiel 依赖，并启动 Docker。宿主机需安装 DejaVu Sans Mono 字体以生成棋盘录像。`--model` 接受单个已注册 coding Agent 或 Oracle 的 Harbor 0.31 配置，编程任务只开放受限的模型接口；`--entry NAME=/path/to/controller.py` 可用于调试已冻结的程序，不提供编程阶段的预算或监控证明。以下用 Harbor 参考程序验证编程、冻结和对局全流程。
 
 ```bash
 python -m pip install -e . -r game_first_exam/benchmarks/open_spiel/requirements.txt
 python game_first_exam/benchmarks/open_spiel/league.py oware \
   --model A=configs/harbor/oracle.json --model B=configs/harbor/oracle.json \
   --output /tmp/opencode/oware-league
+python game_first_exam/benchmarks/open_spiel/league.py oware \
+  --output /tmp/opencode/oware-league --verify
 ```
 
-输出目录必须是仓库外的新目录。`league-report.json` 保存排名、逐局积分和判负原因。`schedule.json` 和 `provenance.json` 保存赛程、控制器摘要及 Harbor 记录的位置。每场对局保留动作轨迹和棋盘录像。正式对局的程序可以用 `history` 和 `parameters` 在本地重建公开局面。
+输出目录必须是仓库外的新目录。编程阶段先封存资源监控，再停止主容器并收集 `/app/output/`。独立 verifier 只编译并校验不超过 1 MiB 的 `controller.py`；Harbor 超时时仍接受已有效验分的产物。提交缺失或无效判该方负，双方无效各 0 分；隔离、监控、收集或任务绑定证据错误时中止，不生成排名。
+
+`league-report.json` 保存排名、逐局积分和判负原因。`schedule.json` 和 `provenance.json` 保存赛程、控制器摘要、镜像和 Harbor 记录位置；编程作业的 `author-network.json` 记录实际镜像、独立网桥和阶段策略。正式控制器只读、无网络，64 PID，临时空间 32 MiB。可用 `history` 和 `parameters` 重建公开局面。每场记录控制器席位、逐步耗时、动作和状态摘要；有对局时另存棋盘录像。先用原生引擎从赛程重新生成掷骰、检查决策时限、动作、终态和积分，再发布排名。`--verify` 离线重算并核对各局和总表，不执行参赛程序；耗时和崩溃依赖可信裁判采集，不能通过重放动作独立测量。
 
 编程和决策时限目前是全场统一的试运行设置。正式比较前，应给同一模型多次编程试跑，并用有代表性的控制器检查每步耗时，确认两项预算都留有充分余量。
 
 ## 难度校准
+
+`0.9.0` 修复双陆棋棋子堆叠编码并重新冻结三条参考胜局，更新了九档题面、评分和运行环境。参考回放只用于回归，未重跑模型校准。下文均为旧版记录，不能作为本版胜率。
 
 `0.1.0` 和 `0.2.0` 各用 `deepseek-flash` high 试跑九局，模型分别赢了 8 局和 9 局。`0.3.0` 为三个游戏配置了专用的搜索对手。九个新配置均有参考胜局，并在各自的离线对照中拦住了通用 MCTS 对手。各版任务的 ID 和摘要独立。
 
@@ -86,6 +94,6 @@ python game_first_exam/benchmarks/open_spiel/league.py oware \
 
 游戏规则、动作、棋盘观测、回报和终局由 `pyspiel.State` 决定。每次调用提交受评席位的一次合法动作。模拟器执行原生骰子节点和对手回合，直到轮到受评席位或原生终局。对手使用固定搜索参数，平分候选时按确定顺序选择。Backgammon 用独立的 `random.Random(instance.seed)` 按引擎声明的概率采样掷骰。
 
-Agent 看见原生棋盘文本、合法动作的 ID 与标签，以及终局胜负。固定随机状态、对手配置和参考解留在隔离环境。可信模拟器每个 agent 决策点将原生棋盘文本渲染成审计画面，保存 `replay.mp4`、`replay.last.png`、`episode.jsonl` 和 `final.json`。独立 verifier 校验终局标志和双席位回报。原生胜利计 1 分，和棋、负局和提前结束计 0 分。
+Agent 看见原生棋盘文本、合法动作的 ID 与标签，以及终局胜负。固定随机状态、对手配置和参考解留在隔离环境。可信模拟器每个 agent 决策点将原生棋盘文本渲染成审计画面，保存 `replay.mp4`、`replay.last.png`、`episode.jsonl` 和 `final.json`。标准局独立 verifier 校验终局标志、双席位回报、胜局字段和百分制主分，不重演整局。
 
 同一实例的 `solution/actions.json` 包含可复现的参考胜局。参考胜局用于回归，不代表模型强度。当前各档仅冻结一个种子和席位。

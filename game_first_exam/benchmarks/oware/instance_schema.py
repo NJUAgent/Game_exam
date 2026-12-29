@@ -3,7 +3,7 @@ from config_schema import validate_engine_versions
 BENCHMARK = "oware"
 SCHEMA_VERSION = "1.0.0"
 FIELDS = {"engine_versions", "game_parameters", "seat", "opponent_strength"}
-METRICS = {"win"}
+METRICS = {"normalized_score"}
 PROFILES = {"native-board-v1"}
 REDUCERS = {("family_macro", "1.0.0")}
 PROFILES_BY_FAMILY = {
@@ -17,6 +17,9 @@ def validate(instance):
     validate_engine_versions(instance["engine_versions"], {"open-spiel": "2.0.2"})
     if instance["env_id"] != "oware" or instance["metric_spec"]["success_label"] != "native_win":
         raise ValueError("unsupported Oware environment or metric")
+    if instance["capabilities"] != {"images": False, "action_mode": "text", "timing": "action-stepped",
+                                    "native_truncation": False}:
+        raise ValueError("unsupported OpenSpiel capabilities")
     params = instance["game_parameters"]
     if not isinstance(params, dict) or any(type(value) is not int for value in params.values()):
         raise ValueError("Oware parameters must be integers")

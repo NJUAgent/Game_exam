@@ -53,7 +53,8 @@ class Adapter:
         return Transition(self.state.player_return(self.seat) - before, self.state.is_terminal())
 
     def metrics(self):
-        return {"win": int(self.success()), "native_returns": self.state.returns()}
+        win = int(self.success())
+        return {"normalized_score": 100 * win, "win": win, "native_returns": self.state.returns()}
 
     def success(self):
         return self.state.is_terminal() and self.state.player_return(self.seat) > 0
