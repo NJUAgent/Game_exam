@@ -1,0 +1,22 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "coop-mining-cooperators-i02-standard"
+source_task = "coop_mining_0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "coop-mining-mixed-residents-i01-standard"
+source_task = "coop_mining_1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "coop-mining-partner-choice-i01-standard"
+source_task = "coop_mining_5"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "coop-mining-iron-competition-i01-standard"
+source_task = "coop_mining_2"
+protocol = "game-standard/2.2"

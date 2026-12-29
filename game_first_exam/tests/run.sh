@@ -4,6 +4,9 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 case "${1:-common}" in
+  coop-mining)
+    python3 game_first_exam/tests/test_coop_mining.py
+    ;;
   common)
     for module in test_game_registry test_game_exams test_game_startup_readiness test_game_submissions; do
       python3 -m unittest discover -s game_first_exam/tests -p "$module.py"

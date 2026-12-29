@@ -1,0 +1,26 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "coop-mining",
+  "env_id": "coop_mining_1",
+  "family": "mixed-residents",
+  "seed": 3,
+  "engine_commit": "700f646626c46b34292ae72b7007305afc85e8c0",
+  "target": 232,
+  "max_steps": 1000,
+  "initial_state_sha256": "296382cc961d7a74f9837fea7843a2a1eaffee069202b2798fdc4ca36eca5201",
+  "observation_profile": "mining-rgb-v1",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "metric_spec": {
+    "primary": "normalized_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "target_reached"
+  }
+}

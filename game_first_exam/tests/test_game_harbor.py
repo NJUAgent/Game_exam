@@ -33,6 +33,55 @@ import efe
 import run_games
 
 
+class CoopMiningTests(unittest.TestCase):
+    def test_frozen_sources_and_coding_delivery(self):
+        import game_instructions as gi
+        import game_network
+        from game_preflight import validate_local_tasks
+
+        suite, plans = load_suite("coop-mining")
+        self.assertEqual(len(plans), 4)
+        with tempfile.TemporaryDirectory() as tmp:
+            config = prepare(suite, plans, suite["tasks"], Path(tmp) / "mining.json",
+                             instruction_target=gi.target("codex"), network="restricted", build_images=False)
+            staged = validate_local_tasks([entry["path"] for entry in json.loads(config.read_text())["tasks"]],
+                                          prepared=True)
+            for name, exam in plans.items():
+                self.assertEqual(exam.config["agent"]["network_mode"], "public")
+                self.assertEqual(exam.instance["metric_spec"]["primary"], "normalized_score")
+                self.assertEqual(exam.instance["metric_spec"]["reducer"], "family_macro")
+                copy = staged[name]
+                game_network.validate(copy.path, copy.config)
+                self.assertEqual(copy.config["agent"]["allowed_hosts"], ["sim"])
+                selection = copy.config["metadata"]["instruction_selection"]
+                self.assertEqual((selection["agent_type"], selection["source"]), ("coding", "instruction.md"))
+                for option in ("image", "text"):
+                    direct = gi.target("agents.direct.agent:DirectModelAgent", kwargs={"input_mode": option})
+                    with self.assertRaisesRegex(ValueError, "dedicated"):
+                        gi.validate_target(exam, direct)
+
+    def test_refreshed_digest_cannot_change_target_or_assets(self):
+        import task_conventions as tc
+        from game_preflight import validate_task
+
+        suite, plans = load_suite("coop-mining")
+        row = suite["tasks"][0]
+        with tempfile.TemporaryDirectory() as tmp:
+            task = shutil.copytree(plans[row["name"]].path, Path(tmp) / row["name"])
+            dockerfile = task / "environment/sim/Dockerfile"
+            text = dockerfile.read_text()
+            dockerfile.write_text(text.replace("puppet_0", "puppet_1"))
+            tc.normalize(task)
+            with self.assertRaisesRegex(ValueError, "policy asset"):
+                validate_task(row, task)
+            dockerfile.write_text(text)
+            for path in (task / "tests/instance.json", task / "environment/sim/instance.json"):
+                path.write_text(json.dumps({**json.loads(path.read_text()), "target": 1}))
+            tc.normalize(task)
+            with self.assertRaisesRegex(ValueError, "target"):
+                validate_task(row, task)
+
+
 class SharedSimulatorTests(unittest.TestCase):
     def test_suite_and_individual_family_selection(self):
         suite, plans = load_suite("minihack-balrog")
@@ -232,7 +281,7 @@ class AgentNetworkTests(unittest.TestCase):
 
     def test_native_profiles_limit_model_hosts(self):
         import game_network
-        explicit_hosts = {"codex-deepseek", "claude-deepseek"}
+        explicit_hosts = {"codex-deepseek", "codex-deepseek-high", "claude-deepseek"}
         for path in (ROOT / "configs/harbor").glob("*.json"):
             cfg = JobConfig.model_validate_json(path.read_text())
             expected = ["api.deepseek.com"] if path.stem in explicit_hosts else []
