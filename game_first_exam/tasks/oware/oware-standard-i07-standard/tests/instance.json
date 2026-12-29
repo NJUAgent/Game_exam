@@ -1,0 +1,33 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "oware",
+  "env_id": "oware",
+  "family": "standard",
+  "seed": 17,
+  "engine_versions": {
+    "open-spiel": "2.0.2"
+  },
+  "game_parameters": {
+    "num_houses_per_player": 6,
+    "num_seeds_per_house": 4
+  },
+  "seat": 1,
+  "opponent_strength": 9,
+  "max_steps": 1000,
+  "observation_profile": "native-board-v1",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "metric_spec": {
+    "primary": "normalized_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_win"
+  },
+  "initial_state_sha256": "5c16bc0b6a56a3423dcb5c8d959c0c3503b3dcf57e300a0cbe2b5e11d560a6cd"
+}

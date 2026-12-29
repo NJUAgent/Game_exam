@@ -26,3 +26,21 @@ cutoff_notes = { minihack-room-i01-standard = "session" }
 label = "MiniHack"
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.oware]
+label = "Oware"
+schema = "game_first_exam/benchmarks/oware/instance_schema.py"
+contract = "scripts/benchmark_tools/spiel_exam.py"
+cutoff_notes = { standard = "session", oware-controller-standard = "controller" }
+
+[benchmarks.dots-and-boxes]
+label = "Dots and Boxes"
+schema = "game_first_exam/benchmarks/dots-and-boxes/instance_schema.py"
+contract = "scripts/benchmark_tools/spiel_exam.py"
+cutoff_notes = { standard = "session", dots-and-boxes-controller-standard = "controller" }
+
+[benchmarks.backgammon]
+label = "Backgammon"
+schema = "game_first_exam/benchmarks/backgammon/instance_schema.py"
+contract = "scripts/benchmark_tools/spiel_exam.py"
+cutoff_notes = { standard = "session", backgammon-controller-standard = "controller" }

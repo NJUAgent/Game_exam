@@ -1,0 +1,32 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "backgammon",
+  "env_id": "backgammon",
+  "family": "opening",
+  "seed": 97,
+  "engine_versions": {
+    "open-spiel": "2.0.2"
+  },
+  "game_parameters": {
+    "hyper_backgammon": false
+  },
+  "seat": 0,
+  "opponent_strength": 3,
+  "max_steps": 1500,
+  "observation_profile": "native-board-v1",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "metric_spec": {
+    "primary": "normalized_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_win"
+  },
+  "initial_state_sha256": "c7044eb86acfb916d0d42a85c023631cd2dc4309c35faaf2b0d60fbb222b642e"
+}

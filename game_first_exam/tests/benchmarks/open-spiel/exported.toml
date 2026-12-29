@@ -1,0 +1,38 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "oware-compact-i07-standard"
+source_task = "oware"
+
+[[tasks]]
+name = "oware-standard-i07-standard"
+source_task = "oware"
+
+[[tasks]]
+name = "oware-search-i07-standard"
+source_task = "oware"
+
+[[tasks]]
+name = "dots-and-boxes-small-i07-standard"
+source_task = "dots_and_boxes"
+
+[[tasks]]
+name = "dots-and-boxes-rectangle-i07-standard"
+source_task = "dots_and_boxes"
+
+[[tasks]]
+name = "dots-and-boxes-square-i07-standard"
+source_task = "dots_and_boxes"
+
+[[tasks]]
+name = "backgammon-opening-i07-standard"
+source_task = "backgammon"
+
+[[tasks]]
+name = "backgammon-classic-i07-standard"
+source_task = "backgammon"
+
+[[tasks]]
+name = "backgammon-search-i07-standard"
+source_task = "backgammon"

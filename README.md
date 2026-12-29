@@ -2,7 +2,7 @@
 
 Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏评测。选择任务与 Agent 后，Harbor 启动容器、执行任务并收集结果。游戏保留原生环境和评分，公共框架负责题面分发、资源限制、记录核对和汇总。
 
-当前发布范围为 **5 个 Benchmark、8 个套件、44 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
+当前包含 **8 个 Benchmark、12 个套件、53 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
 
 | Benchmark | 任务数 | 评测内容 |
 | --- | ---: | --- |
@@ -11,6 +11,11 @@ Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏�
 | TextWorld | 9 | 文字冒险、收集与烹饪 |
 | Baba Is AI | 2 | 移动文字块改变规则 |
 | MiniHack | 11 | 房间导航、迷宫与解谜，包含 1 道特权任务 |
+| Oware | 3 | 播种、捕获和残局循环 |
+| Dots and Boxes | 3 | 连线、占格与额外回合 |
+| Backgammon | 3 | 双陆棋走子、掷骰和收子 |
+
+[OpenSpiel](game_first_exam/benchmarks/open_spiel/README.md) 的 `open-spiel` 开发套件包含后三款游戏；也可分别选 `oware`、`dots-and-boxes`、`backgammon`。标准局按游戏分别汇总百分制胜局分。另有独立的编程锦标赛，冻结控制器后换边计积分。
 
 ## 跑通第一局
 

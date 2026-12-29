@@ -1,0 +1,10 @@
+absl-py==2.5.1
+attrs==26.1.0
+imageio==2.37.0
+imageio-ffmpeg==0.6.0
+ml-collections==1.1.0
+numpy==2.2.6
+open-spiel==2.0.2
+pillow==10.4.0
+PyYAML==6.0.4
+scipy==1.15.3

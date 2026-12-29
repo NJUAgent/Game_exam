@@ -21,7 +21,7 @@ python -m unittest discover -s game_first_exam/tests -p 'test_cua_*.py'
 ## 公共层和原生适配器
 
 ```bash
-for name in common minigrid crafter textworld babaisai minihack; do
+for name in common minigrid crafter textworld babaisai minihack open-spiel; do
   docker build -f "game_first_exam/tests/envs/$name.Dockerfile" -t "game-tests:$name" . || exit 1
   docker run --rm -v "$PWD:/repo:ro" "game-tests:$name" bash game_first_exam/tests/run.sh "$name" || exit 1
 done

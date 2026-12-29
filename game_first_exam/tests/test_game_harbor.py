@@ -232,7 +232,7 @@ class AgentNetworkTests(unittest.TestCase):
 
     def test_native_profiles_limit_model_hosts(self):
         import game_network
-        explicit_hosts = {"codex-deepseek", "claude-deepseek"}
+        explicit_hosts = {"codex-deepseek", "codex-deepseek-high", "claude-deepseek"}
         for path in (ROOT / "configs/harbor").glob("*.json"):
             cfg = JobConfig.model_validate_json(path.read_text())
             expected = ["api.deepseek.com"] if path.stem in explicit_hosts else []
@@ -401,6 +401,33 @@ class AgentNetworkTests(unittest.TestCase):
 
 
 class GameSelection(unittest.TestCase):
+    def test_open_spiel_restricted_coding_route(self):
+        import game_network
+        from game_instructions import target, validate_target
+        from game_preflight import validate_task
+        from harbor.models.task.task import Task
+        from harbor.trial.network_policy import resolve_trial_network_plan
+
+        _, exams = load_suite("open-spiel")
+        self.assertEqual(len(exams), 9)
+        with tempfile.TemporaryDirectory() as tmp:
+            for exam in exams.values():
+                self.assertEqual(exam.config["agent"]["network_mode"], "public")
+                direct = target("agents.direct.agent:DirectModelAgent", kwargs={"input_mode": "text"})
+                with self.assertRaisesRegex(ValueError, "dedicated"):
+                    validate_target(exam, direct)
+                task = game_network.stage(exam.path, Path(tmp), "restricted", instruction_target=target("codex"))
+                config = validate_task(None, task, prepared=True).config
+                self.assertEqual(config["metadata"]["instruction_selection"]["agent_type"], "coding")
+                game_network.validate(task, config)
+                for profile, hosts in (("oracle", ["sim"]), ("codex-deepseek-high", ["sim", "api.deepseek.com"])):
+                    job = self.native_config(["-c", str(ROOT / f"configs/harbor/{profile}.json")])
+                    plan = resolve_trial_network_plan(Task(task).config, job.agents[0], job.environment,
+                                                      job.verifier, None, verifier_mode="separate")
+                    self.assertEqual(plan.agent_phase.allowed_hosts, hosts)
+                    self.assertEqual(plan.agent_env_baseline.network_mode, "no-network")
+                    self.assertEqual(plan.verifier_phase.network_mode, "no-network")
+
     @patch.dict(os.environ, {"DEEPSEEK_API_KEY": "test-only-no-network"})
     def test_builtin_deepseek_uses_native_agent(self):
         from harbor.agents.factory import AgentFactory
@@ -445,6 +472,7 @@ class GameSelection(unittest.TestCase):
         import task_conventions as tc
         expected_standard = {task.name for task in tc.iter_tasks() if tc.mode_of(task) == 'standard'}
         for flags, expected in ((["--list", "--standard"], 30),
+                                (["--game-suite", "open-spiel", "--standard", "--list"], 9),
                                 (["--all", "--standard", "--list"], len(expected_standard))):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
@@ -759,6 +787,29 @@ class HarborIntegration(unittest.TestCase):
                     self.assertEqual(row["valid"], expected)
                     self.assertEqual(row["native_metrics"]["completion_score"], 100 * success)
             shutil.rmtree(trial)
+
+    def test_league_retains_verified_controller_on_author_timeout(self):
+        from harbor.models.trial.result import TrialResult, ExceptionInfo
+        with patch.object(sys, "path", [str(ROOT), str(ROOT / "game_first_exam/benchmarks/open_spiel"), *sys.path]):
+            from league_author import verified_controller
+
+        trial = self.add_trial()
+        path = trial / "result.json"
+        native = TrialResult.model_validate_json(path.read_text())
+        native.exception_info = ExceptionInfo.from_exception(type("AgentTimeoutError", (Exception,), {})())
+        native.verifier_result.rewards["submission_valid"] = 1
+        path.write_text(native.model_dump_json())
+        (trial / "verifier/reward.json").write_text(json.dumps(native.verifier_result.rewards))
+        policies = json.loads((self.job / "game-provenance.json").read_text())["runtime"]["network_policies"]
+        (self.job / "author-network.json").write_text(json.dumps({"trials": policies, "inference_host": None}))
+        data = b'def act(view): return view["legal_actions"][0]["id"]\n'
+        controller = trial / "artifacts/app/output/controller.py"
+        controller.write_bytes(data)
+        (trial / "verifier/controller.sha256").write_text(hashlib.sha256(data).hexdigest())
+        self.assertEqual(verified_controller(self.job, self.task, {"name": "oracle"})[0], data)
+        controller.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "digest differs"):
+            verified_controller(self.job, self.task, {"name": "oracle"})
 
     def test_step_exception_and_explicit_harbor_policy(self):
         from harbor.models.trial.result import TrialResult, ExceptionInfo, StepResult
