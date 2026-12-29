@@ -1,0 +1,14 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "holding-pattern-mixed-traffic-i01-standard"
+source_task = "a2"
+
+[[tasks]]
+name = "holding-pattern-the-merge-i01-standard"
+source_task = "a3"
+
+[[tasks]]
+name = "holding-pattern-rush-hour-i01-standard"
+source_task = "a4"

@@ -1,0 +1,14 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:holding-pattern-files-2.1.0@sha256:fb4f3fa36def5311ec0d63d53a6c895e784597e9df0de5eed37f616be834e42b",
+  "source": "game_first_exam/benchmarks/holding-pattern",
+  "files": {
+    "engine.cjs": "907dc6e8aaa87683a9a41d14b25fa22cc2b056007345f96491290aafcb1a038d",
+    "replay.html": "c19771bde93431f675695a78435be88b2655acb6aaa5daff5dfe8bd538cbc1ba",
+    "package.json": "fa4b689a23b414bed7c0e4f9bfaa020ca7b4a5449aa8008d74dee5602ae2eedd",
+    "package-lock.json": "a7590e93251778387314faa977e53240bc2b879654e2e383e044fb5570a0381e",
+    "requirements.txt": "3fd2b444510301df4a446cf0443b97d5dedc306a585f5c581d62e22e3df1f527",
+    "adapter.py": "fc3d16449a700b2b889236ee308d31acb4bf5c418287812f2e66b5d0ce198e6b",
+    "instance_schema.py": "7efbfe52cb3e020de48e008cab741835ae406e7e2b26989f11db5b7c3829cf1f",
+    "metric_rules.py": "dd999bf2219fd986c3a42e510b7bde644ac6ae301905dab6d474d93344b48a4c"
+  }
+}

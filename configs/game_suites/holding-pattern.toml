@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "2.1.0"
+tier = "development"
+name = "games-holding-pattern-v2.1.0"
+files_images = ["connection-files", "game-files", "holding-pattern-files"]
+
+[[tasks]]
+name = "holding-pattern-the-merge-i01-standard"
+benchmark = "holding-pattern"
+family = "the-merge"
+
+[[tasks]]
+name = "holding-pattern-mixed-traffic-i01-standard"
+benchmark = "holding-pattern"
+family = "mixed-traffic"
+
+[[tasks]]
+name = "holding-pattern-rush-hour-i01-standard"
+benchmark = "holding-pattern"
+family = "rush-hour"
