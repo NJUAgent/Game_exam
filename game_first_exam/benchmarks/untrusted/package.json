@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "esbuild": "0.25.12",
+    "quickjs-emscripten": "0.32.0"
+  }
+}

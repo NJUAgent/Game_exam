@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-untrusted-dynamic-v3.0.0"
+files_images = ["connection-files", "game-files", "untrusted-files"]
+
+[[tasks]]
+name = "untrusted-trapped-i01-standard"
+benchmark = "untrusted"
+family = "trapped"
+
+[[tasks]]
+name = "untrusted-labryinth-i01-standard"
+benchmark = "untrusted"
+family = "labryinth"
+
+[[tasks]]
+name = "untrusted-soccer-i01-standard"
+benchmark = "untrusted"
+family = "soccer"

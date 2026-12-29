@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-untrusted-v3.0.0"
+files_images = ["connection-files", "game-files", "untrusted-files"]
+
+[[tasks]]
+name = "untrusted-three-keys-i01-standard"
+benchmark = "untrusted"
+family = "three-keys"
+
+[[tasks]]
+name = "untrusted-crisps-contest-i01-standard"
+benchmark = "untrusted"
+family = "crisps-contest"
+
+[[tasks]]
+name = "untrusted-pointers-i01-standard"
+benchmark = "untrusted"
+family = "pointers"
+
+[[tasks]]
+name = "untrusted-lasers-i01-standard"
+benchmark = "untrusted"
+family = "lasers"

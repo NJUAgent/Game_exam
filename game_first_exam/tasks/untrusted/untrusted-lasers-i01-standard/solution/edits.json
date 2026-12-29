@@ -1,0 +1,4 @@
+[
+  "var c=map.getCanvasContext(); c.beginPath(); c.strokeStyle=color; c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();",
+  "var i=0, colors=[\"red\",\"yellow\",\"teal\"]; player.setColor(colors[0]);\nplayer.setPhoneCallback(function(){player.setColor(colors[++i%3]);});"
+]
