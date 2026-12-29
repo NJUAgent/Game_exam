@@ -25,12 +25,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        benchmark: [common, minigrid, crafter, textworld, babaisai, minihack]
+        benchmark: [common, minigrid, crafter, textworld, babaisai, minihack, holding-pattern]
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
-      - run: docker build -f game_first_exam/tests/envs/${{ matrix.benchmark }}.Dockerfile -t game-tests:${{ matrix.benchmark }} .
-      - run: docker run --rm -v "$PWD:/repo:ro" game-tests:${{ matrix.benchmark }} bash game_first_exam/tests/run.sh ${{ matrix.benchmark }}
+      - if: matrix.benchmark != 'holding-pattern'
+        run: docker build -f game_first_exam/tests/envs/${{ matrix.benchmark }}.Dockerfile -t game-tests:${{ matrix.benchmark }} .
+      - if: matrix.benchmark != 'holding-pattern'
+        run: docker run --rm -v "$PWD:/repo:ro" game-tests:${{ matrix.benchmark }} bash game_first_exam/tests/run.sh ${{ matrix.benchmark }}
+      - if: matrix.benchmark == 'holding-pattern'
+        uses: docker/setup-docker-action@v5
+        with:
+          version: v29.5.2
+          set-host: true
+          daemon-config: '{"features":{"containerd-snapshotter":true}}'
+      - if: matrix.benchmark == 'holding-pattern'
+        run: |
+          python3 scripts/files_image.py build game-files
+          python3 scripts/files_image.py build holding-pattern-files
+          docker build -t game-tests:holding-pattern game_first_exam/tasks/holding-pattern/holding-pattern-mixed-traffic-i01-standard/environment/sim
+          docker run --rm --network none -v "$PWD:/repo:ro" -w /repo game-tests:holding-pattern bash game_first_exam/tests/run.sh holding-pattern
   harbor:
     runs-on: ubuntu-latest
     # Exercise native CLI integration and selection across the full suite index.

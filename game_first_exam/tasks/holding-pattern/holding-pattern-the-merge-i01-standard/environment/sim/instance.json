@@ -1,0 +1,31 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "holding-pattern",
+  "env_id": "HoldingPattern-a3-f4d864ebfb7a",
+  "family": "the-merge",
+  "seed": 3,
+  "assignment": "a3",
+  "penalty_limit": 440,
+  "max_steps": 1,
+  "observation_profile": "tower-program-v1",
+  "engine_versions": {
+    "holding_pattern": "0.0.0-git.f4d864ebfb7a9c9d701466ebdc889a9ebe5f59ad",
+    "node": "22.23.2",
+    "quickjs_emscripten": "0.32.0"
+  },
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "metric_spec": {
+    "primary": "dispatch_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "penalty_target_met"
+  },
+  "initial_state_sha256": "a3c19a4c54dd9f92edffc85b5b1ffdfd26ba83b4e6326ebaaf601c51ec0049ae"
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Holding Pattern — Native Radar Replay</title>
+<style>
+  body { margin: 2rem auto; max-width: 900px; padding: 0 1rem; background: #101912; color: #e4f5e6; font: 16px monospace; }
+  canvas { display: block; width: 100%; border: 1px solid #2b6040; }
+  .controls { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+  input { flex: 1; }
+  pre { white-space: pre-wrap; }
+</style>
+<h1 id="title">Holding Pattern</h1>
+<canvas id="radar" aria-label="Holding Pattern radar"></canvas>
+<div class="controls">
+  <button id="play" type="button">Play</button>
+  <input id="seek" type="range" min="0" value="0" aria-label="Simulation time">
+  <output id="clock" for="seek"></output>
+</div>
+<pre id="score"></pre>
+<script>
+/* NATIVE_SCRIPTS */
+</script>
+<script>
+'use strict';
+const {name, frames, verdict} = /* REPLAY_DATA */ null;
+const byId = id => document.getElementById(id);
+const engine = createTowerEngine();
+const radar = TowerRadar(byId('radar'), engine);
+const seek = byId('seek'), play = byId('play');
+byId('title').textContent = name;
+seek.max = frames.length - 1;
+let timer;
+function draw() {
+  const snap = frames[Number(seek.value)];
+  radar.draw(snap, {}, {blink: false});
+  byId('clock').textContent = engine.fmtTime(snap.time);
+}
+function stop() { clearInterval(timer); timer = null; play.textContent = 'Play'; }
+play.onclick = () => {
+  if (timer) return stop();
+  if (seek.value === seek.max) seek.value = 0;
+  play.textContent = 'Pause';
+  timer = setInterval(() => {
+    if (seek.value === seek.max) return stop();
+    seek.value = Number(seek.value) + 1;
+    draw();
+  }, 100);
+};
+seek.oninput = draw;
+window.onresize = () => { radar.resize(); draw(); };
+const r = verdict.result;
+byId('score').textContent = r
+  ? `Native penalty: ${r.score}   Collisions: ${r.collisions}   Unfinished: ${r.unfinished}\nDelay: ${r.delaySec} s   Extra fuel: ${r.extraFuel} kg   Callback errors: ${r.errors}`
+  : verdict.status;
+draw();
+</script>
