@@ -1,0 +1,16 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:katomic-campaign-files-2.0.0@sha256:b418050909adbaf33bd45f38b16d0e8096cd0cd99c5643ff4ff0ef0977f4b939",
+  "source": "game_first_exam/benchmarks/katomic-campaign",
+  "files": {
+    "adapter.py": "4c34105a705cdaca59f356c56f273babe92320287b9d075817e1afc1e44d65cc",
+    "instance_schema.py": "7bc84bd6e426569bc8e1ce0108fa7752cea1a2aa69bb26a52024b0f011ec7347",
+    "katomic_client.py": "75d618198336cab953cd289804f0fb7fc3c3856e762572d5c8a34de6e62ecb95",
+    "metric_rules.py": "dc7c85db7d65b6117fa361c25806df6dc4263c08d79138de86c28a364aa7102c",
+    "CMakeLists.txt": "1e634327bfbf882b8e26c5252735c506f3a750d9ad60b43978841625b922aae6",
+    "bridge.cpp": "102a7557fde924b0a5ff8db1408785ee0b7d7c46eece1fc8512b81afaaafbb34",
+    "build-native.sh": "fd6e0d2036a55fafc3e8db628f1bf6316b90edc0ad47f304a0de1e68425e305e",
+    "requirements.txt": "ddbbeb0237b7c3faf96c4a40ebf392e41558f80d83675227f9be8ceda0b05917",
+    "single_board.py": "e3046f67a1d51514a0bc2fd8dd72c516d668d2d22deee1388680c0fa1add4caa",
+    "assembly_rules.py": "798034df8cdba15c90fc515e4551113cb6e624715d59ec8161e62b5d1cfe53d9"
+  }
+}
