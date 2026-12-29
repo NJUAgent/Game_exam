@@ -1,0 +1,16 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:burr-tools-files-0.4.0@sha256:71e7a3c2f1c5f2d285464bedb731c40078bdf2bbc7415df3f5a9626357972f74",
+  "source": "game_first_exam/benchmarks/burr-tools",
+  "files": {
+    "CMakeLists.txt": "9b30ae8e3bb0b366b95e5b4242f02c068779f12790a5bd78c705a45400d5c1b3",
+    "adapter.py": "aeda861686f62a52115df0bff42632a7f35197f2b04e3b70c68121b565395806",
+    "bridge.cpp": "9299983cf0b361da778bc5e8652c2b13967cc308b4e03539a3ad568070508420",
+    "build-native.sh": "333b20357bf89c994d910e8ae7e9c53fa676fd42538c7ae3f16d4efc4aa0c283",
+    "burr_tools_client.py": "8f9e2d002799104919a58ef1a983d72e1b062256978968d4a64f96e80cf1094d",
+    "instance_schema.py": "7020c82f685e9aabaae738ed6bd65fc4d1d7b51246ec5247daf8e9520fc0d7a5",
+    "metric_rules.py": "882cef10fffe5a5b4a69b32a60fd7634612b57735e7cb8eaf52e6929f66a48f7",
+    "path-witness.patch": "5a498c17ee27d8a09d51bb514b190408ec94b54c1344a848dcc0aa72de063330",
+    "requirements.txt": "ddbbeb0237b7c3faf96c4a40ebf392e41558f80d83675227f9be8ceda0b05917",
+    "turning_server.py": "36eaec910de87af963b5ce2d1090b68d94a5e068761acabca91119cbd50ec5b3"
+  }
+}

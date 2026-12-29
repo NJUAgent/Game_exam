@@ -1,0 +1,29 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "burr-tools",
+  "env_id": "BurrTools-turning-disassembly",
+  "family": "turning-disassembly",
+  "seed": 0,
+  "max_steps": 400,
+  "puzzle": "turning-disassembly",
+  "piece_count": 3,
+  "engine_versions": {
+    "burrtools": "0.8.0-git.99d0b0e"
+  },
+  "observation_profile": "cubic-turning-diagnostics-v1",
+  "metric_spec": {
+    "primary": "separation_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "fully_separated"
+  },
+  "initial_state_sha256": "d41df8dabcd80acdd04750ec40c34ead3c61f613d9b4ca769215605b8af660fb"
+}

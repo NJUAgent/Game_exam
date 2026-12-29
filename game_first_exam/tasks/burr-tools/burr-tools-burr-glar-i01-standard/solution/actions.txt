@@ -1,0 +1,125 @@
+slide 2,3,9,10 +Z 1
+slide 2,9 -X 1
+slide 5 +Y 4
+slide 2,9 +X 1
+slide 2,3,9,10 -Z 1
+slide 10 -X 1
+slide 2,3 +Z 1
+slide 10 -X 4
+slide 2 -Z 1
+slide 2,3 -Z 1
+slide 2,9 +X 1
+slide 9 -Z 4
+slide 10 +X 1
+slide 2,9 -X 1
+slide 2 -Z 4
+slide 5 -Y 2
+slide 5,11 +Z 1
+slide 11 +Y 4
+slide 3 -X 1
+slide 2 +Z 1
+slide 1,3,4,6,7 -Y 1
+slide 8 +Z 1
+slide 11 +Y 1
+slide 5,8,11 -Z 1
+slide 5 +Y 2
+slide 2 +Z 4
+slide 5 -Y 2
+slide 2,3,5,8,11 +Z 1
+slide 11 -Y 1
+slide 8 -Z 1
+slide 1,3,4,6,7 +Y 1
+slide 3 +X 1
+slide 10 -X 1
+slide 11 -Y 1
+slide 9,10 +Z 1
+slide 2,3,5,11 -Z 1
+slide 5 +Y 2
+slide 2 -Z 1
+slide 2,9 +X 1
+slide 9 +Z 3
+slide 10 -Z 1
+slide 2,9 -X 1
+slide 2 +Z 1
+slide 5 -Y 2
+slide 2,3,5,11 +Z 1
+slide 11 +Y 1
+slide 3 -X 4
+slide 2 +Z 2
+slide 2,9 +X 1
+slide 3 -Z 1
+slide 2,3,9 -X 1
+slide 3,7 -Y 1
+slide 8 +Z 1
+slide 11 +Y 1
+slide 5,8,11 -Z 1
+slide 5 +Y 2
+split 2 +Z
+slide 9 +X 1
+slide 9 -Z 4
+slide 5 -Y 2
+slide 5,8,11 +Z 1
+slide 11 -Y 1
+slide 8 -Z 1
+slide 3,7 +Y 1
+split 9 -Z
+slide 3 +X 1
+slide 3,7 -Y 1
+slide 11 -Y 4
+slide 7 -X 1
+slide 8 +Z 3
+slide 3,7 +X 1
+slide 3,7 +Y 1
+slide 6 +Y 3
+slide 3,8 -Y 1
+slide 3 -X 3
+slide 11 +Y 1
+slide 8 +Z 1
+slide 11 -Z 1
+slide 8 +Y 1
+slide 4,6,7,8 +X 1
+slide 3 +Y 1
+split 3 -X
+slide 0,1,10,12 +X 1
+slide 5,10,11 +X 1
+slide 6,8 -Y 1
+slide 11 +Z 1
+slide 8,11 +Y 1
+slide 6,7 -Y 2
+slide 1,4,6 -Y 1
+slide 8 -Z 2
+slide 11 +Y 2
+slide 7 +Z 1
+slide 8,11 -Z 2
+slide 11 -Y 1
+slide 8 +Z 3
+slide 11 +Y 1
+slide 8,11 +Z 1
+split 11 +Y
+slide 5,8 -Z 1
+slide 5 -Y 1
+slide 8 +Z 2
+slide 5,7 -Z 1
+split 5 +Y
+slide 1,4,6 +Y 1
+slide 10 +Z 1
+slide 8 -Z 2
+slide 4,6,7,8 +X 1
+slide 1,6 +Y 1
+slide 0,1,4,8 +X 1
+slide 4 +Z 4
+slide 6,7 +X 3
+slide 1 -Z 1
+slide 1,7,10 -Z 1
+split 10 +X
+slide 0,4,7 +Y 2
+split 4 +Z
+slide 6,8 +Y 1
+split 12 +X
+slide 1 +Z 1
+split 1 +Y
+slide 0 +X 1
+split 8 +Z
+split 6 +Y
+slide 7 +Z 1
+split 0 +X

@@ -1,0 +1,79 @@
+--- a/src/lib/rotationgeometry.h
++++ b/src/lib/rotationgeometry.h
+@@ -168,7 +168,12 @@
+
+       /** Certify the piecewise linear path through the given poses. Stops
+        *  at the first segment that is blocked or undecided. */
+-      verdict_e certifyPath(const std::vector<pose_t> & waypoints) const;
++      struct pathWitness_t {
++        size_t segment;
++        double fraction;
++        pose_t pose;
++      };
++      verdict_e certifyPath(const std::vector<pose_t> & waypoints, pathWitness_t * witness = nullptr) const;
+
+       /** Certify the pure quarter turn about the pivot, sense as in quarterTurn. */
+       verdict_e certifyQuarterTurn(unsigned int sense) const;
+@@ -218,7 +223,7 @@
+       double inRadius;   // of a cube: centres closer than twice this overlap
+       double outRadius;  // of a cube: clearance >= centre distance - 2·outRadius
+
+-      bool certifySegment(const pose_t & a, const pose_t & b, verdict_e * v) const;
++      bool certifySegment(const pose_t & a, const pose_t & b, verdict_e * v, pathWitness_t * witness) const;
+       /** Lipschitz branch and bound over one segment: a lower bound on its
+        *  smallest clearance, within eps; stops early, returning a value
+        *  below stopBelow, once a sample is below stopBelow. */
+--- a/src/lib/rotationgeometry.cpp
++++ b/src/lib/rotationgeometry.cpp
+@@ -327,7 +327,7 @@
+   return (best < margin) ? 0 : 1;
+ }
+
+-bool planarScene_c::certifySegment(const pose_t & a, const pose_t & b, verdict_e * v) const {
++bool planarScene_c::certifySegment(const pose_t & a, const pose_t & b, verdict_e * v, pathWitness_t * witness) const {
+
+   /* No point of the moving group moves further than `lipschitz` over the
+    * whole segment, and the clearance is 1-Lipschitz in point displacement.
+@@ -352,12 +352,14 @@
+
+     if (c < 0) {
+       *v = PATH_BLOCKED;
++      if (witness) { witness->fraction = sm; witness->pose = p; }
+       return false;
+     }
+     if (c > 0)
+       continue;
+     if ((s1 - s0) * lipschitz < MIN_DISPLACEMENT || sm == s0 || sm == s1) {
+       *v = PATH_UNDECIDED;
++      if (witness) { witness->fraction = sm; witness->pose = p; }
+       return false;
+     }
+     /* the clearance still proves sm ± cl / lipschitz clear: split only
+@@ -370,7 +372,7 @@
+   return true;
+ }
+
+-verdict_e planarScene_c::certifyPath(const std::vector<pose_t> & waypoints) const {
++verdict_e planarScene_c::certifyPath(const std::vector<pose_t> & waypoints, pathWitness_t * witness) const {
+
+   if (waypoints.empty())
+     bt_te("certifyPath: empty path");
+@@ -380,12 +382,16 @@
+
+   verdict_e v = PATH_CLEAR;
+
+-  if (waypoints.size() == 1)
++  if (waypoints.size() == 1) {
++    if (witness) *witness = {0, 0.0, waypoints[0]};
+     return (clearance(waypoints[0]) < 0) ? PATH_BLOCKED : PATH_CLEAR;
++  }
+
+   for (size_t i = 0; i + 1 < waypoints.size(); i++)
+-    if (!certifySegment(waypoints[i], waypoints[i + 1], &v))
++    if (!certifySegment(waypoints[i], waypoints[i + 1], &v, witness)) {
++      if (witness) witness->segment = i;
+       return v;
++    }
+
+   return PATH_CLEAR;
+ }
