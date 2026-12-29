@@ -1,0 +1,19 @@
+planned_stage,setting,provider,model,request_cap,protocol,status,comparable_score,independent_verified,board_result,game_end,posts,legal_white_decisions
+primary,italian-s2-32768,Aizex / ASX,gpt-6.2-sol,80,MASTER_STRICT_80_V1,BOARD_TERMINAL,0,True,0-1,native_terminated,12,24
+primary,french-s2-32768,Aizex / ASX,gpt-6.2-sol,80,MASTER_STRICT_80_V1,BOARD_TERMINAL,0,True,0-1,native_terminated,25,72
+confirmation,italian-h,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,GUEST_TRANSPORT_OR_CODEX_ERROR,,True,*,agent_finished,55,0
+confirmation,french-h,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,BOARD_TERMINAL,100,True,1-0,native_terminated,14,16
+confirmation,italian-s2-512,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,EXTERNAL_REQUEST_OR_FEE_CAP,,True,*,agent_finished,80,0
+confirmation,french-s2-512,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,BOARD_TERMINAL,0,True,0-1,native_terminated,48,42
+primary,italian-h,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,BOARD_TERMINAL,50,True,1/2-1/2,native_terminated,77,89
+primary,italian-s,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,BOARD_TERMINAL,0,True,0-1,native_terminated,80,17
+primary,french-h,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,BOARD_TERMINAL,100,True,1-0,native_terminated,32,16
+primary,french-s,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,EXTERNAL_REQUEST_OR_FEE_CAP,,True,*,agent_finished,80,0
+primary,italian-m,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,GUEST_TRANSPORT_OR_CODEX_ERROR,,True,*,agent_finished,62,0
+primary,italian-splus,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,HOST_DISPATCHER_INTERRUPTED,,False,,,63,
+primary,italian-s2-512,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,GUEST_TRANSPORT_OR_CODEX_ERROR,,True,*,agent_finished,71,0
+primary,italian-s2-32768,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,GUEST_TRANSPORT_OR_CODEX_ERROR,,True,*,agent_finished,70,0
+primary,french-m,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,BOARD_TERMINAL,100,True,1-0,native_terminated,44,11
+primary,french-splus,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,TASK_TIME_LIMIT,0,True,*,time_limit,77,0
+primary,french-s2-512,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,BOARD_TERMINAL,0,True,0-1,native_terminated,21,52
+primary,french-s2-32768,DeepSeek official,deepseek-flash,80,MASTER_STRICT_80_V1,BOARD_TERMINAL,0,True,0-1,native_terminated,33,20

@@ -37,7 +37,7 @@ def describe_interface(instance, mode):
     return view
 
 
-def validate_layout(exam, schema, *, images, schema_file):
+def validate_layout(exam, schema, *, images, schema_file, client_filename="game_client.py"):
     import files_image
     from game_registry import ROOT
 
@@ -51,7 +51,7 @@ def validate_layout(exam, schema, *, images, schema_file):
             raise ValueError(f'{task.name}: asset mismatch: {name}')
     paths = {
         'environment/Dockerfile': {
-            '/app/game_client.py': ROOT / 'game_first_exam/runtime/game_client.py',
+            f'/app/{client_filename}': ROOT / 'game_first_exam/runtime/game_client.py',
             '/app/service_connection.py': ROOT / 'shared/connection/service_connection.py'},
         'environment/sim/Dockerfile': {f'/srv/{name}.py': ROOT / f'game_first_exam/runtime/{name}.py'
             for name in ('server', 'contracts', 'config_schema', 'reducers', 'encoding', 'recording')},

@@ -1,0 +1,70 @@
+schema_version = "1.3"
+artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source = "/data/final.json", service = "sim" },
+  { source = "/data/episode.jsonl", service = "sim" },
+  { source = "/data/chess_plies.jsonl", service = "sim" },
+  { source = "/data/recording.json", service = "sim" },
+  { source = "/data/replay.mp4", service = "sim" },
+  { source = "/data/replay.last.png", service = "sim" },
+  "/app/output/",
+  "/run/chess-private/codex-state",
+  "/run/chess-private/bridge-submit.jsonl",
+]
+
+[task]
+name = "embodied-first-exam/chess-research-italian-m-standard"
+description = "Win as White from the frozen italian opening against the material-v1 opponent."
+keywords = ["game", "chess", "pettingzoo", "standard-mode"]
+
+[metadata]
+task_type = "trajectory"
+simulator = "chess-research"
+robot = "game-agent"
+family = "research-m"
+dynamics = "static"
+protocol = "game-standard/2.2"
+oracle = "none"
+oracle_evidence = "Research component replays are external to agent tasks."
+instance_seed = 88134005
+expert_time_estimate_hours = 0.5
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
+
+[metadata.honour]
+stricter = "Write and run your own controller during this session. Use the supplied GameClient for game communication. You may use the Python standard library and preinstalled general-purpose tools. Do not search the web, fetch files or packages, or use existing chess engines, chess libraries, opening books, tablebases, pretrained chess agents, solutions, or private evaluator files."
+
+[verifier]
+timeout_sec = 360.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+# Resources (PROTOCOL §6): seal the monitor's record first.
+[[verifier.collect]]
+service = "rcb_monitor"
+command = "python3 /opt/rcb_monitor/monitor.py seal --wait 90"
+timeout_sec = 120
+
+[[verifier.collect]]
+service = "main"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 30
+
+[[verifier.collect]]
+service = "sim"
+command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json"
+timeout_sec = 40
+
+[agent]
+timeout_sec = 600.0
+network_mode = "allowlist"
+allowed_hosts = ["sim"]
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 1200.0
+cpus = 1
+memory_mb = 1024
+storage_mb = 2048
+
+[verifier.env]
+RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"

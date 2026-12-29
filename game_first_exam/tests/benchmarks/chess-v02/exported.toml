@@ -1,0 +1,23 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "chess-v02-standard-start-standard"
+
+[[tasks]]
+name = "chess-v02-italian-h-standard"
+
+[[tasks]]
+name = "chess-v02-italian-s-standard"
+
+[[tasks]]
+name = "chess-v02-italian-s2-512-standard"
+
+[[tasks]]
+name = "chess-v02-french-h-standard"
+
+[[tasks]]
+name = "chess-v02-french-s-standard"
+
+[[tasks]]
+name = "chess-v02-french-s2-512-standard"

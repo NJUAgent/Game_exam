@@ -26,3 +26,19 @@ cutoff_notes = { minihack-room-i01-standard = "session" }
 label = "MiniHack"
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.chess]
+label = "Chess"
+prefix = "chess-match-"
+schema = "game_first_exam/benchmarks/chess/instance_schema.py"
+contract = "scripts/benchmark_tools/chess_exam.py"
+
+[benchmarks.chess-research]
+label = "Chess Research"
+schema = "game_first_exam/benchmarks/chess-research/instance_schema.py"
+contract = "scripts/benchmark_tools/chess_exam.py"
+
+[benchmarks.chess-v02]
+label = "Chess v0.2"
+schema = "game_first_exam/benchmarks/chess-v02/instance_schema.py"
+contract = "scripts/benchmark_tools/chess_exam.py"
