@@ -7,6 +7,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import imageio.v3 as imageio
+import numpy as np
+
 GAME = Path(__file__).resolve().parents[1]
 BENCHMARKS = GAME / "benchmarks"
 sys.path[:0] = [str(GAME / "runtime"), str(BENCHMARKS / "gamebench"),
@@ -31,6 +34,32 @@ def load(benchmark, file):
 
 
 class GameBenchTests(unittest.TestCase):
+    def follow_hive(self, adapter):
+        """Replay both seats through the native piece-selection and destination stages."""
+        native = HiveGame(image_mode=False)
+        native.agent_1_kwargs = native.agent_2_kwargs = {"agent_type_id": "test"}
+        native.init_game(Agent, Agent)
+        apply = adapter.apply
+
+        def play(action):
+            self.assertFalse(native.is_game_over())
+            player = native.players[native.current_player_index]
+            groups = native.get_available_actions(player)
+            options = {}
+            for group in groups:
+                options.update(native.update(Action(group), player))
+            self.assertEqual(adapter.options, options or {"pass": "Pass the turn"})
+            if groups:
+                native.update(Action(action), player)
+            native.next_player()
+            apply(action)
+            self.assertEqual(adapter.public_board()["pieces"], sorted(
+                [pos.x, pos.y, piece.owner, piece.type] for pos, piece in native.board.board.items()))
+            self.assertEqual(adapter.native.turn_count, native.turn_count)
+            self.assertEqual(adapter.result(), native.play() if native.is_game_over() else None)
+
+        adapter.apply = play
+
     def test_frozen_references_and_evidence(self):
         register_schemas()
         for benchmark in ("santorini", "hive"):
@@ -52,16 +81,30 @@ class GameBenchTests(unittest.TestCase):
                     with self.assertRaises(InvalidAction):
                         game.submit({"action": "unknown", "expected_step": 0, "request_id": "bad"})
                     self.assertEqual(game.steps, 0)
+                    if benchmark == "hive":
+                        self.follow_hive(game.adapter)
                     for index, action in enumerate(reference):
                         request = {"action": action, "expected_step": index, "request_id": str(index)}
                         response = game.submit(request)
                         self.assertEqual(game.submit(request), response)
                     self.assertTrue(response["done"])
                     self.assertEqual(response["observation"]["outcome"], "win")
-                    self.assertEqual(grade(game.final, instance, metrics)["primary_score"], 1)
-                    self.assertEqual(game.final["metrics"]["native_returns"][instance["seat"]], 1)
+                    result = grade(game.final, instance, metrics)
+                    self.assertEqual((result["primary_metric"], result["primary_score"]), ("normalized_score", 100))
+                    self.assertEqual(result["native_metrics"]["native_returns"][instance["seat"]], 1)
+                    self.assertEqual(result["native_metrics"]["win"], 1)
+                    for bad in ({"normalized_score": 0}, {"win": 0}, {"native_returns": [1, 1]}):
+                        altered = {**game.final, "metrics": {**game.final["metrics"], **bad}}
+                        with self.assertRaises(ValueError):
+                            grade(altered, instance, metrics)
                     self.assertIsNone(json.loads((Path(tmp) / "recording.json").read_text())["render_error"])
-                    self.assertGreater((Path(tmp) / "replay.mp4").stat().st_size, 0)
+                    count = 0
+                    for count, frame in enumerate(imageio.imiter(Path(tmp) / "replay.mp4"), 1):
+                        self.assertEqual(frame.shape, (512, 512, 3))
+                    self.assertEqual(count, len(reference) + 1)
+                    last = imageio.imread(Path(tmp) / "replay.last.png")
+                    np.testing.assert_array_equal(last, game.adapter.frame())
+                    self.assertLess(np.mean(np.abs(frame.astype(float) - last)), 8)
                     game.close()
 
     def test_hive_two_stage_native_parity(self):
@@ -134,13 +177,21 @@ class GameBenchTests(unittest.TestCase):
 
     def test_score_distinguishes_draw_from_unfinished(self):
         validate = load("hive", "metric_rules").validate_metrics
-        native = {"terminated": True, "truncated": False, "success": False, "return": 0.5,
-                  "metrics": {"win": 0, "native_returns": [0.5, 0.5]}}
-        validate(native, {"seat": 0})
+        instance = {"seat": 0, "max_steps": 250}
+        native = {"steps": 250, "terminated": True, "truncated": False, "success": False, "return": 0.5,
+                  "metrics": {"win": 0, "normalized_score": 0, "native_returns": [0.5, 0.5]}}
+        validate(native, instance)
         with self.assertRaises(ValueError):
-            validate({**native, "terminated": False}, {"seat": 0})
+            validate({**native, "terminated": False}, instance)
         with self.assertRaises(ValueError):
-            validate({**native, "success": True}, {"seat": 0})
+            validate({**native, "success": True}, instance)
+        with self.assertRaisesRegex(ValueError, "turn limit"):
+            validate({**native, "steps": 249}, instance)
+        for returns in ([0, 0], [0, 1], None):
+            validate({**native, "steps": 20, "terminated": returns is not None, "return": 0,
+                      "metrics": {**native["metrics"], "native_returns": returns}}, instance)
+        with self.assertRaises(ValueError):
+            load("santorini", "metric_rules").validate_metrics(native, {"seat": 0})
 
 
 if __name__ == "__main__":

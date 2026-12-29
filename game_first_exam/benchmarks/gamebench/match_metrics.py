@@ -3,7 +3,7 @@
 
 def check(final, instance, draws=()):
     metrics = final["metrics"]
-    if not isinstance(metrics, dict) or set(metrics) != {"win", "native_returns"}:
+    if not isinstance(metrics, dict) or set(metrics) != {"win", "native_returns", "normalized_score"}:
         raise ValueError("invalid GameBench metrics")
     returns = metrics["native_returns"]
     if final["terminated"]:
@@ -17,5 +17,6 @@ def check(final, instance, draws=()):
         value = 0
     won = value == 1
     if (final["truncated"] or final["return"] != value or final["success"] != won
-            or type(metrics["win"]) is not int or metrics["win"] != int(won)):
+            or type(metrics["win"]) is not int or metrics["win"] != int(won)
+            or type(metrics["normalized_score"]) is not int or metrics["normalized_score"] != 100 * won):
         raise ValueError("inconsistent GameBench outcome")

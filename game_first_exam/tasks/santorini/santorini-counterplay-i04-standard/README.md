@@ -15,7 +15,7 @@
 Win against a search opponent with a 13,000-node budget.
 
 ## Difficulty
-The opponent looks ahead 7 ply.
+The opponent uses iterative deepening up to 7 ply; the node budget can stop the search earlier.
 
 ## Reference solution
 The oracle replays a frozen 12-action win.

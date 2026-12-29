@@ -45,7 +45,8 @@ class MatchAdapter:
         return self.returns is not None and self.returns[self.seat] == 1
 
     def metrics(self):
-        return {"win": int(self.success()), "native_returns": self.returns}
+        win = int(self.success())
+        return {"win": win, "native_returns": self.returns, "normalized_score": 100 * win}
 
     def fingerprint(self):
         return state_hash([self.depth, self.observe(), self.returns, self.rng.getstate()])
