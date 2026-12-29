@@ -1,0 +1,26 @@
+[
+  {
+    "pgn": "french-h.pgn",
+    "pgn_sha256": "5a5883b0621e2c289540e3e20fc67c774b6c665809537fcccf2bfb93e08d2ef6",
+    "board_result": "1-0",
+    "legal_plies": 35,
+    "controller_score": 100,
+    "independent_archive_verifier": "PASS"
+  },
+  {
+    "pgn": "french-s.pgn",
+    "pgn_sha256": "30f64867e8ef28b2d92a047fcfc7d2d5e4f80456a8f683f8084b627226f26d3d",
+    "board_result": "1-0",
+    "legal_plies": 57,
+    "controller_score": 100,
+    "independent_archive_verifier": "PASS"
+  },
+  {
+    "pgn": "french-s2-512.pgn",
+    "pgn_sha256": "3ce5408616875b0d4db6db47fb387456587df1cd0a0cd06b57cc1c64ec949441",
+    "board_result": "1-0",
+    "legal_plies": 67,
+    "controller_score": 100,
+    "independent_archive_verifier": "PASS"
+  }
+]

@@ -45,9 +45,19 @@ ag = d.get("agent") or {}
 # Appendix H.6: the default is the allowlist; open egress is the task author's own declaration in Harbor's own field,
 # `[agent] network_mode = "public"` (task_conventions.network_of), never a list kept here
 md = d.get("metadata") or {}
+restricted = d.get("environment", {}).get("network_mode") == "no-network" and ag.get("network_mode") == "allowlist"
+if restricted:
+    sys.path.insert(0, str(root / "scripts"))
+    from game_network import validate as validate_restricted
+    try:
+        validate_restricted(t, d)
+    except ValueError as exc:
+        fail(str(exc))
 if "network" in md:
     fail(f'[metadata] network = {md["network"]!r}: the egress is declared by [agent] network_mode alone ("allowlist", or "public" for open egress; scripts/task_conventions.py normalize moves it)')
-if ag.get("network_mode") == "public":
+if restricted:
+    pass  # The same strict policy and topology are checked at Harbor staging.
+elif ag.get("network_mode") == "public":
     if "allowed_hosts" in ag:
         fail('[agent] network_mode = "public" (open egress) with allowed_hosts: drop the list, or put the task on the allowlist')
 elif ag.get("network_mode") != "allowlist":
@@ -115,7 +125,7 @@ TOP_LEVEL = ("services", "volumes")
 LONG_KEYS = r"(type|source|target|read_only|bind|volume|tmpfs|consistency)"
 
 
-def compose_services(compose: pathlib.Path):
+def compose_services(compose: pathlib.Path, *, restricted_env=False):
     """({service: {"keys": {key: inline value}, "mounts": [(kind, source, rest)], "build": {key: value}}}, [what could not
     be read]).
     kind: "volume" (a named volume) or "bind"; rest: target and mode of the short form (`/cache:ro`), or "ro" / "" for
@@ -149,7 +159,7 @@ def compose_services(compose: pathlib.Path):
             close(); in_services = bool(re.match(r"services\s*:\s*$", text)); svc = None; in_vols = False
             if text.startswith("services") and not in_services: bad.append(f"line {n}: `{text}` (services must be a block)")
             top = text.partition(":")[0].strip().strip("'\"")
-            if top not in TOP_LEVEL:
+            if top not in TOP_LEVEL and not (restricted_env and top == "networks"):
                 bad.append(f"line {n}: top-level `{top}` is not allowed (only {' and '.join(TOP_LEVEL)}: include, secrets, configs and networks reach files and networks this check does not read)")
             elif top == "volumes" and text.partition(":")[2].strip():
                 bad.append(f"line {n}: `{text}` (top-level volumes must be a block of bare names)")
@@ -286,7 +296,7 @@ _bench = _tc.BENCHMARK_IDS.get(_tc.bench_of(t))
 _extra = getattr(load_schema(_bench), 'EXTRA_AGENT_SERVICES', ()) if _bench in _tc.GAME_BENCHMARKS else ()
 agent_services = {'main', *_extra}
 if env_c.is_file():
-    services, bad = compose_services(env_c)
+    services, bad = compose_services(env_c, restricted_env=restricted)
     for b in bad: fail(f"environment/docker-compose.yaml: {b} (ci_checks/check-verifier-isolation.sh reads no YAML: keep to the block form)")
     for svc, info in services.items():
         if svc == "rcb_monitor": continue
@@ -295,9 +305,10 @@ if env_c.is_file():
             if not drops.intersection({'ALL', 'NET_RAW'}):
                 fail(f"untrusted code service {svc} must drop NET_RAW (protect private service credentials)")
         for k in WIDEN:
-            if k in info["keys"]: fail(f"service {svc}: `{k}` is not allowed (it widens the container beyond its own namespaces and files)")
+            if (k in info["keys"] and not (restricted and svc == "main" and k == "security_opt"
+                                           and info["keys"][k] == '["no-new-privileges:true"]')): fail(f"service {svc}: `{k}` is not allowed (it widens the container beyond its own namespaces and files)")
         for k in OWN_NETWORK:
-            if k in info["keys"]: fail(f"service {svc}: `{k}` is not allowed (Harbor's egress control skips a service with its own network setting: the allowlist would not apply; a sidecar is reached on localhost only, PROTOCOL §3)")
+            if k in info["keys"] and not (restricted and k == "networks"): fail(f"service {svc}: `{k}` is not allowed (Harbor's egress control skips a service with its own network setting: the allowlist would not apply; a sidecar is reached on localhost only, PROTOCOL §3)")
         for k in HANDS_FILES:
             if k in info["keys"]: fail(f"service {svc}: `{k}` is not allowed (it hands the container files of the task or the host outside `volumes:`)")
         if "build" in info["keys"]:

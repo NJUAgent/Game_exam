@@ -199,6 +199,14 @@ def summarize_trial(path, *, require_output=False, planned=None, record=None, en
         if (limits.get("enforced") not in (0, 1) or limits.get("enforced") != rewards.get("resource_enforced")
                 or limits.get("record_problems") or not (limits.get("monitor") or {}).get("n_samples")):
             gaps.append("resource_record_missing_or_inconsistent")
+    native_outcome = None
+    if record and not issue:
+        from game_schemas import load_contract
+        benchmark = record["benchmark"]
+        if benchmark in {"chess", "chess-research", "chess-v02"}:
+            outcome = load_contract(benchmark).report_outcome
+            agent_name = ((result.get("config") or {}).get("agent") or {}).get("name")
+            native_outcome, issue = outcome(path.parent / "artifacts", final["metrics"], agent_name)
     error_category, reason = issue or (None, None)
     status = "not_a_result" if issue else "success" if rewards.get("success") == 1 else "fail"
     native_metrics = metrics.get("native_metrics", final.get("metrics")) or {}
@@ -229,7 +237,7 @@ def summarize_trial(path, *, require_output=False, planned=None, record=None, en
         "score_valid": status != "not_a_result",
         "success_available": success_available,
         "error_category": error_category,
-        "outcome_class": error_category or ("success" if status == "success" else "native_score" if status == "scored" else "game_failure"),
+        "outcome_class": error_category or native_outcome or ("success" if status == "success" else "native_score" if status == "scored" else "game_failure"),
         "model_usage": {
             k: (result.get("agent_result") or {}).get(k)
             for k in ("n_input_tokens", "n_output_tokens", "n_cache_tokens", "cost_usd")

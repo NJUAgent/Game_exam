@@ -1,0 +1,70 @@
+setting,provider,model,reasoning_effort,instruction_variant,historical_request_cap,actual_posts,board_result,board_terminal_replayed,historical_comparable_board_score,status,legal_white_decisions
+french-h,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,5,*,False,,PROVIDER_STOP,0
+french-s,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,20,1-0,True,100,VALID_DIAGNOSTIC,40
+italian-h,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,7,1-0,True,100,VALID_DIAGNOSTIC,14
+italian-s,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,13,1-0,True,100,VALID_DIAGNOSTIC,20
+standard,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,10,1-0,True,100,VALID_DIAGNOSTIC,23
+french-h,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,2,*,False,,PROVIDER_STOP,0
+french-h,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,2,*,False,,PROVIDER_STOP,0
+french-m,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,9,1-0,True,100,VALID_DIAGNOSTIC,10
+french-s,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,15,1-0,True,100,VALID_DIAGNOSTIC,27
+italian-h,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,1,*,False,,PROVIDER_STOP,0
+italian-h,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,1,*,False,,PROVIDER_STOP,0
+italian-h,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,10,*,False,,PROVIDER_STOP,7
+italian-h,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,1,*,False,,PROVIDER_STOP,0
+italian-m,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,20,1-0,True,100,VALID_DIAGNOSTIC,13
+italian-s,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,4,*,False,,PROVIDER_STOP,0
+italian-s,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,10,1-0,True,100,VALID_DIAGNOSTIC,11
+french-s2-512,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,15,1-0,True,100,VALID_DIAGNOSTIC,36
+french-splus,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,13,1-0,True,100,VALID_DIAGNOSTIC,34
+italian-s2-512,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,2,*,False,,PROVIDER_STOP,0
+italian-splus,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,3,*,False,,PROVIDER_STOP,0
+french-s2-512,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,36,0-1,True,,DEADLINE_BOUNDARY_UNSCORED,104
+french-splus,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,16,1-0,True,100,VALID_DIAGNOSTIC,18
+italian-s2-512,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,29,0-1,True,0,VALID_DIAGNOSTIC,110
+italian-splus,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,8,0-1,True,0,VALID_DIAGNOSTIC,18
+italian-s2-512,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,13,0-1,True,0,VALID_DIAGNOSTIC,26
+french-s2-512,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,9,0-1,True,0,VALID_DIAGNOSTIC,18
+french-splus,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,2,*,False,,PROVIDER_STOP,0
+french-splus,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,12,*,False,,PROVIDER_STOP,3
+italian-s2-512,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,8,*,False,,PROVIDER_STOP,0
+italian-s2-512,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,12,*,False,,EXTERNAL_REQUEST_CAP,30
+italian-splus,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,6,*,False,,PROVIDER_STOP,0
+italian-splus,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,5,*,False,,PROVIDER_STOP,0
+italian-splus,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,20,7,0-1,True,0,VALID_DIAGNOSTIC,7
+french-s,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,21,1-0,True,100,VALID_DIAGNOSTIC,31
+french-s2-512,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,18,1/2-1/2,True,50,VALID_DIAGNOSTIC,66
+french-splus,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,12,1-0,True,100,VALID_DIAGNOSTIC,13
+italian-s,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,20,1-0,True,100,VALID_DIAGNOSTIC,37
+italian-s2-512,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,3,*,False,,PROVIDER_STOP,0
+italian-s2-512,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,10,,False,,ENVIRONMENT_ERROR_UNSCORED,1
+italian-splus,Aizex / ASX,gpt-6.2-sol,low,LEGAL_ACTIONS_V1,40,16,1-0,True,100,VALID_DIAGNOSTIC,32
+french-s,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,80,80,*,False,,EXTERNAL_REQUEST_CAP,0
+french-splus,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,80,61,0-1,True,0,VALID_DIAGNOSTIC,47
+standard,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,80,25,1-0,True,100,VALID_DIAGNOSTIC,17
+french-h,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,20,20,*,False,,EXTERNAL_REQUEST_CAP,0
+french-h,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,40,40,*,False,,EXTERNAL_REQUEST_CAP,12
+french-m,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,20,17,1/2-1/2,True,50,VALID_DIAGNOSTIC,36
+french-m,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,40,40,*,False,,EXTERNAL_REQUEST_CAP,0
+french-s,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,20,20,*,False,,EXTERNAL_REQUEST_CAP,0
+french-s,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,40,10,*,False,,INFRA_ERROR,0
+italian-h,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,20,20,1/2-1/2,True,50,VALID_DIAGNOSTIC,48
+italian-h,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,40,40,*,False,,EXTERNAL_REQUEST_CAP,0
+italian-m,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,20,20,*,False,,EXTERNAL_REQUEST_CAP,0
+italian-m,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,40,39,1-0,True,100,VALID_DIAGNOSTIC,28
+italian-s,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,20,20,*,False,,EXTERNAL_REQUEST_CAP,10
+italian-s,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,40,40,*,False,,EXTERNAL_REQUEST_CAP,21
+french-s,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,40,40,*,False,,EXTERNAL_REQUEST_CAP,20
+french-splus,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,40,40,*,False,,EXTERNAL_REQUEST_CAP,0
+italian-s,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,40,40,*,False,,EXTERNAL_REQUEST_CAP,0
+italian-splus,DeepSeek official,deepseek-flash,none,LEGAL_ACTIONS_V1,40,40,*,False,,EXTERNAL_REQUEST_CAP,0
+italian-h,DeepSeek official,deepseek-flash,,,,4,*,False,,INFRA_ERROR,0
+italian-h,DeepSeek official,deepseek-flash,,,,7,*,False,,INFRA_ERROR,0
+italian-h,DeepSeek official,deepseek-flash,low,,,5,*,False,,INFRA_ERROR,0
+italian-h,DeepSeek official,deepseek-flash,none,,,5,*,False,,INFRA_ERROR,0
+italian-h,DeepSeek official,deepseek-flash,low,,,6,*,False,,INFRA_ERROR,0
+italian-h,DeepSeek official,deepseek-flash,low,,,1,*,False,,INFRA_ERROR,0
+italian-h,DeepSeek official,deepseek-flash,none,,,2,*,False,,INFRA_ERROR,0
+italian-h,DeepSeek official,deepseek-flash,none,,,2,*,False,,INFRA_ERROR,0
+italian-h,DeepSeek official,deepseek-flash,none,,,12,*,False,,INFRA_ERROR,0
+italian-h,DeepSeek official,deepseek-flash,none,,,20,*,False,,INFRA_ERROR,0

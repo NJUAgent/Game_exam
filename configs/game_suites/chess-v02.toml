@@ -1,0 +1,40 @@
+schema_version = "game-suite/2.1"
+version = "0.2.1"
+tier = "development"
+name = "games-chess-v02-v0.2.1-candidate"
+files_images = ["connection-files", "game-files", "chess-files", "chess-research-files", "chess-v02-files"]
+
+[[tasks]]
+name = "chess-v02-standard-start-standard"
+benchmark = "chess-v02"
+family = "standard-start"
+
+[[tasks]]
+name = "chess-v02-italian-h-standard"
+benchmark = "chess-v02"
+family = "research-h"
+
+[[tasks]]
+name = "chess-v02-italian-s-standard"
+benchmark = "chess-v02"
+family = "research-s"
+
+[[tasks]]
+name = "chess-v02-italian-s2-512-standard"
+benchmark = "chess-v02"
+family = "research-s2-512"
+
+[[tasks]]
+name = "chess-v02-french-h-standard"
+benchmark = "chess-v02"
+family = "research-h"
+
+[[tasks]]
+name = "chess-v02-french-s-standard"
+benchmark = "chess-v02"
+family = "research-s"
+
+[[tasks]]
+name = "chess-v02-french-s2-512-standard"
+benchmark = "chess-v02"
+family = "research-s2-512"

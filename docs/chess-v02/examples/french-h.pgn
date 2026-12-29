@@ -1,0 +1,11 @@
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "Stockfish 17.1 offline, 131072 requested nodes"]
+[Black "hash-legal-v1"]
+[Result "1-0"]
+
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. Bd3 Be7 5. e5 Nbd7 6. exf6 Rb8 7. fxe7 a6 8.
+exd8=R+ Ke7 9. Bg5+ Kd6 10. Rxh8 Nb6 11. f3 Nd7 12. Rxh7 a5 13. Nb5+ Kc6 14.
+Qd2 a4 15. Qc3+ Kb6 16. Bd2 Ne5 17. Qa5+ Kc6 18. Qxc7# 1-0

@@ -1,0 +1,57 @@
+model_provider = "deepseek"
+default_permissions = "chess"
+approval_policy = "never"
+allow_login_shell = false
+web_search = "disabled"
+
+[model_providers.deepseek]
+name = "DeepSeek"
+base_url = "https://api.deepseek.com"
+env_key = "OPENAI_API_KEY"
+wire_api = "responses"
+requires_openai_auth = false
+supports_websockets = false
+supports_standalone_web_search = false
+
+[features]
+apps = false
+plugins = false
+image_generation = false
+standalone_web_search = false
+hooks = false
+
+[apps._default]
+enabled = false
+
+[analytics]
+enabled = false
+
+[otel]
+metrics_exporter = "none"
+exporter = "none"
+
+[shell_environment_policy]
+inherit = "none"
+
+[shell_environment_policy.set]
+PATH = "/usr/local/bin:/usr/bin:/bin"
+HOME = "/app"
+TMPDIR = "/app/tmp"
+PYTHONPATH = "/app"
+
+[permissions.chess.filesystem]
+":root" = "read"
+"/app" = "write"
+"/run/chess/requests" = "write"
+"/run/chess-private" = "deny"
+"/tmp" = "deny"
+"/root" = "deny"
+"/proc" = "deny"
+"/sys" = "deny"
+"/solution" = "deny"
+"/tests" = "deny"
+"/data" = "deny"
+"/logs" = "deny"
+
+[permissions.chess.network]
+enabled = false

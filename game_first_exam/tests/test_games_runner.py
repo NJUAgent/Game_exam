@@ -144,6 +144,24 @@ class Reports(unittest.TestCase):
         metrics["submission_error"] = None
         self.assertEqual(check("privileged")[0], "evidence")
 
+    def test_chess_macro_weights_families_equally_and_omits_incomplete_score(self):
+        records = {
+            "start": record("chess-v02", "standard-start", "match_points"),
+            "french-h": record("chess-v02", "research-h", "match_points"),
+            "italian-h": record("chess-v02", "research-h", "match_points"),
+            "french-s": record("chess-v02", "research-s", "match_points"),
+        }
+        rows = [dict(trial(name, score, int(score == 100)), native_metrics={"match_points": score})
+                for name, score in zip(records, (100, 50, 50, 50))]
+        group = aggregate(rows, records)["benchmarks"]["chess-v02"]
+        self.assertEqual(group["mean_primary_score"], 62.5)
+        self.assertAlmostEqual(group["macro_primary_score"], 200 / 3)
+        self.assertEqual(group["families"]["research-h"]["mean_primary_score"], 50)
+        group = aggregate(rows[:-1], records)["benchmarks"]["chess-v02"]
+        self.assertEqual(group["missing"], 1)
+        self.assertIsNone(group["macro_primary_score"])
+        self.assertEqual(group["observed_macro_primary_score"], 75)
+
     def test_native_score_is_preserved_for_valid_binary_failure(self):
         records = {'c1': record('crafter', 'survival', 'achievement_fraction', 'crafter_achievements'),
                    't1': record('textworld', 'cooking', 'score')}

@@ -1,0 +1,146 @@
+[
+  {
+    "setting": "italian-h",
+    "status": {
+      "play": "PASS",
+      "verify": "PASS"
+    },
+    "score": 100,
+    "result": "1-0",
+    "decisions": 4,
+    "runtime_seconds": 0.4451015800004825,
+    "engine_permissions_differ": true
+  },
+  {
+    "setting": "italian-s",
+    "status": {
+      "play": "PASS",
+      "verify": "PASS"
+    },
+    "score": 100,
+    "result": "1-0",
+    "decisions": 20,
+    "runtime_seconds": 6.822702864999883,
+    "engine_permissions_differ": true
+  },
+  {
+    "setting": "french-h",
+    "status": {
+      "play": "PASS",
+      "verify": "PASS"
+    },
+    "score": 100,
+    "result": "1-0",
+    "decisions": 14,
+    "runtime_seconds": 1.4151312139993024,
+    "engine_permissions_differ": true
+  },
+  {
+    "setting": "french-s",
+    "status": {
+      "play": "PASS",
+      "verify": "PASS"
+    },
+    "score": 100,
+    "result": "1-0",
+    "decisions": 25,
+    "runtime_seconds": 7.683837630000198,
+    "engine_permissions_differ": true
+  },
+  {
+    "setting": "italian-m",
+    "status": {
+      "play": "PASS",
+      "verify": "PASS"
+    },
+    "score": 100,
+    "result": "1-0",
+    "decisions": 12,
+    "runtime_seconds": 1.499028594000265,
+    "engine_permissions_differ": true
+  },
+  {
+    "setting": "italian-splus",
+    "status": {
+      "play": "PASS",
+      "verify": "PASS"
+    },
+    "score": 100,
+    "result": "1-0",
+    "decisions": 18,
+    "runtime_seconds": 5.736002229000405,
+    "engine_permissions_differ": true
+  },
+  {
+    "setting": "italian-s2-512",
+    "status": {
+      "play": "PASS",
+      "verify": "PASS"
+    },
+    "score": 100,
+    "result": "1-0",
+    "decisions": 25,
+    "runtime_seconds": 21.259632435999265,
+    "engine_permissions_differ": true
+  },
+  {
+    "setting": "italian-s2-32768",
+    "status": {
+      "play": "PASS",
+      "verify": "PASS"
+    },
+    "score": 100,
+    "result": "1-0",
+    "decisions": 64,
+    "runtime_seconds": 67.48792739000055,
+    "engine_permissions_differ": true
+  },
+  {
+    "setting": "french-m",
+    "status": {
+      "play": "PASS",
+      "verify": "PASS"
+    },
+    "score": 100,
+    "result": "1-0",
+    "decisions": 26,
+    "runtime_seconds": 3.26834639199933,
+    "engine_permissions_differ": true
+  },
+  {
+    "setting": "french-splus",
+    "status": {
+      "play": "PASS",
+      "verify": "PASS"
+    },
+    "score": 100,
+    "result": "1-0",
+    "decisions": 6,
+    "runtime_seconds": 1.8174597219995121,
+    "engine_permissions_differ": true
+  },
+  {
+    "setting": "french-s2-512",
+    "status": {
+      "play": "PASS",
+      "verify": "PASS"
+    },
+    "score": 100,
+    "result": "1-0",
+    "decisions": 30,
+    "runtime_seconds": 30.12366814300003,
+    "engine_permissions_differ": true
+  },
+  {
+    "setting": "french-s2-32768",
+    "status": {
+      "play": "PASS",
+      "verify": "PASS"
+    },
+    "score": 100,
+    "result": "1-0",
+    "decisions": 56,
+    "runtime_seconds": 57.52507722700011,
+    "engine_permissions_differ": true
+  }
+]
