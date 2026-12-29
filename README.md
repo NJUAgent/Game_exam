@@ -12,6 +12,8 @@ Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏�
 | Baba Is AI | 2 | 移动文字块改变规则 |
 | MiniHack | 11 | 房间导航、迷宫与解谜，包含 1 道特权任务 |
 
+[FightingICE Arena](game_first_exam/benchmarks/fightingice/arena.md) 另用专用入口：提供官方 7.1 资源后，Harbor 为每位选手装配独立的 coding 任务。默认 30 分钟编写、陪练和封存 GARNET 控制器，再离线换边比赛。赛事排名独立于上述单人套件。
+
 ## 跑通第一局
 
 准备 Python 3.12、Git、Docker 和 Compose v2。建议使用支持按摘要加载本地镜像的 containerd 镜像存储。首次构建需要联网。以下命令在仓库根目录运行，使用参考程序 Oracle，无需模型密钥。

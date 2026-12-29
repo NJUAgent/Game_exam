@@ -21,11 +21,13 @@ python -m unittest discover -s game_first_exam/tests -p 'test_cua_*.py'
 ## 公共层和原生适配器
 
 ```bash
-for name in common minigrid crafter textworld babaisai minihack; do
+for name in common minigrid crafter textworld babaisai minihack fightingice; do
   docker build -f "game_first_exam/tests/envs/$name.Dockerfile" -t "game-tests:$name" . || exit 1
   docker run --rm -v "$PWD:/repo:ro" "game-tests:$name" bash game_first_exam/tests/run.sh "$name" || exit 1
 done
 ```
+
+FightingICE 的矩阵检查覆盖编程任务装配、协议、封存、原生证据校验和排名。使用官方 ZIP 的 [Arena Oracle 验收](../game_first_exam/benchmarks/fightingice/arena.md#validation) 另行运行，包含 Harbor、监控、陪练与双向正式赛。
 
 ## 干净检出
 

@@ -42,7 +42,8 @@ class ConfigTests(unittest.TestCase):
                     representatives[data['benchmark']] = candidate
         for benchmark, schema in schema_paths().items():
             task = representatives.get(benchmark)
-            template = task is None
+            generated = benchmark == 'fightingice'
+            template = task is None and not generated
             if template:
                 # BYO-asset integrations still require standalone schema coverage.
                 # Synthetic hashes test configuration only, never game execution.
@@ -59,7 +60,12 @@ class ConfigTests(unittest.TestCase):
                 for asset in ('profile.json', 'catalog.json', 'initial_states.json'):
                     if (schema.parent / asset).is_file():
                         shutil.copyfile(schema.parent / asset, out / asset)
-                shutil.copyfile(task / 'tests/instance.json', out / 'instance.json')
+                if generated:
+                    from game_schemas import load_contract, load_schema
+                    data = load_schema(benchmark).instance(1800, load_contract(benchmark).runtime_hash())
+                    (out / 'instance.json').write_text(json.dumps(data))
+                else:
+                    shutil.copyfile(task / 'tests/instance.json', out / 'instance.json')
                 if template:
                     data = json.loads((out / 'instance.json').read_text())
                     self.assertIsNone(data['initial_state_sha256'])

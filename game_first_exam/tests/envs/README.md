@@ -12,6 +12,12 @@ docker run --rm -v "$PWD:/repo:ro" game-tests:textworld bash game_first_exam/tes
 
 The adapter dependency locks match runtime requirements: MiniGrid `requirements-v2.txt`, Crafter and TextWorld `requirements.txt`. System packages are installed from Debian repositories; these are not fully hermetic rebuilds. Evaluation snapshots capture actual runtime image IDs/platforms and should accompany results.
 
+The `fightingice` test image installs the Arena runtime's
+[`requirements.txt`](../../benchmarks/fightingice/requirements.txt) directly and
+checks training, the player protocol, scoring and replay validation. Native
+matches use the 7.1 runtime image and pinned release ZIPs.
+[FightingICE Arena](../../benchmarks/fightingice/arena.md)
+
 TextWorld 1.7.0 only publishes an x86-tagged wheel containing Python code and authoring executables. For frozen `.z8` games we stage this wheel under `/opt/textworld` and use native Jericho 3.3.1; no bundled x86 authoring executable runs in the test/evaluation path. `check_textworld.py` verifies TextWorld requirements and rejects Python native extensions in the staged wheel. `PYTHONPATH= pip check` validates native dependencies independently, avoiding the intentionally foreign wheel tag. Shared contract tests then execute every frozen game through native Jericho. This packaging profile is explicit; it does not claim upstream publishes a native ARM wheel.
 
 Changing common protocol code requires updating the files-only image version/digest and freezing each task again. Run `scripts/run_games.py --suite core --validate-only`, task normalization checks, common tests and all five adapter environments before a new evaluation. Task generation scripts are not committed; frozen assets and runtime inputs are.
