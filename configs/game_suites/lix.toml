@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-lix-v3.0.0"
+files_images = ["connection-files", "game-files", "lix-files"]
+
+[[tasks]]
+name = "lix-gap-crossing-i02-standard"
+benchmark = "lix"
+family = "gap-crossing"
+
+[[tasks]]
+name = "lix-switchback-i02-standard"
+benchmark = "lix"
+family = "switchback"
+
+[[tasks]]
+name = "lix-split-rescue-i01-standard"
+benchmark = "lix"
+family = "split-rescue"

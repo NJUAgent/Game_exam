@@ -1,0 +1,42 @@
+$BUILT 2026-12-10 00:00:00
+$AUTHOR Game Exam
+$ENGLISH Switchback
+#INTENDED_NUMBER_OF_PLAYERS 1
+#SIZE_X 512
+#SIZE_Y 272
+#BACKGROUND_RED 27
+#BACKGROUND_GREEN 23
+#BACKGROUND_BLUE 43
+#INITIAL 10
+#REQUIRED 10
+#SPAWN_INTERVAL 15
+#BUILDER 1
+#BASHER 1
+#DIGGER 1
+#WALKER 1
+:geoo/abstract/hatch.H: 58 51
+:geoo/abstract/goal.G: 39 172
+:geoo/abstract/cvblocks/035: 0 116
+:geoo/abstract/cvblocks/035: 64 116
+:geoo/abstract/cvblocks/035: 128 116
+:geoo/abstract/cvblocks/035: 192 116
+:geoo/abstract/cvblocks/025: 0 84
+:geoo/abstract/cvblocks/025: 204 84
+:matt/steel/32x32.S: 224 116
+:matt/steel/64x32.S: 240 116
+:geoo/abstract/cvblocks/035: 304 116
+:geoo/abstract/cvblocks/035: 368 116
+:matt/steel/32x64.S: 432 68
+:geoo/abstract/cvblocks/035: 0 216
+:geoo/abstract/cvblocks/035: 64 216
+:geoo/abstract/cvblocks/035: 128 216
+:geoo/abstract/cvblocks/015: 188 216
+:geoo/abstract/cvblocks/035: 224 216
+:geoo/abstract/cvblocks/035: 288 216
+:geoo/abstract/cvblocks/035: 352 216
+:geoo/abstract/cvblocks/035: 416 216
+:geoo/abstract/cvblocks/025: 456 184
+:matt/steel/64x32.S: 0 118
+:matt/steel/64x32.S: 64 118
+:matt/steel/64x32.S: 128 118
+:matt/steel/64x32.S: 192 118
