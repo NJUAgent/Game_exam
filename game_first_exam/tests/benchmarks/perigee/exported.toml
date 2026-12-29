@@ -1,0 +1,14 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "perigee-single-slingshot-i01-standard"
+source_task = "single-slingshot"
+
+[[tasks]]
+name = "perigee-twin-well-balance-i01-standard"
+source_task = "twin-well-balance"
+
+[[tasks]]
+name = "perigee-threading-pass-i01-standard"
+source_task = "threading-pass"

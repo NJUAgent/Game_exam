@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- NATIVE_LICENSE -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perigee replay</title>
+<style>
+  body { margin: 0 auto; max-width: 840px; padding: 1rem; background: #100e0c; color: #ffd9a0; font: 1rem monospace; }
+  canvas { display: block; width: 100%; outline: 1px solid #8a6125; }
+  label { display: inline-flex; align-items: center; gap: .5rem; }
+</style>
+<h1>Perigee replay</h1>
+<canvas width="840" height="640" aria-label="Planets, goal, and probe trajectory"></canvas>
+<p id="status" aria-live="polite"></p>
+<button id="toggle">Play</button>
+<label>Flight position <input id="seek" type="range" min="0" value="0"></label>
+<script type="module">
+/* NATIVE_RENDERER */
+const { layout, positions, result } = /* FLIGHT_DATA */;
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+const view = { width: canvas.width, height: canvas.height, scale: 1 };
+const stars = createStarfield(view.width, view.height);
+const seek = document.querySelector("#seek");
+const toggle = document.querySelector("#toggle");
+const text = document.querySelector("#status");
+const last = positions.length - 1;
+let started = null;
+let frame = null;
+seek.max = last;
+
+function draw(tick) {
+  seek.value = tick;
+  drawScene(ctx, view, {
+    stars, level: layout, probe: { position: positions[tick], radius: layout.probe_radius },
+    trail: positions.slice(Math.max(0, tick - 23), tick + 1), reduceMotion: true,
+  });
+  text.textContent = `${layout.id} · ${tick === last ? result.status : "Flight"} · ${(tick * layout.dt).toFixed(2)} s · Shot ${result.shots} (par ${layout.par})`;
+}
+
+function pause() {
+  cancelAnimationFrame(frame);
+  frame = started = null;
+  toggle.textContent = "Play";
+}
+
+toggle.onclick = () => {
+  if (frame !== null) return pause();
+  const from = Number(seek.value) === last ? 0 : Number(seek.value);
+  toggle.textContent = "Pause";
+  function play(now) {
+    started ??= now;
+    const tick = Math.min(last, from + Math.floor((now - started) / (1000 * layout.dt)));
+    draw(tick);
+    if (tick === last) pause();
+    else frame = requestAnimationFrame(play);
+  }
+  frame = requestAnimationFrame(play);
+};
+seek.oninput = () => { pause(); draw(Number(seek.value)); };
+draw(0);
+</script>
+</html>
