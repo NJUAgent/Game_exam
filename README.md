@@ -2,7 +2,7 @@
 
 Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏评测。选择任务与 Agent 后，Harbor 启动容器、执行任务并收集结果。游戏保留原生环境和评分，公共框架负责题面分发、资源限制、记录核对和汇总。
 
-当前发布范围为 **5 个 Benchmark、8 个套件、44 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
+当前发布范围为 **8 个 Benchmark、12 个套件、53 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
 
 | Benchmark | 任务数 | 评测内容 |
 | --- | ---: | --- |
@@ -11,6 +11,11 @@ Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏�
 | TextWorld | 9 | 文字冒险、收集与烹饪 |
 | Baba Is AI | 2 | 移动文字块改变规则 |
 | MiniHack | 11 | 房间导航、迷宫与解谜，包含 1 道特权任务 |
+| [Sushi Go!](game_first_exam/benchmarks/sushi-go/) | 3 | 轮抽、组合与多数派计分 |
+| [Colt Express](game_first_exam/benchmarks/colt-express/) | 3 | 编排行动、移动与战利品争夺 |
+| [Lawn and Order](game_first_exam/benchmarks/lawn-and-order/) | 3 | 隐藏规则、组合与停手决策 |
+
+[TabletopGames](game_first_exam/benchmarks/tabletopgames/) 套件包含上述三款桌游。胜局计 100 分，其余有效局计 0 分，各游戏独立汇总。
 
 ## 跑通第一局
 

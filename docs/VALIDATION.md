@@ -27,6 +27,8 @@ for name in common minigrid crafter textworld babaisai minihack; do
 done
 ```
 
+TabletopGames 使用实际模拟器镜像测试 Java 21 与 Xvfb，按[原生测试说明](../game_first_exam/tests/envs/README.md)运行九局参考解、非法动作与未完成局验分。
+
 ## 干净检出
 
 在新目录重新克隆、创建独立虚拟环境并安装项目。按[第一局示例](../README.md#跑通第一局)运行标准 Room 的 Oracle 和 `check-smoke-result.py`。确认成绩、采集文件、来源和录像。安装 FFmpeg 后可完整解码检查录像。

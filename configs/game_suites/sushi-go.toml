@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.2.0"
+tier = "development"
+name = "games-sushi-go-v0.2.0"
+files_images = ["connection-files", "game-files", "tabletopgames-files"]
+
+[[tasks]]
+name = "sushi-go-duel-i01-standard"
+benchmark = "sushi-go"
+family = "duel"
+
+[[tasks]]
+name = "sushi-go-draft-i01-standard"
+benchmark = "sushi-go"
+family = "draft"
+
+[[tasks]]
+name = "sushi-go-full-table-i01-standard"
+benchmark = "sushi-go"
+family = "full-table"

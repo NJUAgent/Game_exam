@@ -1,0 +1,50 @@
+schema_version = "game-suite/2.1"
+version = "0.4.0"
+tier = "development"
+name = "games-tabletopgames-v0.4.0"
+files_images = ["connection-files", "game-files", "tabletopgames-files"]
+
+[[tasks]]
+name = "sushi-go-duel-i01-standard"
+benchmark = "sushi-go"
+family = "duel"
+
+[[tasks]]
+name = "sushi-go-draft-i01-standard"
+benchmark = "sushi-go"
+family = "draft"
+
+[[tasks]]
+name = "sushi-go-full-table-i01-standard"
+benchmark = "sushi-go"
+family = "full-table"
+
+[[tasks]]
+name = "colt-express-duel-i01-standard"
+benchmark = "colt-express"
+family = "duel"
+
+[[tasks]]
+name = "colt-express-heist-i02-standard"
+benchmark = "colt-express"
+family = "heist"
+
+[[tasks]]
+name = "colt-express-crowded-train-i01-standard"
+benchmark = "colt-express"
+family = "crowded-train"
+
+[[tasks]]
+name = "lawn-and-order-duel-i01-standard"
+benchmark = "lawn-and-order"
+family = "duel"
+
+[[tasks]]
+name = "lawn-and-order-neighborhood-i01-standard"
+benchmark = "lawn-and-order"
+family = "neighborhood"
+
+[[tasks]]
+name = "lawn-and-order-full-committee-i01-standard"
+benchmark = "lawn-and-order"
+family = "full-committee"

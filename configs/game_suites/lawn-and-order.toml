@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.3.0"
+tier = "development"
+name = "games-lawn-and-order-v0.3.0"
+files_images = ["connection-files", "game-files", "tabletopgames-files"]
+
+[[tasks]]
+name = "lawn-and-order-duel-i01-standard"
+benchmark = "lawn-and-order"
+family = "duel"
+
+[[tasks]]
+name = "lawn-and-order-neighborhood-i01-standard"
+benchmark = "lawn-and-order"
+family = "neighborhood"
+
+[[tasks]]
+name = "lawn-and-order-full-committee-i01-standard"
+benchmark = "lawn-and-order"
+family = "full-committee"

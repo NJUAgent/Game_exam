@@ -5,7 +5,7 @@ Docker isolation, collection and job records. See the [Agent profiles](../config
 
 | Mode | Initial task | Environment access | Submission and grading |
 | --- | --- | --- | --- |
-| standard | Existing five benchmarks | Isolated synchronous service | Live episode |
+| standard | All standard client tasks, including the three TAG games | Isolated synchronous service | Live episode |
 | privileged | MiniHack Room i01 | Native environment inside agent container; inspect and reset | `actions.json`; independent verifier replay |
 | realtime | Crafter survival i01 | Isolated service advancing every 0.2 s after first accepted plan | Live episode, including automatic noop ticks |
 

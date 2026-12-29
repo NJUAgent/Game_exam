@@ -31,6 +31,37 @@ from test_games_runner import record, trial
 
 
 class ConfigTests(unittest.TestCase):
+    def test_tag_frozen_profiles_and_client_binding(self):
+        from game_instructions import select_instruction, target, validate_target
+        from game_instances import validate_instance
+        from game_network import stage, validate
+        from game_preflight import validate_task
+        from prepare_games import load_suite
+        import task_conventions as tc
+
+        suite, exams = load_suite("tabletopgames")
+        coding = target("codex")
+        direct = target("agents.direct.agent:DirectModelAgent", kwargs={"input_mode": "text"})
+        for exam in exams.values():
+            with self.subTest(task=exam.name):
+                self.assertEqual(select_instruction(exam.config, coding), ("agent_type", "instruction.md"))
+                with self.assertRaisesRegex(ValueError, "dedicated"):
+                    validate_target(exam, direct)
+                self.assertEqual(exam.config["agent"]["network_mode"], "public")
+                for key, value in (("seed", 0), ("max_steps", None), ("opponent_iterations", 1), ("seat", -1)):
+                    with self.assertRaises(ValueError):
+                        validate_instance({**exam.instance, key: value})
+        row = suite["tasks"][0]
+        with tempfile.TemporaryDirectory() as tmp:
+            staged = stage(exams[row["name"]].path, Path(tmp), "restricted", instruction_target=coding)
+            validate(staged, tc.task_toml(staged))
+            self.assertEqual(tc.task_toml(staged)["agent"]["allowed_hosts"], ["sim"])
+            validate_task(row, staged, prepared=True)
+            recipe = staged / "environment/sim/Dockerfile"
+            recipe.write_text(recipe.read_text().replace("/tabletopgames/tag_server.py ", ""))
+            with self.assertRaisesRegex(ValueError, "TAG binding"):
+                validate_task(row, staged, prepared=True)
+
     def test_each_bundled_schema_works_without_repo_or_engine_packages(self):
         from task_conventions import iter_tasks
         representatives = {}
@@ -56,6 +87,14 @@ class ConfigTests(unittest.TestCase):
                                 out / 'submissions/submission_config.py')
                 shutil.copyfile(get_benchmark(benchmark).checked_contract(), out / 'contract.py')
                 shutil.copyfile(schema, out / 'instance_schema.py')
+                if not template:
+                    from files_image import copied_from
+                    bindings, errors = copied_from(task / 'tests/Dockerfile')
+                    self.assertEqual(errors, [])
+                    for destination, source in bindings.items():
+                        path = Path(destination)
+                        if path.parent == Path('/tests') and path.suffix == '.py':
+                            shutil.copyfile(source, out / path.name)
                 for asset in ('profile.json', 'catalog.json', 'initial_states.json'):
                     if (schema.parent / asset).is_file():
                         shutil.copyfile(schema.parent / asset, out / asset)

@@ -1,0 +1,23 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "sushi-go-duel-i01-standard"
+[[tasks]]
+name = "sushi-go-draft-i01-standard"
+[[tasks]]
+name = "sushi-go-full-table-i01-standard"
+
+[[tasks]]
+name = "colt-express-duel-i01-standard"
+[[tasks]]
+name = "colt-express-heist-i02-standard"
+[[tasks]]
+name = "colt-express-crowded-train-i01-standard"
+
+[[tasks]]
+name = "lawn-and-order-duel-i01-standard"
+[[tasks]]
+name = "lawn-and-order-neighborhood-i01-standard"
+[[tasks]]
+name = "lawn-and-order-full-committee-i01-standard"

@@ -1,0 +1,22 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:tabletopgames-files-1.1.0@sha256:95c9ad8484bbf159af5e1c430d3a995e0c5d1e6caaf1bab136d6253c89d017e8",
+  "source": "game_first_exam/benchmarks",
+  "files": {
+    "tabletopgames/TagBridge.java": "338f2c3cdbcf3e8c9b0bf8973efe7877916b49645372617317c952de21a95474",
+    "tabletopgames/requirements.txt": "dd28bf940518871c94f8f72c74e2dd4cc5dcf2ffffe227b838087ce397766503",
+    "tabletopgames/tag-display.sh": "2310d2903d6cdd8bb68875fc12df1039638025295c5c731f9f65fdb50228e465",
+    "tabletopgames/tag_adapter.py": "48ffaa24f8882304ebd7835995e6c42372edefb84e6a183ae82ca9722bcd616c",
+    "tabletopgames/tag_metrics.py": "0bec8bf1c944fcbe2e13ea198929905ddfee91d7d9be46862655cd32bb7a8f51",
+    "tabletopgames/tag_schema.py": "1c992dcb9bda523f4289bb5db2e2f91d86643d8889d88c6503cdfacf8a996db7",
+    "tabletopgames/tag_server.py": "253e182e651800e4b8919052b3ded9a2858fd58d813475e978ece32e975d47b3",
+    "sushi-go/adapter.py": "bb0a9986edc7159833eb296a51761e4b218998d72d131f215f56063f40c089c7",
+    "sushi-go/instance_schema.py": "52deef29365e3935b5bdcc6f30aa79b849d4240695609c951c93efbb87ea36ca",
+    "sushi-go/metric_rules.py": "d7758b0cabc86728553b20f6cdbd1402b08172fc290140f1f777687d14408733",
+    "colt-express/adapter.py": "352a0dceecfe61a57e3c088a18216be0827e5b67724f05ad85e8908c99a6aefc",
+    "colt-express/instance_schema.py": "98ddc2f8a027d001b99310b793a5be91da86c970bb71ef1855437e78f106d2c5",
+    "colt-express/metric_rules.py": "d7758b0cabc86728553b20f6cdbd1402b08172fc290140f1f777687d14408733",
+    "lawn-and-order/adapter.py": "a9e4528cac261f8ba3cc977f3b6d70372987dd363189b7a97c44a537f471233f",
+    "lawn-and-order/instance_schema.py": "e76f3811fff102a28402d4fceb4c1c21092f2a2c1c5ea9eb5ea493324f0d71a9",
+    "lawn-and-order/metric_rules.py": "d7758b0cabc86728553b20f6cdbd1402b08172fc290140f1f777687d14408733"
+  }
+}

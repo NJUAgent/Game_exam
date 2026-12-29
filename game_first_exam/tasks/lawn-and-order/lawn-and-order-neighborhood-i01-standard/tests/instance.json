@@ -1,0 +1,30 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "lawn-and-order",
+  "env_id": "LawnAndOrder",
+  "family": "neighborhood",
+  "seed": 41,
+  "max_steps": 160,
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "engine_versions": {
+    "tabletopgames": "1.0.0-tag.d2d644844e130574863af466473e6a93d52530c3"
+  },
+  "players": 4,
+  "seat": 1,
+  "opponent_iterations": 384,
+  "observation_profile": "tag-seat-v2",
+  "metric_spec": {
+    "primary": "normalized_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_win"
+  },
+  "initial_state_sha256": "4497c6b5d9d0f12c50a2de7414b3e169b79761a4c5076720275ab50bb0dedfcd"
+}

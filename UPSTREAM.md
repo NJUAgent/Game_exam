@@ -10,4 +10,6 @@ The distribution excludes robot task trees, robot adapters/services/images/asset
 
 Native environments are MiniGrid, Crafter, TextWorld/Jericho, Baba Is AI and MiniHack/NLE. Pinned dependencies and source provenance live under `game_first_exam/benchmarks/`, task README files and Docker recipes. Preserve included third-party license notices and inspect the upstream terms before redistributing additional assets. Package/source downloads are not bundled or relicensed merely because the integration code is MIT.
 
+Sushi Go!, Colt Express and Lawn and Order use the MIT-licensed TabletopGames Java engine. The simulator downloads and checks the pinned source archive at build time and ships the original license in `/opt/tag/LICENSE`. See [TabletopGames](game_first_exam/benchmarks/tabletopgames/README.md).
+
 The website is maintained in a separate private repository. This public repository includes no site frontend, deployment configuration, private website history or personal experiment logs.

@@ -232,7 +232,7 @@ class AgentNetworkTests(unittest.TestCase):
 
     def test_native_profiles_limit_model_hosts(self):
         import game_network
-        explicit_hosts = {"codex-deepseek", "claude-deepseek"}
+        explicit_hosts = {"codex-deepseek", "codex-deepseek-high", "claude-deepseek"}
         for path in (ROOT / "configs/harbor").glob("*.json"):
             cfg = JobConfig.model_validate_json(path.read_text())
             expected = ["api.deepseek.com"] if path.stem in explicit_hosts else []
@@ -445,7 +445,10 @@ class GameSelection(unittest.TestCase):
         import task_conventions as tc
         expected_standard = {task.name for task in tc.iter_tasks() if tc.mode_of(task) == 'standard'}
         for flags, expected in ((["--list", "--standard"], 30),
-                                (["--all", "--standard", "--list"], len(expected_standard))):
+                                (["--all", "--standard", "--list"], len(expected_standard)),
+                                (["--game-suite", "tabletopgames", "--standard", "--list"], 9),
+                                *[(["--game-suite", name, "--standard", "--list"], 3)
+                                  for name in ("sushi-go", "colt-express", "lawn-and-order")]):
             with self.subTest(flags=flags), contextlib.redirect_stdout(io.StringIO()) as output, \
                     patch("efe.harbor") as launch, patch("efe.prepull") as pull:
                 self.assertEqual(efe.run(flags), 0)

@@ -1,0 +1,30 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "sushi-go",
+  "env_id": "SushiGo",
+  "family": "full-table",
+  "seed": 42,
+  "max_steps": 160,
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "engine_versions": {
+    "tabletopgames": "1.0.0-tag.d2d644844e130574863af466473e6a93d52530c3"
+  },
+  "players": 5,
+  "seat": 2,
+  "opponent_iterations": 768,
+  "observation_profile": "tag-seat-v2",
+  "metric_spec": {
+    "primary": "normalized_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_win"
+  },
+  "initial_state_sha256": "260f148906eb7cedac9cfeb82dbc9f1987ebf28e59d7388ad053a74a81a30eb7"
+}

@@ -26,3 +26,18 @@ cutoff_notes = { minihack-room-i01-standard = "session" }
 label = "MiniHack"
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.sushi-go]
+label = "Sushi Go!"
+schema = "game_first_exam/benchmarks/sushi-go/instance_schema.py"
+contract = "scripts/benchmark_tools/tag_exam.py"
+
+[benchmarks.colt-express]
+label = "Colt Express"
+schema = "game_first_exam/benchmarks/colt-express/instance_schema.py"
+contract = "scripts/benchmark_tools/tag_exam.py"
+
+[benchmarks.lawn-and-order]
+label = "Lawn and Order"
+schema = "game_first_exam/benchmarks/lawn-and-order/instance_schema.py"
+contract = "scripts/benchmark_tools/tag_exam.py"

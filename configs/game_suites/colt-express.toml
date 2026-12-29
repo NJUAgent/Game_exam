@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.3.0"
+tier = "development"
+name = "games-colt-express-v0.3.0"
+files_images = ["connection-files", "game-files", "tabletopgames-files"]
+
+[[tasks]]
+name = "colt-express-duel-i01-standard"
+benchmark = "colt-express"
+family = "duel"
+
+[[tasks]]
+name = "colt-express-heist-i02-standard"
+benchmark = "colt-express"
+family = "heist"
+
+[[tasks]]
+name = "colt-express-crowded-train-i01-standard"
+benchmark = "colt-express"
+family = "crowded-train"
