@@ -1,0 +1,360 @@
+{
+  "benchmark": "tetris",
+  "harbor_version": "0.31.0",
+  "job_id": "8948bfea-b817-4448-8910-80517d6532af",
+  "agent": "oracle",
+  "model_evaluation": false,
+  "complete": true,
+  "evidence_complete": true,
+  "score_complete": true,
+  "trials": [
+    {
+      "task": "tetris-lines-1-i01-standard",
+      "trial": "tetris-lines-1-i01-standard__5DXshyQ",
+      "task_digest": "sha256:2a6e2a44f81ba45e9e0e144c110033c5a4352a60c8f2fba5c4a129d6efd4ac14",
+      "valid": true,
+      "success": 1.0,
+      "steps": 31,
+      "primary_score": 2,
+      "native_metrics": {
+        "success": 1,
+        "lines_cleared": 2,
+        "native_return": 28.0,
+        "rewarded_placements": 8,
+        "line_clear_score": 20,
+        "line_clear_counts": [
+          6,
+          2,
+          0,
+          0,
+          0
+        ],
+        "terminal_lines_cleared": 0
+      },
+      "network": {
+        "isolation": {
+          "agent": {
+            "bridges": {
+              "default": "ee4ccdbf16f538818526ecb3a030852fbd9d6c86d4bb1ab43de463da75d87229"
+            },
+            "services": {
+              "main": {
+                "image_id": "sha256:4d9141eae8cb8ba49252428650224f538622417518d5a470bd4724cce902f243",
+                "networks": [
+                  "harbor"
+                ]
+              },
+              "sim": {
+                "image_id": "sha256:4697c01368e8251383082304c1bdc68eb55fdb785eae2da921cd7b36a4e1b758",
+                "networks": [
+                  "default"
+                ]
+              },
+              "harbor-docker-egress-control-sidecar": {
+                "image_id": "sha256:0e11d8897be17b840a99667d4338c0ab3607d6c8cedb47e1adc355542a1c318d",
+                "networks": [
+                  "default"
+                ]
+              },
+              "rcb_monitor": {
+                "image_id": "sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a",
+                "networks": []
+              }
+            },
+            "baseline": "no-network",
+            "policy_sequence": [
+              {
+                "network_mode": "no-network",
+                "allowed_hosts": []
+              },
+              {
+                "network_mode": "allowlist",
+                "allowed_hosts": [
+                  "sim"
+                ]
+              },
+              {
+                "network_mode": "no-network",
+                "allowed_hosts": []
+              }
+            ]
+          },
+          "verifier": {
+            "bridges": {
+              "default": "f6fe6db079cce3a0a88abfc807e6f61ee9c9663bcf30255895e079a3b4339071"
+            },
+            "services": {
+              "main": {
+                "image_id": "sha256:3952e6c86e90740689978079b313277710502950697ad09fb0f6e1958bd99a4d",
+                "networks": [
+                  "harbor"
+                ]
+              },
+              "harbor-docker-egress-control-sidecar": {
+                "image_id": "sha256:0e11d8897be17b840a99667d4338c0ab3607d6c8cedb47e1adc355542a1c318d",
+                "networks": [
+                  "default"
+                ]
+              }
+            },
+            "baseline": "no-network",
+            "policy_sequence": [
+              {
+                "network_mode": "no-network",
+                "allowed_hosts": []
+              }
+            ]
+          }
+        },
+        "agent": {
+          "network_mode": "allowlist",
+          "allowed_hosts": [
+            "sim"
+          ]
+        },
+        "verifier": {
+          "network_mode": "no-network",
+          "allowed_hosts": []
+        },
+        "explicit_model_hosts": [],
+        "inferred_model_hosts": [],
+        "unknown_model_hosts": []
+      },
+      "terminal_reason": "agent_finished",
+      "decoded_frames": 32,
+      "monitor_samples": 6
+    },
+    {
+      "task": "tetris-lines-10-i01-standard",
+      "trial": "tetris-lines-10-i01-standard__3zYKpzq",
+      "task_digest": "sha256:87fbae36abcf06f3389988d2a80951a236bec5a1fe6dc49097c7ad6aff1ba534",
+      "valid": true,
+      "success": 1.0,
+      "steps": 159,
+      "primary_score": 13,
+      "native_metrics": {
+        "success": 1,
+        "lines_cleared": 13,
+        "native_return": 290.0,
+        "rewarded_placements": 40,
+        "line_clear_score": 250,
+        "line_clear_counts": [
+          30,
+          9,
+          0,
+          0,
+          1
+        ],
+        "terminal_lines_cleared": 0
+      },
+      "network": {
+        "isolation": {
+          "agent": {
+            "bridges": {
+              "default": "6cd956d07c5775b95123d96c01fef9a7c0a9e52bb688d3dcc4e63de348f0e7a2"
+            },
+            "services": {
+              "main": {
+                "image_id": "sha256:f354ee2a4a24dea65029ac12cf275202060301d55accfbb01e7fc8ca64d3e931",
+                "networks": [
+                  "harbor"
+                ]
+              },
+              "sim": {
+                "image_id": "sha256:7e7be81a96be910368e64683c503641b0696e7e75c68d86512af40775b2c14cf",
+                "networks": [
+                  "default"
+                ]
+              },
+              "harbor-docker-egress-control-sidecar": {
+                "image_id": "sha256:0e11d8897be17b840a99667d4338c0ab3607d6c8cedb47e1adc355542a1c318d",
+                "networks": [
+                  "default"
+                ]
+              },
+              "rcb_monitor": {
+                "image_id": "sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a",
+                "networks": []
+              }
+            },
+            "baseline": "no-network",
+            "policy_sequence": [
+              {
+                "network_mode": "no-network",
+                "allowed_hosts": []
+              },
+              {
+                "network_mode": "allowlist",
+                "allowed_hosts": [
+                  "sim"
+                ]
+              },
+              {
+                "network_mode": "no-network",
+                "allowed_hosts": []
+              }
+            ]
+          },
+          "verifier": {
+            "bridges": {
+              "default": "57bd1882a19f27d51a7d487c59205273d30b2ffbc422baa302c518465adf41f7"
+            },
+            "services": {
+              "main": {
+                "image_id": "sha256:1f930eae908120284607f247db0b596882b187de25dda3cf951965b20d0c50f7",
+                "networks": [
+                  "harbor"
+                ]
+              },
+              "harbor-docker-egress-control-sidecar": {
+                "image_id": "sha256:0e11d8897be17b840a99667d4338c0ab3607d6c8cedb47e1adc355542a1c318d",
+                "networks": [
+                  "default"
+                ]
+              }
+            },
+            "baseline": "no-network",
+            "policy_sequence": [
+              {
+                "network_mode": "no-network",
+                "allowed_hosts": []
+              }
+            ]
+          }
+        },
+        "agent": {
+          "network_mode": "allowlist",
+          "allowed_hosts": [
+            "sim"
+          ]
+        },
+        "verifier": {
+          "network_mode": "no-network",
+          "allowed_hosts": []
+        },
+        "explicit_model_hosts": [],
+        "inferred_model_hosts": [],
+        "unknown_model_hosts": []
+      },
+      "terminal_reason": "agent_finished",
+      "decoded_frames": 160,
+      "monitor_samples": 6
+    },
+    {
+      "task": "tetris-lines-4-i01-standard",
+      "trial": "tetris-lines-4-i01-standard__BUz9BWN",
+      "task_digest": "sha256:166be3096e2b3a39cc1503318590415ed33bd5b4cf7e04307a8b078bc91edcf0",
+      "valid": true,
+      "success": 1.0,
+      "steps": 67,
+      "primary_score": 5,
+      "native_metrics": {
+        "success": 1,
+        "lines_cleared": 5,
+        "native_return": 67.0,
+        "rewarded_placements": 17,
+        "line_clear_score": 50,
+        "line_clear_counts": [
+          12,
+          5,
+          0,
+          0,
+          0
+        ],
+        "terminal_lines_cleared": 0
+      },
+      "network": {
+        "isolation": {
+          "agent": {
+            "bridges": {
+              "default": "cce2a8116823752053902b0ca467d06b7e8c773ed8f4fd9f5de2bc565a920849"
+            },
+            "services": {
+              "main": {
+                "image_id": "sha256:405b4be2223352c31586e19ee4e0a17104c9b5135a26ab81706d141f9912af8c",
+                "networks": [
+                  "harbor"
+                ]
+              },
+              "sim": {
+                "image_id": "sha256:733e4adeae2088bd1c5fa8224956cd1a12b1515d5fcbec0a6e7221d5a92a7c50",
+                "networks": [
+                  "default"
+                ]
+              },
+              "harbor-docker-egress-control-sidecar": {
+                "image_id": "sha256:0e11d8897be17b840a99667d4338c0ab3607d6c8cedb47e1adc355542a1c318d",
+                "networks": [
+                  "default"
+                ]
+              },
+              "rcb_monitor": {
+                "image_id": "sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a",
+                "networks": []
+              }
+            },
+            "baseline": "no-network",
+            "policy_sequence": [
+              {
+                "network_mode": "no-network",
+                "allowed_hosts": []
+              },
+              {
+                "network_mode": "allowlist",
+                "allowed_hosts": [
+                  "sim"
+                ]
+              },
+              {
+                "network_mode": "no-network",
+                "allowed_hosts": []
+              }
+            ]
+          },
+          "verifier": {
+            "bridges": {
+              "default": "3bb76520c3d832e9e5309e0fd1b45b8062a531b2fff854d5fdf355c218d08cca"
+            },
+            "services": {
+              "main": {
+                "image_id": "sha256:115225da9b6eb6bdfca98c9bf9eb1ab67b8e27ec822a67ee56f5f5284b7d4383",
+                "networks": [
+                  "harbor"
+                ]
+              },
+              "harbor-docker-egress-control-sidecar": {
+                "image_id": "sha256:0e11d8897be17b840a99667d4338c0ab3607d6c8cedb47e1adc355542a1c318d",
+                "networks": [
+                  "default"
+                ]
+              }
+            },
+            "baseline": "no-network",
+            "policy_sequence": [
+              {
+                "network_mode": "no-network",
+                "allowed_hosts": []
+              }
+            ]
+          }
+        },
+        "agent": {
+          "network_mode": "allowlist",
+          "allowed_hosts": [
+            "sim"
+          ]
+        },
+        "verifier": {
+          "network_mode": "no-network",
+          "allowed_hosts": []
+        },
+        "explicit_model_hosts": [],
+        "inferred_model_hosts": [],
+        "unknown_model_hosts": []
+      },
+      "terminal_reason": "agent_finished",
+      "decoded_frames": 68,
+      "monitor_samples": 6
+    }
+  ]
+}

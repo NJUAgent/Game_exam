@@ -1,0 +1,11 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:tetris-files-0.1.1@sha256:cf9e6bcaabdda13dac831a1d3953aa1676995b35c8ce338e3cacde1a8ffbc4b1",
+  "source": "game_first_exam/benchmarks/tetris",
+  "files": {
+    "adapter.py": "8bfa222c0214f436c5e976fbcd83b7787fd85645e9fc11c25fdaaa767962f302",
+    "instance_schema.py": "a46eacce97d460192e39b180ce8d99e5314dd12966f5aa9dca4f2117cc2c3045",
+    "metric_rules.py": "1cdba1888660477e942dcb47306a94c8dfd20e28eb42fee06bc0969e9ec1e3b0",
+    "requirements.txt": "f7382c7e150ec033919edc7e3f0774f384cc156b764bbda6917a8a768623bb6c",
+    "SOURCE.json": "2d1d227563329fae4018a96d586398c6c98704e2e8674b8a3458f4a82919bcff"
+  }
+}
