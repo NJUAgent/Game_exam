@@ -204,6 +204,7 @@ class TetrisContractTests(unittest.TestCase):
         self.assertEqual(adapter.metrics(), {
             'success': 1, 'lines_cleared': 1, 'native_return': 11.0,
             'rewarded_placements': 1, 'line_clear_score': 10,
+            'line_clear_counts': [0, 1, 0, 0, 0], 'terminal_lines_cleared': 0,
         })
         transition = adapter.step('NO_OP')
         self.assertTrue(transition.terminated)
@@ -239,6 +240,38 @@ class TetrisContractTests(unittest.TestCase):
                     grade(corrupted, config, rules.validate_metrics)
             finally:
                 game.close()
+
+    def test_line_histogram_and_zero_reward_terminal_clear(self):
+        for lines in range(5):
+            counts = [int(i == lines) for i in range(5)]
+            metrics = dict(success=int(lines >= 1), lines_cleared=lines,
+                           native_return=1 + 10 * lines * lines, rewarded_placements=1,
+                           line_clear_score=10 * lines * lines, line_clear_counts=counts,
+                           terminal_lines_cleared=0)
+            final = dict(metrics=metrics, success=bool(lines), steps=1,
+                         terminated=False, truncated=False, sim_error=0)
+            final['return'] = metrics['native_return']
+            rules.validate_metrics(final, instance())
+            forged = copy.deepcopy(final)
+            forged['metrics']['lines_cleared'] += 1
+            with self.assertRaises(ValueError):
+                rules.validate_metrics(forged, instance())
+            forged = copy.deepcopy(final)
+            forged['metrics']['line_clear_score'] += 10
+            forged['metrics']['native_return'] += 10
+            forged['return'] += 10
+            with self.assertRaises(ValueError):
+                rules.validate_metrics(forged, instance())
+            # Native game-over overwrites the placement reward with zero, even if rows cleared.
+            metrics.update(native_return=0, rewarded_placements=0, line_clear_score=0,
+                           line_clear_counts=[0]*5, terminal_lines_cleared=lines)
+            final.update(terminated=True)
+            final['return'] = 0
+            rules.validate_metrics(final, instance())
+            if lines:
+                final['terminated'] = False
+                with self.assertRaises(ValueError):
+                    rules.validate_metrics(final, instance())
 
     def test_schema_rejects_profile_drift(self):
         validate_instance(instance())

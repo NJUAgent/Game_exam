@@ -4,7 +4,7 @@ This change adds the native Tetris Gymnasium adapter, trusted schema, metric val
 
 ## Reference and compatibility
 
-The repository baseline is NJUAgent/Game_exam main commit `a95d802ad08697cb8d41b5cb886ce3cdf12651e2`. The integration uses the MIT-licensed [Max-We/Tetris-Gymnasium](https://github.com/Max-We/Tetris-Gymnasium) project and does not use an NES/Atari emulator or a ROM.
+The repository baseline is LAMDA-NeSy/Game_exam commit `7998e10f62811de00a0145ab90480a254a3fc827`. The integration uses the MIT-licensed [Max-We/Tetris-Gymnasium](https://github.com/Max-We/Tetris-Gymnasium) project and does not use an NES/Atari emulator or a ROM.
 
 Version 0.2.1 is pinned because the single-reset profile used here has the same `step` dynamics, actions and rewards as 0.3.1 without making the unrelated JAX functional API a simulator dependency. Version 0.3.1 also changes repeated-reset handling and RGB observation-space metadata; this adapter does not claim those paths are identical. `SOURCE.json` records the upstream tag commit and official PyPI wheel digest.
 
@@ -48,6 +48,4 @@ The native test requires the pinned Tetris Gymnasium environment and compares di
 - https://max-we.github.io/Tetris-Gymnasium/utilities/wrappers/
 - https://pypi.org/project/tetris-gymnasium/0.2.1/
 
-## Frozen Task acceptance
-
-See the [integration review](../../../docs/tetris-integration-review.md) and [actual Harbor acceptance](../../../docs/tetris-task-acceptance.md) for the supported Agent type, scoring, resource boundaries and reproducible run records.
+Private metrics now include a five-bin rewarded-placement line histogram and terminal cleared lines. Independent grading cross-checks them against total lines, placement count and native quadratic rewards. Five-field historical records without this ledger are rejected and must be rerun.

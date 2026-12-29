@@ -59,6 +59,8 @@ class Adapter:
         self.lines_cleared = 0
         self.rewarded_placements = 0
         self.line_clear_score = 0
+        self.line_clear_counts = [0] * 5
+        self.terminal_lines_cleared = 0
         self.ended = False
 
     def spec(self):
@@ -91,11 +93,13 @@ class Adapter:
         if terminated:
             if reward != 0:
                 raise ValueError('native game-over reward changed')
+            self.terminal_lines_cleared = lines
         elif reward:
             expected = 1 + (lines ** 2) * self.instance['board_width']
             if reward != expected:
                 raise ValueError('native placement reward changed')
             self.rewarded_placements += 1
+            self.line_clear_counts[lines] += 1
             self.line_clear_score += (lines ** 2) * self.instance['board_width']
         self.image = image.copy()
         self.total_return += reward
@@ -113,6 +117,8 @@ class Adapter:
             'native_return': self.total_return,
             'rewarded_placements': self.rewarded_placements,
             'line_clear_score': self.line_clear_score,
+            'line_clear_counts': list(self.line_clear_counts),
+            'terminal_lines_cleared': self.terminal_lines_cleared,
         }
 
     def fingerprint(self):
@@ -136,6 +142,8 @@ class Adapter:
             'lines_cleared': self.lines_cleared,
             'rewarded_placements': self.rewarded_placements,
             'line_clear_score': self.line_clear_score,
+            'line_clear_counts': list(self.line_clear_counts),
+            'terminal_lines_cleared': self.terminal_lines_cleared,
             'image': self.image,
         })
 

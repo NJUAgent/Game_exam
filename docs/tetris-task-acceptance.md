@@ -9,7 +9,7 @@ Base: upstream `main` at `a95d802ad08697cb8d41b5cb886ce3cdf12651e2`. This revisi
 | `python ci_checks/check-games.py` | 47/47 frozen tasks conform; suites, schemas, contracts, image pins, task digests and monitoring invariants pass |
 | `bash game_first_exam/tests/run.sh common` | 116 tests pass |
 | `python game_first_exam/tests/test_game_harbor.py` | 57 tests pass under Harbor 0.31.0 |
-| `bash game_first_exam/tests/run.sh tetris` | 9 contract tests and 3 native tests pass, plus the frozen-reference checks |
+| `bash game_first_exam/tests/run.sh tetris` | 10 contract tests and 3 native tests pass, plus the frozen-reference checks |
 | Native simulator Dockerfile | Builds with pinned dependencies |
 | Actual Harbor Oracle runs | 3/3 valid, successful, complete records |
 
@@ -55,3 +55,16 @@ harbor run --game-suite tetris --standard -c configs/harbor/oracle.json \
 ## Minimal machine-readable run record
 
 [Oracle acceptance JSON](validation/tetris-oracle.json) records the actual job/trial IDs, Task and instance digests, native outcomes, network policy, monitor seal and artifact hashes. The corresponding full local bundle retains the referenced recordings.
+
+## Accounting correction (supersedes the original five-field metrics)
+
+The original validator did not link total lines to the reward ledger. Changing only the recorded line totals from 2/5/13 to 3/6/14 was incorrectly accepted. The corrected adapter records `line_clear_counts[k]`, the number of rewarded placements clearing k lines (k=0..4), and `terminal_lines_cleared` separately. The verifier requires:
+
+- placements = sum(counts);
+- lines = sum(k * counts[k]) + terminal_lines_cleared;
+- line-clear reward = board_width * sum(k^2 * counts[k]);
+- native return = placements + line-clear reward.
+
+A native terminal placement may clear rows while its reward is overwritten by game-over zero. Its line count is constrained to 0..4 and requires native termination. Old records without the ledger are rejected and must be rerun. The Tetris files image is version 0.1.1, with updated source pin, Task digests and initial-state hashes; the native engine, actions and scoring formula are unchanged.
+
+Regression commands include `python game_first_exam/tests/test_tetris_record_tampering.py jobs/tetris-accounting-fix` in the pinned test environment. It accepts the three actual records and rejects copies with only the line total incremented by one through the shared grader. See the updated minimal JSON for the replacement Harbor runs.

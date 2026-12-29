@@ -1,9 +1,8 @@
 {
   "benchmark": "tetris",
   "harbor_version": "0.31.0",
-  "upstream_main": "a95d802ad08697cb8d41b5cb886ce3cdf12651e2",
+  "job_id": "8948bfea-b817-4448-8910-80517d6532af",
   "agent": "oracle",
-  "job_id": "ce2e40bc-056c-40b1-b2d1-60c8c082d4e3",
   "model_evaluation": false,
   "complete": true,
   "evidence_complete": true,
@@ -11,10 +10,8 @@
   "trials": [
     {
       "task": "tetris-lines-1-i01-standard",
-      "trial": "tetris-lines-1-i01-standard__uMaBEuh",
-      "task_digest": "sha256:e4e3de03165a53115b0bff9b29610bd7b3a06c67b22a36714b1fe2b89001b018",
-      "instance_sha256": "20698590ba8179f29784430716862829e4e9790a2d4aa125cae2ccd1bcb3f326",
-      "initial_state_sha256": "81e3021a3c11a24b15426c9de162588d3babda4bcd824b67471defdc9f80daa9",
+      "trial": "tetris-lines-1-i01-standard__5DXshyQ",
+      "task_digest": "sha256:2a6e2a44f81ba45e9e0e144c110033c5a4352a60c8f2fba5c4a129d6efd4ac14",
       "valid": true,
       "success": 1.0,
       "steps": 31,
@@ -24,30 +21,31 @@
         "lines_cleared": 2,
         "native_return": 28.0,
         "rewarded_placements": 8,
-        "line_clear_score": 20
+        "line_clear_score": 20,
+        "line_clear_counts": [
+          6,
+          2,
+          0,
+          0,
+          0
+        ],
+        "terminal_lines_cleared": 0
       },
-      "terminal_reason": "agent_finished",
-      "native_terminated": false,
-      "decoded_frames": 32,
-      "sealed_monitor": true,
-      "monitor_samples": 6,
-      "monitor_violations": [],
-      "resource_enforced": 0,
       "network": {
         "isolation": {
           "agent": {
             "bridges": {
-              "default": "4b3d2cca34e974b2847ded984ce82fccea65bf67df0a324772aa44d09f317ad5"
+              "default": "ee4ccdbf16f538818526ecb3a030852fbd9d6c86d4bb1ab43de463da75d87229"
             },
             "services": {
               "main": {
-                "image_id": "sha256:489c82cae902eb5cbf7fec5f7cc27b46368227db9b7e630299b9b19cc05c68bd",
+                "image_id": "sha256:4d9141eae8cb8ba49252428650224f538622417518d5a470bd4724cce902f243",
                 "networks": [
                   "harbor"
                 ]
               },
               "sim": {
-                "image_id": "sha256:079c23eb8762d56964daca0768eff60d35f3688311c99ac96e131fb09156095e",
+                "image_id": "sha256:4697c01368e8251383082304c1bdc68eb55fdb785eae2da921cd7b36a4e1b758",
                 "networks": [
                   "default"
                 ]
@@ -83,11 +81,11 @@
           },
           "verifier": {
             "bridges": {
-              "default": "d2b474e7e921db3971a1ee39d610734885381e7dcaf12918a86b60d14034fc06"
+              "default": "f6fe6db079cce3a0a88abfc807e6f61ee9c9663bcf30255895e079a3b4339071"
             },
             "services": {
               "main": {
-                "image_id": "sha256:16ae99a6514e45c4b370312eff9e2eb0afb674272e5f26babea94f0e139ed102",
+                "image_id": "sha256:3952e6c86e90740689978079b313277710502950697ad09fb0f6e1958bd99a4d",
                 "networks": [
                   "harbor"
                 ]
@@ -122,19 +120,14 @@
         "inferred_model_hosts": [],
         "unknown_model_hosts": []
       },
-      "artifacts_sha256": {
-        "final.json": "a63575c084f99d49432715ef66b27fe792c8dc0ee073fe358654a7a1334e59f2",
-        "episode.jsonl": "739c41f6e0a9d89f670815e1915faa186b62fa2deb107a8168d9105876337fe7",
-        "recording.json": "309f3a5515123201a1a6adf80f1b67f911991b348d8eb59eb6ce865273100b41",
-        "replay.mp4": "1ffc3c30b0b62db4d1990ffc6c56508e6cfaa9a2e0c7eade0588a022277ea0b7"
-      }
+      "terminal_reason": "agent_finished",
+      "decoded_frames": 32,
+      "monitor_samples": 6
     },
     {
       "task": "tetris-lines-10-i01-standard",
-      "trial": "tetris-lines-10-i01-standard__SQwZvvt",
-      "task_digest": "sha256:fac8da9fef14bc4f5da4e43fa75b5fc3c3a3909d1523fa1b59ceff5eb6e864d0",
-      "instance_sha256": "2f7a4d58bfd47107d9827af0199a1fc617009236a0d725ee17a43dc2efff1fda",
-      "initial_state_sha256": "ac42396ad337118f3c1b0a9b65f212a4ce5e53e496b4e65d593b6d5cc9eb35e2",
+      "trial": "tetris-lines-10-i01-standard__3zYKpzq",
+      "task_digest": "sha256:87fbae36abcf06f3389988d2a80951a236bec5a1fe6dc49097c7ad6aff1ba534",
       "valid": true,
       "success": 1.0,
       "steps": 159,
@@ -144,30 +137,31 @@
         "lines_cleared": 13,
         "native_return": 290.0,
         "rewarded_placements": 40,
-        "line_clear_score": 250
+        "line_clear_score": 250,
+        "line_clear_counts": [
+          30,
+          9,
+          0,
+          0,
+          1
+        ],
+        "terminal_lines_cleared": 0
       },
-      "terminal_reason": "agent_finished",
-      "native_terminated": false,
-      "decoded_frames": 160,
-      "sealed_monitor": true,
-      "monitor_samples": 6,
-      "monitor_violations": [],
-      "resource_enforced": 0,
       "network": {
         "isolation": {
           "agent": {
             "bridges": {
-              "default": "8abbc7708652d48cd7829296e5651260e28ef635122c5d8b0104828ac90b00f8"
+              "default": "6cd956d07c5775b95123d96c01fef9a7c0a9e52bb688d3dcc4e63de348f0e7a2"
             },
             "services": {
               "main": {
-                "image_id": "sha256:8231cfc2d281987debe408776587b8598bcbff7afbeb719aa45715ded6abaef2",
+                "image_id": "sha256:f354ee2a4a24dea65029ac12cf275202060301d55accfbb01e7fc8ca64d3e931",
                 "networks": [
                   "harbor"
                 ]
               },
               "sim": {
-                "image_id": "sha256:fd30693c0cba0a6acc582feea630eabe1c4fbf198283c6d69076fa72b066ddbe",
+                "image_id": "sha256:7e7be81a96be910368e64683c503641b0696e7e75c68d86512af40775b2c14cf",
                 "networks": [
                   "default"
                 ]
@@ -203,11 +197,11 @@
           },
           "verifier": {
             "bridges": {
-              "default": "17c71d83e7f2307ce75c9b3600fc08e96042771e9cfccbc7d6711f9f4a8dc5fb"
+              "default": "57bd1882a19f27d51a7d487c59205273d30b2ffbc422baa302c518465adf41f7"
             },
             "services": {
               "main": {
-                "image_id": "sha256:63dfac9b0eb2da732a315ddc1ecea586459dbc2c81dc8931c0a7f5cd0025599c",
+                "image_id": "sha256:1f930eae908120284607f247db0b596882b187de25dda3cf951965b20d0c50f7",
                 "networks": [
                   "harbor"
                 ]
@@ -242,19 +236,14 @@
         "inferred_model_hosts": [],
         "unknown_model_hosts": []
       },
-      "artifacts_sha256": {
-        "final.json": "2e11009eed5dc9ec99b81244ee819a886f0c5a5627a50118270ff3fa64a0feef",
-        "episode.jsonl": "3fc4354eb9e544bd415ab0d9f546ccde2bdcbb2733598fb381f90c545794ccca",
-        "recording.json": "309f3a5515123201a1a6adf80f1b67f911991b348d8eb59eb6ce865273100b41",
-        "replay.mp4": "c92e7487245fdfabafea9997e555c74d5c5d34f6b66272ef410fe07cba797646"
-      }
+      "terminal_reason": "agent_finished",
+      "decoded_frames": 160,
+      "monitor_samples": 6
     },
     {
       "task": "tetris-lines-4-i01-standard",
-      "trial": "tetris-lines-4-i01-standard__2Ysd3QU",
-      "task_digest": "sha256:4a3bcebdd1b4ff62e8872855431beaa2b0ad7166cf2422c8f9113d2d6025992d",
-      "instance_sha256": "7d0b068288ae002c9680afb7982d023d4ef7c890576389a97b8d61ff3832b5a0",
-      "initial_state_sha256": "7ebdf3a2c991416d3c36aeb817f25c69c628a810ce0cc002fd2233fd9f681a98",
+      "trial": "tetris-lines-4-i01-standard__BUz9BWN",
+      "task_digest": "sha256:166be3096e2b3a39cc1503318590415ed33bd5b4cf7e04307a8b078bc91edcf0",
       "valid": true,
       "success": 1.0,
       "steps": 67,
@@ -264,30 +253,31 @@
         "lines_cleared": 5,
         "native_return": 67.0,
         "rewarded_placements": 17,
-        "line_clear_score": 50
+        "line_clear_score": 50,
+        "line_clear_counts": [
+          12,
+          5,
+          0,
+          0,
+          0
+        ],
+        "terminal_lines_cleared": 0
       },
-      "terminal_reason": "agent_finished",
-      "native_terminated": false,
-      "decoded_frames": 68,
-      "sealed_monitor": true,
-      "monitor_samples": 6,
-      "monitor_violations": [],
-      "resource_enforced": 0,
       "network": {
         "isolation": {
           "agent": {
             "bridges": {
-              "default": "533896ffbdaf8ce2b1517cdd01d7ffaf0a3020d161c3b16c16cb2282d6309629"
+              "default": "cce2a8116823752053902b0ca467d06b7e8c773ed8f4fd9f5de2bc565a920849"
             },
             "services": {
               "main": {
-                "image_id": "sha256:144aaf4992de05ef90ee79dfe8b04ddd99d216ffd3b641abdd8b9a234fd9f9bf",
+                "image_id": "sha256:405b4be2223352c31586e19ee4e0a17104c9b5135a26ab81706d141f9912af8c",
                 "networks": [
                   "harbor"
                 ]
               },
               "sim": {
-                "image_id": "sha256:a1587c79f352bdf307025e7f288ef1e92505229b435c044f97b9baf315d63a22",
+                "image_id": "sha256:733e4adeae2088bd1c5fa8224956cd1a12b1515d5fcbec0a6e7221d5a92a7c50",
                 "networks": [
                   "default"
                 ]
@@ -323,11 +313,11 @@
           },
           "verifier": {
             "bridges": {
-              "default": "da27bc706268614edcc164e29d98cbafbc3a7fb53714aa522a5b6279ab90e12d"
+              "default": "3bb76520c3d832e9e5309e0fd1b45b8062a531b2fff854d5fdf355c218d08cca"
             },
             "services": {
               "main": {
-                "image_id": "sha256:363b9b9772fcbacff6ce3d016136d8eee8d4667bef825ca6c259bc5a86d120a3",
+                "image_id": "sha256:115225da9b6eb6bdfca98c9bf9eb1ab67b8e27ec822a67ee56f5f5284b7d4383",
                 "networks": [
                   "harbor"
                 ]
@@ -362,12 +352,9 @@
         "inferred_model_hosts": [],
         "unknown_model_hosts": []
       },
-      "artifacts_sha256": {
-        "final.json": "c5a621a8a98a545731d8184c6ff2c9736e0cd8ecaf54072ab6d1def740385364",
-        "episode.jsonl": "2b4b58459cde47dd298b72d5ac9c47befe888527234d4b4577d6f66ac157bb7a",
-        "recording.json": "309f3a5515123201a1a6adf80f1b67f911991b348d8eb59eb6ce865273100b41",
-        "replay.mp4": "660593c37af48be311f75ce5f0fb730999fe8390bd026e7da62cba42962f7457"
-      }
+      "terminal_reason": "agent_finished",
+      "decoded_frames": 68,
+      "monitor_samples": 6
     }
   ]
 }

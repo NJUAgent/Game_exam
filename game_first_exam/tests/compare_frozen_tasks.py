@@ -26,7 +26,21 @@ for task in sorted((root/'game_first_exam/tasks'/g).glob('*standard')):
    assert (t.reward,t.terminated,t.truncated)==(float(reward),bool(term),bool(trunc))
    case.assert_state_equal(m.native_state(a.env),m.native_state(raw))
    np.testing.assert_array_equal(a.frame(),obs if g=='tetris' else raw.render())
-   if i==len(actions):assert a.success(),task.name
+   if i==len(actions):
+    assert a.success(),task.name
+    if g=='tetris':
+     import copy
+     sys.path.insert(0,str(root/'game_first_exam/benchmarks/tetris'))
+     from metric_rules import validate_metrics
+     final=dict(metrics=a.metrics(),success=True,steps=i,terminated=t.terminated,truncated=t.truncated,sim_error=0)
+     final['return']=a.metrics()['native_return']
+     validate_metrics(final,cfg)
+     forged=copy.deepcopy(final)
+     forged['metrics']['lines_cleared']+=1
+     try:validate_metrics(forged,cfg)
+     except ValueError:pass
+     else:raise AssertionError('Inflated line count accepted')
+     print(task.name,'inflated lines rejected',flush=True)
    if term or trunc:ended=True;break
   assert ended,task.name
   print(task.name,'reference',len(actions),'native end',i,a.metrics(),flush=True)
