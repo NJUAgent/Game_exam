@@ -1,4 +1,4 @@
-"""Export local game snapshots with Harbor 0.23.0 and Docker Compose."""
+"""Export local Jericho snapshots with Harbor and Docker Compose."""
 import asyncio
 import json
 import logging

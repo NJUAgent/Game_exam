@@ -91,12 +91,14 @@ class NativeAdapters(unittest.TestCase):
                 if BENCHMARK == 'jericho':
                     self.assertEqual(set(adapter.observe()), {'feedback'})
                     forbidden_actions += ['look, inventory', 'save', 'die', 'about', 'hint', '[restore]', 'look\x00', 'äit', 'x' * 199]
+                    forbidden_actions += [r'look\_inventory', r'\help', 'transcription', 'TRANSCRIPT ON']
                 else:
                     forbidden_actions += ['tw-print-state', 'print_state', 'enable print state option']
                 for i, forbidden in enumerate(forbidden_actions):
                     with self.assertRaises(ValueError):
                         game.submit({'action': forbidden, 'expected_step': 0, 'request_id': f'forbidden-{i}'})
                 self.assertEqual(game.steps, 0)
+                self.assertEqual(adapter.fingerprint(), initial)
                 for action in json.loads((task / 'solution/actions.json').read_text()):
                     if game.final is not None: break
                     game.submit({'action': action, 'expected_step': game.steps, 'request_id': str(game.steps)})
@@ -137,9 +139,8 @@ class NativeAdapters(unittest.TestCase):
                 game = Game(self.construct(adapter_module, instance, native_assets(task)), instance, out)
                 game.finalize('agent_finished')
                 result = grade(game.final, instance, rules.validate_metrics)
-                initial = instance['initial_score'] / instance['max_score'] if BENCHMARK == 'jericho' else 0
                 self.assertEqual((result['success'], result['steps'], result['primary_score'], result['return']),
-                                 (0, 0, initial, 0))
+                                  (0, 0, 0, 0))
                 game.close()
 
 

@@ -12,7 +12,7 @@ All three references reach native victory with full scores. Release and author d
 
 ## Native behavior and differences
 
-- The adapter preserves native score changes. The primary score is `score / max_score` at the end of the episode. Detective starts at 10 points. The verifier checks that cumulative reward equals final score minus starting score.
+- Suite 1.0.0 preserves native score changes. The primary score is `100 * max(0, score - initial_score) / (max_score - initial_score)` at cutoff. Detective starts with 10 points, so doing nothing earns zero and 350 net points earns 100. The verifier checks the native score, initial value and cumulative reward separately. Do not pool historical 0.5.0 fractions with these percentages. The full suite ranks by the equally weighted mean of the three complete story scores; equal means tie. Partial selections and incomplete runs do not establish a three-story result.
 - Native `done` is the OR of `victory()` and `game_over()`. Harbor scores native victory separately. Native termination, agent exit, or the task's wall-clock budget ends an episode. There is one attempt, zero automatic retries, and no additional command cap.
 - Only the opening or latest native parser feedback is public. `observe()` does not advance the engine. `look` and `inventory` use ordinary actions; no object tree, dictionary, action enumeration or emulator state is exposed. The command grammar restricts inputs to printable ASCII within the 198-byte native buffer, and disallows interpreter controls, hints/help and command chains. The audit video renders the feedback as text, not native graphics.
 
@@ -24,17 +24,17 @@ All three references reach native victory with full scores. Release and author d
 
 ## Running the suite
 
-With no filters, `jericho` runs Detective. Use `--family` to select another game, `--list` to list all three, or `-l 3` to run the full suite. The existing `jericho-eval` command also runs all three from the same suite configuration.
+Like other suites, `jericho` selects all three stories unless filtered. Use `--family detective` for the short example. The former `jericho-eval` spelling is superseded by `jericho`. These are `coding` exams: the native parser accepts free-form text, not a fixed action enumeration or canvas input. The host contract reuses the standard GameClient and additionally checks the spectator service and ROM binding.
 
 ```bash
 harbor run --game-suite jericho --standard --list
-harbor run --game-suite jericho --standard -c configs/harbor/oracle.json \
+harbor run --game-suite jericho --standard --family detective -c configs/harbor/oracle.json \
   --plugin game_harbor:GameRecords --job-name jericho-detective-oracle
-harbor run --game-suite jericho --standard -l 3 -c configs/harbor/oracle.json \
+harbor run --game-suite jericho --standard -c configs/harbor/oracle.json \
   --plugin game_harbor:GameRecords --job-name jericho-oracle
 ```
 
-The agent uses the shared host allowlist. For a model API outside it, explicitly add that API host with Harbor's `--allow-agent-host` (e.g. `api.deepseek.com`).
+Use the Game Exam launcher on Harbor 0.31.0. The default restricted network permits the local simulator and, for model agents, one approved inference host. The verifier runs offline.
 
 ## Live spectator data
 

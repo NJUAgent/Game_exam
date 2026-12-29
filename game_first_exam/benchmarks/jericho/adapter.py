@@ -10,12 +10,13 @@ from encoding import state_hash
 from PIL import Image, ImageDraw
 
 # Printable ASCII makes the public length limit match Frotz's byte limit.
-# Commas can chain commands in Inform (use "ask" or "tell" for dialogue).
+# Inform accepts chains and truncates dictionary words to nine characters.
+# Frotz interprets backslashes as input escapes before parsing the command.
 ACTION_PATTERN = (
     r"(?ai)(?=.*[!-~])(?! *(?:q|die|about|author|credits?|info|help|hints?|clues?|menu|walkthrou(?:gh)?|walkthru)\b)"
-    r"(?!.*[.,;\[\]])"
+    r"(?!.*[.,;\[\]\\])(?!.*\btranscrip)"
     r"(?!.*\b(?:then|reset|restart|restar|undo|save|restore|restor|quit|"
-    r"noscript|unscript|script|transcrip(?:t)?|recording|replay|debug|trace)\b)[ -~]+"
+    r"noscript|unscript|script|recording|replay|debug|trace)\b)[ -~]+"
 )
 
 
@@ -63,7 +64,7 @@ class Adapter:
     def metrics(self):
         score = self.info["score"]
         return {"score": score, "initial_score": self.initial_score, "max_score": self.max_score,
-                "normalized_score": score / self.max_score,
+                "normalized_score": 100 * max(0, score - self.initial_score) / (self.max_score - self.initial_score),
                 "won": int(self.success()), "game_over": int(self.env.game_over()), "native_moves": self.info["moves"]}
 
     def fingerprint(self):

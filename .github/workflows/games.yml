@@ -33,15 +33,24 @@ jobs:
       - run: docker run --rm -v "$PWD:/repo:ro" game-tests:${{ matrix.benchmark }} bash game_first_exam/tests/run.sh ${{ matrix.benchmark }}
   harbor:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Exercise native CLI integration and selection across the full suite index.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: python -m pip install -e .
+      - run: python -m pip check && test "$(harbor --version)" = "0.31.0"
       - run: harbor run --game-suite minihack-balrog --standard --list
+      - run: python game_first_exam/tests/test_game_agent_config.py
+      - run: python game_first_exam/tests/test_game_selection.py
+      - run: python game_first_exam/tests/test_game_parent_selection.py
+      - run: python game_first_exam/tests/test_game_instructions.py
+      - run: python -m unittest discover -s game_first_exam/tests -p 'test_direct_*.py'
+      - run: python -m unittest discover -s game_first_exam/tests -p 'test_cua_*.py'
       - run: python game_first_exam/tests/test_game_harbor.py
+      - run: python game_first_exam/tests/test_game_offline.py
   fresh-clone-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 30

@@ -11,7 +11,9 @@ def validate_metrics(final, instance):
         raise ValueError("wrong starting score")
     if type(score) is not int or score > maximum or score - initial != final["return"]:
         raise ValueError("inconsistent native score and reward increments")
-    if metrics["normalized_score"] != score / maximum:
+    # Detective awards ten points before play. Only earned progress counts.
+    if (type(metrics["normalized_score"]) not in (int, float)
+            or metrics["normalized_score"] != 100 * max(0, score - initial) / (maximum - initial)):
         raise ValueError("inconsistent normalized score")
     for key in ("won", "game_over"):
         if type(metrics[key]) is not int or metrics[key] not in (0, 1):

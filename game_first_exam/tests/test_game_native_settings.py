@@ -80,32 +80,40 @@ class NativeSettings(unittest.TestCase):
                         self.assertEqual(info['score'], cfg['initial_score'])
                         self.assertEqual(raw.get_max_score(), cfg['max_score'])
                         self.assertEqual(a.observe(), {'feedback': feedback})
+                        self.check_frotz(a.env, raw)
                         for action in ['look', 'inventory', 'fictitiousverb']:
                             feedback, reward, done, _ = raw.step(action)
                             transition = a.step(action)
                             self.assertEqual((transition.reward, transition.terminated), (reward, done))
                             self.assertEqual(a.observe(), {'feedback': feedback})
                         a.close()
+                        # Match the adapter's fresh interpreter; reset alone can retain
+                        # unused Z-machine stack bytes from the exploratory commands.
+                        raw.close()
                         a = m.Adapter(cfg, assets)
+                        raw = m.jericho.FrotzEnv(str(assets / cfg['rom']), seed=cfg['seed'])
                         raw.reset()
-                        rewards = []
+                        self.check_frotz(a.env, raw)
+                        earned = 0
                         actions = json.loads((task/'solution/actions.json').read_text())
-                        for action in actions:
+                        for count, action in enumerate(actions, 1):
                             feedback, reward, done, info = raw.step(action)
                             transition = a.step(action)
                             self.assertEqual((transition.reward, transition.terminated, transition.truncated), (reward, done, False))
                             self.assertEqual(a.observe(), {'feedback': feedback})
+                            self.check_frotz(a.env, raw)
+                            earned += reward
                             metrics = a.metrics()
                             self.assertEqual(metrics, {'score': info['score'], 'initial_score': cfg['initial_score'],
                                 'max_score': raw.get_max_score(),
-                                'normalized_score': info['score'] / raw.get_max_score(), 'won': int(raw.victory()),
+                                'normalized_score': 100 * max(0, earned) / (raw.get_max_score() - cfg['initial_score']),
+                                'won': int(raw.victory()),
                                 'game_over': int(raw.game_over()), 'native_moves': info['moves']})
-                            rewards.append(reward)
                             if done:
                                 break
                         self.assertTrue(done and raw.victory())
-                        self.assertEqual(len(rewards), len(actions))
-                        self.assertEqual(sum(rewards), cfg['max_score'] - cfg['initial_score'])
+                        self.assertEqual(count, len(actions))
+                        self.assertEqual(earned, cfg['max_score'] - cfg['initial_score'])
                     else:
                         raw = m.baba.make(cfg['env_id']); raw.reset(seed=cfg['seed'])
                         self.assertEqual((raw.max_steps, a.env.max_steps), (100, 100))
@@ -113,6 +121,10 @@ class NativeSettings(unittest.TestCase):
                 finally:
                     a.close()
                     if raw is not None and hasattr(raw, 'close'): raw.close()
+
+    def check_frotz(self, adapted, raw):
+        for actual, expected in zip(adapted.get_state(), raw.get_state(), strict=True):
+            np.testing.assert_equal(actual, expected)
 
     def check_pixels(self, observation, pixels):
         self.assertEqual(set(observation), {'image_png_base64'})
