@@ -1,0 +1,10 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:rlp-files-1.0.1@sha256:5ded228f76dbea5cb8f52406650dc55921d50c96a9d2b81334869fd3cce58834",
+  "source": "game_first_exam/benchmarks/rlp",
+  "files": {
+    "install-native.sh": "2245f67427bfd2ae92c06659e7feb885891f11a20159a59b86b140e3bb9832a8",
+    "requirements.txt": "b03978767b1c195ddc78efbb684b84aa5385151c2c6df9f9867826c3d3730a9b",
+    "puzzle_adapter.py": "4cfa773b87c27245d81a85b04e9c4f0a8361e038d0ce113c2bafb881d82599d4",
+    "puzzle_metrics.py": "cd8ed1da394ccda912170c483e015c13e523ff2feed22b3f34b45e529b6df8b7"
+  }
+}

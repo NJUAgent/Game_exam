@@ -22,7 +22,7 @@ from contracts import Transition
 from encoding import state_hash
 from game_preflight import preflight
 from game_registry import get_benchmark
-from game_schemas import schema_paths
+from game_schemas import load_schema, schema_paths
 from grade import grade
 from run_games import aggregate
 from server import EnvironmentFault, Game, InvalidAction
@@ -42,7 +42,9 @@ class ConfigTests(unittest.TestCase):
                     representatives[data['benchmark']] = candidate
         for benchmark, schema in schema_paths().items():
             task = representatives.get(benchmark)
-            template = task is None
+            # Dynamically assembled blind authoring has a single public instance.
+            embedded = getattr(load_schema(benchmark), 'INSTANCE', None) if task is None else None
+            template = task is None and embedded is None
             if template:
                 # BYO-asset integrations still require standalone schema coverage.
                 # Synthetic hashes test configuration only, never game execution.
@@ -59,7 +61,10 @@ class ConfigTests(unittest.TestCase):
                 for asset in ('profile.json', 'catalog.json', 'initial_states.json'):
                     if (schema.parent / asset).is_file():
                         shutil.copyfile(schema.parent / asset, out / asset)
-                shutil.copyfile(task / 'tests/instance.json', out / 'instance.json')
+                if embedded is not None:
+                    (out / 'instance.json').write_text(json.dumps(embedded))
+                else:
+                    shutil.copyfile(task / 'tests/instance.json', out / 'instance.json')
                 if template:
                     data = json.loads((out / 'instance.json').read_text())
                     self.assertIsNone(data['initial_state_sha256'])

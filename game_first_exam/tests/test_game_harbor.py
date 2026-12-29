@@ -232,7 +232,7 @@ class AgentNetworkTests(unittest.TestCase):
 
     def test_native_profiles_limit_model_hosts(self):
         import game_network
-        explicit_hosts = {"codex-deepseek", "claude-deepseek"}
+        explicit_hosts = {"codex-deepseek", "codex-deepseek-high", "claude-deepseek"}
         for path in (ROOT / "configs/harbor").glob("*.json"):
             cfg = JobConfig.model_validate_json(path.read_text())
             expected = ["api.deepseek.com"] if path.stem in explicit_hosts else []
@@ -398,6 +398,84 @@ class AgentNetworkTests(unittest.TestCase):
                 compose.write_text(compose.read_text().replace("  main:\n", "  main:\n    networks: [default]\n"))
                 with self.assertRaises(ValueError):
                     game_network.validate(copy, config)
+
+
+class BlackBoxTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        path = ROOT / "game_first_exam/benchmarks/blackbox/frozen.py"
+        spec = importlib.util.spec_from_file_location("blackbox_frozen", path)
+        cls.frozen = importlib.util.module_from_spec(spec)
+        with patch.object(sys, "path", sys.path.copy()):
+            spec.loader.exec_module(cls.frozen)
+        cls.suite, cls.plans = load_suite("blackbox")
+
+    def test_blind_authoring_is_sealed_and_has_no_board(self):
+        import game_network
+        from game_instructions import target, validate_target
+        from game_preflight import validate_task
+        from harbor.models.task.task import Task
+        prompts = set()
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, exam in enumerate(self.plans.values()):
+                with self.assertRaisesRegex(ValueError, "dedicated"):
+                    validate_target(exam, target("agents.direct.agent:DirectModelAgent", kwargs={"input_mode": "image"}))
+                source = Path(tmp) / f"bb-author-1-{index}-standard"
+                self.frozen.author_task(source, exam.path, 900, reference=False)
+                staged = game_network.stage(source, Path(tmp) / "tasks", "restricted", instruction_target=target("codex"))
+                author = validate_task(None, staged, prepared=True)
+                game_network.validate(staged, author.config)
+                self.assertEqual(Task(staged).config.agent.network_mode.value, "no-network")
+                self.assertEqual(author.config["metadata"]["instruction_selection"]["agent_type"], "coding")
+                self.assertEqual([c["service"] for c in author.config["verifier"]["collect"]], ["rcb_monitor", "main"])
+                self.assertFalse((staged / "environment/sim").exists())
+                self.assertFalse(list((staged / "solution").glob("*")))
+                text = (staged / "instruction.md").read_text()
+                self.assertNotIn(str(exam.instance["seed"]), text)
+                self.assertNotRegex(text, r"\b\d+×\d+ board\b|initial_state_sha256")
+                prompts.add(text)
+        self.assertEqual(len(prompts), 1)
+
+    def test_timeout_submission_survives_restricted_normalization_byte_for_byte(self):
+        import game_network
+        from game_preflight import validate_task
+        row = self.suite["tasks"][0]
+        source = self.plans[row["name"]].path
+        with tempfile.TemporaryDirectory() as tmp:
+            trial = Path(tmp)
+            artifact = trial / "artifacts/app/output/controller.py"
+            artifact.parent.mkdir(parents=True)
+            code = b"# limited mode\r\nprint('limited mode')\r\n"
+            digest = hashlib.sha256(code).hexdigest()
+            artifact.write_bytes(code)
+            (trial / "verifier").mkdir()
+            (trial / "verifier/final.json").write_text(json.dumps({"submission_sha256": {"controller.py": digest}}))
+            verdict = dict(valid=True, success=1, exception="AgentTimeoutError")
+            status, sealed = self.frozen.freeze(trial, verdict)
+            self.assertEqual(status, "submitted")
+            task = self.frozen.execution_task(trial / "prepared" / source.name, row, source, *sealed)
+            self.assertEqual((task / "solution/controller.py").read_bytes(), code)
+            self.assertEqual((task / "DIGEST").read_text().strip(), "sha256:" + Packager.compute_content_hash(task)[0])
+            exam = validate_task(row, task, prepared=True)
+            game_network.validate(task, exam.config)
+            self.assertEqual(exam.config["agent"]["allowed_hosts"], ["sim"])
+            self.assertEqual(exam.instance["controller_sha256"], digest)
+            artifact.write_bytes(b"pass")
+            with self.assertRaisesRegex(ValueError, "digest"):
+                self.frozen.freeze(trial, verdict)
+
+    def test_incomplete_attempts_do_not_produce_a_frozen_macro(self):
+        names = list(self.plans)
+        entries = {k: dict(task=name, status="no_submission", source_digest="fixture")
+                   for k, name in enumerate(names)}
+        entries[0].update(status="solved", execution=dict(valid=True, steps=4, success=1,
+                                                        native_metrics={"normalized_score": 100}))
+        result = self.frozen.frozen_summary(entries, self.plans)
+        self.assertEqual(result["benchmarks"]["blackbox"]["macro_primary_score"], 100 / 3)
+        entries[2]["status"] = "infrastructure"
+        result = self.frozen.frozen_summary(entries, self.plans)
+        self.assertIsNone(result["benchmarks"]["blackbox"]["macro_primary_score"])
 
 
 class GameSelection(unittest.TestCase):

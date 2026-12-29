@@ -1,5 +1,17 @@
 # Trusted host registration; never read from an Agent-controlled instance.
 
+[benchmarks.blackbox]
+label = "Black Box"
+schema = "game_first_exam/benchmarks/blackbox/instance_schema.py"
+contract = "game_first_exam/benchmarks/blackbox/contract.py"
+
+# Private, dynamically assembled blind submissions; no game score at this stage.
+[benchmarks.blackbox_author]
+label = "Black Box authoring"
+prefix = "bb-author-"
+schema = "game_first_exam/benchmarks/blackbox/author/instance_schema.py"
+contract = "scripts/benchmark_tools/collected_files.py"
+
 [benchmarks.minigrid]
 label = "MiniGrid"
 schema = "game_first_exam/benchmarks/minigrid/instance_schema.py"

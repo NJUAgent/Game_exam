@@ -1,0 +1,17 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "blackbox-compact-i01-standard"
+source_task = "rlp/BlackBox-v0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "blackbox-classic-i02-standard"
+source_task = "rlp/BlackBox-v0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "blackbox-variable-i02-standard"
+source_task = "rlp/BlackBox-v0"
+protocol = "game-standard/2.2"

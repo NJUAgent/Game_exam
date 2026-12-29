@@ -1,0 +1,33 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "blackbox",
+  "env_id": "rlp/BlackBox-v0",
+  "family": "compact",
+  "seed": 92381604,
+  "max_steps": 64,
+  "engine_commit": "9116c7b19b492993449e0c55b579c71e0c818d23",
+  "engine_versions": {
+    "gymnasium": "1.1.1",
+    "numpy": "2.2.6",
+    "pygame": "2.6.1"
+  },
+  "params": "w5h5m3M3",
+  "initial_state_sha256": "97b5ceaf95d2c44aaaa9ca1541885cf7a5c82c880bb0ef2fee788cc3a48af3a6",
+  "observation_profile": "native-board-rgb-v1",
+  "metric_spec": {
+    "primary": "normalized_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_solved"
+  },
+  "interaction": "interactive",
+  "controller_sha256": null
+}
