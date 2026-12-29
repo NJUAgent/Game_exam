@@ -1,0 +1,33 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "breakout",
+  "env_id": "ALE/Breakout-v5",
+  "family": "volley",
+  "seed": 11,
+  "engine_versions": {
+    "ale-py": "0.12.1",
+    "gymnasium": "1.2.3"
+  },
+  "mode": 0,
+  "difficulty": 0,
+  "target": 65,
+  "max_steps": 3000,
+  "observation_profile": "ale-rgb-v1",
+  "capabilities": {
+    "images": true,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "metric_spec": {
+    "primary": "normalized_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "target_reached"
+  },
+  "opening": [],
+  "initial_state_sha256": "19a3d6e925eab47e2397c816c27403c1e85a05592550c2d252782566aebc980c",
+  "evaluation": "best-of-three/2.0"
+}

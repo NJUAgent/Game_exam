@@ -26,3 +26,18 @@ cutoff_notes = { minihack-room-i01-standard = "session" }
 label = "MiniHack"
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.breakout]
+label = "Breakout"
+schema = "game_first_exam/benchmarks/breakout/instance_schema.py"
+contract = "scripts/benchmark_tools/ale_exam.py"
+
+[benchmarks.qbert]
+label = "Q*bert"
+schema = "game_first_exam/benchmarks/qbert/instance_schema.py"
+contract = "scripts/benchmark_tools/ale_exam.py"
+
+[benchmarks.seaquest]
+label = "Seaquest"
+schema = "game_first_exam/benchmarks/seaquest/instance_schema.py"
+contract = "scripts/benchmark_tools/ale_exam.py"

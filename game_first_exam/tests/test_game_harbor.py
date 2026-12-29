@@ -172,6 +172,33 @@ class GameDockerTests(unittest.TestCase):
 
 
 class AgentNetworkTests(unittest.TestCase):
+    def test_ale_controller_isolation_and_clock(self):
+        import game_network
+        import task_conventions as tc
+        from game_preflight import validate_local_tasks
+        from game_offline import topology
+
+        source = tc.task_dir("breakout-volley-i01-standard")
+        with tempfile.TemporaryDirectory() as tmp:
+            task = game_network.stage(source, Path(tmp), "restricted")
+            exam = validate_local_tasks([task], prepared=True)[task.name]
+            self.assertEqual(exam.interface["action_method"], "submit_controller")
+            services = game_network.validate(task, exam.config)
+            self.assertEqual(exam.config["agent"]["allowed_hosts"], ["sim"])
+            for name in ("worker1", "worker2", "worker3"):
+                self.assertEqual(topology(services, True)[name], ["backend"])
+                self.assertTrue(services[name]["read_only"])
+                self.assertEqual(services[name]["cap_drop"], ["ALL"])
+            with self.assertRaisesRegex(ValueError, "restricted"):
+                game_network.stage(source, Path(tmp) / "public", "public")
+            path = task / "environment/docker-compose.yaml"
+            path.write_text(path.read_text().replace("read_only: true", "read_only: false", 1))
+            with self.assertRaisesRegex(ValueError, "isolated controller"):
+                validate_local_tasks([task], prepared=True)
+        hashes = report_code_metadata(report_scope(["breakout"], "oracle"))
+        for name in ("worker.py", "attempt_grade.py", "attempt_relay.py", "ale_schema.py"):
+            self.assertIn(f"game_first_exam/benchmarks/ale/{name}", hashes)
+
     def test_record_only_successful_harbor_phase_switches(self):
         from harbor.environments.docker.docker import DockerEnvironment
         from harbor.models.task.config import NetworkPolicy
@@ -232,7 +259,7 @@ class AgentNetworkTests(unittest.TestCase):
 
     def test_native_profiles_limit_model_hosts(self):
         import game_network
-        explicit_hosts = {"codex-deepseek", "claude-deepseek"}
+        explicit_hosts = {"codex-deepseek", "codex-deepseek-high", "claude-deepseek"}
         for path in (ROOT / "configs/harbor").glob("*.json"):
             cfg = JobConfig.model_validate_json(path.read_text())
             expected = ["api.deepseek.com"] if path.stem in explicit_hosts else []

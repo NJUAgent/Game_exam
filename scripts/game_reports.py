@@ -245,6 +245,7 @@ def summarize_trial(path, *, require_output=False, planned=None, record=None, en
         "native_metrics": native_metrics,
         "invalid_actions": final.get("invalid_actions"),
         "terminal_reason": final.get("reason"),
+        **{key: metrics[key] for key in ("attempts", "best_attempt", "first_success") if key in metrics},
         "elapsed_seconds": final.get("elapsed_seconds"),
         "resource_monitor_missing": rewards.get("resource_monitor_missing"),
         "resource_enforced": rewards.get("resource_enforced"),

@@ -56,6 +56,12 @@ class ConfigTests(unittest.TestCase):
                                 out / 'submissions/submission_config.py')
                 shutil.copyfile(get_benchmark(benchmark).checked_contract(), out / 'contract.py')
                 shutil.copyfile(schema, out / 'instance_schema.py')
+                from files_image import copied_from
+                bindings, errors = copied_from(task / 'tests/Dockerfile')
+                self.assertEqual(errors, [])
+                for dest, source in bindings.items():
+                    if dest.startswith('/tests/') and dest.endswith('.py'):
+                        shutil.copyfile(source, out / Path(dest).name)
                 for asset in ('profile.json', 'catalog.json', 'initial_states.json'):
                     if (schema.parent / asset).is_file():
                         shutil.copyfile(schema.parent / asset, out / asset)

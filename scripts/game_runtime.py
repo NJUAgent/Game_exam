@@ -38,9 +38,16 @@ def report_code_metadata(scope=None):
     if scope is None:  # Unscoped snapshots retain the original all-or-nothing comparison.
         pending.extend({b.checked_contract() for b in list_benchmarks() if b.contract.is_file()})
     else:
+        from game_schemas import load_contract
         for name in scope["benchmarks"]:
             item = get_benchmark(name)
             pending.extend((item.checked_contract(), item.checked_schema()))
+            # Some frozen evaluators share code outside their benchmark folder.
+            # Only a trusted contract may name those additional dependencies.
+            for path in getattr(load_contract(name), "REPORT_SOURCES", ()):
+                if not path.resolve().is_relative_to(ROOT / "game_first_exam/benchmarks"):
+                    raise ValueError("invalid benchmark report source")
+                pending.append(path)
     files = set()
     while pending:
         path = pending.pop()

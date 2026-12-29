@@ -1,0 +1,38 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "breakout-volley-i01-standard"
+source_task = "ALE/Breakout-v5"
+
+[[tasks]]
+name = "breakout-tunnel-i01-standard"
+source_task = "ALE/Breakout-v5"
+
+[[tasks]]
+name = "breakout-expert-paddle-i01-standard"
+source_task = "ALE/Breakout-v5"
+
+[[tasks]]
+name = "qbert-pyramid-i01-standard"
+source_task = "ALE/Qbert-v5"
+
+[[tasks]]
+name = "qbert-board-clear-i01-standard"
+source_task = "ALE/Qbert-v5"
+
+[[tasks]]
+name = "qbert-expert-hops-i01-standard"
+source_task = "ALE/Qbert-v5"
+
+[[tasks]]
+name = "seaquest-patrol-i01-standard"
+source_task = "ALE/Seaquest-v5"
+
+[[tasks]]
+name = "seaquest-rescue-i01-standard"
+source_task = "ALE/Seaquest-v5"
+
+[[tasks]]
+name = "seaquest-expert-dive-i01-standard"
+source_task = "ALE/Seaquest-v5"

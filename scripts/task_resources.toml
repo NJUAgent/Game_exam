@@ -21,3 +21,11 @@ match = "^minihack-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
 measured = "Initial CPU-only integration caps; measure during validation"
+
+[[cap]]
+match = "^(breakout|qbert|seaquest)-.*-standard$"
+main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
+sim = { cpus = 1, memory_gb = 1, pids = 128 }
+worker1 = { cpus = 1, memory_gb = 1, pids = 64 }
+worker2 = { cpus = 1, memory_gb = 1, pids = 64 }
+worker3 = { cpus = 1, memory_gb = 1, pids = 64 }

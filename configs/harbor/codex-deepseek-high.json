@@ -1,0 +1,31 @@
+{
+  "schema_version": 2,
+  "agents": [{
+    "name": "codex",
+    "model_name": "deepseek-flash",
+    "extra_allowed_hosts": ["api.deepseek.com"],
+    "kwargs": {
+      "version": "0.167.1",
+      "reasoning_effort": "high",
+      "web_search": "disabled",
+      "config": {
+        "model_provider": "deepseek",
+        "model_providers": {
+          "deepseek": {
+            "name": "DeepSeek",
+            "base_url": "https://api.deepseek.com",
+            "env_key": "OPENAI_API_KEY",
+            "wire_api": "responses",
+            "requires_openai_auth": false,
+            "supports_websockets": false
+          }
+        },
+        "features": {"apps": false, "plugins": false, "image_generation": false},
+        "apps": {"_default": {"enabled": false}}
+      }
+    }
+  }],
+  "n_samples": 1,
+  "n_concurrent_trials": 1,
+  "retry": {"max_retries": 0}
+}

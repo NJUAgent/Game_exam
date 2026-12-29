@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.8.0"
+tier = "development"
+name = "games-seaquest-v0.8.0"
+files_images = ["connection-files", "game-files", "ale-files"]
+
+[[tasks]]
+name = "seaquest-patrol-i01-standard"
+benchmark = "seaquest"
+family = "patrol"
+
+[[tasks]]
+name = "seaquest-rescue-i01-standard"
+benchmark = "seaquest"
+family = "rescue"
+
+[[tasks]]
+name = "seaquest-expert-dive-i01-standard"
+benchmark = "seaquest"
+family = "expert-dive"

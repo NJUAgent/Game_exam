@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.8.0"
+tier = "development"
+name = "games-qbert-v0.8.0"
+files_images = ["connection-files", "game-files", "ale-files"]
+
+[[tasks]]
+name = "qbert-pyramid-i01-standard"
+benchmark = "qbert"
+family = "pyramid"
+
+[[tasks]]
+name = "qbert-board-clear-i01-standard"
+benchmark = "qbert"
+family = "board-clear"
+
+[[tasks]]
+name = "qbert-expert-hops-i01-standard"
+benchmark = "qbert"
+family = "expert-hops"

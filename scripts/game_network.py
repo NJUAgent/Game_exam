@@ -198,7 +198,15 @@ class AgentNetwork:
         for entry in job.config.tasks:
             if not entry.path:
                 raise ValueError("Restricted evaluations require staged local tasks")
-            validate(entry.path, tomllib.loads((entry.path / "task.toml").read_text()))
+            config = tomllib.loads((entry.path / "task.toml").read_text())
+            validate(entry.path, config)
+            if config["metadata"].get("session_clock") == "agent-phase":
+                from game_run_status import validate_request
+                validate_request(job.config, [entry.path])
+                agent = job.config.agents[0]
+                if (job.config.timeout_multiplier != 1 or job.config.agent_timeout_multiplier not in (1, None)
+                        or agent.override_timeout_sec is not None or agent.max_timeout_sec is not None):
+                    raise ValueError("This task requires its frozen agent-phase timeout")
 
         prepared.set(await prepare_job(job))
 
@@ -218,6 +226,8 @@ def stage(source, root, mode=None, *, tamper=False, instruction_target=None):
     mode = resolve(mode)
     task = Path(stamp_mtimes.stage(str(source), str(root)))
     config = tc.task_toml(task)
+    if mode != "restricted" and config["metadata"].get("session_clock") == "agent-phase":
+        raise ValueError("Agent-phase clocks require restricted GameDocker staging")
     routed = instruction_target is not None and (
         config["metadata"].get("agent_instructions") or instruction_target.explicit
     )

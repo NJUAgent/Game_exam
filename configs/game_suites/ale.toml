@@ -1,0 +1,50 @@
+schema_version = "game-suite/2.1"
+version = "0.8.0"
+tier = "development"
+name = "games-ale-v0.8.0"
+files_images = ["connection-files", "game-files", "ale-files"]
+
+[[tasks]]
+name = "breakout-volley-i01-standard"
+benchmark = "breakout"
+family = "volley"
+
+[[tasks]]
+name = "breakout-tunnel-i01-standard"
+benchmark = "breakout"
+family = "tunnel"
+
+[[tasks]]
+name = "breakout-expert-paddle-i01-standard"
+benchmark = "breakout"
+family = "expert-paddle"
+
+[[tasks]]
+name = "qbert-pyramid-i01-standard"
+benchmark = "qbert"
+family = "pyramid"
+
+[[tasks]]
+name = "qbert-board-clear-i01-standard"
+benchmark = "qbert"
+family = "board-clear"
+
+[[tasks]]
+name = "qbert-expert-hops-i01-standard"
+benchmark = "qbert"
+family = "expert-hops"
+
+[[tasks]]
+name = "seaquest-patrol-i01-standard"
+benchmark = "seaquest"
+family = "patrol"
+
+[[tasks]]
+name = "seaquest-rescue-i01-standard"
+benchmark = "seaquest"
+family = "rescue"
+
+[[tasks]]
+name = "seaquest-expert-dive-i01-standard"
+benchmark = "seaquest"
+family = "expert-dive"

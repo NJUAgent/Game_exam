@@ -5,7 +5,8 @@ Docker isolation, collection and job records. See the [Agent profiles](../config
 
 | Mode | Initial task | Environment access | Submission and grading |
 | --- | --- | --- | --- |
-| standard | Existing five benchmarks | Isolated synchronous service | Live episode |
+| standard | MiniGrid, Crafter, TextWorld, Baba Is AI, MiniHack | Isolated synchronous service | Live episode |
+| standard | [Breakout, Q*bert, Seaquest](../game_first_exam/benchmarks/ale/README.md) | Submit Python controllers to three isolated workers in a single 20-minute session | Best verified live episode, 0–100 |
 | privileged | MiniHack Room i01 | Native environment inside agent container; inspect and reset | `actions.json`; independent verifier replay |
 | realtime | Crafter survival i01 | Isolated service advancing every 0.2 s after first accepted plan | Live episode, including automatic noop ticks |
 

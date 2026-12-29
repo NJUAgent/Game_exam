@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.8.0"
+tier = "development"
+name = "games-breakout-v0.8.0"
+files_images = ["connection-files", "game-files", "ale-files"]
+
+[[tasks]]
+name = "breakout-volley-i01-standard"
+benchmark = "breakout"
+family = "volley"
+
+[[tasks]]
+name = "breakout-tunnel-i01-standard"
+benchmark = "breakout"
+family = "tunnel"
+
+[[tasks]]
+name = "breakout-expert-paddle-i01-standard"
+benchmark = "breakout"
+family = "expert-paddle"

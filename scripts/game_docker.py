@@ -3,6 +3,7 @@
 import asyncio
 import json
 import tempfile
+import tomllib
 from pathlib import Path
 
 from harbor.environments.tar_transfer import extract_dir
@@ -18,6 +19,8 @@ SEALED_DIRS = ("/logs/artifacts", "/app/output/")
 
 
 class GameDockerEnvironment(DockerEnvironment):
+    _session_clock = False
+
     def __init__(self, *args, mounts=None, auto_mounts=None, **kwargs):
         # RCB identifies main by /logs/agent on its first sighting of the
         # container. Harbor's ensure_dirs runs later, after Compose is up.
@@ -75,6 +78,14 @@ class GameDockerEnvironment(DockerEnvironment):
         # Harbor validates and applies its resolved policy before updating this property.
         await super().set_network_policy(network_policy)
         self._record_phase()
+        if self._session_clock:
+            # Match Harbor's single agent phase, not image preparation or the
+            # first submission. Only the trusted simulator can handle signals.
+            sig = "USR2" if network_policy == self._game_phase else "USR1"
+            result = await self.service_exec(
+                f"kill -{sig} $(cat /data/server.pid)", service="sim", timeout_sec=10)
+            if result.return_code:
+                raise RuntimeError("Could not synchronize the simulator session clock")
 
     async def _ensure_egress_control_sidecar_image_built(self):
         if self._offline_images:
@@ -142,6 +153,17 @@ class GameDockerEnvironment(DockerEnvironment):
         self._record_phase()  # No switch occurs when setup already uses the execution policy.
         if not (self.environment_dir / "rcb_monitor/limits.json").is_file():
             return
+        task_file = self.environment_dir.parent / "task.toml"
+        metadata = tomllib.loads(task_file.read_text())["metadata"] if task_file.is_file() else {}
+        if metadata.get("session_clock") == "agent-phase":
+            if not self._offline_images or not self._game_phase or self._game_phase.network_mode != NetworkMode.ALLOWLIST:
+                raise ValueError("Agent-phase clocks require an isolated simulator")
+            self._session_clock = True
+            ready = await self.service_exec(
+                "i=0; while [ ! -s /data/server.pid ] && [ $i -lt 300 ]; do sleep .1; i=$((i+1)); done; "
+                "test -s /data/server.pid", service="sim", timeout_sec=35)
+            if ready.return_code:
+                raise RuntimeError("Simulator session clock unavailable")
         # Very short oracle runs can otherwise seal before the first sample.
         # Wait during setup, never sleep inside a game or extend its deadline.
         result = await self.exec(

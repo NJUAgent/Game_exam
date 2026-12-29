@@ -25,6 +25,8 @@ instruction.md → Harbor Agent → 控制程序
 
 `runtime/server.py` 管理动作序号、去重、公共预算和可信封存；`benchmarks/<game>/adapter.py` 管理原生环境、观测、原生动作和原生结束。`grade.py` 检查可信 final 的结构和实例绑定，`metric_rules.py` 检查专属语义；这依赖容器隔离和收集顺序，不宣称任意轨迹都被逐步重放证明。
 
+[ALE](../game_first_exam/benchmarks/ale/README.md) 的编码题在同一 Agent 阶段内允许三次提交。`ale_exam.py` 复用标准客户端装配检查，并校验专用控制器服务。GameDocker 在该阶段开始和结束时通知 `sim`，由其按共享截止时间管理逐局 `Game` 和只读代码快照。三个一次性 worker 仅接入本试次的隔离后端网桥。独立 verifier 核对逐局证据并选出最高分。
+
 不要把指纹、原生内部状态或审计帧自动放进 agent 观测。允许看到什么由 instance 的 observation profile、adapter 和 instruction 共同定义。配置校验路径来自宿主可信注册表，不能来自 agent 的输入。
 
 ## 按 Agent 选择题面
@@ -41,7 +43,7 @@ direct_llm = "instructions/direct_llm.md"
 
 ## 需要实现哪些文件
 
-- **新增 Benchmark**。在 `game_first_exam/benchmarks/<id>/` 放置原生适配器、实例校验、指标与固定依赖，登记可信模块。现有五个环境复用 [client_exam.py](../scripts/benchmark_tools/client_exam.py)。只读调用不得推进环境或随机数。动作返回增量奖励，区分原生终止、原生截断和框架预算。需要独立评测源文件的项目可参考[文件提交接口](game_submissions.md)。
+- **新增 Benchmark**。在 `game_first_exam/benchmarks/<id>/` 放置原生适配器、实例校验、指标与固定依赖，登记可信模块。同步客户端环境复用 [client_exam.py](../scripts/benchmark_tools/client_exam.py)。只读调用不得推进环境或随机数。动作返回增量奖励，区分原生终止、原生截断和框架预算。需要独立评测源文件的项目可参考[文件提交接口](game_submissions.md)。
 - **新增 Exam**。在 `game_first_exam/tasks/<id>/<task>/` 固定实例、[题面](templates/game-standard/README.md)、容器、资源、参考解和验收逻辑。加入[套件](../configs/game_suites/)，运行 `python scripts/task_conventions.py <task-dir>` 更新摘要。不同权限和时钟的使用条件见[执行方式](game_execution_modes.md)。
 - **新增 Agent**。优先复用 [Harbor 配置](../configs/harbor/README.md)。自定义实现通过 Harbor 的 Agent 接口加载，决策逻辑由各 Agent 负责。`scripts/agents/common/` 提供可选的模型请求、安装和轨迹工具。`direct/` 和 `cua/` 展示文本、视觉或窗口操作。当前只给标准 Room 配置了专属文本题面，视觉和窗口模板尚无绑定任务。
 

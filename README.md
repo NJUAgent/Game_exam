@@ -2,7 +2,7 @@
 
 Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏评测。选择任务与 Agent 后，Harbor 启动容器、执行任务并收集结果。游戏保留原生环境和评分，公共框架负责题面分发、资源限制、记录核对和汇总。
 
-当前发布范围为 **5 个 Benchmark、8 个套件、44 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
+当前发布范围为 **8 个 Benchmark、12 个套件、53 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
 
 | Benchmark | 任务数 | 评测内容 |
 | --- | ---: | --- |
@@ -11,6 +11,11 @@ Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏�
 | TextWorld | 9 | 文字冒险、收集与烹饪 |
 | Baba Is AI | 2 | 移动文字块改变规则 |
 | MiniHack | 11 | 房间导航、迷宫与解谜，包含 1 道特权任务 |
+| [Breakout](game_first_exam/benchmarks/breakout/README.md) | 3 | 控制挡板、击砖 |
+| [Q*bert](game_first_exam/benchmarks/qbert/README.md) | 3 | 跳跃、改变方块颜色与避敌 |
+| [Seaquest](game_first_exam/benchmarks/seaquest/README.md) | 3 | 潜艇操控、氧气管理与救援 |
+
+[ALE 套件](game_first_exam/benchmarks/ale/README.md)合并以上三个 Atari 游戏，分别汇总。每题在 20 分钟内最多提交三个独立运行的控制器，以最高核验分计分（0–100）。例如 `harbor run --game-suite ale --standard --family volley --list`。
 
 ## 跑通第一局
 

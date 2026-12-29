@@ -7,6 +7,7 @@
 | [oracle.json](oracle.json) 和 [nop.json](nop.json) | 参考程序与空操作对照，无需模型密钥 |
 | [deepseek-harness-native.json](deepseek-harness-native.json) | Harbor 内置的 DeepSeek Harness，使用 `DEEPSEEK_API_KEY` |
 | [codex-deepseek.json](codex-deepseek.json) 和 [claude-deepseek.json](claude-deepseek.json) | 两种编码 Agent 的配置示例，需分别核对所用 CLI 的认证与提供商设置 |
+| [codex-deepseek-high.json](codex-deepseek-high.json) | Codex 高推理强度版本，同样只声明 DeepSeek 模型 API |
 | [direct-llm.json](direct-llm.json) | 固定控制程序将标准 Room 的公开文字观测交给模型，每次返回一个动作 |
 | [direct-vlm.json](direct-vlm.json)、[cua.json](cua.json) 和 [cua-viewer.json](cua-viewer.json) | 视觉、画布输入及外部窗口模板。当前任务没有声明这些专属题面 |
 
