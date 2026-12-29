@@ -1,0 +1,18 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "elevator-saga-throughput-i01-standard"
+source_task = "challenge-05"
+
+[[tasks]]
+name = "elevator-saga-high-rise-i01-standard"
+source_task = "challenge-17"
+
+[[tasks]]
+name = "elevator-saga-wait-budget-i01-standard"
+source_task = "challenge-15"
+
+[[tasks]]
+name = "elevator-saga-dense-traffic-i01-standard"
+source_task = "challenge-13"

@@ -1,0 +1,28 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "elevator-saga",
+  "env_id": "ElevatorSaga-Challenge13-v1.6.5",
+  "family": "dense-traffic",
+  "seed": 7,
+  "challenge": 13,
+  "max_steps": 600,
+  "observation_profile": "dispatch-panel-v1",
+  "engine_versions": {
+    "elevator_saga": "1.6.5"
+  },
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "metric_spec": {
+    "primary": "dispatch_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "challenge_won"
+  },
+  "initial_state_sha256": "cacaabe2bf3686d05952fb7a4368d236f3c25d6b13e932e7e30c68b12e61c1ca"
+}

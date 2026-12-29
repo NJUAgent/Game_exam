@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-elevator-saga-v3.0.0"
+files_images = ["connection-files", "game-files", "elevator-saga-files"]
+
+[[tasks]]
+name = "elevator-saga-throughput-i01-standard"
+benchmark = "elevator-saga"
+family = "throughput"
+
+[[tasks]]
+name = "elevator-saga-high-rise-i01-standard"
+benchmark = "elevator-saga"
+family = "high-rise"
+
+[[tasks]]
+name = "elevator-saga-wait-budget-i01-standard"
+benchmark = "elevator-saga"
+family = "wait-budget"
+
+[[tasks]]
+name = "elevator-saga-dense-traffic-i01-standard"
+benchmark = "elevator-saga"
+family = "dense-traffic"

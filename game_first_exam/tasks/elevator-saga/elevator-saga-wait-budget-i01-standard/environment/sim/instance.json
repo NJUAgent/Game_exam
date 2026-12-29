@@ -1,0 +1,28 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "elevator-saga",
+  "env_id": "ElevatorSaga-Challenge15-v1.6.5",
+  "family": "wait-budget",
+  "seed": 7,
+  "challenge": 15,
+  "max_steps": 600,
+  "observation_profile": "dispatch-panel-v1",
+  "engine_versions": {
+    "elevator_saga": "1.6.5"
+  },
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "metric_spec": {
+    "primary": "dispatch_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "challenge_won"
+  },
+  "initial_state_sha256": "0af9977d3a934d405a4ac603850571ff60083c43d76f4e979fba0b3e5ec0b853"
+}
