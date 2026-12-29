@@ -1,0 +1,28 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "tessel",
+  "env_id": "Tessel-penrose-regions-c72b1f879a18",
+  "family": "penrose-regions",
+  "seed": 331,
+  "max_steps": 100,
+  "engine_versions": {
+    "tessel": "1.0.24-git.c72b1f879a1861ce427b369f9bcffc69c091f137",
+    "node": "24.24.0"
+  },
+  "observation_profile": "native-visible-rack-v2",
+  "metric_spec": {
+    "primary": "native_points",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "deck_exhausted"
+  },
+  "initial_state_sha256": "0a1dbeda18c151e7d033976e2b01cd0cb958e132f193b87777a52cdb81ba7f1a"
+}

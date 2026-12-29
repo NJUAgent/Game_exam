@@ -1,0 +1,15 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:tessel-files-1.4.0@sha256:e9a72d825b491c9348e40425731a5444f4d43f465afa801ef64d4e34b2ede264",
+  "source": "game_first_exam/benchmarks/tessel",
+  "files": {
+    "adapter.py": "3b6735f3d8f1334b6a574b654a4a4bb6f13c50cab9a935f28dc7dd8476c05556",
+    "bridge.ts": "b3599da6e14130fa870875f1d9abd079cf4d4127346a24fd18558a734df40852",
+    "instance_schema.py": "765c6603bd60d86cb53a62ce1282921ad91e654e3dcd463220d93746d3446e3f",
+    "messages.ts": "150efc99d3bf38c50620e1db945d4b161d41b4fadb42611213231faab6fd645c",
+    "metric_rules.py": "5b692a51b311df7f91cd72e6fe79619119bddb56e14e23b26d0baa16c7e5e604",
+    "native.ts": "3ddce1f5e4c1995f882585e2fbc20bfe9beb208d9239e7fe5328d94c236bea68",
+    "replay.html": "a7d15f4e52464780d1a5c971472cadd4230cf3945dd36944a8226eff7dd24f42",
+    "requirements.txt": "3fd2b444510301df4a446cf0443b97d5dedc306a585f5c581d62e22e3df1f527",
+    "viewer.ts": "ec863464b8930c18d7d4cdc29002cc79a01064c027815bf8f4fec325e984917c"
+  }
+}

@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "1.4.0"
+tier = "development"
+name = "games-tessel-v1.4.0"
+files_images = ["connection-files", "game-files", "tessel-files"]
+
+[[tasks]]
+name = "tessel-square-regions-i01-standard"
+benchmark = "tessel"
+family = "square-regions"
+
+[[tasks]]
+name = "tessel-hexagon-regions-i01-standard"
+benchmark = "tessel"
+family = "hexagon-regions"
+
+[[tasks]]
+name = "tessel-penrose-regions-i01-standard"
+benchmark = "tessel"
+family = "penrose-regions"
