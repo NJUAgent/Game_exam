@@ -44,6 +44,12 @@ class ArcadeTests(unittest.TestCase):
             for task in sorted((GAMES / "tasks" / benchmark).glob("*-standard")):
                 with self.subTest(task=task.name):
                     instance = validate_instance(json.loads((task / "tests/instance.json").read_text()))
+                    for changed in ({"seed": instance["seed"] + 1},
+                                    {"opening": [] if instance["opening"] else [[1, "NOOP"]]},
+                                    {"initial_state_sha256": "0" * 64},
+                                    {"evaluation": "best-of-three/1.0"}):
+                        with self.assertRaises(ValueError):
+                            validate_instance({**instance, **changed})
                     native = gymnasium.make("ale_py:" + instance["env_id"], mode=instance["mode"],
                                             difficulty=instance["difficulty"])
                     self.addCleanup(native.close)
@@ -93,6 +99,8 @@ class ArcadeTests(unittest.TestCase):
                     oracle = tomllib.loads((task / "task.toml").read_text())["metadata"]["oracle"]
                     self.assertEqual(actual.success(), total >= instance["target"])
                     self.assertEqual(actual.success(), oracle == "full")
+                    self.assertEqual(actual.metrics()["normalized_score"], 100)
+                    self.assertEqual(actual.metrics()["target_fraction"], 1)
                     if benchmark == "seaquest" and instance["opening"]:
                         self.assertTrue(actual.metrics()["refill_completed"])
                         self.assertIs(type(actual.metrics()["refill_completed"]), bool)
@@ -122,6 +130,9 @@ class ArcadeTests(unittest.TestCase):
             final = json.loads((Path(folder) / "final.json").read_text())
             self.assertEqual(grade(final, instance, validate_metrics)["primary_score"], 0)
             self.assertFalse(final["truncated"])
+            final["metrics"]["normalized_score"] = 100
+            with self.assertRaisesRegex(ValueError, "normalized score"):
+                grade(final, instance, validate_metrics)
             final["metrics"]["target_fraction"] = 1
             with self.assertRaisesRegex(ValueError, "target fraction"):
                 grade(final, instance, validate_metrics)

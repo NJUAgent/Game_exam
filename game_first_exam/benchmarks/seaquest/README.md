@@ -14,7 +14,10 @@ All starts use mode 0. In `rescue` and `expert-dive`, fill the oxygen gauge at
 the surface before losing the first submarine. The simulator exposes the
 latched `refill_completed` flag and the verifier assigns a zero score until
 the flag is true. All points earned during play count after this requirement
-is met. A full refill is distinct from delivering a group of six divers.
+is met. In `patrol` the flag is always false and does not affect scoring.
+Surfacing after a dive with no divers costs a life. A full refill is
+distinct from delivering a group of six divers. The two gated tasks check
+depth (RAM 97 ≤ 17) and full oxygen (RAM 102 = 64) after each action.
 Each task uses the 20-minute, best-of-three evaluation with up to 3,000 actions
 per attempt. The refill condition is checked separately in each episode.
 

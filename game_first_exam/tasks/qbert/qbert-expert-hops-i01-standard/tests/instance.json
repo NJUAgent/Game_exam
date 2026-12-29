@@ -22,7 +22,7 @@
     "native_truncation": true
   },
   "metric_spec": {
-    "primary": "target_fraction",
+    "primary": "normalized_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "target_reached"
@@ -593,5 +593,6 @@
       "RIGHT"
     ]
   ],
-  "initial_state_sha256": "f3b64f54878cbd579d289d1c37132b62e94146302caedab3993eb77f4ee14e45"
+  "initial_state_sha256": "f3b64f54878cbd579d289d1c37132b62e94146302caedab3993eb77f4ee14e45",
+  "evaluation": "best-of-three/2.0"
 }

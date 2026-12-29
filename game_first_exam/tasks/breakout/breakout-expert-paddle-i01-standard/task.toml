@@ -12,7 +12,8 @@ keywords = ["game", "breakout", "atari", "standard-mode"]
 
 [metadata]
 task_type = "policy"
-evaluation = "best-of-three/1.0"
+evaluation = "best-of-three/2.0"
+session_clock = "agent-phase"
 simulator = "breakout"
 robot = "game-agent"
 family = "expert-paddle"
@@ -22,6 +23,9 @@ oracle = "full"
 oracle_evidence = "Frozen 367-action replay scoring 166.0 native points."
 instance_seed = 13
 expert_time_estimate_hours = 0.5
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
 
 [verifier]
 timeout_sec = 120.0
@@ -40,14 +44,28 @@ command = "kill -9 -1 2>/dev/null; exit 0"
 timeout_sec = 30
 
 [[verifier.collect]]
+service = "worker1"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 30
+
+[[verifier.collect]]
+service = "worker2"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 30
+
+[[verifier.collect]]
+service = "worker3"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 30
+
+[[verifier.collect]]
 service = "sim"
-command = "test -f /data/best-of-three.json"
+command = "kill -USR1 $(cat /data/server.pid); i=0; while [ ! -f /data/collection.ready ] && [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done; test -f /data/collection.ready && test -f /data/final.json"
 timeout_sec = 40
 
 [agent]
 timeout_sec = 1200.0
-network_mode = "allowlist"
-allowed_hosts = []
+network_mode = "public"
 
 [environment]
 build_timeout_sec = 1200.0

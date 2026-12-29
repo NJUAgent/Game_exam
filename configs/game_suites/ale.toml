@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "0.7.1"
+version = "0.8.0"
 tier = "development"
-name = "games-ale-v0.7.1"
+name = "games-ale-v0.8.0"
 files_images = ["connection-files", "game-files", "ale-files"]
 
 [[tasks]]

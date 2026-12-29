@@ -9,7 +9,7 @@ Path("reference.py").write_text(
     "import os\nfrom pathlib import Path\nfrom game_client import GameClient\n"
     "assert 'OPENAI_API_KEY' not in os.environ\n"
     "assert not os.access(__file__, os.W_OK)\n"
-    "assert not Path('/data/attempt.sock').exists()\n"
+    "assert not Path('/data').exists() and not Path('/srv/instance.json').exists()\n"
     "game = GameClient()\nobs = game.observe()\n"
     f"for action in {actions}:\n"
     "    obs = game.step(action, expected_step=obs['step'])\n"
@@ -27,7 +27,7 @@ from pathlib import Path
 def read(number):
     return json.loads(Path(f"attempt-{number}.json").read_text())
 
-assert [read(number)["primary_score"] for number in (1, 2, 3)] == [0.0, 1.0, 0.0]
-assert read(3)["best_score"] == 1.0
+assert [read(number)["primary_score"] for number in (1, 2, 3)] == [0.0, 100.0, 0.0]
+assert read(3)["best_score"] == 100.0
 assert "three attempts" in read(4)["error"]
 PYCODE

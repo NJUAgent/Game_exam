@@ -57,7 +57,7 @@ class ArcadeAdapter:
     def metrics(self):
         fraction = min(1.0, max(0.0, self.total_return / self.target)) if self.eligible() else 0.0
         return {"native_return": self.total_return, "lives": int(self.info["lives"]),
-                "target_fraction": fraction}
+                "target_fraction": fraction, "normalized_score": 100 * fraction}
 
     def fingerprint(self):
         return state_hash(self.env.unwrapped.ale.cloneSystemState().serialize())

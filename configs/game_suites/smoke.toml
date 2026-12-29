@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "3.0.2"
+version = "3.0.5"
 tier = "smoke"
-name = "games-smoke-v3.0.2"
+name = "games-smoke-v3.0.5"
 files_images = ["connection-files", "game-files", "minigrid-adapter-files", "crafter-files", "textworld-files"]
 
 [[tasks]]

@@ -21,7 +21,7 @@ Target 65 native points at ALE mode 0, difficulty 0, from a start after 0 record
 The frozen oracle scores 66.0 native points in 1209 actions.
 
 ## Verification
-The isolated verifier checks the cumulative native return. See the [Breakout benchmark](../../../benchmarks/breakout/README.md).
+The isolated verifier checks each recorded return and takes the best eligible normalized score (0–100) across up to three submissions. See the [Breakout benchmark](../../../benchmarks/breakout/README.md).
 
 ## Resources
 Caps per container (PROTOCOL §6).
@@ -30,6 +30,9 @@ Caps per container (PROTOCOL §6).
 |---|---|---|---|---|---|
 | `main` (the agent's) | 1 | 1 GiB | 256 | no GPU | 2 GiB |
 | `sim` | 1 | 1 GiB | 128 | no GPU | — |
+| `worker1` | 1 | 1 GiB | 64 | no GPU | — |
+| `worker2` | 1 | 1 GiB | 64 | no GPU | — |
+| `worker3` | 1 | 1 GiB | 64 | no GPU | — |
 | verifier (as `main`) | 1 | 1 GiB | no cap | no GPU | 2 GiB |
 
 - GPU: not needed.

@@ -6,10 +6,10 @@ Control Q*bert on a pyramid of cubes. Hop on cubes to change their color, avoid 
 
 ## Rules
 
-- Write a self-contained Python controller. Run `python /app/submit.py controller.py` to submit one version. Wait for the episode result and controller log tail before revising or submitting again.
-- Up to three submissions share the wall-clock budget below. Each submitted version runs in isolation from the authoring process, starting from the same frozen position.
-- Each episode allows at most 3,000 actions, with no resets. Stop submitting actions when `done` is true. A script that exits ends its attempt, and a script that fails to start still uses an attempt.
-- Each episode's score is cumulative native reward divided by 7000, clipped to [0, 1]. The session score is the highest verified episode score.
+- Write a self-contained Python controller (1 byte to 1 MiB). Run `python /app/submit.py controller.py` to submit one version. Wait for the episode result and controller log tail before revising or submitting again.
+- Up to three submissions share the wall-clock budget below. Each version starts from the same frozen position. The controller runs separately as an unprivileged process, with a read-only root, 1 CPU, 1 GiB memory, 64 processes/threads including its runner, and 64 MiB of scratch space in `/tmp`. Only the final 4096 bytes of its output return to the author.
+- The task caps each episode at 3,000 actions with no resets (the emulator has a separate 108,000-frame limit). Stop submitting actions when `done` is true. A script that exits ends its attempt, and a script that fails to start still uses an attempt.
+- Each episode's score is 100 times cumulative native reward divided by 7000, clipped to [0, 100]. The session score is the highest verified episode score. If you submit nothing, your score is zero.
 
 ## Client used inside the submitted controller
 
@@ -36,15 +36,15 @@ if not obs["done"]:
 
 Each accepted action advances up to four emulator frames and returns the latest snapshot. The emulator may repeat the previous input with 25% probability per frame. Waiting and observing do not advance the game.
 
-`step` counts accepted actions. `steps_remaining` counts the actions left and `time_left_s` gives the service's remaining wall-clock seconds from the first observation or action. `done` indicates a native ending or an exhausted budget. You can finish an attempt at the target by exiting your program. If an action response is lost or the step number is stale, call `observe()` before choosing the next action.
+`step` counts accepted actions. `steps_remaining` counts the actions left and `time_left_s` gives the shared seconds remaining for this attempt. `done` indicates a native ending or an exhausted budget. You can finish an attempt at the target by exiting your program. If an action response is lost or the step number is stale, call `observe()` before choosing the next action.
 
 ## External material
-Use only the materials already available in your container. Do not search for or download solutions, demonstrations, or policies. External network access is limited to the model API.
+Use only the materials already available in your container. Do not search for or download solutions, demonstrations, or policies. Only the harness may use its configured model API.
 
 ## Resources
-Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
+Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator (`sim`) and `worker1`, `worker2` and `worker3` run in containers of their own and do not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
 
 ## Time limit
 You have 1200 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-Harbor starts this wall-clock budget with your session. Writing code, revising it, waiting and running all attempts share the budget. Your program's `time_left_s` describes the individual simulator clock. Use `/run/rcb-limits/usage.json` to check the deadline for the full session.
+Writing, revising, waiting and running all three submissions share one wall-clock budget. Use `/run/rcb-limits/usage.json` in the authoring container for a conservative session deadline. In a controller, `time_left_s` counts the remaining shared time from the start of the attempt, including emulator initialization. At cutoff the current episode is scored as it stands; earlier verified scores still count.

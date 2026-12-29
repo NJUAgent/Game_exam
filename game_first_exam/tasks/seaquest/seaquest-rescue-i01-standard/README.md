@@ -21,7 +21,7 @@ Target 1200 native points at ALE mode 0, difficulty 0, from a start after 435 re
 The frozen oracle scores 1200.0 native points in 1316 actions.
 
 ## Verification
-The isolated verifier checks the cumulative native return. See the [Seaquest benchmark](../../../benchmarks/seaquest/README.md).
+The isolated verifier checks each recorded return and takes the best eligible normalized score (0–100) across up to three submissions. See the [Seaquest benchmark](../../../benchmarks/seaquest/README.md).
 
 ## Resources
 Caps per container (PROTOCOL §6).
@@ -30,6 +30,9 @@ Caps per container (PROTOCOL §6).
 |---|---|---|---|---|---|
 | `main` (the agent's) | 1 | 1 GiB | 256 | no GPU | 2 GiB |
 | `sim` | 1 | 1 GiB | 128 | no GPU | — |
+| `worker1` | 1 | 1 GiB | 64 | no GPU | — |
+| `worker2` | 1 | 1 GiB | 64 | no GPU | — |
+| `worker3` | 1 | 1 GiB | 64 | no GPU | — |
 | verifier (as `main`) | 1 | 1 GiB | no cap | no GPU | 2 GiB |
 
 - GPU: not needed.
