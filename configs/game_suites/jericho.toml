@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "1.0.0"
+tier = "evaluation"
+name = "games-jericho-v1.0.0"
+files_images = ["connection-files", "game-files", "jericho-files"]
+
+[[tasks]]
+name = "jericho-detective-i01-standard"
+benchmark = "jericho"
+family = "detective"
+
+[[tasks]]
+name = "jericho-temple-i01-standard"
+benchmark = "jericho"
+family = "temple"
+
+[[tasks]]
+name = "jericho-spiritwrak-i01-standard"
+benchmark = "jericho"
+family = "spiritwrak"

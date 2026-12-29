@@ -2,13 +2,14 @@
 
 Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏评测。选择任务与 Agent 后，Harbor 启动容器、执行任务并收集结果。游戏保留原生环境和评分，公共框架负责题面分发、资源限制、记录核对和汇总。
 
-当前发布范围为 **5 个 Benchmark、8 个套件、44 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
+当前发布范围为 **6 个 Benchmark、9 个套件、47 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
 
 | Benchmark | 任务数 | 评测内容 |
 | --- | ---: | --- |
 | MiniGrid | 18 | 网格导航、钥匙与门、动态障碍 |
 | Crafter | 4 | 生存与制作，包含 1 道实时任务 |
 | TextWorld | 9 | 文字冒险、收集与烹饪 |
+| [Jericho](game_first_exam/tasks/jericho/README.md) | 3 | 文字探索、推理与解谜；按原生净得分折算百分制 |
 | Baba Is AI | 2 | 移动文字块改变规则 |
 | MiniHack | 11 | 房间导航、迷宫与解谜，包含 1 道特权任务 |
 

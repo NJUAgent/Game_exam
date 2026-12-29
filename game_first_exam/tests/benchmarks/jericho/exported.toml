@@ -1,0 +1,17 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "jericho-detective-i01-standard"
+source_task = "Jericho-detective-4.0.0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "jericho-temple-i01-standard"
+source_task = "Jericho-temple-4.0.0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "jericho-spiritwrak-i01-standard"
+source_task = "Jericho-spiritwrak-4.0.0"
+protocol = "game-standard/2.2"

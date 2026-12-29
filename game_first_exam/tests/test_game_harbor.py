@@ -457,6 +457,16 @@ class GameSelection(unittest.TestCase):
             launch.assert_not_called()
             pull.assert_not_called()
 
+    def test_jericho_lists_and_stages_the_same_explicit_stories(self):
+        from game_selection import select
+        flags = ["--game-suite", "jericho", "--standard", "-i", "jericho-temple-*",
+                 "-i", "jericho-spiritwrak-*"]
+        selection = select(flags, ROOT, agent_type="coding")
+        self.assertEqual(selection.rows, select([*flags, "--list"], ROOT, agent_type="coding").rows)
+        self.assertEqual({exam.family for exam in selection.preflight().values()}, {"temple", "spiritwrak"})
+        with self.assertRaisesRegex(ValueError, "no task matches"):
+            select(flags, ROOT, agent_type="direct_llm")
+
     def test_checkout_discovery_works_without_upstream_task_tree(self):
         self.assertTrue(efe.is_tree(ROOT))
         self.assertFalse((ROOT / "tasks").exists())

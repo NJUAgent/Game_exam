@@ -5,7 +5,7 @@ All images pin Python 3.12.10 by OCI digest and install explicit Python dependen
 ```bash
 docker build -f game_first_exam/tests/envs/common.Dockerfile -t game-tests:common .
 docker run --rm -v "$PWD:/repo:ro" game-tests:common bash game_first_exam/tests/run.sh common
-# Repeat with minigrid, crafter, textworld, babaisai, minihack for the adapter environments.
+# Repeat with minigrid, crafter, textworld, jericho, babaisai or minihack for the adapter environments.
 docker build -f game_first_exam/tests/envs/textworld.Dockerfile -t game-tests:textworld .
 docker run --rm -v "$PWD:/repo:ro" game-tests:textworld bash game_first_exam/tests/run.sh textworld
 ```
@@ -14,7 +14,9 @@ The adapter dependency locks match runtime requirements: MiniGrid `requirements-
 
 TextWorld 1.7.0 only publishes an x86-tagged wheel containing Python code and authoring executables. For frozen `.z8` games we stage this wheel under `/opt/textworld` and use native Jericho 3.3.1; no bundled x86 authoring executable runs in the test/evaluation path. `check_textworld.py` verifies TextWorld requirements and rejects Python native extensions in the staged wheel. `PYTHONPATH= pip check` validates native dependencies independently, avoiding the intentionally foreign wheel tag. Shared contract tests then execute every frozen game through native Jericho. This packaging profile is explicit; it does not claim upstream publishes a native ARM wheel.
 
-Changing common protocol code requires updating the files-only image version/digest and freezing each task again. Run `scripts/run_games.py --suite core --validate-only`, task normalization checks, common tests and all five adapter environments before a new evaluation. Task generation scripts are not committed; frozen assets and runtime inputs are.
+Standalone Jericho builds its own pinned 4.0.0 source and downloads all frozen, hash-verified story ROMs into `/roms`. It reads the runtime lock directly from `game_first_exam/benchmarks/jericho/requirements.txt`. Native tests compare observations, score deltas, move counts and ending flags against direct `FrotzEnv` calls.
+
+Changing common protocol code requires updating the files-only image version/digest and freezing each task again. Run `scripts/run_games.py --suite core --validate-only`, task normalization checks, common tests and all adapter environments before a new evaluation. Task generation scripts are not committed; frozen assets and runtime inputs are.
 
 Baba Is AI has a separate fixed legacy Gym 0.25.0 / NumPy 1.26.4 environment, native-equivalence/seed/end-boundary tests, and unchanged vendored upstream source. Its two frozen tasks belong to a minimal smoke suite.
 

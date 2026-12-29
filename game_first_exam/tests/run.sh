@@ -10,6 +10,7 @@ case "${1:-common}" in
     done
     python3 -m unittest discover -s game_first_exam/tests -p 'test_layout.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_service.py'
+    python3 -m unittest discover -s game_first_exam/tests -p 'test_game_spectator.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_configuration.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_games_runner.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_runtime.py'
@@ -22,7 +23,7 @@ case "${1:-common}" in
     python3 game_first_exam/tests/test_minihack.py
     python3 game_first_exam/tests/test_game_modes_native.py
     ;;
-  minigrid|crafter|textworld|babaisai)
+  minigrid|crafter|textworld|babaisai|jericho)
     export GAME_TEST_BENCHMARK="$1"
     python3 game_first_exam/tests/test_game_adapters.py
     python3 game_first_exam/tests/test_game_native_settings.py

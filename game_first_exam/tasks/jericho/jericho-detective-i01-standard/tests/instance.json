@@ -1,0 +1,32 @@
+{
+  "benchmark": "jericho",
+  "env_id": "Jericho-detective-4.0.0",
+  "family": "detective",
+  "seed": 0,
+  "max_steps": null,
+  "observation_profile": "parser-feedback-v1",
+  "engine_versions": {
+    "jericho": "4.0.0",
+    "numpy": "1.26.4"
+  },
+  "rom": "detective.z5",
+  "rom_sha256": "f6b0b9b5f4ff8890ab481b11e63ea18350b43640c88a9b8c23d6a2b269f9a040",
+  "max_score": 360,
+  "metric_spec": {
+    "primary": "normalized_score",
+    "reducer": "family_macro",
+    "success_label": "game_won",
+    "reducer_version": "1.0.0"
+  },
+  "initial_state_sha256": "3313d84c7e6e05dddb81b92550434056a7f5f0b671a60e899c882e7f8c9c7161",
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "initial_score": 10
+}

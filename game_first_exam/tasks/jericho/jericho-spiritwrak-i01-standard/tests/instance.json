@@ -1,0 +1,32 @@
+{
+  "benchmark": "jericho",
+  "env_id": "Jericho-spiritwrak-4.0.0",
+  "family": "spiritwrak",
+  "seed": 0,
+  "max_steps": null,
+  "observation_profile": "parser-feedback-v1",
+  "engine_versions": {
+    "jericho": "4.0.0",
+    "numpy": "1.26.4"
+  },
+  "rom": "spirit.z5",
+  "rom_sha256": "258199e5fb7b494d3c6e60cc4fbe466b08f729e90a06753db49f4af7bfdca2d5",
+  "max_score": 250,
+  "metric_spec": {
+    "primary": "normalized_score",
+    "reducer": "family_macro",
+    "success_label": "game_won",
+    "reducer_version": "1.0.0"
+  },
+  "initial_state_sha256": "d6ef6cfa9d487d5245edeeb5bd884bcddbb28f85b012b06f78fb897285135f8b",
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "initial_score": 0
+}

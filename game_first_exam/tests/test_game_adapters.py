@@ -28,6 +28,10 @@ def module(name, filename):
     return loaded
 
 
+def native_assets(task):
+    return Path('/roms') if BENCHMARK == 'jericho' else task / 'environment/sim'
+
+
 class NativeAdapters(unittest.TestCase):
     def construct(self, module, instance, assets):
         # Observe the native reset, rather than trusting a self-reported initialization counter.
@@ -35,7 +39,8 @@ class NativeAdapters(unittest.TestCase):
                        "minigrid": (getattr(module, "gym", None), "make"),
                        "babaisai": (getattr(module, "baba", None), "make"),
                        "crafter": (getattr(module, "crafter", None), "Env"),
-                       "textworld": (getattr(module, "textworld", None), "start")}[BENCHMARK]
+                       "textworld": (getattr(module, "textworld", None), "start"),
+                       "jericho": (getattr(module, "jericho", None), "FrotzEnv")}[BENCHMARK]
         original = getattr(owner, name)
         created = []
         def factory(*args, **kwargs):
@@ -71,7 +76,7 @@ class NativeAdapters(unittest.TestCase):
         for task in tasks:
             instance = json.loads((task / 'tests/instance.json').read_text())
             with self.subTest(task=task.name), tempfile.TemporaryDirectory() as out:
-                adapter = self.construct(adapter_module, instance, task / 'environment/sim')
+                adapter = self.construct(adapter_module, instance, native_assets(task))
                 game = Game(adapter, instance, out)
                 self.assertIsNone(game.final)
                 native_env = adapter.env
@@ -82,10 +87,18 @@ class NativeAdapters(unittest.TestCase):
                 self.assertEqual(adapter.fingerprint(), initial, 'reading/rendering must not consume native RNG')
                 if BENCHMARK == 'textworld':
                     self.assertEqual(set(adapter.observe()), {'feedback', 'inventory', 'description', 'objective'})
-                for forbidden in ['restart', 'undo', 'restore', 'tw-print-state', 'reset', 'look\nrestart', 'look then restart', 'go north and then undo', 'print_state', 'enable print state option', 'q']:
+                forbidden_actions = ['restart', 'undo', 'restore', 'reset', 'look\nrestart', 'look then restart', 'go north and then undo', 'q']
+                if BENCHMARK == 'jericho':
+                    self.assertEqual(set(adapter.observe()), {'feedback'})
+                    forbidden_actions += ['look, inventory', 'save', 'die', 'about', 'hint', '[restore]', 'look\x00', 'äit', 'x' * 199]
+                    forbidden_actions += [r'look\_inventory', r'\help', 'transcription', 'TRANSCRIPT ON']
+                else:
+                    forbidden_actions += ['tw-print-state', 'print_state', 'enable print state option']
+                for i, forbidden in enumerate(forbidden_actions):
                     with self.assertRaises(ValueError):
-                        game.submit({'action': forbidden, 'expected_step': 0, 'request_id': forbidden})
+                        game.submit({'action': forbidden, 'expected_step': 0, 'request_id': f'forbidden-{i}'})
                 self.assertEqual(game.steps, 0)
+                self.assertEqual(adapter.fingerprint(), initial)
                 for action in json.loads((task / 'solution/actions.json').read_text()):
                     if game.final is not None: break
                     game.submit({'action': action, 'expected_step': game.steps, 'request_id': str(game.steps)})
@@ -110,12 +123,24 @@ class NativeAdapters(unittest.TestCase):
                 altered['metrics'][instance['metric_spec']['primary']] = 99
                 with self.assertRaises(ValueError):
                     grade(altered, instance, rules.validate_metrics)
+                if BENCHMARK == 'jericho' and instance['initial_score']:
+                    altered['metrics']['normalized_score'] = result['primary_score'] + 1e-12
+                    with self.assertRaisesRegex(ValueError, 'normalized score'):
+                        grade(altered, instance, rules.validate_metrics)
+                    altered = copy.deepcopy(game.final)
+                    altered['return'] = altered['metrics']['score']
+                    with self.assertRaisesRegex(ValueError, 'reward increments'):
+                        grade(altered, instance, rules.validate_metrics)
+                    altered['metrics']['initial_score'] = 0
+                    with self.assertRaisesRegex(ValueError, 'starting score'):
+                        grade(altered, instance, rules.validate_metrics)
                 game.close()
             with tempfile.TemporaryDirectory() as out:
-                game = Game(self.construct(adapter_module, instance, task / 'environment/sim'), instance, out)
+                game = Game(self.construct(adapter_module, instance, native_assets(task)), instance, out)
                 game.finalize('agent_finished')
                 result = grade(game.final, instance, rules.validate_metrics)
-                self.assertEqual((result['success'], result['steps'], result['primary_score']), (0, 0, 0))
+                self.assertEqual((result['success'], result['steps'], result['primary_score'], result['return']),
+                                  (0, 0, 0, 0))
                 game.close()
 
 

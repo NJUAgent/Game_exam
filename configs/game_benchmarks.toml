@@ -16,6 +16,11 @@ label = "TextWorld"
 schema = "game_first_exam/benchmarks/textworld/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
 
+[benchmarks.jericho]
+label = "Jericho"
+schema = "game_first_exam/benchmarks/jericho/instance_schema.py"
+contract = "game_first_exam/benchmarks/jericho/contract.py"
+
 [benchmarks.babaisai]
 label = "Baba Is AI"
 schema = "game_first_exam/benchmarks/babaisai/instance_schema.py"
