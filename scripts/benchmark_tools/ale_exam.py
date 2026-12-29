@@ -2,6 +2,7 @@
 from pathlib import Path
 
 SHARED = Path(__file__).resolve().parents[2] / "game_first_exam/benchmarks/ale"
+SIM_ARTIFACTS = {f"/data/{name}" for name in ("final.json", "attempts/", "best-of-three.json")}
 REPORT_SOURCES = tuple(SHARED / name for name in (
     "ale_schema.py", "ale_metrics.py", "ale_adapter.py", "attempt_relay.py",
     "attempt_grade.py", "worker.py", "submit.py",
@@ -54,8 +55,7 @@ def validate_layout(exam, schema, *, images, schema_file):
                 or spec.keys() - {"build", "user", "read_only", "cap_drop", "tmpfs",
                                   "volumes", "networks", "cpus", "mem_limit", "pids_limit"}):
             raise ValueError(f"{worker}: invalid isolated controller service")
-    if {a["source"] for a in config["artifacts"] if isinstance(a, dict) and a["service"] == "sim"} != {
-            "/data/final.json", "/data/attempts/", "/data/best-of-three.json"}:
+    if {a["source"] for a in config["artifacts"] if isinstance(a, dict) and a["service"] == "sim"} != SIM_ARTIFACTS:
         raise ValueError("missing controller evidence collection")
     for folder, dest, names in (
         ("environment", "/app", ("submit.py",)),
