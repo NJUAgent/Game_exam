@@ -21,16 +21,16 @@ ENV PATH="/opt/java/openjdk/bin:${PATH}" PYTHONUNBUFFERED=1
 # <<< images/tabletopgames-native/Dockerfile
 
 FROM tag_builder AS tag_bridge
-COPY --from=ghcr.io/mll-lab-nu/efe:tabletopgames-files-1.0.4@sha256:a4ca7e7c3f51437f22bf50e4e951f0d797a44056719705c7f2f4107e8d114173 /tabletopgames/TagBridge.java /tag/TagBridge.java
+COPY --from=ghcr.io/mll-lab-nu/efe:tabletopgames-files-1.1.0@sha256:95c9ad8484bbf159af5e1c430d3a995e0c5d1e6caaf1bab136d6253c89d017e8 /tabletopgames/TagBridge.java /tag/TagBridge.java
 RUN javac -cp '/tag/tag.jar:/tag/lib/*' -d /tag/bridge /tag/TagBridge.java
 
 FROM tag_native
 COPY --from=tag_bridge /tag/bridge /opt/tag/bridge
-COPY --from=ghcr.io/mll-lab-nu/efe:tabletopgames-files-1.0.4@sha256:a4ca7e7c3f51437f22bf50e4e951f0d797a44056719705c7f2f4107e8d114173 /tabletopgames/requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:tabletopgames-files-1.1.0@sha256:95c9ad8484bbf159af5e1c430d3a995e0c5d1e6caaf1bab136d6253c89d017e8 /tabletopgames/requirements.txt /srv/requirements.txt
 RUN pip install --no-cache-dir --only-binary=:all: --no-deps -r /srv/requirements.txt && pip check
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /server.py /contracts.py /config_schema.py /reducers.py /encoding.py /recording.py /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:tabletopgames-files-1.0.4@sha256:a4ca7e7c3f51437f22bf50e4e951f0d797a44056719705c7f2f4107e8d114173 /tabletopgames/tag_adapter.py /tabletopgames/tag_metrics.py /tabletopgames/tag_schema.py /tabletopgames/tag_server.py /tabletopgames/tag-display.sh /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:tabletopgames-files-1.0.4@sha256:a4ca7e7c3f51437f22bf50e4e951f0d797a44056719705c7f2f4107e8d114173 /lawn-and-order/adapter.py /lawn-and-order/instance_schema.py /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /server.py /contracts.py /config_schema.py /reducers.py /encoding.py /recording.py /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:tabletopgames-files-1.1.0@sha256:95c9ad8484bbf159af5e1c430d3a995e0c5d1e6caaf1bab136d6253c89d017e8 /tabletopgames/tag_adapter.py /tabletopgames/tag_metrics.py /tabletopgames/tag_schema.py /tabletopgames/tag_server.py /tabletopgames/tag-display.sh /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:tabletopgames-files-1.1.0@sha256:95c9ad8484bbf159af5e1c430d3a995e0c5d1e6caaf1bab136d6253c89d017e8 /lawn-and-order/adapter.py /lawn-and-order/instance_schema.py /srv/
 COPY instance.json /srv/instance.json
 WORKDIR /srv
 CMD ["sh", "/srv/tag-display.sh", "python3", "/srv/tag_server.py"]

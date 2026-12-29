@@ -1,9 +1,9 @@
 # Game source tree
 
 - `runtime/`: shared client/service, contracts, validation, grading, recording and reducers; `modes/` holds privileged and realtime execution.
-- `benchmarks/`: MiniGrid, Crafter, TextWorld, Baba Is AI and MiniHack adapters, schemas, metric rules and native dependencies.
-- `tasks/<game>/<task>/`: 44 frozen self-contained Harbor task directories.
-- `images/`: seven game files-only image definitions, built from explicit source manifests.
+- `benchmarks/`: game adapters, schemas, metric rules and native dependencies, including the shared [TabletopGames bridge](benchmarks/tabletopgames/).
+- `tasks/<game>/<task>/`: frozen self-contained Harbor task directories. See the [suite index](../configs/game_suites/).
+- `images/`: shared and benchmark-specific files-only image definitions, built from explicit source manifests.
 - `tests/`: shared and native regressions, fixtures and pinned dependency environments.
 
 The client reuses `shared/connection/service_connection.py` via the shared connection-files image. Resource monitoring remains under `images/monitor/`. No original robot source/task/image tree or legacy MiniGrid prototype is included.

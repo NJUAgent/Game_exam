@@ -1,25 +1,43 @@
 # Trusted host registration; never read from an Agent-controlled instance.
 
 [benchmarks.minigrid]
+label = "MiniGrid"
 schema = "game_first_exam/benchmarks/minigrid/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
 
 [benchmarks.crafter]
+cutoff_notes = { crafter-survival-i01-realtime = "live_plan" }
+label = "Crafter"
 schema = "game_first_exam/benchmarks/crafter/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
 
 [benchmarks.textworld]
+label = "TextWorld"
 schema = "game_first_exam/benchmarks/textworld/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
 
 [benchmarks.babaisai]
+label = "Baba Is AI"
 schema = "game_first_exam/benchmarks/babaisai/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
 
 [benchmarks.minihack]
+cutoff_notes = { minihack-room-i01-standard = "session" }
+label = "MiniHack"
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
 
 [benchmarks.sushi-go]
+label = "Sushi Go!"
 schema = "game_first_exam/benchmarks/sushi-go/instance_schema.py"
+contract = "scripts/benchmark_tools/tag_exam.py"
 
 [benchmarks.colt-express]
+label = "Colt Express"
 schema = "game_first_exam/benchmarks/colt-express/instance_schema.py"
+contract = "scripts/benchmark_tools/tag_exam.py"
 
 [benchmarks.lawn-and-order]
+label = "Lawn and Order"
 schema = "game_first_exam/benchmarks/lawn-and-order/instance_schema.py"
+contract = "scripts/benchmark_tools/tag_exam.py"

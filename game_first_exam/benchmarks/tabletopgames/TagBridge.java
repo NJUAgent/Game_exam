@@ -5,6 +5,7 @@ import core.actions.AbstractAction;
 import core.components.Component;
 import games.GameType;
 import games.coltexpress.ColtExpressGameState;
+import games.coltexpress.ColtExpressTypes.CharacterType;
 import games.coltexpress.components.Loot;
 import games.lawnandorder.LawnAndOrderGameState;
 import games.lawnandorder.LawnAndOrderParameters;
@@ -124,6 +125,11 @@ public final class TagBridge {
         return seats(state).stream().map(state::getGameScore).toList();
     }
 
+    private static List<List<Integer>> tracks(LawnAndOrderGameState lawn) {
+        return seats(lawn).stream().map(p -> Arrays.stream(LawnCard.Category.values())
+                .map(category -> lawn.getTrackScore(p, category)).toList()).toList();
+    }
+
     private Map<String, Object> board(AbstractGameState state) {
         var view = new LinkedHashMap<String, Object>();
         view.put("seat", seat);
@@ -150,13 +156,19 @@ public final class TagBridge {
                         "id", car.getCompartmentID(), "inside", car.playersInsideCompartment, "roof", car.playersOnTopOfCompartment,
                         "marshal", car.containsMarshal, "inside_loot", loot(car.lootInside.getComponents()),
                         "roof_loot", loot(car.lootOnTop.getComponents()))).toList());
-                // The deck carries native visibility flags. Never serialize randomized placeholders or raw history.
-                view.put("planned", colt.getPlannedActions().getVisibleComponents(seat).stream()
+                // TAG prepends new cards and executes from the tail. Mask before reversing the view.
+                view.put("planned", colt.getPlannedActions().getVisibleComponents(seat).reversed().stream()
                         .map(card -> card == null ? Map.of("card", "hidden")
                                 : Map.of("card", card.cardType.name(), "seat", card.playerID)).toList());
-                view.put("round_schedule", colt.getRounds().get(state.getRoundCounter()).getTurnTypes());
-                view.put("turn_type", colt.getCurrentTurnType().toString());
-                view.put("hidden_turn", colt.isHiddenTurn());
+                var round = colt.getRounds().get(state.getRoundCounter());
+                var event = round.getEndRoundCardEvent();
+                // RoundCardBraking.toString() is null in this revision. The card carries the stable event name.
+                view.put("round_event", event == null ? "None" : round.getComponentName());
+                view.put("round_schedule", round.getTurnTypes());
+                view.put("turn_type", colt.getCurrentTurnType().name());
+                view.put("hidden_turn", state.getGamePhase() == ColtExpressGameState.ColtExpressGamePhase.PlanActions
+                        && (colt.isHiddenTurn() || (colt.getPlayerCharacters().get(seat) == CharacterType.Ghost
+                        && colt.getFullPlayerTurnCounter() == 0)));
             }
             case LawnAndOrderGameState lawn -> {
                 view.put("hand", names(lawn.getHand(seat).getComponents()));
@@ -168,8 +180,7 @@ public final class TagBridge {
                 view.put("citation_limits", seats(state).stream().map(lawn::getCitationLimit).toList());
                 view.put("status", seats(state).stream().map(lawn::getStatus).toList());
                 view.put("goodwill", seats(state).stream().map(lawn::hasGoodwill).toList());
-                view.put("track_scores", seats(state).stream().map(p ->
-                        Arrays.stream(LawnCard.Category.values()).map(category -> lawn.getTrackScore(p, category)).toList()).toList());
+                view.put("track_scores", tracks(lawn));
                 view.put("target", ((LawnAndOrderParameters) lawn.getGameParameters()).targetScore);
             }
             default -> throw new IllegalArgumentException("unsupported TAG game");
@@ -189,8 +200,8 @@ public final class TagBridge {
                     render();
                     emit(Map.of("frame", true));
                 } catch (Exception e) {
-                    System.err.println("TAG rendering: " + e);
-                    emit(Map.of("frame", false));
+                    var cause = e.getCause() == null ? e : e.getCause();
+                    emit(Map.of("frame", false, "error", cause.toString()));
                 }
             }
             if (line == null || line.equals("close")) System.exit(0);
@@ -239,9 +250,17 @@ public final class TagBridge {
         var bridge = new TagBridge(args);
         bridge.game.run();
         var state = bridge.game.getGameState();
-        bridge.emit(Map.of("seat", bridge.seat, "players", state.getNPlayers(), "round", state.getRoundCounter(),
+        var end = new LinkedHashMap<String, Object>(Map.of(
+                "seat", bridge.seat, "players", state.getNPlayers(), "round", state.getRoundCounter(),
                 "tick", state.getGameTick(), "phase", "terminal", "legal_actions", List.of(),
                 "game_status", state.getGameStatus(), "results", state.getPlayerResults(), "scores", scores(state)));
+        // Extra trusted evidence for the verifier; not part of the public terminal projection.
+        if (state instanceof LawnAndOrderGameState lawn) {
+            end.put("tracks", tracks(lawn));
+        } else {
+            end.put("tiebreak", seats(state).stream().map(p -> state.getTiebreak(p, 1)).toList());
+        }
+        bridge.emit(end);
         if (bridge.reference == null) bridge.readCommand(); // keep the board available for final-frame capture
     }
 }

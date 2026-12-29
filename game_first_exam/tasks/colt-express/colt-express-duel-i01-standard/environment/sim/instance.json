@@ -19,12 +19,12 @@
   "players": 2,
   "seat": 0,
   "opponent_iterations": 96,
-  "observation_profile": "tag-seat-v1",
+  "observation_profile": "tag-seat-v2",
   "metric_spec": {
-    "primary": "win",
+    "primary": "normalized_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "native_win"
   },
-  "initial_state_sha256": "e8ffa6744adf8d74a80d38cb8087d75cc9cc62be6bebbd716ba7a215dcc28eeb"
+  "initial_state_sha256": "9e7d344382b167f51be3612f4f93feb7307e1ad0ea14f7da5c7624c3027c688a"
 }

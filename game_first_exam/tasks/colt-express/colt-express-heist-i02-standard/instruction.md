@@ -4,9 +4,9 @@
 
 ## Rules
 
-- Use a Python program to play one match against built-in opponents. There is no reset.
-- A native win scores 1. A draw, loss or unfinished match scores 0.
-- Up to 250 accepted actions are allowed. A native win on the last allowed action still counts. No file submission is required.
+- Play one match against built-in opponents. Your Python program can call the client in a loop. Print the observations you need to inspect. There is no reset.
+- A native win scores 100. A draw, loss or unfinished match scores 0.
+- The client allows up to 250 accepted actions. A native win on the last allowed action still counts. No file submission is required.
 
 ## Client
 
@@ -27,17 +27,28 @@ print(view)
 Seats, `round` and `tick` use zero-based native indices. `phase` names the current phase.
 `hand` contains your action card types. `characters`, `bullets_left` and `loot_types` are indexed by seat.
 `train` lists cars by `id`, each with player seats inside and on the roof, the Marshal flag and loot types in
-each location. Loot values and opponent hands are hidden. `planned` gives the current action queue;
-a face-down entry shows `{"card": "hidden"}`. `round_schedule` and `turn_type` use the native round-card
-turn names, and `hidden_turn` identifies a face-down programming turn.
+each location. Loot values and opponent hands are hidden. `planned` lists queued cards in execution order, next first;
+an unseen card shows `{"card": "hidden"}`. You can see your own face-down cards.
+`round_schedule` lists `NormalTurn`, `HiddenTurn`, `DoubleTurn` (two choices in succession per player)
+or `ReverseTurn` (reverse seat order). `turn_type` is the current or last programmed turn.
+`hidden_turn` means a card you play now will be face down: on a hidden turn, or for Ghost
+on the first turn of a round.
 
-During planning, play an action card or draw up to three cards. The schedule can include face-down,
-double or reverse turns. In execution, the queue resolves in order. Legal choices can specify the target,
+During planning, play an action card or draw up to three cards. In execution, the queue resolves in order. Legal choices can specify the target,
 destination or loot type. A card with no valid effect is skipped by the engine. The Marshal makes bandits
 in his car move to the roof and adds a bullet card. Shooting adds a bullet to an opponent's deck and
 counts toward a $1,000 top-shooter bonus. Punching can displace an opponent and make them drop loot.
 Gems are worth $500, strongboxes $1,000 and purses vary. The native result includes bonuses and breaks
 score ties by fewest bullets received.
+
+`round_event` takes effect after execution. `None` has no effect. The locomotive is the last car;
+the caboose is the first.
+
+- `AngryMarshall`: shoot everyone on the Marshal's roof, then move him one car toward the caboose if possible.
+- `Braking`: roof riders move one car toward the locomotive if possible. `SwivelArm`: sweep them to the caboose.
+- `PassengerRebellion`: everyone inside receives a bullet. `TakeItAll`: add a strongbox in the Marshal's car.
+- `Hostage`: bandits inside or atop the locomotive gain $250. `PickPocket`: a lone bandit on a level can take a purse there.
+- `MarshallsRevenge`: bandits on the Marshal's roof lose their highest-value purse, if any.
 
 ## Actions and feedback
 
@@ -48,9 +59,11 @@ If a request fails, call `observe()` to check the current step before resubmitti
 
 Stop when `done` is true. At native termination the observation shows `scores` and `results` for every seat.
 Your win is `WIN_GAME` at index `seat`. A budget stop can set `done` before a native result is available.
+`step` counts accepted decisions, not native ticks. `steps_remaining` is the unused action budget.
+The board waits for your input; the wall clock keeps running.
 
 ## External material
-Use only the materials already available in your container. Do not search for or download solutions, demonstrations, or policies. External network access is limited to the model API.
+You may install packages, read installed code, and use public tools and pretrained controllers. Note any external resources used. Do not look up or download a ready-made solution to this exact task, including reference solutions. Network access is open.
 
 ## Resources
 Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** and **2 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
@@ -58,4 +71,4 @@ Your container: **1 CPUs**, **1 GiB of memory**, **256 processes and threads** a
 ## Time limit
 You have 600 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
 
-This is wall-clock time from the start of your session; the time you wait for the simulator service counts. When it is up you are stopped without warning and the episode is graded as it stands at that moment. The service's `time_left_s` counts the same limit from your first request to the service, so it never runs out before your time does: your real time left is `time_left_s` minus the time you spent before that request. Plan by it. Your session started when you received this task. `/run/rcb-limits/usage.json`, rewritten every few seconds, gives the time left on this limit (`time_left_s`) and its end (`deadline_utc`), counted from a little before your session started, so it never gives you more time than you have: read it (or run `date`) before you decide that time is short, never guess. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done.
+Native environment initialization finishes before the session monitor starts. The budget includes planning, tool execution and waiting after initialization. At the cutoff, the live episode is sealed and graded as it stands. The client's `time_left_s` is capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

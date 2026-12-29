@@ -1,4 +1,4 @@
-"""Export local game snapshots with Harbor 0.23.0 and Docker Compose."""
+"""Mirror a benchmark's trusted simulator PNGs to a host-only Harbor live directory."""
 import asyncio
 import base64
 import json
@@ -10,10 +10,9 @@ from pathlib import Path
 from game_runtime import command
 
 
-NATIVE_FRAME_GAMES = {"sushi-go", "colt-express", "lawn-and-order"}
+class FrameSpectator:
+    benchmarks = ()
 
-
-class GameSpectator:
     async def on_job_start(self, job):
         self.job_dir = Path(job.job_dir)
         self.directory = self.job_dir / "live"
@@ -22,7 +21,7 @@ class GameSpectator:
         self.worker = asyncio.create_task(self._run())
 
     def _trials(self):
-        for benchmark in sorted(NATIVE_FRAME_GAMES):
+        for benchmark in self.benchmarks:
             for path in self.job_dir.glob(f"{benchmark}-*__*"):
                 if not path.is_dir() or not (path / "config.json").is_file():
                     continue
@@ -61,7 +60,7 @@ class GameSpectator:
             try:
                 raw = command(["docker", "exec", container, "base64", "-w0", "/data/replay.last.png"])
                 self._save_frame(trial, base64.b64decode(raw, validate=True))
-            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            except (subprocess.SubprocessError, ValueError):
                 continue  # The snapshot may not exist yet or Harbor may have removed the container.
 
     async def _run(self):

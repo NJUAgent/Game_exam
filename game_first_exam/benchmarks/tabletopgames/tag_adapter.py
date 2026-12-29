@@ -54,7 +54,7 @@ class Adapter:
                 "action_schema": {"type": "string", "pattern": "[0-9]+", "max_length": 4}}
 
     def observe(self):
-        return copy.deepcopy(self.state)
+        return copy.deepcopy({k: v for k, v in self.state.items() if k not in ("tracks", "tiebreak")})
 
     def step(self, action):
         if action not in {item["id"] for item in self.state["legal_actions"]}:
@@ -64,7 +64,10 @@ class Adapter:
         return Transition(RETURNS[results[self.seat]] if results else 0, terminated=results is not None)
 
     def metrics(self):
-        return {"win": int(self.success()), "native_game_status": self.state.get("game_status", "GAME_ONGOING"),
+        win = int(self.success())
+        return {"win": win, "normalized_score": 100 * win,
+                "native_game_status": self.state.get("game_status", "GAME_ONGOING"),
+                "native_tiebreak": self.state.get("tiebreak"), "native_tracks": self.state.get("tracks"),
                 "native_results": self.state.get("results"), "native_scores": self.state.get("scores")
                 if "results" in self.state else None, "native_tick": self.state["tick"], "native_round": self.state["round"]}
 
@@ -78,8 +81,9 @@ class Adapter:
         return hashlib.sha256(data.encode()).hexdigest()
 
     def frame(self):
-        if not self._send("frame")["frame"]:
-            return None
+        reply = self._send("frame")
+        if not reply["frame"]:
+            raise OSError(f"TAG rendering: {reply['error']}")
         with Image.open(self.frame_path) as image:
             return np.array(image.convert("RGB"))
 

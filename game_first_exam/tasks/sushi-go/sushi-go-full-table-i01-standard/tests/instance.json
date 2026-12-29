@@ -19,9 +19,9 @@
   "players": 5,
   "seat": 2,
   "opponent_iterations": 768,
-  "observation_profile": "tag-seat-v1",
+  "observation_profile": "tag-seat-v2",
   "metric_spec": {
-    "primary": "win",
+    "primary": "normalized_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "native_win"

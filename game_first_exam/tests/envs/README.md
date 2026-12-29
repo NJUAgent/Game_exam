@@ -25,7 +25,7 @@ docker run --rm --network none --cpus 1 --memory 1g --pids-limit 128 \
   -v "$PWD:/repo:ro" game-tests:tabletopgames sh /srv/tag-display.sh python3 /repo/game_first_exam/tests/test_tabletopgames.py
 ```
 
-Changing common protocol code requires updating the files-only image version/digest and freezing each task again. Run `scripts/run_games.py --suite core --validate-only`, task normalization checks, common tests and all five adapter environments before a new evaluation. Task generation scripts are not committed; frozen assets and runtime inputs are.
+Changing common protocol code requires updating the files-only image version/digest and freezing each task again. Run `python ci_checks/check-games.py`, common tests and all native adapter environments before a new evaluation. Task generation scripts are not committed; frozen assets and runtime inputs are.
 
 Baba Is AI has a separate fixed legacy Gym 0.25.0 / NumPy 1.26.4 environment, native-equivalence/seed/end-boundary tests, and unchanged vendored upstream source. Its two frozen tasks belong to a minimal smoke suite.
 
