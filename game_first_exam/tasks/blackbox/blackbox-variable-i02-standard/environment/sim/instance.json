@@ -23,9 +23,11 @@
   "initial_state_sha256": "ad3be5df209fc604c6ab531dfe448672f776064d96dbc91b4c9a7a644d3a8959",
   "observation_profile": "native-board-rgb-v1",
   "metric_spec": {
-    "primary": "success",
+    "primary": "normalized_score",
     "reducer": "family_macro",
     "reducer_version": "1.0.0",
     "success_label": "native_solved"
-  }
+  },
+  "interaction": "interactive",
+  "controller_sha256": null
 }

@@ -1,9 +1,11 @@
 {
-  "image": "ghcr.io/mll-lab-nu/efe:blackbox-files-1.1.0@sha256:18c7f2066424ca4ce54876e21361c524697329d2efe683d17274ddd3c2b9a2d1",
+  "image": "ghcr.io/mll-lab-nu/efe:blackbox-files-2.0.0@sha256:2b372345a8c2a4a41afd7fc6b08727021e857a3abb86a172f663c19a999133d5",
   "source": "game_first_exam/benchmarks/blackbox",
   "files": {
-    "adapter.py": "49c487083540fb1c7a30df27cf5b7de7c86df8ec807e34b39132d0cfca93b4e4",
-    "instance_schema.py": "0699efbcaa5c2c0a91c461bd754152fbc5f660449dbd56dcc1e3093c04d1f82b",
-    "metric_rules.py": "8882f3d56201f8ba336af3f4b0b7d98c2c026353ded1346a0a60902dc4129ea9"
+    "adapter.py": "e3c4ca5be21f13398aab099d3281b82e63dc90225458b296dfe221649529e9f1",
+    "author/adapter.py": "934741ff07312ba720d263d42e31c1f5277f5542400ad5e5a9de6e7d74a52b3c",
+    "author/instance_schema.py": "24113317a8d29bfb7e2fb484e0fa09f27ad805df2111d455aa7f65d762203ad4",
+    "instance_schema.py": "f5a571a659312cdc16ce702b71b7914bf096439d1e6355a427d02ee83e13b26a",
+    "metric_rules.py": "d5d8fcd87f1389cb8c89f639dc2d6919958f07f34101568a4657ce7aaf475885"
   }
 }

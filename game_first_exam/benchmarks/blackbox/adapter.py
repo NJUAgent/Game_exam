@@ -7,6 +7,10 @@ class Adapter(PuzzleAdapter):
     actions = "probe PORT, mark X Y, check"
     goal = "Find a placement of balls consistent with the native laser puzzle."
 
+    def metrics(self):
+        metrics = super().metrics()
+        return {**metrics, "normalized_score": 100 * metrics["success"]}
+
     def ports(self):
         w, h = self.width, self.height
         return ([(x, 0) for x in range(1, w + 1)]

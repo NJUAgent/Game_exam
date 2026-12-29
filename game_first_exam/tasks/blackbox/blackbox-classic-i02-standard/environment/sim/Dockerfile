@@ -8,14 +8,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev f
     && rm -rf /var/lib/apt/lists/* /tmp/rlp.tar.gz /tmp/install-native.sh
 RUN pip install --no-cache-dir --no-deps -r /srv/requirements.txt && pip check
 COPY --from=ghcr.io/mll-lab-nu/efe:rlp-files-1.0.1@sha256:5ded228f76dbea5cb8f52406650dc55921d50c96a9d2b81334869fd3cce58834 /puzzle_adapter.py /srv/puzzle_adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /server.py /srv/server.py
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /reducers.py /srv/reducers.py
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /config_schema.py /srv/config_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /contracts.py /srv/contracts.py
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /encoding.py /srv/encoding.py
-COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.6.0@sha256:bfb708928954d5cc194a614ab772a65b1e56f381b49dfeb2227c3d609e5f2ecc /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:blackbox-files-1.1.0@sha256:18c7f2066424ca4ce54876e21361c524697329d2efe683d17274ddd3c2b9a2d1 /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:blackbox-files-1.1.0@sha256:18c7f2066424ca4ce54876e21361c524697329d2efe683d17274ddd3c2b9a2d1 /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /server.py /srv/server.py
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /reducers.py /srv/reducers.py
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /config_schema.py /srv/config_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /contracts.py /srv/contracts.py
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /encoding.py /srv/encoding.py
+COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /recording.py /srv/recording.py
+COPY --from=ghcr.io/mll-lab-nu/efe:blackbox-files-2.0.0@sha256:2b372345a8c2a4a41afd7fc6b08727021e857a3abb86a172f663c19a999133d5 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:blackbox-files-2.0.0@sha256:2b372345a8c2a4a41afd7fc6b08727021e857a3abb86a172f663c19a999133d5 /instance_schema.py /srv/instance_schema.py
 COPY instance.json /srv/instance.json
 WORKDIR /srv
 CMD ["python3", "/srv/server.py"]

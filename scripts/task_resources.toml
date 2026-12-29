@@ -1,6 +1,11 @@
 # Game task resource caps; shared rendering and monitor enforcement are inherited from upstream.
 
 [[cap]]
+match = "^bb-author-.*-standard$"
+main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
+measured = "Blind Black Box authoring; no simulator"
+
+[[cap]]
 match = "^minigrid-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }

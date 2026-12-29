@@ -1,7 +1,6 @@
 """Author blind controllers with Harbor, then run their verified bytes offline."""
 
 import argparse
-from collections import Counter
 import hashlib
 from importlib.metadata import version
 import json
@@ -15,14 +14,16 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
 from efe import load_env
 import files_image
+import game_network
+from game_conditions import report_record
+from game_instructions import target
 from game_preflight import validate_task
-from game_reports import summarize_trial
+from game_reports import aggregate
+from game_schemas import load_schema
 from prepare_games import load_suite
-from task_conventions import normalize
-from write_task_results import not_a_result
+import task_conventions as tc
 
-VALIDATOR = Path(__file__).with_name("submission.py")
-sys.path.insert(0, str(VALIDATOR.parent))
+sys.path.insert(0, str(Path(__file__).parent))
 from submission import read_controller
 
 RUNNER = """\
@@ -66,41 +67,67 @@ During this authoring session you have the public client and can test your code
 with synthetic inputs. Your submitted program will see the actual puzzle for
 the first time when it calls `GameClient.observe()` in a separate container.
 
-The submitted file runs once after it is frozen. Use the Python standard
+Submit a nonempty regular file up to 1 MiB, not a link. Missing or invalid
+Python scores zero. The file runs once after it is frozen. Use the Python standard
 library and the public client. Once running, the program can observe and act
 until the puzzle ends. It must run unattended. Use `/tmp` for temporary files.
-The authoring session and the later execution each have {timeout:g} seconds.
-Your program can read the action budget via `GameClient.spec()`. Each trial has
-one episode. Native completion scores 1. An unfinished puzzle scores 0.
+Execution has its own {timeout:g} seconds, with the same CPU, memory, disk
+and process caps as authoring, no external network and no model access.
+Read the action budget via `GameClient.spec()["max_steps"]`. Each trial has
+one episode, no reset. Native completion scores 100; otherwise you score 0.
 
 Use the supplied materials and your own code. Do not look up or download
 solutions, policies or demonstrations.
 
 ## Client{interface}""")
     (task / "task.toml").write_text(f"""schema_version = "1.3"
-artifacts = ["/app/output/controller.py"]
+artifacts = ["/app/output/"]
+
 [task]
 name = "game-exam/{task.name}"
+
 [metadata]
 task_type = "policy"
+simulator = "blackbox_author"
+protocol = "game-submission/1.0"
+robot = "game-agent"
+family = "blind"
+instance_seed = 0
+dynamics = "static"
+
+[metadata.agent_instructions.by_type]
+coding = "instruction.md"
+
 [agent]
 timeout_sec = {timeout:g}
-network_mode = "allowlist"
-allowed_hosts = []
+network_mode = "public"
+
 [environment]
 build_timeout_sec = 1200
-cpus = 1
-memory_mb = 1024
-storage_mb = 2048
+
 [verifier]
-timeout_sec = 60
+timeout_sec = 120
 environment_mode = "separate"
 network_mode = "no-network"
+
+[[verifier.collect]]
+service = "main"
+command = "kill -9 -1 2>/dev/null; exit 0"
+timeout_sec = 30
 """)
-    shutil.copyfile(VALIDATOR, task / "tests/submission.py")
-    (task / "tests/Dockerfile").write_text(dockerfile.read_text().splitlines()[0]
-                                           + "\nCOPY test.sh submission.py /tests/\n")
-    write_executable(task / "tests/test.sh", "#!/bin/sh\nset -eu\nexec python /tests/submission.py\n")
+    instance = load_schema("blackbox_author").INSTANCE
+    for folder in ("environment", "tests"):
+        (task / folder / "instance.json").write_text(json.dumps(instance, indent=2) + "\n")
+    lines = [dockerfile.read_text().splitlines()[0], "COPY test.sh instance.json /tests/"]
+    for image, prefix, files in (
+        ("game-files", "", ["config_schema", "reducers"]),
+        ("game-submission-files", "", ["submission_config", "submission_grade", "sandbox"]),
+        ("blackbox-files", "author/", ["instance_schema", "adapter"]),
+    ):
+        for name in files:
+            lines.append(f"COPY --from={files_image.image(image)} /{prefix}{name}.py /tests/{name}.py")
+    (task / "tests/Dockerfile").write_text("\n".join(lines) + "\n")
+    write_executable(task / "tests/test.sh", "#!/bin/bash\nrm -rf /logs/verifier/*\npython3 /tests/submission_grade.py\n")
     if reference:
         actions = json.loads((source / "solution/actions.json").read_text())
         (task / "solution/controller.py").write_text(
@@ -113,104 +140,158 @@ network_mode = "no-network"
             "assert view['done'] and view['observation']['native_status'] == 1\n")
         write_executable(task / "solution/solve.sh",
                          "#!/bin/sh\nset -eu\ncp /solution/controller.py /app/output/controller.py\n")
+    tc.normalize(task)
+    validate_task(None, task)
 
 
-def freeze(result_path):
-    result = json.loads(result_path.read_text())
-    error = (result.get("exception_info") or {}).get("exception_type")
-    rewards = (result.get("verifier_result") or {}).get("rewards") or {}
-    if error not in (None, "AgentTimeoutError"):
+def freeze(trial, row):
+    # GameRecords checks Harbor's exception policy, verifier and locked task.
+    if not row["valid"]:
         return "infrastructure", None
-    if rewards.get("reward") != 1:
-        if not_a_result(result_path.parent, result, rewards):
-            return "infrastructure", None
+    if row["success"] != 1:
         return "no_submission", None
-    trial = result_path.parent
     artifact = trial / "artifacts/app/output/controller.py"
     if any(parent.is_symlink() for parent in (artifact.parent, artifact.parent.parent, trial / "artifacts")):
         raise ValueError("unexpected symlink in collected controller path")
     code = read_controller(artifact)
     digest = hashlib.sha256(code).hexdigest()
-    if digest != (trial / "verifier/controller.sha256").read_text().strip():
+    final = json.loads((trial / "verifier/final.json").read_text())
+    if final["submission_sha256"] != {"controller.py": digest}:
         raise ValueError("submission digest differs from the isolated verifier")
     return "submitted", (code, digest)
 
 
 def execution_task(destination, row, source, code, digest):
-    shutil.copytree(source, destination)
+    # Staging itself normalizes text. Only install the exact verified bytes afterwards.
+    destination = game_network.stage(source, destination.parent, "restricted", instruction_target=target("oracle"))
     solution = destination / "solution"
     (solution / "actions.json").unlink()
     (solution / "controller.py").write_bytes(code)
     (solution / "controller.sha256").write_text(digest + "\n")
     (solution / "run_controller.py").write_text(RUNNER)
     write_executable(solution / "solve.sh", "#!/bin/sh\nset -eu\nexec python /solution/run_controller.py\n")
-    normalize(destination)
-    validate_task(row, destination)
+    for path in (destination / "tests/instance.json", destination / "environment/sim/instance.json"):
+        instance = json.loads(path.read_text())
+        instance.update(interaction="frozen", controller_sha256=digest)
+        path.write_text(json.dumps(instance, indent=2) + "\n")
+    (destination / "DIGEST").write_text(tc.digest(destination) + "\n")
+    validate_task(row, destination, prepared=True)
+    return destination
 
 
 def harbor_job(output, name, tasks, agent, parallel):
     config = output / f"{name}.json"
     config.write_text(json.dumps({
-        "tasks": [{"path": str(task)} for task in tasks], "agents": [agent],
-        "n_attempts": 1, "retry": {"max_retries": 0}, "n_concurrent_trials": parallel,
+        "schema_version": 2, "environment": {"import_path": game_network.DOCKER_ENV},
+        "tasks": [{"path": str(task), "source": tc.task_toml(task)["metadata"]["simulator"]}
+                  for task in tasks], "agents": [agent],
+        "n_samples": 1, "retry": {"max_retries": 0}, "n_concurrent_trials": parallel,
     }, indent=2) + "\n")
     with (output / f"{name}.log").open("w") as log:
-        subprocess.run([sys.executable, "-m", "harbor.cli.main", "run", "-c", str(config),
-                        "--jobs-dir", str(output / "jobs"), "--job-name", name, "-y"],
-                       cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
-    return output / "jobs" / name
+        proc = subprocess.run([sys.executable, "scripts/efe.py", "run", "-c", str(config),
+                               "--plugin", "game_instructions:InstructionGuard",
+                               "--plugin", "game_harbor:GameRecords",
+                               "--jobs-dir", str(output / "jobs"), "--job-name", name, "-y"],
+                              cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+    job = output / "jobs" / name
+    path = job / "game-report/summary.json"
+    if not path.is_file():
+        raise RuntimeError(f"Harbor job {name} produced no report; see {log.name}")
+    summary = json.loads(path.read_text())
+    rows = {row["task"]: row for row in summary["trials"]}
+    if len(rows) != len(summary["trials"]) or not rows.keys() <= {task.name for task in tasks}:
+        raise ValueError("unexpected or duplicate Harbor trial")
+    complete = proc.returncode == 0 and summary["report_status"] == "complete"
+    return job, rows, complete
 
 
-def run(output, agent, attempts, parallel):
-    if version("harbor") != "0.23.0":
-        raise ValueError("install Harbor 0.23.0")
-    output.mkdir(mode=0o700, parents=True)
+def frozen_summary(entries, plans):
+    # Keep every planned attempt in the denominator, including invalid submissions.
+    records, trials = {}, []
+    for key, entry in entries.items():
+        exam = plans[entry["task"]]
+        record = report_record(exam.instance, "standard", entry["source_digest"])
+        record["conditions"]["interaction"] = "frozen"
+        records[key] = record
+        if entry["status"] == "infrastructure":
+            continue
+        row = entry.get("execution")
+        if row is None:
+            if entry["status"] != "no_submission":
+                raise ValueError("missing verified execution")
+            row = dict(valid=True, success=0, steps=0, native_metrics={"normalized_score": 0})
+        trials.append(dict(row, task=key))
+    return aggregate(trials, records)
+
+
+def run(output, agent, attempts, parallel, family=None):
+    if version("harbor") != "0.31.0":
+        raise ValueError("install Harbor 0.31.0")
+    who = target(agent.get("import_path") or agent.get("name"), kwargs=agent.get("kwargs"))
+    if who.agent_type != "coding" and who.agent_id not in ("oracle", "nop"):
+        raise ValueError("Black Box authoring requires a coding agent")
     suite, plans = load_suite("blackbox")
-    for image in suite["files_images"]:
+    output.mkdir(mode=0o700, parents=True)
+    for image in [*suite["files_images"], "game-submission-files"]:
         files_image.build(image)
     author_paths = []
     cases = {}
     for attempt in range(1, attempts + 1):
         for number, row in enumerate(suite["tasks"], 1):
+            if family and row["family"] != family:
+                continue
             source, config, _ = plans[row["name"]]
-            author = output / "author-tasks" / f"blackbox-author-{attempt}-{number}"
+            author = output / "author-tasks" / f"bb-author-{attempt}-{number}-standard"
             timeout = config["agent"]["timeout_sec"]
-            author_task(author, source, timeout, agent["name"] == "oracle")
+            author_task(author, source, timeout, who.agent_id == "oracle")
             cases[author.name] = (attempt, row, source)
-            author_paths.append(author)
-    authors = harbor_job(output, "author", author_paths, agent, parallel)
+            author_paths.append(game_network.stage(author, output / "prepared", "restricted", instruction_target=who))
+    authors, submissions, complete = harbor_job(output, "author", author_paths, agent, parallel)
 
     entries = {}
-    for path in sorted(authors.glob("*/result.json")):
-        payload = json.loads(path.read_text())
-        author_id = payload["task_name"].rsplit("/", 1)[-1]
-        attempt, row, source = cases[author_id]
-        status, controller = freeze(path)
+    for author_id, (attempt, row, source) in cases.items():
         result = entries[author_id] = {
-            "task": row["name"], "attempt": attempt, "status": status, "author_result": str(path),
-            "author_exception": (payload.get("exception_info") or {}).get("exception_type"),
+            "task": row["name"], "attempt": attempt, "status": "infrastructure",
+            "source_digest": (source / "DIGEST").read_text().strip(),
         }
+        if author_id not in submissions:
+            continue
+        submission = submissions[author_id]
+        trial = authors / submission["trial"]
+        status, controller = freeze(trial, submission)
+        result.update(status=status, author_result=str(trial / "result.json"), author=submission)
         if controller:
             code, digest = controller
-            target = output / "execution-tasks" / author_id / row["name"]
-            execution_task(target, row, source, code, digest)
-            result.update(controller_sha256=digest, execution_task=str(target))
+            task = output / "execution-tasks" / author_id / row["name"]
+            execution_task(task, row, source, code, digest)
+            result.update(controller_sha256=digest, execution_task=str(task), status="infrastructure")
 
-    for author_id, (attempt, row, _) in cases.items():
-        entries.setdefault(author_id, {"task": row["name"], "attempt": attempt, "status": "infrastructure"})
     report = output / "frozen-report.json"
-    report.write_text(json.dumps(entries, indent=2) + "\n")
+    jobs = [str(authors)]
+
+    def save():
+        summary = frozen_summary(entries, plans)
+        summary.update(suite=suite["name"], family_filter=family, attempts=attempts, jobs=jobs,
+                       author_seconds=900, execution_seconds=900, entries=entries,
+                       orchestrator_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                       evidence_complete=complete and summary["complete"])
+        report.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
+        return summary
+
+    summary = save()
     for attempt in range(1, attempts + 1):
-        pending = {author_id: Path(entry["execution_task"]) for author_id, entry in entries.items()
+        pending = {entry["task"]: entry for entry in entries.values()
                    if entry["attempt"] == attempt and "execution_task" in entry}
         if not pending:
             continue
-        job = harbor_job(output, f"execute-{attempt}", pending.values(), {"name": "oracle"}, parallel)
-        for path in job.glob("*/result.json"):
-            payload = json.loads(path.read_text())
-            author_id = Path(payload["config"]["task"]["path"]).parent.name
-            pending.pop(author_id)
-            row = summarize_trial(path)
+        tasks = [Path(entry["execution_task"]) for entry in pending.values()]
+        job, executions, verified = harbor_job(output, f"execute-{attempt}", tasks, {"name": "oracle"}, parallel)
+        complete = complete and verified
+        jobs.append(str(job))
+        for name, row in executions.items():
+            entry = pending[name]
+            if row["digest"] != (Path(entry["execution_task"]) / "DIGEST").read_text().strip():
+                raise ValueError("execution differs from the sealed task")
             if not row["valid"]:
                 status = "infrastructure"
             elif row["success"] == 1:
@@ -219,14 +300,11 @@ def run(output, agent, attempts, parallel):
                 status = "execution_timeout"
             else:
                 status = "unsolved"
-            entries[author_id].update(status=status, execution=row, execution_result=str(path))
-        for author_id in pending:
-            entries[author_id]["status"] = "infrastructure"
-        report.write_text(json.dumps(entries, indent=2) + "\n")
-    for row in suite["tasks"]:
-        counts = Counter(entry["status"] for entry in entries.values() if entry["task"] == row["name"])
-        print(row["name"], dict(counts))
+            entry.update(status=status, execution=row, execution_result=str(job / row["trial"] / "result.json"))
+        summary = save()
     print(report)
+    if not summary["evidence_complete"]:
+        raise RuntimeError("incomplete frozen evaluation; inspect the linked Harbor jobs")
 
 
 def main():
@@ -234,14 +312,15 @@ def main():
     parser.add_argument("--profile", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--attempts", type=int, default=1)
-    parser.add_argument("--parallel", type=int, default=3)
+    parser.add_argument("--parallel", type=int, default=1)
+    parser.add_argument("--family", choices=("compact", "classic", "variable"))
     args = parser.parse_args()
     output = args.output.resolve()
     if output.is_relative_to(ROOT) or args.attempts < 1 or args.parallel < 1:
         parser.error("provide a new output directory outside the repository and positive counts")
     (agent,) = json.loads(args.profile.read_text())["agents"]
     load_env()
-    run(output, agent, args.attempts, args.parallel)
+    run(output, agent, args.attempts, args.parallel, args.family)
 
 
 if __name__ == "__main__":
