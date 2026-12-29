@@ -4,6 +4,6 @@ ADD --checksum=sha256:51141204fe01a9f9dd74eab621d5eca7511eac67315c9975dbde5f2625
 RUN mkdir /opt/java && tar -xzf /tmp/java.tar.gz -C /opt/java --strip-components=1 && rm /tmp/java.tar.gz
 COPY requirements.txt /bridge/requirements.txt
 RUN pip install --no-cache-dir --no-deps -r /bridge/requirements.txt && pip check
-COPY competition_results.py competition_wire.py /bridge/
+COPY instance_schema.py competition_results.py competition_wire.py /bridge/
 COPY adapter.py /bridge/competition_match.py
 ENV JAVA_HOME=/opt/java PATH=/opt/java/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 ALSOFT_DRIVERS=null

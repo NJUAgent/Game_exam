@@ -3,11 +3,11 @@ import argparse
 from base64 import b64encode
 import json
 from pathlib import Path
-import socket
+from http.client import HTTPConnection
 import stat
+import time
 
 
-SOCKET = "/arena/coach.sock"
 LIMIT = 64 * 1024 * 1024
 REQUEST_LIMIT = LIMIT * 4 // 3 + 1024 * 1024
 
@@ -33,13 +33,27 @@ def bundle(root):
     return files
 
 
-def request(data, path=SOCKET):
-    with socket.socket(socket.AF_UNIX) as peer:
-        peer.settimeout(150)
-        peer.connect(str(path))
-        peer.sendall(json.dumps(data).encode() + b"\n")
-        with peer.makefile("rb") as stream:
-            return json.loads(stream.readline(65536))
+def request(data):
+    peer = HTTPConnection("sim", 8000, timeout=15)
+    try:
+        peer.request("POST", "/coach", json.dumps(data), {"Content-Type": "application/json"})
+        response = peer.getresponse()
+        if response.status != 202:
+            raise RuntimeError(f"coach returned HTTP {response.status}")
+        ticket = json.loads(response.read(65536))["ticket"]
+        until = time.monotonic() + 150
+        while time.monotonic() < until:
+            peer.request("GET", ticket)
+            response = peer.getresponse()
+            body = response.read(65536)
+            if response.status == 200:
+                return json.loads(body)
+            if response.status != 202:
+                raise RuntimeError(f"coach returned HTTP {response.status}")
+            time.sleep(.5)
+        raise TimeoutError("practice timed out")
+    finally:
+        peer.close()
 
 
 def main():

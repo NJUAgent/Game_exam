@@ -4,39 +4,15 @@ import json
 import os
 from pathlib import Path
 import re
-from struct import unpack_from
 import subprocess
 import tempfile
 
 from arena import summarize
 from arena_runtime import docker, dump, install, mount, outside_checkout, sha
+from competition_results import check_recording, match_rounds
 
 
 REPLAY_IMAGE = "game-exam:fightingice-replay"
-GARNET_ID = 0
-
-
-def match_rounds(match):
-    return [dict(round=n, p1_hp=hp1, p2_hp=hp2, elapsed_frames=frames)
-            for n, hp1, hp2, frames in match["rounds"]]
-
-
-def check_recording(replay, rounds):
-    # The 7.1 HP-mode header has three int32s per player. Each frame then
-    # contains two 20-byte player records. HP starts at byte 3 in each record.
-    frames = sum(row["elapsed_frames"] for row in rounds)
-    expected_size = 24 + frames * 40
-    with replay.open("rb") as stream:
-        data = stream.read(expected_size + 1)
-    if (len(data) != expected_size
-            or unpack_from(">6i", data) != (-1, 400, GARNET_ID) * 2):
-        raise ValueError("replay size or character header disagrees with the verified match")
-    end = 24
-    for row in rounds:
-        end += row["elapsed_frames"] * 40
-        recorded = [max(0, unpack_from(">i", data, end - offset)[0]) for offset in (37, 17)]
-        if recorded != [max(0, row["p1_hp"]), max(0, row["p2_hp"])]:
-            raise ValueError(f"replay HP disagrees with verified round {row['round']}")
 
 
 def render(replay, engine, destination, image, character, rounds):

@@ -16,7 +16,7 @@ from competition_wire import packet, public_state, receive, send
 PORT = 31415
 
 
-def relay(native, player):
+def relay(native, player, match):
     from google.protobuf.message import DecodeError
     from pyftg.models.enums.flag import Flag
     from pyftg.protoc.message_pb2 import GrpcKey
@@ -38,6 +38,9 @@ def relay(native, player):
             raise ValueError("unexpected native player message")
         flag, state = public_state(PlayerGameState.FromString(packet(native)))
         if flag == Flag.INITIALIZE:
+            if (list(state.game_data.ai_names) != [match["p1"], match["p2"]]
+                    or list(state.game_data.character_names) != [CHARACTER, CHARACTER]):
+                raise ValueError("native initialization disagrees with requested seats or characters")
             round_results = []
         if flag in (Flag.ROUND_END, Flag.GAME_END):
             result = state.round_result
@@ -106,7 +109,7 @@ def play(root, evidence, match, bridges):
             if reply.status_code != 0:
                 raise RuntimeError(f"native match rejected: {reply.response_message}")
             with ThreadPoolExecutor() as threads:
-                futures = {side: threads.submit(relay, *pair) for side, pair in connections.items()}
+                futures = {side: threads.submit(relay, *pair, match) for side, pair in connections.items()}
                 try:
                     control.settimeout(2)
                     until = time.monotonic() + 280

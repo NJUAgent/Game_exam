@@ -1,21 +1,19 @@
 """Run one native Harbor authoring session with a private sparring socket."""
 import asyncio
 from base64 import b64decode
-from contextlib import contextmanager
 from importlib.metadata import version
 import json
 from math import ceil
 from pathlib import Path
 import shutil
-from socketserver import StreamRequestHandler, UnixStreamServer
 import subprocess
-from tempfile import TemporaryDirectory
-from threading import Lock, Thread
+from threading import Lock
 import time
 
-from arena_client import LIMIT, REQUEST_LIMIT
-from arena_runtime import HERE, dump, snapshot, stage_author
-from competition_results import ARENA_PROFILE, CHARACTER, NATIVE_COACH
+from arena_client import LIMIT, REQUEST_LIMIT, bundle
+from arena_runtime import HERE, controller_id, dump, sha, snapshot, stage_author
+from competition_results import ARENA_PROFILE, CHARACTER, NATIVE_COACH, verify_evidence
+from instance_schema import TASK
 
 
 COACHES = {1: "coach-1", 2: "coach-2", 3: NATIVE_COACH}
@@ -56,11 +54,12 @@ def unpack(files, root):
 
 
 class Training:
-    def __init__(self, root, seconds, play, coaches):
+    def __init__(self, root, seconds, play, coaches, image):
         self.root = root
         self.seconds = seconds
         self.play = play
         self.coaches = coaches
+        self.image = image
         self.deadline = 0
         self.lock = Lock()
         self.attempts = 0
@@ -86,7 +85,7 @@ class Training:
             if remaining <= 0:
                 raise ValueError("training session is closed")
             if command == "time":
-                return {"remaining_seconds": ceil(remaining)}
+                return {"remaining_seconds": ceil(remaining), "accepted_practice_id": self.selected}
             if command == "submit":
                 choice = request.get("practice_id")
                 if type(choice) is not int or choice not in self.passed:
@@ -112,10 +111,12 @@ class Training:
         opponents = ("student", coach) if side == "p1" else (coach, "student")
         match = dict(track="rushdown", league="practice", character=CHARACTER,
                      p1=opponents[0], p2=opponents[1], game=practice_id)
-        dump(folder / "match.json", match)
         setups = {"student": bundle}
         if coach in self.coaches:
             setups[coach] = self.coaches[coach]
+        match["image"] = self.image
+        match["controllers"] = {k: controller_id(snapshot(v)) for k, v in setups.items()}
+        dump(folder / "match.json", match)
         try:
             result = self.play(folder / "match", setups, match, timeout=min(120, remaining))
         except (ValueError, OSError, subprocess.SubprocessError) as error:
@@ -133,61 +134,108 @@ class Training:
                         elapsed_frames=frames, outcome="win" if hp > other else "loss" if hp < other else "draw")
         dump(folder / "verified.json", result)
         dump(folder / "feedback.json", response)
-        self.passed.add(practice_id)
+        with self.lock:
+            if time.monotonic() >= self.deadline:
+                return {"error": "practice finished after deadline"}
+            self.passed.add(practice_id)
         return response
 
-    @contextmanager
-    def listen(self, path):
-        training = self
-
-        class Handler(StreamRequestHandler):
-            timeout = 10
-
-            def handle(self):
-                try:
-                    raw = self.rfile.readline(REQUEST_LIMIT + 1)
-                    if len(raw) > REQUEST_LIMIT:
-                        raise ValueError("request exceeds the controller bundle limit")
-                    response = training.dispatch(json.loads(raw))
-                except (OSError, ValueError, RecursionError) as error:
-                    response = {"error": str(error)}
-                try:
-                    self.wfile.write(json.dumps(response).encode() + b"\n")
-                except OSError:
-                    # A cancelled client cannot interrupt the trusted runner.
-                    pass
-
-        with UnixStreamServer(str(path), Handler) as server:
-            path.chmod(0o666)
-            thread = Thread(target=server.serve_forever, daemon=True)
-            thread.start()
-            try:
-                yield
-            finally:
-                server.shutdown()
-                thread.join()
+    def entry(self, instance):
+        entry = dict(instance=instance, practice_id=self.selected)
+        if self.selected is not None:
+            folder = self.practice / f"{self.selected:04d}"
+            match = json.loads((folder / "match.json").read_text())
+            verified = json.loads((folder / "verified.json").read_text())
+            if verified != json.loads(json.dumps(verify_evidence(folder / "match", match))):
+                raise ValueError("practice evidence changed")
+            hashes = snapshot(folder / "controller")
+            if controller_id(hashes) != match["controllers"]["student"]:
+                raise ValueError("practiced controller changed")
+            entry.update(files=bundle(folder / "controller"), sha256=hashes)
+        return entry
 
 
-async def harbor_session(root, task, profile, socket_dir, training):
+async def serve(proc, training):
+    while raw := await proc.stdout.readline():
+        try:
+            response = await asyncio.to_thread(training.dispatch, json.loads(raw))
+        except (OSError, ValueError, RecursionError) as error:
+            response = {"error": str(error)}
+        if proc.returncode is not None:
+            break
+        proc.stdin.write(json.dumps(response).encode() + b"\n")
+        await proc.stdin.drain()
+
+
+async def harbor_session(root, task, profile, training):
     from harbor.job import Job
     from harbor.models.job.config import JobConfig
+    from game_instructions import InstructionGuard
+    from game_network import AgentNetwork, DOCKER_ENV, phase_records
+    from game_offline import agent_flags, docker, verify_isolation
 
-    config = json.loads((task / "author-job.json").read_text())
-    config.update(
-        **profile, jobs_dir=root / "harbor", job_name="training",
-        environment={"type": "docker", "mounts": [
-            {"type": "bind", "source": str(socket_dir), "target": "/arena", "read_only": True},
-        ]},
-        verifier={"disable": True}, quiet=True,
-    )
+    config = dict(schema_version=2, **profile, jobs_dir=root / "harbor", job_name="training",
+                  tasks=[{"path": str(task)}], n_samples=1, n_concurrent_trials=1,
+                  retry={"max_retries": 0}, environment={"import_path": DOCKER_ENV}, quiet=True)
+    flags = agent_flags(JobConfig.model_validate(config))
+    if flags:
+        profile["agents"][0].setdefault("kwargs", {})["skip_install"] = True
+        if "--mounts" in flags:
+            config["environment"]["mounts"] = json.loads(flags[flags.index("--mounts") + 1])
     job = await Job.create(JobConfig.model_validate(config))
-    job.on_agent_started(training.start).on_agent_ended(training.stop)
-    await job.run()
+    network = AgentNetwork()
+    records = {}
+    instance = json.loads((task / "tests/instance.json").read_text())
+    sim = proc = handler = None
+
+    async def start(event):
+        nonlocal sim, proc, handler
+        project = event.trial_name.lower() + "__env"
+        sim, = docker("ps", "-q", "--no-trunc", "--filter", f"label=com.docker.compose.project={project}",
+                      "--filter", "label=com.docker.compose.service=sim").split()
+        proc = await asyncio.create_subprocess_exec(
+            "docker", "exec", "-i", sim, "python", "/srv/arena_relay.py",
+            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, limit=REQUEST_LIMIT + 1)
+        if await asyncio.wait_for(proc.stdout.readline(), 10) != b"ready\n":
+            raise RuntimeError("Arena relay did not start")
+        handler = asyncio.create_task(serve(proc, training))
+        await training.start(event)
+
+    async def stop(event):
+        await training.stop(event)
+        # Only this host hook writes the accepted snapshot, separately from
+        # the mutable agent workspace and the relay's untrusted input stream.
+        entry = training.entry(instance)
+        subprocess.run(["docker", "exec", "-i", sim, "python", "-c",
+                        "import sys;open('/data/entry.json','wb').write(sys.stdin.buffer.read())"],
+                       input=json.dumps(entry).encode(), timeout=30, check=True)
+
+    job.on_agent_started(start).on_agent_ended(stop)
+    await InstructionGuard().on_job_start(job)
+    token = phase_records.set((job.job_dir.resolve(), records))
+    try:
+        await network.on_job_start(job)
+        await job.run()
+    finally:
+        if proc and proc.returncode is None:
+            proc.terminate()
+            await proc.wait()
+        phase_records.reset(token)
+        await network.on_job_end(None)
+        dump(root / "isolation.json", records)
+    if handler:
+        await handler
+    record, = records.values()
+    if not verify_isolation(task, record.get("isolation"), record["agent"]):
+        raise ValueError("incomplete Arena training isolation")
 
 
-def train(root, resources, profile, seconds, play):
-    if version("harbor") != "0.23.0":
-        raise ValueError("install Harbor 0.23.0 in the active Python environment")
+def train(root, resources, profile, seconds, play, image):
+    from game_instructions import target
+    from game_network import stage
+    from game_preflight import validate_local_tasks
+    if version("harbor") != "0.31.0":
+        raise ValueError("install Harbor 0.31.0 in the active Python environment")
     agent = profile["agents"][0]
     codex_version = None
     if agent["name"] == "codex":
@@ -201,13 +249,14 @@ def train(root, resources, profile, seconds, play):
         blocked = kwargs.get("disallowed_tools") or ""
         kwargs["disallowed_tools"] = ",".join(filter(None, (blocked, "WebSearch,WebFetch")))
     root.mkdir()
-    task = root / "task"
-    stage_author(task, resources, timeout=seconds, codex_version=codex_version)
-    training = Training(root, seconds, play, stage_coaches(root))
-    with TemporaryDirectory(prefix="ftg-coach-") as tmp:
-        socket_dir = Path(tmp)
-        with training.listen(socket_dir / "coach.sock"):
-            asyncio.run(harbor_session(root, task, profile, socket_dir, training))
+    source = root / "source" / TASK
+    stage_author(source, resources, timeout=seconds, codex_version=codex_version)
+    validate_local_tasks([source])
+    task = stage(source, root / "prepared", mode="restricted",
+                 instruction_target=target(agent["name"], "coding"))
+    validate_local_tasks([task], prepared=True)
+    training = Training(root, seconds, play, stage_coaches(root), image)
+    asyncio.run(harbor_session(root, task, profile, training))
     trial, = (root / "harbor/training").glob("*/result.json")
     result = json.loads(trial.read_text())
     exception = (result.get("exception_info") or {}).get("exception_type")
@@ -216,12 +265,27 @@ def train(root, resources, profile, seconds, play):
         raise ValueError(f"Harbor training failed ({exception}); see {trial}")
     if training.selected is None:
         raise ValueError(f"no successful practice was submitted; see {trial}")
-    source = training.practice / f"{training.selected:04d}" / "controller"
-    hashes = snapshot(source, root / "submission")
+    rewards = (result.get("verifier_result") or {}).get("rewards") or {}
+    if (rewards.get("success") != 1 or rewards.get("submission_accepted") != 1 or rewards.get("infra_error")
+            or rewards.get("resource_monitor_missing", 1) or rewards.get("resource_step_error")):
+        raise ValueError(f"Harbor did not verify the submission and monitor; see {trial}")
+    entry = json.loads((trial.parent / "artifacts/data/entry.json").read_bytes())
+    if entry != training.entry(json.loads((task / "tests/instance.json").read_text())):
+        raise ValueError("collected snapshot differs from the accepted submission")
+    hashes = snapshot(training.practice / f"{training.selected:04d}" / "controller", root / "submission")
+    if hashes != entry["sha256"]:
+        raise ValueError("training source changed during sealing")
     dump(root / "submission.json", {
         "profile": ARENA_PROFILE,
         "practice_id": training.selected,
         "seconds": seconds,
+        "image": image,
+        "runtime_sha256": entry["instance"]["runtime_sha256"],
+        "isolation_sha256": sha(root / "isolation.json"),
+        "task_digest": (task / "DIGEST").read_text().strip(),
+        "trial_sha256": sha(trial),
+        "trial_id": result["id"],
+        "resource_enforced": rewards["resource_enforced"],
         "status": statuses[exception],
         "sha256": hashes,
         "model": {"agent": agent["name"], "model_name": agent.get("model_name"),

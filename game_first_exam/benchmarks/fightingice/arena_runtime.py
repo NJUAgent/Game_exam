@@ -9,19 +9,18 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import time
 import uuid
 import zipfile
 
 from arena_client import LIMIT
 from competition_results import CHARACTER, match_round_count
+from instance_schema import PROTOCOL, RELEASES as RELEASE_HASHES, instance
 
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-RELEASES = [
-    ("DareFightingICE-7.1.zip", "510752a69a097b767677d3911b1407d6a08a721dad4faf2cb5b7a19b988f1c62"),
-    ("resource-7.1.zip", "386fd713f901db00583054528ccfbce315953c157dc16231c4367416d86dce53"),
-]
+RELEASES = list(RELEASE_HASHES.items())
 BASE = "docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db"
 
 
@@ -100,6 +99,10 @@ def public_tables(resources, destination):
             (character_dir / name).write_bytes(bundle.read(f"data/characters/{CHARACTER}/{name}"))
 
 
+def controller_id(hashes):
+    return hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
+
+
 def dump(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n")
 
@@ -116,9 +119,12 @@ def docker(*args, **kwargs):
 
 def run_match(output, setup, engine, public, image, match, *, timeout=340):
     match_round_count(match)
+    expected = {name: controller_id(snapshot(setup[name])) for name in (match["p1"], match["p2"]) if name in setup}
+    if expected != match["controllers"] or match["image"] != image:
+        raise ValueError("match differs from frozen controllers or engine")
     output.mkdir()
     prefix = "game-exam-ftg-" + uuid.uuid4().hex[:12]
-    isolated = ["--network", "none", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+    isolated = ["--pull=never", "--network", "none", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                 "--user", f"{os.getuid()}:{os.getgid()}", "--read-only",
                 "--pids-limit", "128", "--memory", "1g", "--cpus", "1",
                 "--log-driver", "local", "--log-opt", "max-size=2m", "--log-opt", "max-file=2"]
@@ -139,30 +145,34 @@ def run_match(output, setup, engine, public, image, match, *, timeout=340):
                              check=False, capture_output=True, timeout=15)
             docker("run", "-d", "--name", worker, *isolated, "--tmpfs", "/tmp:rw,nosuid,nodev,noexec",
                    *mount(directory, "/wire"), *mount(setup[name], "/submission"),
-                   *mount(public, "/app/moves"), "-e", "PYTHONPATH=/submission",
-                   image, "python", "/bridge/competition_wire.py", "/wire/play.sock", str(side),
+                   *mount(public, "/app/moves"),
+                   image, "python", "-I", "/bridge/competition_wire.py", "/wire/play.sock", str(side),
                    stdout=subprocess.DEVNULL, timeout=30)
         trusted = f"{prefix}-engine"
         cleanup.callback(subprocess.run, ["docker", "rm", "-f", trusted],
                          check=False, capture_output=True, timeout=15)
         try:
-            # Include the flag for resumable tournaments pinned to earlier images.
-            spec = json.dumps(dict(match=match, bridges=bridges, audio=False))
+            spec = json.dumps(dict(match=match, bridges=bridges))
             docker("run", "--name", trusted, *isolated, "--tmpfs", "/tmp:rw,nosuid,nodev,exec",
                    "-e", "HOME=/tmp", "-e", "XDG_CACHE_HOME=/tmp/cache", *trusted_mounts,
                    image, "python", "/bridge/competition_match.py", spec, timeout=timeout)
             exits = {}
+            until = time.monotonic() + 5
             for side in bridges:
                 try:
-                    exits[side] = int(docker("wait", f"{prefix}-p{side}", capture_output=True, timeout=5).stdout)
+                    exits[side] = int(docker("wait", f"{prefix}-p{side}", capture_output=True,
+                                             timeout=max(.5, until - time.monotonic())).stdout)
                 except subprocess.TimeoutExpired:
                     if match["league"] != "arena":
                         raise
                     exits[side] = 124
-            if match["league"] == "arena":
-                dump(output / "controller-exits.json", exits)
-            elif any(exits.values()):
-                raise ValueError("player controller failed")
+            dump(output / "controller-exits.json", exits)
+            # Inspect only fixed runtime properties, never container environments.
+            fmt = '[{{json .Image}},{{json .HostConfig.NetworkMode}},{{json .HostConfig.ReadonlyRootfs}}]'
+            actors = [trusted, *(f"{prefix}-p{side}" for side in bridges)]
+            rows = docker("inspect", "--format", fmt, *actors, capture_output=True, text=True, timeout=15)
+            if [json.loads(line) for line in rows.stdout.splitlines()] != [[image, "none", True]] * len(actors):
+                raise ValueError("match container image or isolation mismatch")
         finally:
             for side in bridges:
                 with (output / f"p{side}-controller.log").open("wb") as log:
@@ -173,25 +183,41 @@ def run_match(output, setup, engine, public, image, match, *, timeout=340):
     return json.loads(assessed.stdout)
 
 
-def stage_author(output, resources=None, *, timeout, codex_version=None):
+def stage_author(output, resources, *, timeout, codex_version=None):
+    import task_conventions as tc
+    from game_schemas import load_contract
+
     if codex_version is not None and not re.fullmatch(r"\d+\.\d+\.\d+", codex_version):
         raise ValueError("use an exact installed Codex version such as 0.167.1")
     output.mkdir(parents=True)
     (output / "environment").mkdir()
     (output / "tests").mkdir()
-    instruction = (HERE / "arena_task/instruction.md").read_text().replace(
-        "**1800 second**", f"**{timeout} second**", 1)
-    (output / "instruction.md").write_text(instruction)
+    shutil.copyfile(HERE / "arena_task/instruction.md", output / "instruction.md")
     shutil.copyfile(HERE / "arena_client.py", output / "environment/arena_client.py")
     shutil.copyfile(HERE / "requirements.txt", output / "environment/requirements.txt")
-    if resources:
-        public_tables(resources, output / "environment/moves")
+    public_tables(resources, output / "environment/moves")
+    frozen = instance(timeout, load_contract("fightingice").runtime_hash())
+    for folder in ("environment", "tests"):
+        dump(output / folder / "instance.json", frozen)
+    sim = output / "environment/sim"
+    sim.mkdir()
+    for name in ("arena_relay.py", "arena_client.py"):
+        shutil.copyfile(HERE / name, sim / name)
+    (sim / "Dockerfile").write_text(f"FROM {BASE}\nCOPY *.py /srv/\nRUN mkdir /data\nCMD [\"sleep\", \"infinity\"]\n")
+    (output / "environment/docker-compose.yaml").write_text(
+        'services:\n  main:\n    depends_on: [sim]\n  sim:\n    build:\n      context: sim\n'
+        f'    environment:\n      RCB_WALL_CLOCK_S: "{timeout}"\n')
     (output / "task.toml").write_text(
-        'schema_version = "1.3"\nartifacts = ["/app/output/"]\n'
-        '[task]\nname = "embodied-first-exam/fightingice-controller-authoring"\n'
-        '[metadata]\ntask_type = "policy"\n'
-        f'[agent]\ntimeout_sec = {timeout}\nnetwork_mode = "allowlist"\nallowed_hosts = []\n'
-        '[verifier]\nenvironment_mode = "separate"\nnetwork_mode = "no-network"\n')
+        'schema_version = "1.3"\nartifacts = [{ source = "/data/entry.json", service = "sim" }]\n\n'
+        f'[task]\nname = "embodied-first-exam/{output.name}"\n\n'
+        '[metadata]\ntask_type = "policy"\nsimulator = "fightingice"\nrobot = "game-agent"\n'
+        f'family = "garnet"\ndynamics = "dynamic"\nprotocol = "{PROTOCOL}"\n'
+        'instance_seed = 0\noracle = "full"\nexpert_time_estimate_hours = 0.5\n\n'
+        '[metadata.agent_instructions.by_type]\ncoding = "instruction.md"\n\n'
+        f'[agent]\ntimeout_sec = {timeout}\nnetwork_mode = "public"\n\n'
+        '[environment]\nbuild_timeout_sec = 1200.0\n\n'
+        '[verifier]\nenvironment_mode = "separate"\nnetwork_mode = "no-network"\n\n'
+        '[[verifier.collect]]\nservice = "main"\ncommand = "kill -9 -1 2>/dev/null; exit 0"\ntimeout_sec = 30\n')
     (output / "environment/Dockerfile").write_text(
         f"FROM {BASE}\n"
         "RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources"
@@ -201,32 +227,37 @@ def stage_author(output, resources=None, *, timeout, codex_version=None):
         "RUN pip install --timeout 90 --retries 5 --no-deps -r /tmp/requirements.txt && pip check && mkdir -p /app/output\n"
         + (f"RUN npm install -g @openai/codex@{codex_version} && npm cache clean --force\n"
            if codex_version else "")
-        + ("COPY moves /app/moves\n" if resources else "")
+        + "COPY moves /app/moves\n"
         + "COPY arena_client.py /app/arena_client.py\nWORKDIR /app\n")
-    (output / "tests/Dockerfile").write_text(f"FROM {BASE}\nCOPY test.sh /tests/\n")
+    for name in ("author_grade.py", "instance_schema.py"):
+        shutil.copyfile(HERE / name, output / "tests" / name)
+    (output / "tests/Dockerfile").write_text(
+        f"FROM {BASE}\nCOPY *.py test.sh instance.json /tests/\nRUN chmod +x /tests/test.sh\n")
     verifier = output / "tests/test.sh"
     verifier.write_text(
-        '#!/bin/bash\nset -eu\n'
-        'if test -f /app/output/controller.py && test ! -L /app/output/controller.py'
-        ' && PYTHONPYCACHEPREFIX=/tmp/author-cache python -m py_compile /app/output/controller.py; then\n'
-        '  echo 1 > /logs/verifier/reward.txt\nelse\n  echo 0 > /logs/verifier/reward.txt\nfi\n')
+        '#!/bin/bash\nrm -rf /logs/verifier/*\nmkdir -p /logs/verifier\npython3 /tests/author_grade.py\n')
     verifier.chmod(0o755)
-    dump(output / "author-job.json", {"tasks": [{"path": str(output.resolve())}],
-                                      "n_attempts": 1, "n_concurrent_trials": 1,
-                                      "retry": {"max_retries": 0}})
+    solution = output / "solution"
+    solution.mkdir()
+    shutil.copyfile(HERE / "arena_coach.py", solution / "controller.py")
+    (solution / "solve.sh").write_text(
+        "#!/bin/bash\nset -eu\ncp /solution/controller.py /app/output/\necho 2 > /app/output/level.txt\n"
+        "python /app/arena_client.py spar 1\npython /app/arena_client.py submit 1\n")
+    (solution / "solve.sh").chmod(0o755)
+    tc.normalize(output)
 
 
 def load_model_profile(path):
     profile = json.loads(path.read_text())
-    if (not isinstance(profile, dict) or set(profile) - {"agents", "n_attempts", "n_concurrent_trials", "retry"}
-            or profile.get("n_attempts", 1) != 1 or profile.get("n_concurrent_trials", 1) != 1
+    if (not isinstance(profile, dict) or set(profile) - {"agents", "schema_version", "n_samples", "n_concurrent_trials", "retry"}
+            or profile.get("schema_version", 2) != 2 or profile.get("n_samples", 1) != 1 or profile.get("n_concurrent_trials", 1) != 1
             or profile.get("retry", {"max_retries": 0}) != {"max_retries": 0}):
         raise ValueError(f"{path}: expected a single-agent profile with no job overrides or retries")
     agents = profile.get("agents")
     if not isinstance(agents, list) or len(agents) != 1 or not isinstance(agents[0], dict):
         raise ValueError(f"{path}: expected exactly one Harbor agent")
     agent = agents[0]
-    if (set(agent) - {"name", "model_name", "kwargs", "extra_allowed_hosts"} or not agent.get("name")
+    if (set(agent) - {"name", "model_name", "kwargs", "extra_allowed_hosts", "base_url", "override_setup_timeout_sec"} or not agent.get("name")
             or not isinstance(agent["name"], str) or not isinstance(agent.get("kwargs", {}), dict)
             or not isinstance(agent.get("model_name", ""), str)):
         raise ValueError(f"{path}: use a native Harbor agent with name, model_name and optional kwargs")
@@ -241,8 +272,13 @@ def load_model_profile(path):
 
 def load_native_profile(path):
     from harbor.agents.factory import AgentFactory
+    from game_instructions import target
+    from game_network import check_agent_hosts
 
     profile = load_model_profile(path)
-    if profile["agents"][0]["name"] not in AgentFactory.registered_names():
-        raise ValueError(f"{path}: expected a built-in Harbor agent name")
+    agent = profile["agents"][0]
+    name = agent["name"]
+    if name not in AgentFactory.registered_names() or (name != "oracle" and target(name).agent_type != "coding"):
+        raise ValueError(f"{path}: expected a native coding agent or oracle")
+    check_agent_hosts(agent.get("extra_allowed_hosts", []))
     return profile

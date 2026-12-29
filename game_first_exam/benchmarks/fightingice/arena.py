@@ -6,20 +6,26 @@ from itertools import combinations
 import json
 from pathlib import Path
 import re
+import sys
 from tempfile import TemporaryDirectory, mkdtemp
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 from arena_training import train
 from arena_runtime import (
     HERE, RELEASES, docker, dump, install, load_native_profile, outside_checkout,
-    public_tables, run_match, snapshot,
+    controller_id, public_tables, run_match, sha, snapshot,
 )
 from competition_results import ARENA_PROFILE, CHARACTER, verify_evidence
+from game_schemas import load_contract
+from instance_schema import TASK, validate
+from author_grade import grade
 
 
 def schedule(names):
     if (len(names) < 2 or len(set(names)) != len(names)
-            or any(not re.fullmatch(r"[a-z][a-z0-9-]{0,31}", name) for name in names)):
-        raise ValueError("supply at least two distinct lowercase tournament names")
+            or any(name == "keyboard" or not re.fullmatch(r"[a-z][a-z0-9-]{0,31}", name) for name in names)):
+        raise ValueError("supply at least two distinct lowercase tournament names excluding keyboard")
     return [
         dict(track="rushdown", league="arena", character=CHARACTER, p1=p1, p2=p2, game=number)
         for number, (a, b) in enumerate(combinations(sorted(names), 2), 1)
@@ -52,7 +58,7 @@ def report(rows, results, models):
             awarded[name] = {"wins": 3, "draws": 1, "losses": 0}[outcome]
             totals["points"] += awarded[name]
         matches.append({**row, "rounds": result["points"], "match_points": awarded,
-                        "forfeits": result["forfeits"]})
+                        "forfeits": result["forfeits"], "missing_round_callbacks": result["missing_round_callbacks"]})
 
     def ranking(name):
         totals = controllers[name]
@@ -69,14 +75,56 @@ def report(rows, results, models):
                 models=models, controllers=controllers, matches=matches, standings=standings)
 
 
+def frozen_rows(manifests):
+    rows = schedule(list(manifests))
+    runtime = load_contract("fightingice").runtime_hash()
+    first = next(iter(manifests.values()))
+    for name, item in manifests.items():
+        if (item["profile"] != ARENA_PROFILE or item["runtime_sha256"] != runtime
+                or type(item["seconds"]) is not int or not 1 <= item["seconds"] <= 14400
+                or any(item[k] != first[k] for k in ("seconds", "image", "resource_enforced"))
+                or not re.fullmatch(r"sha256:[0-9a-f]{64}", item["image"])):
+            raise ValueError(f"{name}: incompatible Arena runtime, training budget or resource policy")
+    if len({m["trial_id"] for m in manifests.values()}) != len(manifests):
+        raise ValueError("duplicate Harbor training trial")
+    for row in rows:
+        row.update(image=first["image"], seconds=first["seconds"], runtime_sha256=runtime,
+                   controllers={row[k]: controller_id(manifests[row[k]]["sha256"]) for k in ("p1", "p2")})
+    return rows
+
+
 def plan(output, assignments):
-    rows = schedule([name for name, _ in assignments])
+    schedule([name for name, _ in assignments])
     manifests = {}
     for name, root in assignments:
         sealed = json.loads((root / "submission.json").read_text())
-        if sealed["profile"] != ARENA_PROFILE or snapshot(root / "submission") != sealed["sha256"]:
+        trial = (root / sealed["trial"]).resolve()
+        if (not trial.is_relative_to((root / "harbor/training").resolve()) or trial.name != "result.json"
+                or sha(trial) != sealed["trial_sha256"] or sha(root / "isolation.json") != sealed["isolation_sha256"]
+                or snapshot(root / "submission") != sealed["sha256"]):
             raise ValueError(f"{name}: the sealed submission does not match its manifest")
+        entry = json.loads((trial.parent / "artifacts/data/entry.json").read_bytes())
+        result = json.loads(trial.read_text())
+        rewards = result["verifier_result"]["rewards"]
+        task = root / "prepared" / TASK
+        instance = validate(json.loads((task / "tests/instance.json").read_bytes()))
+        lock = json.loads(trial.with_name("lock.json").read_bytes())
+        if (not grade(entry, instance) or entry["sha256"] != sealed["sha256"]
+                or entry["practice_id"] != sealed["practice_id"] or result["id"] != sealed["trial_id"]
+                or not lock["task"]["digest"] == sealed["task_digest"] == (task / "DIGEST").read_text().strip()
+                or rewards["success"] != 1 or rewards["submission_accepted"] != 1
+                or rewards["resource_monitor_missing"] or rewards["resource_enforced"] != sealed["resource_enforced"]
+                or instance["seconds"] != sealed["seconds"] or instance["runtime_sha256"] != sealed["runtime_sha256"]):
+            raise ValueError(f"{name}: submission differs from collected Harbor evidence")
+        practice = root / "practice" / f"{sealed['practice_id']:04d}"
+        match = json.loads((practice / "match.json").read_bytes())
+        if (match["controllers"]["student"] != controller_id(sealed["sha256"]) or match["image"] != sealed["image"]
+                or match["game"] != sealed["practice_id"] or match["league"] != "practice"
+                or json.loads((practice / "verified.json").read_bytes()) !=
+                json.loads(json.dumps(verify_evidence(practice / "match", match)))):
+            raise ValueError(f"{name}: inconsistent native practice evidence")
         manifests[name] = sealed
+    rows = frozen_rows(manifests)
     output.mkdir()
     (output / "controllers").mkdir()
     for name, root in assignments:
@@ -84,20 +132,19 @@ def plan(output, assignments):
             raise ValueError(f"{name}: submission changed during snapshot")
     dump(output / "schedule.json", rows)
     dump(output / "provenance.json", dict(profile=ARENA_PROFILE, release_sha256=dict(RELEASES),
-         controller_sha256={name: sealed["sha256"] for name, sealed in manifests.items()},
-         models={name: sealed["model"] for name, sealed in manifests.items()}))
+         image=rows[0]["image"], submissions=manifests))
     return rows
 
 
 def frozen(output):
     provenance = json.loads((output / "provenance.json").read_text())
-    hashes = provenance["controller_sha256"]
-    rows = schedule(list(hashes))
+    manifests = provenance["submissions"]
+    rows = frozen_rows(manifests)
     if (provenance["profile"] != ARENA_PROFILE or provenance["release_sha256"] != dict(RELEASES)
-            or json.loads((output / "schedule.json").read_text()) != rows):
+            or provenance["image"] != rows[0]["image"] or json.loads((output / "schedule.json").read_text()) != rows):
         raise ValueError("tournament provenance or schedule disagrees with the frozen roster")
-    for name, expected in hashes.items():
-        if snapshot(output / "controllers" / name) != expected:
+    for name, item in manifests.items():
+        if snapshot(output / "controllers" / name) != item["sha256"]:
             raise ValueError(f"{name}: frozen controller files changed")
     return rows, provenance
 
@@ -113,7 +160,7 @@ def checked_match(folder, row):
 def summarize(output):
     rows, provenance = frozen(output)
     results = [checked_match(output / f"{index:04d}", row) for index, row in enumerate(rows, 1)]
-    return report(rows, results, provenance["models"])
+    return report(rows, results, {k: v["model"] for k, v in provenance["submissions"].items()})
 
 
 def runtime(tmp, args, image=None):
@@ -121,7 +168,7 @@ def runtime(tmp, args, image=None):
     install(engine, [args.release, args.resources])
     public_tables(args.resources, moves)
     if image is None:
-        image = docker("build", "--quiet", "-f", str(HERE / "arena.Dockerfile"), str(HERE),
+        image = docker("build", "--quiet", "--provenance=false", "-f", str(HERE / "arena.Dockerfile"), str(HERE),
                        capture_output=True, text=True, timeout=900).stdout.strip()
     return engine, moves, image
 
@@ -137,14 +184,9 @@ def play_tournament(output, args):
 
 def _play_tournament(output, args):
     rows, provenance = frozen(output)
-    setups = {name: output / "controllers" / name for name in provenance["controller_sha256"]}
+    setups = {name: output / "controllers" / name for name in provenance["submissions"]}
     with TemporaryDirectory(prefix="ftg-tournament-") as tmp:
-        engine, moves, image = runtime(Path(tmp), args, provenance.get("image"))
-        if "image" not in provenance:
-            provenance["image"] = image
-            pending = output / ".provenance.json"
-            dump(pending, provenance)
-            pending.replace(output / "provenance.json")
+        engine, moves, image = runtime(Path(tmp), args, provenance["image"])
         def play(assignment):
             index, row = assignment
             folder = output / f"{index:04d}"
@@ -190,8 +232,8 @@ def main():
     args = parser.parse_args()
     output = outside_checkout(args.output)
     if args.command == "train":
-        if args.seconds < 1:
-            author.error("--seconds must be positive")
+        if not 1 <= args.seconds <= 14400:
+            author.error("--seconds must be between 1 and 14400")
         profile = load_native_profile(args.model)
         with TemporaryDirectory(prefix="ftg-training-") as tmp:
             engine, moves, image = runtime(Path(tmp), args)
@@ -199,7 +241,7 @@ def main():
             def play(destination, setups, match, *, timeout):
                 return run_match(destination, setups, engine, moves, image, match, timeout=timeout)
 
-            train(output, args.resources, profile, args.seconds, play)
+            train(output, args.resources, profile, args.seconds, play, image)
         print(output / "submission.json")
     elif args.command == "plan":
         if any("=" not in entry or not entry.split("=", 1)[1] for entry in args.entries):

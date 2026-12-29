@@ -1,6 +1,7 @@
 """Native player packets over a player-only Unix socket; no engine control RPCs."""
 import argparse
 import socket
+import sys
 import time
 
 
@@ -65,6 +66,9 @@ def controller(path, side):
                 time.sleep(.05)
         # A submission that fails to import closes an established connection.
         # The trusted runner can then attribute the failure to this seat.
+        # python -I keeps submission helpers (including sitecustomize.py)
+        # outside the import path until the trusted runner owns this seat.
+        sys.path.insert(0, "/submission")
         from controller import AI
         ai = AI()
         try:
