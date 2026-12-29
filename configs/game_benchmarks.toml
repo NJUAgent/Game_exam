@@ -26,3 +26,9 @@ cutoff_notes = { minihack-room-i01-standard = "session" }
 label = "MiniHack"
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.gym-sailing]
+label = "Gym Sailing"
+cutoff_notes = { standard = "session" }
+schema = "game_first_exam/benchmarks/gym-sailing/instance_schema.py"
+contract = "game_first_exam/benchmarks/gym-sailing/contract.py"

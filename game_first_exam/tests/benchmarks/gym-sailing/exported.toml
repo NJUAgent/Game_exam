@@ -1,0 +1,11 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "gym-sailing-beam-start-i01-standard"
+
+[[tasks]]
+name = "gym-sailing-downwind-turn-i01-standard"
+
+[[tasks]]
+name = "gym-sailing-discrete-tack-i01-standard"

@@ -1,0 +1,30 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "gym-sailing",
+  "env_id": "SailboatDiscrete-v0",
+  "family": "discrete-tack",
+  "seed": 12,
+  "max_steps": 1140,
+  "engine_versions": {
+    "gym-sailing": "0.2.1",
+    "gymnasium": "1.1.1",
+    "numpy": "1.26.4",
+    "pygame": "2.6.1"
+  },
+  "observation_profile": "native-navigation-v1",
+  "metric_spec": {
+    "primary": "sailing_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "target_reached"
+  },
+  "initial_state_sha256": "c32c6df3ab925f76a74b741740464a521009400959486e05f6cb73421df7f3fa"
+}
