@@ -1,0 +1,11 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "lix-gap-crossing-i02-standard"
+
+[[tasks]]
+name = "lix-switchback-i02-standard"
+
+[[tasks]]
+name = "lix-split-rescue-i01-standard"

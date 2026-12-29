@@ -1,0 +1,32 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "lix",
+  "env_id": "Lix/Singleplayer-v0",
+  "family": "split-rescue",
+  "seed": 0,
+  "max_steps": 1200,
+  "engine_versions": {
+    "lix": "0.10.36"
+  },
+  "initial": 12,
+  "required": 12,
+  "asset_sha256": {
+    "level.txt": "c781c0593b443771f1848c5dfa710f89d31de505d02d5e0a1db480c4983d905d"
+  },
+  "initial_state_sha256": "d92a5f4d2bf1f2115efaae85e36e9a03450f1d16014cbe644d7cba26ad25869f",
+  "observation_profile": "native-map-rgb-v1",
+  "metric_spec": {
+    "primary": "rescue_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_solved"
+  }
+}

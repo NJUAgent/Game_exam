@@ -1,0 +1,13 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:lix-files-3.0.0@sha256:cfc811a949152a521885ed1cafc519fedf82b98ec906bbd8411afe48bce1caf1",
+  "source": "game_first_exam/benchmarks/lix",
+  "files": {
+    "adapter.py": "d29fccc3b6b75e316d9342869bb50bbbed5161f86eaf717063dc7bd625188633",
+    "bridge.d": "a396d7c66b78388517ac8832c70444c8d01d45655aad7dac5f67b7a8202dbdcc",
+    "dub-archives.txt": "7e95f5fbd1180f54ade257430b7e72925317bf26fd95cb4283c2e7be457077f4",
+    "install-native.sh": "15d4728a27264db05d40515049675b519c89fa8297493762a1a5ff2a091387ed",
+    "instance_schema.py": "6edffa1453c403981a9bfda960b284d35e13f1e34a1af6c4c894732ef49669cd",
+    "metric_rules.py": "c1673c77e1195f0f632f8bef07aafc0b7bc15819fdea02c2132401562c8dccde",
+    "requirements.txt": "ddbbeb0237b7c3faf96c4a40ebf392e41558f80d83675227f9be8ceda0b05917"
+  }
+}

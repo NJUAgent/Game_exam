@@ -56,6 +56,10 @@ harbor run --game-suite crafter --realtime --list
 - **Agent** 通过 Harbor 选择。可将 Oracle 配置换成 [DeepSeek Harness、Codex 或 Claude Code 等配置](configs/harbor/README.md)。真实模型需要提供相应凭据，可能产生费用。直接文本 Agent 已绑定标准 Room。视觉和屏幕操作接口提供开发模板，本版没有对应的可运行题目。
 - **网络与资源**默认使用受限网络。镜像在首局前准备，游戏服务和评分器全程离线。Agent 执行时可访问必要的内部服务和至多一个获准的模型 API 主机。设置 `RCB_LIMITS_ENFORCE=1` 启用额外资源限制。实际生效情况以试次记录为准。详见[运行与隔离](docs/protocol/running.md)。
 
+## [Lix](game_first_exam/benchmarks/lix/README.md)
+
+`harbor run --game-suite lix --standard --list` · `coding`：像素地图与技能、坐标混合命令。
+
 ## 开发与验证
 
 [公共架构与接入流程](docs/game_framework.md) · [任务说明模板](docs/templates/game-standard/README.md) · [套件清单](configs/game_suites/) · [本地验证](docs/VALIDATION.md)

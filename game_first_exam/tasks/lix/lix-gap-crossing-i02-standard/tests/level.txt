@@ -1,0 +1,26 @@
+$BUILT 2026-12-11 00:00:00
+$AUTHOR Game Exam
+$ENGLISH Gap Crossing
+#INTENDED_NUMBER_OF_PLAYERS 1
+#SIZE_X 512
+#SIZE_Y 224
+#BACKGROUND_RED 18
+#BACKGROUND_GREEN 28
+#BACKGROUND_BLUE 41
+#INITIAL 8
+#REQUIRED 7
+#SPAWN_INTERVAL 96
+#BUILDER 2
+#PLATFORMER 1
+:geoo/abstract/hatch.H: 48 79
+:geoo/abstract/goal.G: 408 100
+:geoo/abstract/cvblocks/035: 0 144
+:geoo/abstract/cvblocks/025: 0 112
+:geoo/abstract/cvblocks/035: 64 144
+:geoo/abstract/cvblocks/020: 128 144
+:geoo/abstract/cvblocks/035: 184 144
+:geoo/abstract/cvblocks/020: 248 144
+:geoo/abstract/cvblocks/035: 304 144
+:geoo/abstract/cvblocks/035: 368 144
+:geoo/abstract/cvblocks/035: 432 144
+:geoo/abstract/cvblocks/020: 480 144
