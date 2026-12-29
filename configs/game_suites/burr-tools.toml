@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.4.0"
+tier = "development"
+name = "games-burr-tools-v0.4.0"
+files_images = ["connection-files", "game-files", "burr-tools-files"]
+
+[[tasks]]
+name = "burr-tools-pelikan-burr-i01-standard"
+benchmark = "burr-tools"
+family = "pelikan-burr"
+
+[[tasks]]
+name = "burr-tools-burr-glar-i01-standard"
+benchmark = "burr-tools"
+family = "burr-glar"
+
+[[tasks]]
+name = "burr-tools-turning-disassembly-i01-standard"
+benchmark = "burr-tools"
+family = "turning-disassembly"

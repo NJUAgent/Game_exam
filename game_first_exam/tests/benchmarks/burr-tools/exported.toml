@@ -1,0 +1,11 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "burr-tools-burr-glar-i01-standard"
+
+[[tasks]]
+name = "burr-tools-pelikan-burr-i01-standard"
+
+[[tasks]]
+name = "burr-tools-turning-disassembly-i01-standard"

@@ -1,0 +1,29 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "burr-tools",
+  "env_id": "BurrTools-PelikanBurr",
+  "family": "pelikan-burr",
+  "seed": 0,
+  "max_steps": 400,
+  "puzzle": "PelikanBurr",
+  "piece_count": 7,
+  "engine_versions": {
+    "burrtools": "0.8.0-git.99d0b0e"
+  },
+  "observation_profile": "cubic-voxels-v1",
+  "metric_spec": {
+    "primary": "separation_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "fully_separated"
+  },
+  "initial_state_sha256": "dc9bf6d6604c644f3817ce37ac330c3525aa35ccdc3cc0740bd8740febcdf43b"
+}
