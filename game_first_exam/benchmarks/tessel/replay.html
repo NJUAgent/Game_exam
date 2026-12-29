@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tessel replay</title>
+<style>
+body { margin: 24px auto; max-width: 900px; background: #f4f0e8; color: #232520; font: 16px system-ui; }
+h1 { margin: 0 0 8px; }
+#board { width: 100%; height: 460px; background: #e7e1d5; border-radius: 12px; }
+.svg-placeholder path { fill: none; stroke: #969084; }
+#rack svg { width: 82px; height: 82px; vertical-align: middle; }
+#step { width: 55%; vertical-align: middle; }
+</style>
+<h1>Tessel · replay</h1>
+<p id="status"></p>
+<svg id="board" aria-label="Tessel board"></svg>
+<div id="rack" aria-label="Visible tiles"><svg></svg><svg></svg><svg></svg></div>
+<button id="play" type="button">Play from start</button>
+<input id="step" aria-label="Replay command" type="range" min="0" value="0">
+<script id="episode" type="application/json">__EPISODE__</script>
+<script>__VIEWER__</script>
+</html>

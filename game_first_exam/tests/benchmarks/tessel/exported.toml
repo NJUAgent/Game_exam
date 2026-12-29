@@ -1,0 +1,14 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "tessel-square-regions-i01-standard"
+source_task = "square-regions"
+
+[[tasks]]
+name = "tessel-hexagon-regions-i01-standard"
+source_task = "hexagon-regions"
+
+[[tasks]]
+name = "tessel-penrose-regions-i01-standard"
+source_task = "penrose-regions"

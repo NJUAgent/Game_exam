@@ -1,0 +1,28 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "tessel",
+  "env_id": "Tessel-square-regions-c72b1f879a18",
+  "family": "square-regions",
+  "seed": 103,
+  "max_steps": 100,
+  "engine_versions": {
+    "tessel": "1.0.24-git.c72b1f879a1861ce427b369f9bcffc69c091f137",
+    "node": "24.24.0"
+  },
+  "observation_profile": "native-visible-rack-v2",
+  "metric_spec": {
+    "primary": "native_points",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "deck_exhausted"
+  },
+  "initial_state_sha256": "56335011e6076ac466e3e8ffba0e06ffef8e7e013f085aec8152f46444f7828d"
+}

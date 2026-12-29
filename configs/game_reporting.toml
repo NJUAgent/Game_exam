@@ -4,3 +4,7 @@
 # [example]
 # group_by = ["split"]
 # macro_by = "family"
+
+[tessel]
+group_by = ["env_id"]
+success_available = false
