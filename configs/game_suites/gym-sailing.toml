@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "2.0.0"
+tier = "development"
+name = "games-gym-sailing-v2.0.0"
+files_images = ["connection-files", "game-files", "gym-sailing-files"]
+
+[[tasks]]
+name = "gym-sailing-beam-start-i01-standard"
+benchmark = "gym-sailing"
+family = "beam-start"
+
+[[tasks]]
+name = "gym-sailing-downwind-turn-i01-standard"
+benchmark = "gym-sailing"
+family = "downwind-turn"
+
+[[tasks]]
+name = "gym-sailing-discrete-tack-i01-standard"
+benchmark = "gym-sailing"
+family = "discrete-tack"

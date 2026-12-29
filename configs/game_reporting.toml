@@ -4,3 +4,6 @@
 # [example]
 # group_by = ["split"]
 # macro_by = "family"
+
+[gym-sailing]
+group_by = ["env_id"]

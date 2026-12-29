@@ -1,0 +1,11 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:gym-sailing-files-2.0.0@sha256:1ef29935e3c8373db59448e9e683608849352ca369de9ea30463bec8d0f96ddd",
+  "source": "game_first_exam/benchmarks/gym-sailing",
+  "files": {
+    "adapter.py": "51ef209ba6d5725f027115bebe88348a2b576b6ec73595f845c7fa265bee0559",
+    "instance_schema.py": "70d6643db94f5e121f28e5731300828607221eef0719e130a929bccd87c22734",
+    "metric_rules.py": "55f929d2fe81863bd373df4127ef804ecce13f96d1f720a40ce1fbfb6ae1e49e",
+    "requirements.txt": "476423d36b6cc011f88df4b612d0ccb3ae7a3f533aa1e33577179b8fb47ebdc0",
+    "runtime-requirements.txt": "c9a36090a4105a487379b2b17dff13adcfda3874c20d5050910be4f57c84dfa7"
+  }
+}
