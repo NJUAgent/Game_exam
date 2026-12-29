@@ -1,0 +1,15 @@
+schema_version = "game-suite/2.1"
+version = "3.0.0"
+tier = "development"
+name = "games-untrusted-navigation-v3.0.0"
+files_images = ["connection-files", "game-files", "untrusted-files"]
+
+[[tasks]]
+name = "untrusted-robot-nav-i01-standard"
+benchmark = "untrusted"
+family = "robot-nav"
+
+[[tasks]]
+name = "untrusted-robot-maze-i01-standard"
+benchmark = "untrusted"
+family = "robot-maze"

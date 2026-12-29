@@ -1,0 +1,15 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:untrusted-files-3.0.0@sha256:20f096fb2f11223ba77aa86944f77af0f2bac1a5bc48813fa3588f38b2f0ee5d",
+  "source": "game_first_exam/benchmarks/untrusted",
+  "files": {
+    "adapter.py": "47a8004ee56e5363ace5ce8263ac9978965e0acf58c1a66c22db0f63a3892cb7",
+    "bridge.js": "658e0805897c202860d68a5fffc3a769e9d3ff3677019bc9b590400f69e4202b",
+    "instance_schema.py": "5aee7e97987002e2a28b47e4a7b52aaef0ec7dfc565032eaf536e5af6eff7a91",
+    "metric_rules.py": "2ed3f9d8c62416471be24bb01974851ecdc097389ef8e4fe2547e4bc45f891bf",
+    "record-ffmpeg": "198b270d950dfc1c8d51980e814957283ed8c20ce1513570fc8097e62d0102f3",
+    "requirements.txt": "6fe81f147dfbe46e543a4fa41c60314731e319fd943d36e4af19ebdc6811a7c5",
+    "package.json": "5de9199ca57798d8ec930dbd5cb324200ba29a428c4e9e79763b4b39c12529e2",
+    "package-lock.json": "f7b918e0dd0d531def6310750643aba6f2902b0e63c115860c519fe1a8bc5c34",
+    "sandbox.js": "135225a7348ff18264a1476ffcc60ae329cfcee97caa83a9c0694f912be90609"
+  }
+}

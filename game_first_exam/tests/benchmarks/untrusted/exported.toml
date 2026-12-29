@@ -1,0 +1,38 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "untrusted-robot-nav-i01-standard"
+source_task = "robot-nav"
+
+[[tasks]]
+name = "untrusted-robot-maze-i01-standard"
+source_task = "robot-maze"
+
+[[tasks]]
+name = "untrusted-crisps-contest-i01-standard"
+source_task = "crisps-contest"
+
+[[tasks]]
+name = "untrusted-three-keys-i01-standard"
+source_task = "three-keys"
+
+[[tasks]]
+name = "untrusted-pointers-i01-standard"
+source_task = "pointers"
+
+[[tasks]]
+name = "untrusted-lasers-i01-standard"
+source_task = "lasers"
+
+[[tasks]]
+name = "untrusted-trapped-i01-standard"
+source_task = "trapped"
+
+[[tasks]]
+name = "untrusted-labryinth-i01-standard"
+source_task = "labryinth"
+
+[[tasks]]
+name = "untrusted-soccer-i01-standard"
+source_task = "soccer"

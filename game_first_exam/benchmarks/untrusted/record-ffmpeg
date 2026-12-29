@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+
+# imageio's encoder must share the simulator's process cap with Chromium.
+ffmpeg=$(env -u IMAGEIO_FFMPEG_EXE python3 -c 'from imageio_ffmpeg import get_ffmpeg_exe; print(get_ffmpeg_exe())')
+if [[ ${1:-} == -y ]]; then
+    exec "$ffmpeg" -filter_threads 1 "${@:1:$#-1}" -threads 1 "${@: -1}"
+fi
+exec "$ffmpeg" "$@"

@@ -1,0 +1,28 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "untrusted",
+  "env_id": "Untrusted-three-keys-ab4a8ed28058",
+  "family": "three-keys",
+  "seed": 31,
+  "max_steps": 256,
+  "engine_versions": {
+    "untrusted": "0.0.0-git.ab4a8ed28058a3f4b53cc48972b756ef9c97e862",
+    "playwright": "1.64.1"
+  },
+  "observation_profile": "native-rule-edit-js-v2",
+  "metric_spec": {
+    "primary": "puzzle_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_exit"
+  },
+  "initial_state_sha256": "1bcbcf578b3f9af4560921e2b2d519323873cbcb37c5602370b3f7396ba9a231"
+}

@@ -1,0 +1,3 @@
+[
+  "map.placeObject(8,6,\"phone\");\nmap.defineObject(\"cleaner\",{type:\"dynamic\",symbol:\"*\",projectile:true,behavior:function(o){o.move(\"right\");}});\nvar plan=[[23,3],[23,12],[23,21],[42,20]], i=0;\nmap.getPlayer().setPhoneCallback(function(){\nvar gates=map.getDynamicObjects();\nif(gates.length===2){map.placeObject(gates[1].getX()-1,gates[1].getY(),\"cleaner\");return;}\nif(!i)map.placeObject(8,5,\"teleporter\");\nmap.placeObject(...plan[i++],\"teleporter\");\nvar [a,b]=map.getDynamicObjects();a.setTarget(b);b.setTarget(a);});"
+]

@@ -1,0 +1,3 @@
+[
+  "if (t1.getType()===\"teleporter\") {\nvar a=map.getCanvasCoords(t1), b=map.getCanvasCoords(t2);\ncanvas.beginPath();canvas.strokeStyle=t2.getType()===\"trap\"?\"red\":\"green\";\ncanvas.moveTo(a.x,a.y);canvas.lineTo(b.x,b.y);canvas.stroke();}"
+]
