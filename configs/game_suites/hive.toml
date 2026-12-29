@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.6.1"
+tier = "development"
+name = "games-hive-v0.6.1"
+files_images = ["connection-files", "game-files", "gamebench-files"]
+
+[[tasks]]
+name = "hive-surround-i01-standard"
+benchmark = "hive"
+family = "surround"
+
+[[tasks]]
+name = "hive-defense-i01-standard"
+benchmark = "hive"
+family = "defense"
+
+[[tasks]]
+name = "hive-planning-i01-standard"
+benchmark = "hive"
+family = "planning"

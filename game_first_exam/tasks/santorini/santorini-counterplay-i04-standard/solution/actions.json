@@ -1,0 +1,14 @@
+[
+  "(3, 2)",
+  "(1, 2)",
+  "Move east, build east",
+  "Move south, build east",
+  "Move north, build east",
+  "Move north, build north",
+  "Move southeast, build southwest",
+  "Move south, build west",
+  "Move north, build southwest",
+  "Move east, build west",
+  "Move southwest, build northwest",
+  "Move west, build southwest"
+]

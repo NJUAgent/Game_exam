@@ -1,0 +1,29 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "hive",
+  "env_id": "hive",
+  "family": "defense",
+  "seed": 11,
+  "engine_versions": {
+    "gamebench": "0.0.1.g2968355fcf3d9a0870e4ff9f53f201ca404c3415"
+  },
+  "seat": 0,
+  "max_steps": 250,
+  "observation_profile": "gamebench-board-v1",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "metric_spec": {
+    "primary": "normalized_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_win"
+  },
+  "initial_state_sha256": "b1748b67e787dd98f6f7361930893442de05f6cde17fc9d266c1aa08ff790e41",
+  "opponent_depth": 2
+}

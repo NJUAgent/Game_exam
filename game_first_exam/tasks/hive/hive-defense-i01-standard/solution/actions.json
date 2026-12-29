@@ -1,0 +1,18 @@
+[
+  "place_(0,0)_Ant",
+  "place_(1,0)_Ant",
+  "place_(0,1)_Ant",
+  "place_(0,2)_Queen",
+  "move_(1,0)_(-3,-1)",
+  "place_(-4,-1)_Hopper",
+  "place_(-3,-2)_Hopper",
+  "place_(-3,0)_Hopper",
+  "move_(-3,0)_(-2,-2)",
+  "move_(-3,-1)_(-1,-4)",
+  "move_(-4,-1)_(-3,-3)",
+  "place_(-1,-5)_Spider",
+  "move_(-1,-5)_(-1,-2)",
+  "place_(-2,-5)_Spider",
+  "move_(-3,-2)_(-2,-4)",
+  "move_(-2,-5)_(-1,-3)"
+]

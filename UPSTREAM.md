@@ -10,4 +10,6 @@ The distribution excludes robot task trees, robot adapters/services/images/asset
 
 Native environments are MiniGrid, Crafter, TextWorld/Jericho, Baba Is AI and MiniHack/NLE. Pinned dependencies and source provenance live under `game_first_exam/benchmarks/`, task README files and Docker recipes. Preserve included third-party license notices and inspect the upstream terms before redistributing additional assets. Package/source downloads are not bundled or relicensed merely because the integration code is MIT.
 
+Santorini and Hive use a pinned MIT-licensed source subset from GameBench. Santorini also uses the Apache-2.0 SantorinAI board engine. The [GameBench integration](game_first_exam/benchmarks/gamebench/README.md) documents the versions and adaptations.
+
 The website is maintained in a separate private repository. This public repository includes no site frontend, deployment configuration, private website history or personal experiment logs.

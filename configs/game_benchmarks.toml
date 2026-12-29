@@ -26,3 +26,15 @@ cutoff_notes = { minihack-room-i01-standard = "session" }
 label = "MiniHack"
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.santorini]
+label = "Santorini"
+schema = "game_first_exam/benchmarks/santorini/instance_schema.py"
+contract = "scripts/benchmark_tools/gamebench.py"
+cutoff_notes = { standard = "session" }
+
+[benchmarks.hive]
+label = "Hive"
+schema = "game_first_exam/benchmarks/hive/instance_schema.py"
+contract = "scripts/benchmark_tools/gamebench.py"
+cutoff_notes = { standard = "session" }

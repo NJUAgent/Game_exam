@@ -1,0 +1,20 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "santorini-towers-i01-standard"
+
+[[tasks]]
+name = "santorini-counterplay-i04-standard"
+
+[[tasks]]
+name = "santorini-lookahead-i04-standard"
+
+[[tasks]]
+name = "hive-surround-i01-standard"
+
+[[tasks]]
+name = "hive-defense-i01-standard"
+
+[[tasks]]
+name = "hive-planning-i01-standard"

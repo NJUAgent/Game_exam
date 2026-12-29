@@ -29,6 +29,38 @@ from game_preflight import validate_local_tasks, validate_task
 DIRECT_AGENT = "agents.direct.agent:DirectModelAgent"
 
 
+class GameBenchInstructions(unittest.TestCase):
+    def test_match_routes_and_staged_isolation(self):
+        _, plans = prepare_games.load_suite("gamebench")
+        self.assertEqual(len(plans), 6)
+        for exam in plans.values():
+            with self.subTest(task=exam.name), tempfile.TemporaryDirectory() as tmp:
+                who = gi.target("codex")
+                self.assertEqual(gi.select_instruction(exam.config, who), ("agent_type", "instruction.md"))
+                for mode in ("text", "image"):
+                    with self.assertRaisesRegex(ValueError, "dedicated"):
+                        gi.validate_target(exam, gi.target(DIRECT_AGENT, kwargs={"input_mode": mode}))
+                self.assertEqual(exam.config["agent"]["network_mode"], "public")
+                staged = game_network.stage(exam.path, Path(tmp), "restricted", instruction_target=who)
+                prepared = validate_task(None, staged, prepared=True)
+                game_network.validate(staged, prepared.config)
+                self.assertEqual(prepared.config["agent"]["allowed_hosts"], ["sim"])
+                self.assertIn("Work offline", Task(staged).instruction)
+                self.assertNotIn("Network access is open", Task(staged).instruction)
+
+    def test_missing_match_bindings_rejected_even_with_fresh_digest(self):
+        for file, name in (("environment/sim/Dockerfile", "santorini/santorini_search.py"),
+                           ("tests/Dockerfile", "gamebench/match_metrics.py")):
+            with self.subTest(binding=name), tempfile.TemporaryDirectory() as tmp:
+                source = tc.task_dir("santorini-towers-i01-standard")
+                task = shutil.copytree(source, Path(tmp) / source.name)
+                path = task / file
+                path.write_text(path.read_text().replace(" /" + name, ""))
+                (task / "DIGEST").write_text(tc.digest(task) + "\n")
+                with self.assertRaisesRegex(ValueError, "GameBench binding"):
+                    validate_task(None, task)
+
+
 class Instructions(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

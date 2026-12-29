@@ -55,6 +55,8 @@ class ConfigTests(unittest.TestCase):
                 shutil.copyfile(ROOT / 'game_first_exam/runtime/submissions/submission_config.py',
                                 out / 'submissions/submission_config.py')
                 shutil.copyfile(get_benchmark(benchmark).checked_contract(), out / 'contract.py')
+                (out / 'benchmark_tools').mkdir()
+                shutil.copyfile(ROOT / 'scripts/benchmark_tools/client_exam.py', out / 'benchmark_tools/client_exam.py')
                 shutil.copyfile(schema, out / 'instance_schema.py')
                 for asset in ('profile.json', 'catalog.json', 'initial_states.json'):
                     if (schema.parent / asset).is_file():

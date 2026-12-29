@@ -1,0 +1,35 @@
+schema_version = "game-suite/2.1"
+version = "0.6.1"
+tier = "development"
+name = "games-gamebench-v0.6.1"
+files_images = ["connection-files", "game-files", "gamebench-files"]
+
+[[tasks]]
+name = "santorini-towers-i01-standard"
+benchmark = "santorini"
+family = "towers"
+
+[[tasks]]
+name = "santorini-counterplay-i04-standard"
+benchmark = "santorini"
+family = "counterplay"
+
+[[tasks]]
+name = "santorini-lookahead-i04-standard"
+benchmark = "santorini"
+family = "lookahead"
+
+[[tasks]]
+name = "hive-surround-i01-standard"
+benchmark = "hive"
+family = "surround"
+
+[[tasks]]
+name = "hive-defense-i01-standard"
+benchmark = "hive"
+family = "defense"
+
+[[tasks]]
+name = "hive-planning-i01-standard"
+benchmark = "hive"
+family = "planning"

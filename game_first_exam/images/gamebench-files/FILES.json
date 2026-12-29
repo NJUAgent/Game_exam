@@ -1,0 +1,25 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:gamebench-files-0.6.1@sha256:8b34d8cc5f0fc7f631d0128cae8e64b1339726fb94d5333404449aa2975d3fc2",
+  "source": "game_first_exam/benchmarks",
+  "files": {
+    "gamebench/match_adapter.py": "7c7af21ccf5ca7b46e04aa58af39f68c07c87e6260dcd236702741d4fc5d566a",
+    "gamebench/match_metrics.py": "57c6c0c3ef5fb436db8569eebb3a9cfaa0bf20a7d070f12523c89cd393ab073b",
+    "gamebench/match_server.py": "8ad1cfa3ff324ef4d73176c3243e5a6a315c1f7c61cf3d4532df0f87daed1d98",
+    "gamebench/native/LICENSE.txt": "f4cac7c6f9a424403d152e451dd922f16f62b55d9dbf13751cd157c06761d86f",
+    "gamebench/native/api/classes.py": "e511aeaf8d1454314215546eb2ac7798fe800d9e840db7362a8ff760fee6775e",
+    "gamebench/native/games/hive/board.py": "e950e08bf61b2a0a25918c7131dfd8a9489fc305e81f8d80a16fb5fa478a0791",
+    "gamebench/native/games/hive/config.py": "9f2acce3f064d9579bb16c033c7f14c14f64384b7e123ecd324b4d762599b536",
+    "gamebench/native/games/hive/game.py": "3c30166e1e471610ce64737fc61aac4aa51921f439b9af954c291aa72a86b6b8",
+    "gamebench/native/games/hive/pieces.py": "a93fdac2e0588e5a79e21be7654925e4fc2bef25602fbf970aa11ec468d6f253",
+    "gamebench/native/games/santorini/santorini.py": "1ac5c1104bd034016a589eba9f6eea3e765fde2558c8d3f9b07721a78b707c6c",
+    "gamebench/requirements.txt": "9f4546e38f35674762271cbfe43e33063ff652a9030348303eb9a322ce2f3ee6",
+    "gamebench/search.py": "8a70a4cea42b2f45dcb942b1d3738e32692e9401a6b49e638b668cf271fef01b",
+    "hive/adapter.py": "ebcd2afb84e7120ba4f9a9304198662834f5676f2996860713241c9f7f24b9bc",
+    "hive/instance_schema.py": "1af344f0383262a9b9da47f78a2b564748d6c48f98bd27fa8c9dc4334f01803b",
+    "hive/metric_rules.py": "a5eba9a24ff10be5c7b9c25ec66edcaa2c283df2cacc70ef529d555976783fea",
+    "santorini/adapter.py": "2790ddc971893fc2174b154d6b829eeb4f5c6556ca110bd51998b8a5ed2e3c58",
+    "santorini/instance_schema.py": "81c0e3c44bc65923500836da644291f315143ac65d23bb04c5ed9796158faa91",
+    "santorini/metric_rules.py": "f7bdc1cb82c79f9513075cf484ef2277a57f68dbef7101b1b31ca46e47ab2823",
+    "santorini/santorini_search.py": "7028476caa1c38b0e514ae29813fc74fbaace9ff26613a9d69cbc14a1f2d7575"
+  }
+}
