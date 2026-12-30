@@ -6,6 +6,12 @@ main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
 measured = "CPU-only initial integration; caps chosen conservatively, to be measured during trials"
 
+[[cap]]
+match = "^lsy-drone-racing-level2-i01-standard$"
+main = { cpus = 4, memory_gb = 4, pids = 256, disk_gb = 4 }
+sim = { cpus = 4, memory_gb = 4, pids = 256 }
+measured = "CPU-only JAX Level 0 practice with one active environment"
+
 # Initial CPU-only game integration caps; measure before increasing concurrency.
 
 [[cap]]

@@ -5,6 +5,11 @@ label = "MiniGrid"
 schema = "game_first_exam/benchmarks/minigrid/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
 
+[benchmarks.lsy_drone_racing]
+label = "LSY Drone Racing"
+contract = "game_first_exam/benchmarks/lsy_drone_racing/contract.py"
+schema = "game_first_exam/benchmarks/lsy_drone_racing/instance_schema.py"
+
 [benchmarks.crafter]
 cutoff_notes = { crafter-survival-i01-realtime = "live_plan" }
 label = "Crafter"

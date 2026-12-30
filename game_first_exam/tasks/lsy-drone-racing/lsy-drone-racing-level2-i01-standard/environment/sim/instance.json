@@ -1,0 +1,30 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "lsy_drone_racing",
+  "family": "level2",
+  "env_id": "DroneRacing-v0",
+  "seed": 1337,
+  "max_steps": null,
+  "program_protocol": "lsy-drone-racing-program/1.0",
+  "practice_level": 0,
+  "official_level": 2,
+  "races": 20,
+  "development_s": 1800,
+  "native_max_steps": 1500,
+  "observation_profile": "state-16-v1",
+  "initial_state_sha256": "852ba1c9518b58724fa2d57bec28f2d4ba6ba18120894bb5f696f05f7e044a5a",
+  "capabilities": {
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "images": false,
+    "native_truncation": true
+  },
+  "metric_spec": {
+    "primary": "completion_rate",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "qualified"
+  }
+}

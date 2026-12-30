@@ -29,5 +29,8 @@ case "${1:-common}" in
     if [ "$1" = crafter ]; then python3 game_first_exam/tests/test_game_modes_native.py; fi
     if [ "$1" = babaisai ]; then python3 game_first_exam/tests/test_babaisai.py; fi
     ;;
+  lsy_drone_racing)
+    python3 game_first_exam/tests/test_lsy_drone_racing.py
+    ;;
   *) echo "unknown game test environment: $1" >&2; exit 2 ;;
 esac
