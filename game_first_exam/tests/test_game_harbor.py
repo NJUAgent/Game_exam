@@ -80,6 +80,30 @@ class RTSProgramTests(unittest.TestCase):
         self.assertEqual(efe._contract_plugins({"rtsarena"}, ["--plugin=" + clock]), ["--plugin=" + clock])
         self.assertEqual(efe._contract_plugins({"minihack"}, []), [])
 
+    def test_rts_monitor_receipt_hook(self):
+        from program_clock import ProgramClock
+
+        callbacks = {}
+        job = SimpleNamespace(on_agent_started=lambda f: None, on_agent_ended=lambda f: None,
+                              on_verification_started=lambda f: callbacks.update(verify=f))
+        plugin = ProgramClock()
+        asyncio.run(plugin.on_job_start(job))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            trial = root / "test"
+            trial.mkdir()
+            _, plans = load_suite("rts-arena")
+            task = next(iter(plans.values())).path
+            config = SimpleNamespace(task=SimpleNamespace(path=task), trials_dir=root, job_id=uuid4())
+            event = SimpleNamespace(config=config, trial_name=trial.name, trial_id=uuid4())
+            asyncio.run(callbacks["verify"](event))
+            self.assertFalse((trial / "rts-monitor.json").exists())
+            with patch("program_clock.publish", new_callable=AsyncMock) as publish:
+                now = datetime.now(timezone.utc)
+                event.result = SimpleNamespace(agent_execution=SimpleNamespace(started_at=now, finished_at=now))
+                asyncio.run(plugin.end(event))
+                self.assertEqual(publish.await_args.args[2]["trial_id"], str(event.trial_id))
+
     def test_separate_sim_record(self):
         from benchmark_tools.collection import validate_sim_hook
 
@@ -805,6 +829,8 @@ class HarborIntegration(unittest.TestCase):
     def add_rts_trial(self, *, submitted=False):
         from game_instructions import target
         from game_runtime import frozen_instance_metadata
+        from program_clock import ProgramClock
+        from rcb_monitor import rcb_limits
         suite, plans = load_suite("rts-arena")
         source = prepare(suite, plans, suite["tasks"], self.root / "rts.json",
                          instruction_target=target("oracle", "coding"), build_images=False)
@@ -820,16 +846,27 @@ class HarborIntegration(unittest.TestCase):
         digest = frozen_instance_metadata(instance)["instance_sha256"]
         source = "export function decide(){return []}" if submitted else ""
         sha = hashlib.sha256(source.encode()).hexdigest() if submitted else None
-        entry = dict(trial=trial.name, clock={"trial": trial.name}, protocol=instance["program_protocol"],
+        result = json.loads((trial / "result.json").read_text())
+        clock = dict(trial=trial.name, trial_id=result["id"], started=6.001, ended=9.999)
+        entry = dict(trial=trial.name, clock=clock, protocol=instance["program_protocol"],
                      instance_sha256=digest, source=source, sha256=sha, sealed=True)
         data = trial / "artifacts/data"
         (data / "entry.json").write_text(json.dumps(entry))
         (data / "final.json").unlink()
         verifier = trial / "verifier"
-        result = json.loads((trial / "result.json").read_text())
+
+        def utc(seconds):
+            return datetime.fromtimestamp(seconds, timezone.utc).isoformat()
+
+        result.update(started_at=utc(0), finished_at=utc(13),
+                      agent_execution=dict(started_at=utc(clock["started"]), finished_at=utc(clock["ended"])),
+                      verifier=dict(started_at=utc(12), finished_at=utc(13)))
+        samples = [dict(t=t, scope={"processes": n}, containers=[]) for t, n in [(1, 0), (6, 2)]]
+        peaks = rcb_limits.peaks(samples)
         rewards = result["verifier_result"]["rewards"]
         score = 8 / 12 if submitted else 0
-        rewards.update(steps=12 if submitted else 0, primary_score=score, resource_enforced=0)
+        rewards.update(steps=12 if submitted else 0, primary_score=score, resource_enforced=0,
+                       limits_violation_observed=0, **{"peak_" + k: v for k, v in peaks.items()})
         (trial / "result.json").write_text(json.dumps(result))
         (verifier / "reward.json").write_text(json.dumps(rewards))
         native = {"weighted_win_rate": score}
@@ -838,8 +875,12 @@ class HarborIntegration(unittest.TestCase):
         (verifier / "metrics.json").write_text(json.dumps(dict(
             native_metrics=native, status="GRADED" if submitted else "NO_ENTRY",
             steps=rewards["steps"], primary_score=score, result_valid=True, infra_error=0)))
+        caps = json.loads((self.task / "tests/rcb_limits.json").read_bytes())
+        window = dict(started=0.99, ended=11, n_samples=len(samples))
         (verifier / "resource_limits.json").write_text(json.dumps({
-            "enforced": 0, "record_problems": [], "monitor": {"n_samples": 1},
+            "format": "rcb-monitor/1", "enforced": 0, "record_problems": [], "monitor": window,
+            "limits": caps, "peaks": peaks,
+            "over_caps": [], "backstop": rcb_limits.backstop([]), "tolerance": 0.05,
         }))
         manifest = trial / "artifacts/manifest.json"
         transfers = json.loads(manifest.read_text())
@@ -848,11 +889,16 @@ class HarborIntegration(unittest.TestCase):
         manifest.write_text(json.dumps(transfers))
         monitor = trial / "artifacts/var/rcb-monitor"
         monitor.mkdir(parents=True)
+        meta = dict(format="rcb-monitor/1", started=window["started"], enforce=0, tolerance=0.05, limits=caps)
+        (monitor / "meta.json").write_text(json.dumps(meta))
         (monitor / "summary.json").write_text(json.dumps({
-            "format": "rcb-monitor/1", "sealed": True, "scope_seen": True, "enforce": 0, "n_samples": 1,
+            **meta, **window, "sealed": True, "scope_seen": True, "peaks": peaks, "violations": [],
         }))
-        (monitor / "samples.jsonl").write_text('{"t":1,"scope":{"processes":1}}\n')
-        (monitor / "events.jsonl").write_text('{"event":"seal"}\n')
+        (monitor / "samples.jsonl").write_text("".join(json.dumps(s) + "\n" for s in samples))
+        (monitor / "events.jsonl").write_text('{"event":"start","t":1}\n{"event":"seal","t":11.01}\n')
+        config = SimpleNamespace(task=self.config.tasks[0], trials_dir=self.job, job_id=self.job_id)
+        event = SimpleNamespace(config=config, trial_name=trial.name, trial_id=result["id"])
+        asyncio.run(ProgramClock().bind_monitor(event))
         self.save_provenance("rtsarena")
         path = self.job / "game-provenance.json"
         provenance = json.loads(path.read_text())
@@ -895,7 +941,8 @@ class HarborIntegration(unittest.TestCase):
         trial = self.add_rts_trial(submitted=True)
         resources = trial / "verifier/resource_limits.json"
         samples = trial / "artifacts/var/rcb-monitor/samples.jsonl"
-        for file in (resources, samples, samples.with_name("summary.json"), samples.with_name("events.jsonl")):
+        for file in (resources, samples, samples.with_name("meta.json"),
+                     samples.with_name("summary.json"), samples.with_name("events.jsonl")):
             with self.subTest(missing=file.name):
                 original = file.read_bytes()
                 file.unlink()
@@ -903,7 +950,7 @@ class HarborIntegration(unittest.TestCase):
                 file.write_bytes(original)
         original = resources.read_bytes()
         limits = json.loads(original)
-        for count in (0, 2, True):
+        for count in (0, 3, True):
             with self.subTest(n_samples=count):
                 limits["monitor"]["n_samples"] = count
                 resources.write_text(json.dumps(limits))
@@ -921,6 +968,64 @@ class HarborIntegration(unittest.TestCase):
         self.assertEqual(report["report_status"], "audit_incomplete")
         self.assertTrue(report["trials"][0]["score_valid"])
         self.assertEqual(report["trials"][0]["primary_score"], 8 / 12)
+
+    def test_rts_contest_rejects_foreign_samples_with_same_count(self):
+        from rts_contest import checked_entries
+
+        trial = self.add_rts_trial(submitted=True)
+        self.assertEqual(checked_entries([trial])[0]["trial"], trial.name)
+        path = trial / "artifacts/var/rcb-monitor/samples.jsonl"
+        original = path.read_bytes()
+        first, last = map(json.loads, original.splitlines())
+        for times in ((20, 25), (0.5, 6), (1, 11.01), (6, 1), (6, 6), (True, 6), (1, float("nan"))):
+            with self.subTest(times=times):
+                path.write_text(json.dumps(dict(first, t=times[0])) + "\n" + json.dumps(dict(last, t=times[1])))
+                self.assert_rts_audit_rejected(trial, "resource monitor samples")
+        # A different run can overlap this one. Even the times and peaks can match.
+        path.write_text(json.dumps(dict(first, scope={"processes": 1})) + "\n" + json.dumps(last))
+        self.assert_rts_audit_rejected(trial, "resource monitor receipt")
+        path.write_bytes(original)
+        receipt = trial / "rts-monitor.json"
+        binding = json.loads(receipt.read_bytes())
+        for field in ("job_id", "trial_id", "trial"):
+            with self.subTest(field=field):
+                receipt.write_text(json.dumps({**binding, field: "other"}))
+                self.assert_rts_audit_rejected(trial, "resource monitor receipt")
+        receipt.unlink()
+        self.assert_rts_audit_rejected(trial, "resource monitor receipt")
+
+    def test_rts_contest_recomputes_monitor_for_archived_trials(self):
+        from rts_contest import checked_entries
+
+        trial = self.add_rts_trial(submitted=True)
+        (trial / "rts-monitor.json").unlink()
+        entry = trial / "artifacts/data/entry.json"
+        data = json.loads(entry.read_bytes())
+        del data["clock"]["trial_id"]
+        entry.write_text(json.dumps(data))
+        self.assert_rts_audit_rejected(trial, "resource monitor receipt")
+        # Historical GameRecords did not fingerprint the receipt hook.
+        for name in ("game-provenance.json", "game-report/summary.json"):
+            path = trial.parent / name
+            report = json.loads(path.read_bytes())
+            del report["report_code_sha256"]["scripts/program_clock.py"]
+            path.write_text(json.dumps(report))
+        self.assertEqual(checked_entries([trial]), [data])
+        path = trial / "artifacts/var/rcb-monitor/samples.jsonl"
+        first, last = map(json.loads, path.read_bytes().splitlines())
+        for sample, reason in [
+            (dict(last, t=21), "resource monitor samples"),
+            (dict(last, scope={"processes": 3}), "resource monitor measurements"),
+            (dict(last, containers=[dict(kind="scope", service="main", memory_gb=2)]),
+             "resource monitor measurements"),
+        ]:
+            with self.subTest(sample=sample):
+                path.write_text(json.dumps(first) + "\n" + json.dumps(sample))
+                self.assert_rts_audit_rejected(trial, reason)
+        path.write_text(json.dumps(first) + "\n" + json.dumps(last))
+        data["clock"]["started"] += 0.1
+        entry.write_text(json.dumps(data))
+        self.assert_rts_audit_rejected(trial, "resource monitor clock")
 
     def test_rts_contest_requires_job_and_trial_audit(self):
         trial = self.add_rts_trial(submitted=True)

@@ -38,6 +38,8 @@ def validate_layout(exam, schema, *, images, schema_file):
     import game_network
     from benchmark_tools.collection import validate_sim_hook
     from game_registry import ROOT
+    # Keep the collection hook in GameRecords' per-benchmark import fingerprint.
+    from program_clock import MONITOR_ARTIFACT
 
     task, config, instance = exam
     meta = config["metadata"]
@@ -54,7 +56,7 @@ def validate_layout(exam, schema, *, images, schema_file):
         raise ValueError("invalid RTS collection order")
     validate_sim_hook(task, hooks[-1], record="entry.json")
     if config["artifacts"] != [
-        {"source": "/var/rcb-monitor/", "service": "rcb_monitor"},
+        MONITOR_ARTIFACT,
         {"source": "/data/entry.json", "service": "sim"},
         {"source": "/data/practice.jsonl", "service": "sim"},
         "/app/output/",

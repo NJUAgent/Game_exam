@@ -48,39 +48,89 @@ def verified_event(folder, entries, *, paired=False):
     return summary
 
 
-def require_monitor(trial, enforced):
+def require_monitor_clock(trial, result, clock, summary, samples, events):
+    """RCB rounds its wall clock to centiseconds. Harbor retains microseconds."""
+    phase = result.agent_execution
+    if (not phase or not phase.started_at or not phase.finished_at or not result.started_at
+            or not result.verifier or not result.verifier.started_at):
+        raise ValueError(f"{trial.name}: missing Harbor resource monitor timing")
+    start, end = phase.started_at.timestamp(), phase.finished_at.timestamp()
+    if (clock.get("started"), clock.get("ended")) != (start, end) or start > end:
+        raise ValueError(f"{trial.name}: resource monitor clock differs from Harbor")
+    lo, hi = summary.get("started"), summary.get("ended")
+    times = [s.get("t") for s in samples]
+    starts = [e.get("t") for e in events if e.get("event") == "start"]
+    seals = [e.get("t") for e in events if e.get("event") == "seal"]
+    if (len(starts) != 1 or len(seals) != 1
+            or any(type(t) not in (int, float) for t in (lo, hi, *starts, *seals, *times))
+            or not round(result.started_at.timestamp(), 2) <= lo <= round(start, 2)
+            or not round(end, 2) <= hi <= seals[0] <= round(result.verifier.started_at.timestamp(), 2)
+            or not lo <= starts[0] <= times[0]
+            or not times[-1] <= hi
+            or not all(a < b for a, b in zip(times, times[1:]))):
+        raise ValueError(f"{trial.name}: resource monitor samples outside the trial window or out of order")
+
+
+def require_monitor(trial, enforced, clock, *, receipt_required):
     """Check retained monitor artifacts against the independent verifier's record."""
+    from harbor.models.trial.result import TrialResult
+    from program_clock import MONITOR_ARTIFACT, MONITOR_DIR, RECEIPT, monitor_binding
     from rcb_monitor import rcb_limits
     from write_task_results import load_json
 
-    artifacts = trial / "artifacts"
-    transfers = [m for m in read(artifacts / "manifest.json") if m.get("service") == "rcb_monitor"]
+    transfers = [m for m in read(trial / "artifacts/manifest.json")
+                 if m.get("service") == MONITOR_ARTIFACT["service"]]
     if (len(transfers) != 1 or transfers[0].get("status") != "ok"
-            or transfers[0].get("source") != "/var/rcb-monitor/"
-            or transfers[0].get("destination") != "artifacts/var/rcb-monitor"):
+            or transfers[0].get("source") != MONITOR_ARTIFACT["source"]
+            or transfers[0].get("destination") != str(MONITOR_DIR)):
         raise ValueError(f"{trial.name}: missing resource monitor collection")
 
-    summary, samples, events = rcb_limits.load_record(artifacts / "var/rcb-monitor")
-    if (not isinstance(summary, dict) or summary.get("sealed") is not True
-            or not any(e.get("event") == "seal" for e in events) or not samples):
+    raw = trial / MONITOR_DIR
+    summary, samples, events = rcb_limits.load_record(raw)
+    if not isinstance(summary, dict) or summary.get("sealed") is not True or not samples:
         raise ValueError(f"{trial.name}: missing or unsealed resource monitor evidence")
-
-    if any(not isinstance(s, dict) or type(s.get("t")) not in (int, float)
-           or not isinstance(s.get("scope"), dict) for s in samples):
+    if any(not isinstance(s, dict) or not isinstance(s.get("scope"), dict)
+           or not isinstance(s.get("containers"), list) for s in samples):
         raise ValueError(f"{trial.name}: malformed resource monitor samples")
     limits = load_json(trial / "verifier/resource_limits.json")
     monitor = limits.get("monitor") or {}
     for record in (summary, monitor):
-        count = record.get("n_samples")
+        count = record.get("n_samples") if isinstance(record, dict) else None
         if type(count) is not int or count != len(samples):
             raise ValueError(f"{trial.name}: inconsistent resource monitor sample count")
-    if (summary.get("enforce") != enforced
+
+    result = TrialResult.model_validate_json((trial / "result.json").read_bytes())
+    require_monitor_clock(trial, result, clock, summary, samples, events)
+    meta = load_json(raw / "meta.json")
+    caps = read(TASK / "tests/rcb_limits.json")
+    if (summary.get("enforce") != enforced or summary.get("tolerance") != limits.get("tolerance")
+            or meta.get("format") != rcb_limits.FORMAT or limits.get("format") != rcb_limits.FORMAT
             or any(summary.get(k) != monitor.get(k) for k in ("started", "ended"))
-            or rcb_limits.record_problems(summary, samples, events, read(TASK / "tests/rcb_limits.json"))):
+            or any(meta.get(k) != summary.get(k) for k in ("started", "enforce", "tolerance"))
+            or any(r.get("limits") != caps for r in (meta, summary, limits))
+            or rcb_limits.record_problems(summary, samples, events, caps)):
         raise ValueError(f"{trial.name}: inconsistent resource monitor evidence")
 
+    # Older Harbor jobs have neither a trial UUID in the sealed clock nor a
+    # collection receipt. Never synthesize a receipt from files at ranking time.
+    receipt = trial / RECEIPT
+    if receipt_required or "trial_id" in clock or receipt.exists():
+        if (clock.get("trial_id") != str(result.id)
+                or load_json(receipt) != monitor_binding(trial, result.config.job_id, result.id)):
+            raise ValueError(f"{trial.name}: missing or mismatched resource monitor receipt")
 
-def require_audit(trial, job_id, row):
+    peaks = rcb_limits.peaks(samples)
+    violations = rcb_limits.violations(samples, caps, events, rcb_limits.tolerance_of(summary))
+    rewards = result.verifier_result.rewards
+    if (peaks != summary.get("peaks") or peaks != limits.get("peaks")
+            or any(rewards.get("peak_" + k) != v for k, v in peaks.items())
+            or violations != summary.get("violations") or violations != limits.get("over_caps")
+            or int(bool(violations)) != rewards.get("limits_violation_observed")
+            or rcb_limits.backstop(events) != limits.get("backstop")):
+        raise ValueError(f"{trial.name}: resource monitor measurements differ from verifier")
+
+
+def require_audit(trial, job_id, row, clock):
     """A usable native score alone does not qualify a trial for a contest."""
     from game_run_status import report_complete
     from write_task_results import load_json
@@ -105,7 +155,13 @@ def require_audit(trial, job_id, row):
               "resource_monitor_missing", "resource_enforced")
     if len(saved) != 1 or any(saved[0].get(k) != row[k] for k in fields):
         raise ValueError(f"{trial.name}: missing or incomplete trial audit")
-    require_monitor(trial, row["resource_enforced"])
+
+    # The frozen report records the hook independently of the files under the trial.
+    # Removing the receipt and the UUID cannot turn a new trial into an archived one.
+    code = provenance.get("report_code_sha256")
+    if not isinstance(code, dict) or not code or code != report.get("report_code_sha256"):
+        raise ValueError(f"{trial.name}: inconsistent GameRecords audit fingerprints")
+    require_monitor(trial, row["resource_enforced"], clock, receipt_required="scripts/program_clock.py" in code)
 
 
 def entry(trial):
@@ -135,15 +191,16 @@ def entry(trial):
                           record=record, job_id=str(job.id))
     if not row["score_valid"]:
         raise ValueError(f"invalid trial: {row['invalid_reason']}")
-    require_audit(trial, str(job.id), row)
     data = read(trial / "artifacts/data/entry.json")
     final = read(trial / "verifier/final.json")
-    if (data["trial"] != trial.name or data["clock"]["trial"] != trial.name
+    if (data["trial"] != trial.name or not isinstance(data.get("clock"), dict)
+            or data["clock"].get("trial") != trial.name
             or data["instance_sha256"] != record["instance_sha256"]
             or data["protocol"] != exam.instance["program_protocol"]
             or data["sealed"] is not True
             or final["submission_sha256"] != data["sha256"]):
         raise ValueError("wrong task or trial")
+    require_audit(trial, str(job.id), row, data["clock"])
     if data["sha256"] is not None and data["sha256"] != hashlib.sha256(data["source"].encode()).hexdigest():
         raise ValueError("controller changed")
     return data, (delivery["harbor_instruction_sha256"], delivery["agent_prompt_template"])
