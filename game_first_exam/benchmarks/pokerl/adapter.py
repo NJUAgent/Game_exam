@@ -6,6 +6,7 @@ incremental rewards. Only the separate verifier receives the score evidence.
 import base64
 import hashlib
 import importlib.metadata
+import json
 import os
 import sys
 import zlib
@@ -75,6 +76,7 @@ class Adapter:
         self.terminated = False
         self.truncated = False
         self.total_reward = 0.0
+        self.trace = hashlib.sha256()
         self.run_index = -1
         self.run_steps = 0
         self.run_results = []
@@ -128,17 +130,20 @@ class Adapter:
         self.battle_seen = False
         self.battle_ended = False
         self.battle_hp_at_end = None
+        self.battle_hp_bytes = None
         self.start_map_id = self.info.get('map_id')
         self._update_story()
 
     @staticmethod
-    def _party_alive(memory):
-        """True when at least one party Pokemon has current HP > 0."""
-        for index in range(int(memory.get_party_count())):
-            base = 0xD16C + 44 * index
-            if (int(memory.read_byte(base)) << 8) | int(memory.read_byte(base + 1)):
-                return True
-        return False
+    def _party_hp_bytes(memory, index):
+        # Current HP is a big-endian word, unlike the upstream word helper.
+        base = 0xD16C + 44 * index
+        return bytes([memory.read_byte(base), memory.read_byte(base + 1)])
+
+    @classmethod
+    def _party_alive(cls, memory):
+        return any(int.from_bytes(cls._party_hp_bytes(memory, index), 'big') > 0
+                   for index in range(int(memory.get_party_count())))
 
     def _update_story(self):
         # A memory-reader error must invalidate the trial, not become a loss.
@@ -169,13 +174,22 @@ class Adapter:
         elif self._in_rival_battle:
             self._in_rival_battle = False
             self.battle_ended = True
-            self.battle_hp_at_end = int(memory.get_first_pokemon_hp())
-            if map_id not in MAP_HOUSE and self.battle_hp_at_end and self.battle_hp_at_end > 0:
+            raw_hp = self._party_hp_bytes(memory, 0)
+            self.battle_hp_bytes = raw_hp.hex()
+            self.battle_hp_at_end = int.from_bytes(raw_hp, 'big')
+            if map_id not in MAP_HOUSE and self.battle_hp_at_end > 0:
                 self.rival_battle_won = True
         self.story_complete = bool(self.starter in STARTER_MASK and self.visited_outside
                                    and self.visited_lab and self.rival_battle_won)
 
     def step(self, action):
+        transition = self._advance(action)
+        # Bind the ordered live transitions to the separately sealed verdict.
+        row = [self.steps, action, transition.reward, self.fingerprint()]
+        self.trace.update(json.dumps(row, allow_nan=False).encode())
+        return transition
+
+    def _advance(self, action):
         if self.ended:
             raise ValueError('episode closed')
         if action not in ACTIONS:
@@ -250,6 +264,7 @@ class Adapter:
                 'in_grass': bool(info.get('in_grass', False)),
                 'in_battle': bool(info.get('in_battle', False)),
                 'battle_seen': self.battle_seen, 'battle_hp_at_end': self.battle_hp_at_end,
+                'battle_hp_bytes': self.battle_hp_bytes, 'trace_sha256': self.trace.hexdigest(),
                 'start_map_id': self.start_map_id,
                 'visited_route1': bool(self.visited_route1),
                 'reached_viridian': bool(self.reached_viridian),

@@ -1,5 +1,50 @@
 """Check PokeRL completion scores and the extra story/win validators."""
+import hashlib
+import json
+import os
+from pathlib import Path
+
+
+def validate_trace(final, path):
+    """Match the separate verifier's episode to the trusted simulator verdict."""
+    digest = hashlib.sha256()
+    requests = set()
+    count = invalid = 0
+    reward = 0.0
+    with Path(path).open() as stream:
+        start = json.loads(stream.readline())
+        if start != {'event': 'start', 'instance_sha256': final['instance_sha256']}:
+            raise ValueError('wrong PokeRL episode')
+        for line in stream:
+            event = json.loads(line)
+            if event['event'] == 'final':
+                if event != {'event': 'final', **final} or stream.read().strip():
+                    raise ValueError('inconsistent PokeRL final event')
+                break
+            if event['event'] == 'request_rejected' and event['step'] == count:
+                invalid += 1
+                continue
+            count += 1
+            rid = event['request_id']
+            if (event['event'] != 'step' or event['step'] != count or
+                    not isinstance(rid, str) or not rid or rid in requests):
+                raise ValueError('invalid PokeRL transition order')
+            requests.add(rid)
+            row = [count, event['action'], event['reward'], event['state_sha256']]
+            digest.update(json.dumps(row, allow_nan=False).encode())
+            reward += event['reward']
+        else:
+            raise ValueError('missing PokeRL final event')
+    if (count != final['steps'] or invalid != final['invalid_actions'] or
+            reward != final['return'] or digest.hexdigest() != final['metrics']['trace_sha256']):
+        raise ValueError('PokeRL trajectory mismatch')
+
+
 def validate_metrics(final, instance):
+    # Only the isolated verifier has the sealed JSONL. In-process native
+    # comparisons use the same semantic checks without a recording.
+    if 'POKERL_EPISODE' in os.environ:
+        validate_trace(final, os.environ['POKERL_EPISODE'])
     metrics = final['metrics']
     success = metrics.get('success')
     if type(success) is not int or success not in (0, 1):
@@ -29,7 +74,16 @@ def validate_metrics(final, instance):
         for name in ('rival_battle_seen', 'rival_battle_won'):
             if type(metrics.get(name)) is not bool:
                 raise ValueError('invalid rival battle flag')
-        hp = metrics.get('battle_hp_at_end')
+        hp = metrics['battle_hp_at_end']
+        raw = metrics['battle_hp_bytes']
+        if hp is not None:
+            if (type(hp) is not int or not 0 <= hp <= 65535 or raw != f'{hp:04x}'
+                    or not metrics['rival_battle_seen'] or metrics['in_battle']):
+                raise ValueError('inconsistent rival HP evidence')
+            if metrics['rival_battle_won'] != (hp > 0 and metrics['map_id'] not in (37, 38)):
+                raise ValueError('inconsistent rival outcome')
+        elif raw is not None or (metrics['rival_battle_seen'] and not metrics['in_battle']):
+            raise ValueError('missing or unexpected rival HP evidence')
         if metrics['rival_battle_won'] and not (
                 metrics['battle_seen'] and metrics['rival_battle_seen'] and not metrics['in_battle']
                 and type(hp) is int and hp > 0 and metrics.get('map_id') not in (37, 38)):

@@ -18,13 +18,31 @@ Each objective is worth 100 points for full completion and 0 otherwise. An objec
 
 The sweep reloads the same save after each of the first two runs, ending each run on its first rival result or after 3000 accepted steps. The verifier checks completed runs, their step counts, the starter mask and last-run objective evidence. There is no manual reset. A blackout ends the route. Native ending and truncation flags come from the emulator wrapper. Exam-specific objectives use the shared `policy_stop` mechanism and public action exhaustion uses `step_limit`. The upstream training caps per run are 2000 (house), 3000 (battle) and 5000 (default).
 
+## Rival HP and live evidence in 0.4.1
+
+For the first party member, the high byte of current HP is at `0xD16C` and
+the low byte at `0xD16D`. Later party records have a 44-byte stride. The
+adapter reads both bytes in party order for the survival check and the
+last rival result. It keeps the original bytes and the integer in the
+sealed metrics. The upstream training reward still comes directly from
+`PokemonRedWrapper.step`. No memory values were added to player observations.
+
+The PokeRL verifier reads `episode.jsonl` alongside `final.json`. It checks
+the instance, step sequence, unique request IDs, rejection count, reward
+sum and final event. It recomputes the simulator's SHA-256 over the ordered
+JSON arrays of step, button, incremental reward and state fingerprint.
+This detects missing or substituted traces against a trusted final record.
+The separate verifier needs neither the cartridge nor PyBoy. It relies on
+the simulator and Harbor sealing both files before collection. The native
+comparison below separately checks the actual transitions.
+
 ## Native comparison and version boundary
 
 Version 0.4.0 restores the original action timing. Directions issue two one-tick presses separated by a released tick. A or B uses one press tick. The native skip adds four ticks, giving 7, 5 and 4 ticks for a direction, A/B and no-op respectively. The former adapter substituted 31 ticks for every non-idle action. All five previous reference sequences diverged when replayed through the real button handler. They have been replaced. The 500-step battle reference still had an active battle after 500 stock A presses. The new winning sequence took 810 steps, so only this exam changed its cap, to 1000. This measurement does not prove that a shorter win is impossible.
 
 Version 0.4.0 also restores the exact four consecutive grayscale screen and exploration-mask pairs in the upstream `(72, 80, 8)` uint8 array. The new observation profile is `pokerl-screen-mask-stack-v1`. Each response additionally carries the latest grayscale screen as a PNG. The audit recording uses that latest frame duplicated across RGB. The reference client sees no privileged game-memory values. Do not aggregate these exams with previous screen-only or long-press results.
 
-The figures in the table are from a direct offline calibration using the frozen save states. [Reproduction test](../../tests/native_pokerl.py) accepts a local cartridge path in the pinned simulator dependencies with the repository mounted read-only. It creates a second unmodified wrapper and feeds it the same button names. All five initial fingerprints, frame stacks, public compressed bytes, native info, incremental rewards and native terminal/truncation flags matched per step. Two sweep resets occurred at cumulative steps 2272 and 4293, then the third victory at 6544. The shipped programs consume only public observations and step numbers and replay fixed inputs. These checks are separate from Harbor job and regrade results.
+The figures in the table are from a direct offline calibration using the frozen save states. [Reproduction test](../../tests/native_pokerl.py) accepts a local cartridge path in the pinned simulator dependencies with the repository mounted read-only. It creates a second unmodified wrapper and feeds it the same button names. All five initial fingerprints, frame stacks, public compressed bytes, native info, incremental rewards and native terminal/truncation flags matched per step. Two sweep resets occurred at cumulative steps 2272 and 4293, then the third victory at 6544. The test also replays the 629-button loss from the rival save and checks zero HP and zero completion points despite a positive training return. The shipped programs consume only public observations and step numbers and replay fixed inputs. These checks are separate from Harbor job and regrade results.
 
 ## Required ROM and bundled save states
 

@@ -26,13 +26,19 @@ def same_state(game, obs, info):
     assert stack == obs.tobytes()
 
 
-def compare(task, rom):
+EXPECTED_HP = {"rival-battle": 9, "story-run": 4, "starter-sweep": 9}
+
+
+def compare(task, rom, *, defeat=False):
     instance = json.loads((task / "tests/instance.json").read_text())
     asset = Path(instance["rom_path"])
     state = task / "environment/sim/roms" / asset.parent.name / (asset.name + ".state")
     shutil.copyfile(state, str(rom) + ".state")
     instance["rom_path"] = str(rom)
     actions = json.loads((task / "solution/actions.json").read_text())
+    if defeat:
+        # Unlike the winning route with four idle frames, A alone loses.
+        actions = ["a"] * 629
     game = Adapter(instance)
     assert game.fingerprint() == instance["initial_state_sha256"]
     native = PokemonRedEnv(rom_path=str(rom), render_mode="rgb_array", headless=True,
@@ -58,11 +64,20 @@ def compare(task, rom):
         same_state(game, image, info)
         assert (move.terminated or move.truncated or move.policy_stop) == (step == len(actions))
         total += reward
-    assert game.success()
+    assert game.success() == (not defeat)
+    assert game.metrics()["completion_score"] == (0 if defeat else 100)
+    if instance["family"] in EXPECTED_HP:
+        expected = 0 if defeat else EXPECTED_HP[instance["family"]]
+        hp = 256 * int(native.memory.read_byte(0xD16C)) + int(native.memory.read_byte(0xD16D))
+        assert hp == expected == game.metrics()["battle_hp_at_end"]
+        assert game.rival_battle_won == (not defeat) and game.battle_ended
+        assert not info["in_battle"]
+        if defeat:
+            assert abs(total - 188.9) < 1e-8 and move.policy_stop
     reason = "native_terminated" if terminal else "policy_stop"
-    validate_metrics(dict(success=True, steps=step, metrics=game.metrics(), terminated=terminal,
+    validate_metrics(dict(success=game.success(), steps=step, metrics=game.metrics(), terminated=terminal,
                           truncated=truncated, reason=reason, **{"return": total}), instance)
-    print(task.name, step, total, reason, ends, flush=True)
+    print(task.name, step, total, reason, ends, game.battle_hp_at_end, game.success(), flush=True)
     game.close()
     wrapped.close()
 
@@ -74,3 +89,5 @@ if __name__ == "__main__":
                 path = Path(directory) / "PokemonRed.gb"
                 shutil.copyfile(sys.argv[1], path)
                 compare(task, path)
+                if task.name.startswith("pokerl-rival-battle-"):
+                    compare(task, path, defeat=True)
