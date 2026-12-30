@@ -10,6 +10,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+from unittest.mock import Mock, mock_open, patch
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "game_first_exam/benchmarks/stardojo"
@@ -115,6 +116,43 @@ class StarDojoCatalogTests(unittest.TestCase):
                 example = body.split("```python\n")[1].split("```")[0]
                 self.assertFalse(any(isinstance(node, ast.Attribute) and node.attr == "step"
                                      for node in ast.walk(ast.parse(example))))
+
+    def test_big_coop_oracle_waits_and_checks_the_public_menu(self):
+        task = ROOT / "game_first_exam/tasks/stardojo/stardojo-social-12-build-1-big-coop-standard"
+        solution = task / "solution"
+        trace = (solution / "actions.json").read_text()
+        actions = json.loads(trace)
+        self.assertEqual(actions[:3], ["interact 0", "wait", "choose_option 3 0 0"])
+        self.assertEqual(len(actions), 30)
+        self.assertEqual(json.loads((task / "tests/instance.json").read_text())["max_steps"], 30)
+        script = (solution / "solve.sh").read_text().split("<<'PY'\n")[1].split("\nPY\n")[0]
+        choices = ("Shop", "Upgrade House", "Construct Farm Buildings", "Leave")
+        dialogue = {"type": "DialogueBox", "responses": [{"responseText": t} for t in choices]}
+        carpenter = {"type": "CarpenterMenu"}
+        shop = {"type": "ShopMenu"}
+
+        def view(i, menu):
+            return {"step": i, "done": i == 30, "observation": {"current_menu": menu}}
+
+        # Each menu is the public observation after one accepted command.
+        cases = {
+            "missing responses": [dialogue, {"type": "DialogueBox"}],
+            "wrong option": [dialogue, {"type": "DialogueBox", "responses": dialogue["responses"][::-1]}],
+            "ignored selection": [dialogue, dialogue, dialogue],
+            "wrong menu": [dialogue, dialogue, shop],
+            "menu changed": [dialogue, dialogue, carpenter, shop],
+            "full trace": [dialogue, dialogue] + [carpenter] * 8 + [dialogue] * 2
+                          + [{"type": "No Menu"}] * 18,
+        }
+        for name, menus in cases.items():
+            with self.subTest(name=name):
+                client = Mock()
+                client.observe.return_value = view(0, {"type": "No Menu"})
+                client.step.side_effect = [view(i, menu) for i, menu in enumerate(menus, 1)]
+                with patch.dict(sys.modules, {"game_client": Mock(GameClient=Mock(return_value=client))}):
+                    exec(script, {"open": mock_open(read_data=trace), "print": Mock()})
+                self.assertEqual([call.args for call in client.step.call_args_list],
+                                 [(a, i) for i, a in enumerate(actions[:len(menus)])])
 
     def test_mod_profile_and_legacy_binding(self):
         manifest = json.loads((SOURCE / "vendor/StardojoMod/manifest.json").read_text())

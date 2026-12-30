@@ -37,7 +37,8 @@ ORACLES = {
         "wait", "menu_click 600 410", "wait", "menu_click 774 385",
     ],
     "build_1_big_coop": [
-        "interact 0", "choose_option 3 0 0", "menu_click 265 640", "menu_click 265 640",
+        # The responses can be visible before Robin's opening animation accepts input.
+        "interact 0", "wait", "choose_option 3 0 0", "menu_click 265 640", "menu_click 265 640",
         "menu_click 910 650", "wait", "wait", "menu_click 131 365", "wait", "wait",
         "choose_option 1 0 0", "choose_option 1 0 0", "move -2 5", "move -9 -11", "move -4 0",
         "move -35 11", "move 1 15", "move 1 9", "choose_item 4", "use 3", "move -1 1",
@@ -49,6 +50,20 @@ ORACLES = {
     "go_to_bed": ["move 0 5", "move 0 -5", "move 0 -1", "interact 0",
                   "move 0 -2", "move 6 0", "move 1 0", "wait", "choose_option 1 0 0"],
 }
+
+
+# Guard the coop trace against a missed dialogue selection or a menu change.
+COOP_MENU_CHECKS = """\
+    menu = state["observation"]["current_menu"]
+    if action == "choose_option 3 0 0":
+        options = [item.get("responseText") for item in menu.get("responses") or ()]
+        if menu["type"] != "DialogueBox" or len(options) < 3 or options[2] != "Construct Farm Buildings":
+            print("Expected Robin's building option after wait, got", menu["type"], options)
+            break
+    if action.startswith("menu_click ") and menu["type"] != "CarpenterMenu":
+        print("Stopped before", action, "at step", state["step"], "in", menu["type"])
+        break
+"""
 
 
 def image():
@@ -371,7 +386,8 @@ def build_task(name, env_id, row, reference):
     put(folder, "README.md", task_readme(name, goal, row, oracle, base))
     if oracle == "full":
         put(folder, "solution/actions.json", json.dumps(ORACLES[row["name"]], indent=2) + "\n")
-        put(folder, "solution/solve.sh", """#!/bin/bash
+        checks = COOP_MENU_CHECKS if row["name"] == "build_1_big_coop" else ""
+        put(folder, "solution/solve.sh", f"""#!/bin/bash
 set -eu
 cd /solution
 python3 - <<'PY'
@@ -382,7 +398,7 @@ state = game.observe()
 for action in json.load(open("actions.json")):
     if state["done"]:
         break
-    state = game.step(action, state["step"])
+{checks}    state = game.step(action, state["step"])
 PY
 """, 0o755)
     tc.normalize(folder)

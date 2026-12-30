@@ -1,5 +1,6 @@
 [
   "interact 0",
+  "wait",
   "choose_option 3 0 0",
   "menu_click 265 640",
   "menu_click 265 640",
