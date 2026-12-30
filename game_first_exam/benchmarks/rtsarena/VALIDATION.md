@@ -1,12 +1,55 @@
 # RTS Arena validation for PR 65
 
-Suite 1.1.0, task `rts-arena-duel-i01-standard`, Harbor trials from `7299dac4`, contest fix tested at `00dd3aa1`, merged with main `a95d802a`. The program protocol stays at 1.0 and the briefing is 1.2.0. This is an integration audit using deterministic programs. No live model was called.
+Suite 1.1.0, task `rts-arena-duel-i01-standard`, Harbor 0.31.0 trials from `d0176eea`, contest admission from `acc4f89b`, main `a95d802a`. The program protocol stays at 1.0 and the briefing is 1.2.0. This is an integration audit using deterministic programs. No live model was called.
 
-## Phase two · Contest eligibility on 2026-12-30 (UTC)
+## Phase two · Binding monitor samples to a trial · 2026-12-30 UTC
+
+**Reproduced on `949baa18`.** In a copy of Oracle A (`FiD3XMS`), replacing only `artifacts/var/rcb-monitor/samples.jsonl` with the three samples from nop (`8sknakX`) still produced rank 1 at 8/12. The altered entry and the independent Oracle B completed all 16 games. Both files had three rows. The old checks compared the count and summaries without checking the measurements against the trial.
+
+**Collection and admission.** The existing [program clock](../../../scripts/program_clock.py) writes the Harbor trial UUID into the simulator clock. At the start of separate verification, Harbor has collected the sidecars and stopped the agent environment. The plugin writes a host-only `rts-monitor.json` once, next to the trial's `result.json`. It binds the job ID, trial name and UUID to SHA-256 digests of `data/entry.json` and the four RCB files `meta.json`, `summary.json`, `events.jsonl` and `samples.jsonl` under `artifacts/`. The RTS contract includes the plugin in the GameRecords code fingerprints.
+
+[Solo and pair](../../../scripts/rts_contest.py) check that receipt, the hook fingerprint and the simulator clock against Harbor. They check ordered sample times within the sealed monitor window, require that window to cover the agent phase, and use the shared RCB code to recompute peaks, cap violations and backstop activity. A mismatch rejects the entire ranking or either paired seat before any match directory or Docker process is created. Scoring and the task images are unchanged.
+
+**Compatibility and trust.** Preserve the whole operator-collected job and its prepared task. Older trials without the receipt retain their native results for inspection. Rerun them under this collector for official competition. A sample from an overlapping run can preserve both timestamp order and peaks, so computing a receipt after the fact cannot establish its origin. Use trusted operator storage. These digests detect changes relative to the saved receipt and do not authenticate an untrusted job archive.
+
+| Check | Result |
+|---|---|
+| Fresh Harbor controls | `848fKf9` and `BjWuVEf` each won 4/4 L0 and 4/8 L3, tied first at 8/12. `qyHa7aL` had no submission, zero score and no rank. Each recorded 3 samples. All 18 container records matched Docker inspection |
+| Cross-trial and missing evidence | 64 cases × 4 paths (Solo, mixed Solo, paired A and paired B). 256/256 rejected. Includes both Oracle swap directions, a single foreign row in overlapping windows with unchanged peaks, retimed samples, mismatched IDs and missing receipts. Zero Docker launches or match directories |
+| CLI controls | 16/16 exited 2 with an audit error and no stdout. No paired output directory was created. The 189 archived and 192 fresh job files retained their original hashes |
+| Positive replay | 5 wins each and 6 draws, zero double faults. Across the 24 Solo and 16 paired games, all 120 logs, results and HTML replays matched the archived files byte for byte. Both paired runs with the new trial IDs matched across all 65 files |
+| Regression | `python ci_checks/check-games.py` passed all 45 tasks. 317 host tests passed, including 68 Harbor tests. The 116 common and 21 RTS tests also passed in network-disabled containers |
+
+Run `python game_first_exam/tests/test_game_harbor.py -k rts_` for the fixture tests. For the end-to-end control, use the [suite commands](README.md#execution) with two new Oracle jobs A and B that have equal sample counts. Set `A` and `B` to the trial directories. Keep the original jobs unchanged. The positive control should rank both entries. All four calls to `reject` must exit 2 and leave the output paths absent.
+
+~~~bash
+set -eu
+python scripts/rts_contest.py solo "$A" "$B"
+tmp=$(mktemp -d)
+cp -a "$(dirname "$A")" "$tmp/copy"
+trial="$tmp/copy/$(basename "$A")"
+samples=artifacts/var/rcb-monitor/samples.jsonl
+cp "$B/$samples" "$trial/$samples"
+reject() {
+  status=0
+  python scripts/rts_contest.py "$@" >"$tmp/out" 2>"$tmp/err" || status=$?
+  test "$status" -eq 2
+  test ! -s "$tmp/out"
+  grep -q 'resource monitor' "$tmp/err"
+}
+reject solo "$trial"
+reject solo "$B" "$trial"
+reject pair "$trial" "$B" --out "$tmp/a"
+reject pair "$B" "$trial" --out "$tmp/b"
+test ! -e "$tmp/a"
+test ! -e "$tmp/b"
+~~~
+
+## Earlier phase-two check · Missing monitor records on 2026-12-30 (UTC)
 
 **Reproduced at `a91777e8` and fixed at `00dd3aa1`.** A copy of the 8/12 Oracle A job still ranked first and ran all 16 paired games after its monitor record was removed and both reward records reported `resource_monitor_missing=1`. Removing only `verifier/resource_limits.json` or only the raw monitor directory also left the old Solo ranking unchanged. The previous contest entry check accepted a valid native score even when the audit was incomplete.
 
-Both commands now check each [entry](../../../scripts/rts_contest.py) before publishing a ranking or preparing a match. The checks use the GameRecords completion flags, the matching job and trial, the current Harbor trial summary and the monitor collector's sealed samples and events. They compare the sample count and enforcement setting with the verifier. An incomplete audit rejects the whole ranking request, including a mixed list. Pairing stops before directory creation or Docker launch if either entry fails. The existing native score stays available for diagnosis. A fully audited `NO_ENTRY` still scores zero and receives no rank.
+At that revision, both commands checked each [entry](../../../scripts/rts_contest.py) before publishing a ranking or preparing a match. The checks used the GameRecords completion flags, the matching job and trial, the current Harbor trial summary and the monitor collector's sealed samples and events. They compared the sample count and enforcement setting with the verifier. An incomplete audit rejects the whole ranking request, including a mixed list. Pairing stops before directory creation or Docker launch if either entry fails. The existing native score stays available for diagnosis. A fully audited `NO_ENTRY` still scores zero and receives no rank.
 
 | Control | Result |
 |---|---|
@@ -16,9 +59,9 @@ Both commands now check each [entry](../../../scripts/rts_contest.py) before pub
 | Complete pair | Replayed the independently sealed A and B controllers in the offline test image. 5 wins each and 6 draws. The series record and all 64 per-game files matched the prior run byte for byte |
 | Regression | 45/45 frozen tasks. 313 host tests passed, including 64 Harbor tests. The 116 common and 21 RTS tests also passed in offline Docker containers |
 
-For a minimal recheck, run `python game_first_exam/tests/test_game_harbor.py -k rts_contest`. For an end-to-end negative control, copy the entire completed Oracle A job and keep its prepared task. Remove `verifier/resource_limits.json` from the copied trial only. Run the [Solo and paired commands](README.md#execution) with that trial and a complete independent B. Repeat with the seats reversed. No new game or score should be produced. The checks above used copies of the operator records below. No agent was rerun and the original job files were unchanged.
+For a minimal recheck, run `python game_first_exam/tests/test_game_harbor.py -k rts_contest`. For an end-to-end negative control, copy the entire completed Oracle A job and keep its prepared task. Remove `verifier/resource_limits.json` from the copied trial only. Run the [Solo and paired commands](README.md#execution) with that trial and a complete independent B. Repeat with the seats reversed. No new game or score should be produced. This earlier check used copies of the operator records below. The current admission rules additionally require the collection receipt described above.
 
-## What ran on 2026-12-27 (UTC)
+## Archived results from 2026-12-27 (UTC) at `7299dac4`
 
 | Check | Result |
 |---|---|
@@ -77,7 +120,7 @@ Docker inspection matched all six runtime image records per job, including the t
 
 ## Reproduction
 
-Follow the [suite commands](README.md#execution). A containerd image store is recommended for local digest resolution. For this rerun, `A`, `B` and `N` refer to the two Oracle and one completed nop trial directories, `OUT` to a new output directory, and `UPSTREAM` to the clean pinned checkout. Host checks ran on Python 3.12.14, Harbor 0.31.0, Node 24.22.2, QuickJS 1.19.4, Docker 29.1.3 and Compose 2.39.4. Keep the prepared tasks and full parent jobs for the lock checks. Only trusted, operator-collected records are suitable for ranking.
+Follow the [suite commands](README.md#execution). A containerd image store is recommended for local digest resolution. For a current rerun, use newly collected trials with `rts-monitor.json`. Here `A`, `B` and `N` refer to the two Oracle and one completed nop trial directories, `OUT` to a new output directory, and `UPSTREAM` to the clean pinned checkout. Host checks ran on Python 3.12.14, Harbor 0.31.0, Node 24.22.2, QuickJS 1.19.4, Docker 29.1.3 and Compose 2.39.4. Keep the prepared tasks and full parent jobs for the lock checks. Only trusted, operator-collected records are suitable for ranking.
 
 ~~~bash
 unset PYTHONPATH
