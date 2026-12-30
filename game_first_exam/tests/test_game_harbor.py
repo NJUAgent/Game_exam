@@ -742,6 +742,66 @@ class HarborIntegration(unittest.TestCase):
             "metrics": metrics, "instance_sha256": frozen_instance_metadata(instance)["instance_sha256"]}))
         return trial
 
+    def test_city_comparison_binds_inputs_but_allows_different_agents(self):
+        from game_instructions import target
+        from game_network import stage
+        from hsplines_rankings import comparison_profile
+
+        source = ROOT / "game_first_exam/tasks/hsplines/hsplines-starter-i01-standard"
+        def profile(agent):
+            directory = self.root / agent
+            directory.mkdir()
+            local = stage(source, directory, "restricted", instruction_target=target(agent, "coding"))
+            plan = {"agent": {"name": agent}}
+            runtime = {"resource_enforcement_requested": 0}
+            return local, lambda: comparison_profile(plan, {"runtime": runtime}, "0.31.0", local)
+
+        _, oracle = profile("oracle")
+        folder, nop = profile("nop")
+        self.assertEqual(oracle(), nop())
+        with (folder / "instruction.md").open("a") as out:
+            out.write("different observation rules")
+        self.assertNotEqual(oracle(), nop())
+
+    def test_city_report_preserves_missing_and_rejects_incomparable_jobs(self):
+        from hsplines_rankings import report
+
+        from game_evidence import PROVENANCE_SCHEMA, delivery_record
+        from harbor.models.job.lock import JobLock
+        from task_conventions import task_toml
+
+        _, plans = load_suite("hsplines")
+        task = plans["hsplines-starter-i01-standard"][0]
+        digest = "sha256:" + Packager.compute_content_hash(task)[0]
+        scope = report_scope(["hsplines"], "oracle")
+        self.config.tasks[0].path = task
+        provenance = {"schema": PROVENANCE_SCHEMA, "report_scope": scope,
+                      "instructions": {task.name: delivery_record(task, task_toml(task), self.config)},
+                      "report_code_sha256": report_code_metadata(scope),
+                      "runtime": {"resource_enforcement_requested": 0}}
+        other = self.root / "other"
+        other.mkdir()
+        for job, multiplier in ((self.job, 1), (other, 2)):
+            self.config.timeout_multiplier = multiplier
+            (job / "config.json").write_text(self.config.model_dump_json())
+            (job / "game-provenance.json").write_text(json.dumps(provenance))
+            result = json.loads((self.job / "result.json").read_text())
+            result["id"] = str(uuid4())
+            (job / "result.json").write_text(json.dumps(result))
+            trial = dict(self.trial_lock, timeout_multiplier=multiplier,
+                         task={"name": task.name, "type": "local", "path": str(task), "digest": digest})
+            lock = JobLock(n_concurrent_trials=1, retry=self.config.retry, trials=[trial])
+            (job / "lock.json").write_text(lock.model_dump_json())
+        results = report([self.job])[task.name]
+        self.assertEqual(results["expected"], 1)
+        self.assertEqual(results["profile"]["task_timeout_sec"], 1200)
+        self.assertEqual(results["invalid"][0]["error"], "missing_trial")
+        self.assertFalse(results["by_score"])
+        with self.assertRaisesRegex(ValueError, "incomparable"):
+            report([self.job, other])
+        with self.assertRaisesRegex(ValueError, "duplicate job"):
+            report([self.job, self.job])
+
     def test_validity_is_independent_of_score(self):
         from harbor.models.trial.result import TrialResult, ExceptionInfo
         from game_reports import summarize_trial

@@ -1,0 +1,7 @@
+[
+  "place coal 4 4",
+  "line wire 7 4 11 4",
+  "batch residential 13 4;commercial 16 4;industrial 19 4",
+  "line road 11 6 21 6",
+  "advance 12"
+]

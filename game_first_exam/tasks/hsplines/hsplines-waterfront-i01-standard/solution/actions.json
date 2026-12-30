@@ -1,0 +1,16 @@
+[
+  "place coal 82 56",
+  "line wire 85 56 89 56",
+  "batch residential 91 56;commercial 94 56;industrial 97 56",
+  "line road 89 58 99 58",
+  "advance 12",
+  "advance 12",
+  "advance 12",
+  "advance 12",
+  "advance 12",
+  "advance 12",
+  "advance 12",
+  "advance 12",
+  "advance 12",
+  "advance 12"
+]
