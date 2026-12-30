@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "0.2.0"
+version = "0.2.1"
 tier = "smoke"
-name = "games-ygoenv-native-smoke-v0.2.0"
-files_images = ["connection-files", "game-files", "ygoenv-files"]
+name = "games-ygoenv-native-smoke-v0.2.1"
+files_images = ["connection-files", "game-files", "episode-files", "ygoenv-files"]
 
 [[tasks]]
 name = "ygoenv-blue-eyes-i01-standard"

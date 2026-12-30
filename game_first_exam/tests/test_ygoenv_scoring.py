@@ -12,6 +12,27 @@ from game_first_exam.benchmarks.ygoenv.metric_rules import validate_metrics
 
 
 class Scoring(unittest.TestCase):
+    def test_series_thresholds(self):
+        for total, required, wins, score, last_seat in (
+            (5, 3, 2, 0, 0), (5, 3, 3, 100, 1), (3, 3, 2, 0, 1), (3, 3, 3, 100, 0),
+        ):
+            with self.subTest(total=total, wins=wins):
+                maximum = total * 2000
+                instance = dict(duels_total=total, duels_required=required,
+                                native_max_steps=maximum, play_mode='self')
+                metrics = dict(success=int(bool(score)), completion_score=score,
+                               native_return=0.5, native_steps=300, native_max_steps=maximum,
+                               native_done=True, duels_total=total, duels_played=total,
+                               duels_required=required, duels_won=wins, winner=last_seat,
+                               final_reward=0.5, win_reason=1)
+                final = dict(metrics=metrics, success=bool(score), steps=300, terminated=True,
+                             truncated=False, reason='native_terminated', **{'return': 0.5})
+                validate_metrics(final, instance)
+                final['success'] = not final['success']
+                metrics.update(success=int(final['success']), completion_score=100-score)
+                with self.assertRaises(ValueError):
+                    validate_metrics(final, instance)
+
     def test_final_duel_must_agree_with_series(self):
         instance = dict(duels_total=3, duels_required=3, native_max_steps=6000, play_mode='self')
         metrics = dict(success=1, completion_score=100, native_return=-1.0, native_steps=60,
