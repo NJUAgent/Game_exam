@@ -92,6 +92,50 @@ the checkout mounted read-only to repeat both the wins and the loss.
    macro score empty. Duplicate tasks and nonfinite scores were rejected.
    Seat swaps and head-to-head forfeits do not apply to single-player runs.
 
+### Task quality and coverage follow-up
+
+Rechecked PR head `c7e58df` against the same main. The merge tree was
+`21f8c6b69651d53717ed2d823058715802b66ddf`. The five task digests,
+instruction hashes, pinned files, 16 runtime source hashes, 43 reporting
+bindings and recorded Harbor image inventory matched the retained evidence.
+The full Harbor run above covers each task. The additional 17 trials below
+used separate Docker containers for the public client, native simulator
+and offline verifier. Only the simulator was reachable on each private
+game network. These trials did not invoke a model or rerun Harbor.
+
+Each cell gives accepted actions / exam points. Each policy started from
+the same task save, seed setting and initial fingerprint. Replay the same
+button until `done` or use the frozen `solution/actions.json` in order.
+
+| Task | Step limit | Seconds | Only noop | Only A | Reference |
+|---|---:|---:|---:|---:|---:|
+| House Exit | 200 | 600 | 200 / 0 | 200 / 0 | 70 / 100 |
+| Rival Battle | 1000 | 600 | 1000 / 0 | 629 / 0 | 810 / 100 |
+| Story Run | 3000 | 600 | 3000 / 0 | 3000 / 0 | 2021 / 100 |
+| Starter Sweep | 9000 | 1800 | 9000 / 0 | 9000 / 0 | 6544 / 100 |
+| Reach Viridian | 1500 | 600 | 1500 / 0 | 1500 / 0 | 659 / 100 |
+
+- For House Exit, prepend 130 no-ops to the 70 reference actions. The
+  goal was reached on action 200 and earned 100, with native return 55.8.
+- For Starter Sweep, repeat the first 2272 reference inputs three times.
+  The player won all three battles with Bulbasaur. The species mask was
+  1 and the score was 0, as required by the distinct-starter objective.
+- Rival Battle's idle step-limit result (return -50) and the loss from pressing A
+  (return 188.9) both score zero. The objective is victory. Intermediate
+  progress and reward shaping are intentionally excluded from ranking.
+- All five reference runs reproduced the prior Harbor trace and MP4 hashes.
+  The 17 new recordings decoded at 6 fps with 46,166 frames for 46,149
+  accepted actions. An offline verifier accepted every unmodified result.
+- Tested the clock at the configured limit and 1 ms on either side on
+  all five tasks, together with duplicate, late and failed requests.
+  For each verifier, one intact control passed and six mutations failed
+  (wrong score, changed button, replaced trace, missing trace, missing
+  verdict and nonfinite return). All changes were made to test copies.
+- All tasks are single-player, action-stepped coding tasks. Sweep adds two
+  automatic resets and a longer clock. There are no seats, opponents,
+  league fixtures, draws or competitive forfeits. Synthetic mode and
+  observation-profile changes produced separate groups of one and four.
+
 ## Historical restricted Oracle verification on WSL2
 
 Branch suite 0.4.0. The selected 5 exams used native Harbor 0.31.0 with Docker Desktop and a separate network-disabled verifier. Resource enforcement was enabled. The Oracle used the public coding interface with no model host. Only the internal `sim` service was allowed during execution. Setup and grading had no egress.
