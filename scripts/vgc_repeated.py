@@ -54,10 +54,16 @@ def aggregate(reports, tasks):
                     or row["primary_metric"] != "win" or row["benchmark"] != "vgc"
                     or not all(row.get(k) is True for k in ("valid", "score_valid", "evidence_complete"))):
                 raise ValueError(f"invalid evidence or incompatible task for {trial}")
+            # Team distribution and series length define separate leaderboards.
+            # Verify them against each frozen task before comparing agent identities.
+            conditions = dict(row["conditions"])
+            for field in ("team_source", "games_per_episode"):
+                if conditions.pop(field, None) != instance[field]:
+                    raise ValueError(f"wrong {field} for {trial}")
             identities.add(json.dumps([report["agent"], report["model"], row["agent_info"],
                                        record["instruction"].get("extra_instructions"),
                                        record["instruction"].get("agent_prompt_template"),
-                                       row["agent_type"], row["conditions"]], sort_keys=True))
+                                       row["agent_type"], conditions], sort_keys=True))
             metrics = row["native_metrics"]
             complete = metrics["games_played"] == instance["games_per_episode"]
             truncated = complete and metrics["battle_results"][-1]["truncated"]
@@ -81,7 +87,12 @@ def aggregate(reports, tasks):
                              episode_sd=statistics.stdev(rates), wilson95=wilson(wins, n))
     if len({v["scheduled"] for v in summary.values()}) != 1:
         raise ValueError("unbalanced scheduled counts")
-    return dict(tasks=summary, macro=statistics.mean(v["rate"] for v in summary.values()),
+    formats = {}
+    for name, result in summary.items():
+        instance = tasks[name][1]
+        key = f"{instance['team_source']}/{instance['games_per_episode']}"
+        formats.setdefault(key, []).append(result["rate"])
+    return dict(tasks=summary, macro_by_format={k: statistics.mean(v) for k, v in formats.items()},
                 identity=json.loads(identities.pop()))
 
 

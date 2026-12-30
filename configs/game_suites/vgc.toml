@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "0.5.2"
+version = "0.5.3"
 tier = "smoke"
-name = "games-vgc-native-smoke-v0.5.2"
-files_images = ["connection-files", "game-files", "opponent-files", "vgc-files"]
+name = "games-vgc-native-smoke-v0.5.3"
+files_images = ["connection-files", "game-files", "episode-files", "opponent-files", "vgc-files"]
 
 [[tasks]]
 name = "vgc-vs-random-i01-standard"

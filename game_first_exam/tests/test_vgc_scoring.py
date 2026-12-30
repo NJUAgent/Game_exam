@@ -68,8 +68,8 @@ class Scoring(unittest.TestCase):
 
         self.assertEqual(len(catalog(False)), 18)
         self.assertEqual(len(catalog(True)), 16)
-        tasks = {"single": ("original", {"games_per_episode": 1}),
-                 "series": ("original", {"games_per_episode": 5})}
+        tasks = {"single": ("original", {"games_per_episode": 1, "team_source": "fixed"}),
+                 "series": ("original", {"games_per_episode": 5, "team_source": "heldout"})}
         reports = []
         for name, (_, instance) in tasks.items():
             n = instance["games_per_episode"]
@@ -81,7 +81,7 @@ class Scoring(unittest.TestCase):
                                native_steps=3*n, native_return=0,
                                battle_results=[dict(battle, end_step=3*(j+1)) for j in range(n)])
                 trial = dict(trial=f"{name}-{i}", task=name, digest="staged", benchmark="vgc",
-                             agent_type="coding", agent_info={}, conditions={"mode": "standard"},
+                             agent_type="coding", agent_info={}, conditions={"mode": "standard", **instance},
                              primary_metric="win", primary_score=won, observation_profile="state-json-v2",
                              valid=True, score_valid=True, evidence_complete=True, steps=n*6,
                              success=won, native_metrics=metrics, **{"return": 0})
@@ -90,7 +90,7 @@ class Scoring(unittest.TestCase):
                                     agent="oracle", model=None, complete=True, score_complete=True,
                                     require_isolation=True, evidence_complete=True, tasks={name: record}))
         result = aggregate(reports, tasks)
-        self.assertEqual(result["macro"], 0.5)
+        self.assertEqual(result["macro_by_format"], {"fixed/1": 0.5, "heldout/5": 0.5})
         self.assertEqual(result["tasks"]["series"]["wins"], 10)
         self.assertAlmostEqual(result["tasks"]["single"]["wilson95"][0], 0.2993, places=4)
         for rows in (reports[:-1], reports + reports[:1],

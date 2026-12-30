@@ -18,7 +18,7 @@ For slot 0 we require at least one continuation. Slot 1 is filtered with native 
 
 ## Team preview and public information
 
-Suite 0.5.2 uses `choose_on_teampreview` in the pinned doubles environment.
+Suite 0.5.3 uses `choose_on_teampreview` in the pinned doubles environment.
 Reset waits for the native decision queues. The first decision is team preview.
 Waiting for turn one here would prevent the player from picking a team.
 The native wrapper obtains the opponent draft independently. Learned opponents use
@@ -56,8 +56,7 @@ episodes for their respective tasks. Collect these as separate Harbor jobs.
 The helper checks the source exam lock, rejects duplicate trial IDs, incompatible
 conditions and missing results, verifies each episode score and reports scheduled
 and completed games, wins, win rate, across-episode sample SD and a 95% Wilson
-interval per task. Unfinished scheduled games retain zero credit. The macro gives
-each of the 18 (or 16) families one vote. Never mix the two scopes. The interval
+interval per task. Unfinished scheduled games retain zero credit. The `macro_by_format` table gives each family one vote within its team distribution and series length. Never mix the two scopes. The interval
 is descriptive under a binomial approximation. Within-series correlation and a
 fixed team pool limit interpretation. This is a local comparison protocol, not
 a replication of upstream training seeds or its published evaluation.
@@ -76,7 +75,7 @@ All tasks declare `coding` through `metadata.agent_instructions.by_type` and use
 
 Use the default `restricted` launch. The launcher applies the restricted policy to staging copies and rejects public mode for remote tasks. Setup and the separate verifier are offline. The agent reaches `sim` and at most the approved model host. The simulator has only internal bridges. Both main and the resource monitor depend on the simulator's HTTP health check. The check uses `/status` so warm-up spends no game time.
 
-Rank by descending mean primary score per family, then average families equally within one complete suite and observation mode. Equal scores tie. The report exposes a partial observed macro when families are missing. Each planned task contributes one valid result. The report rejects duplicate attempts for the same task. A selected subset can be complete for its own report, so compare the selected task list with the frozen suite before publishing a full-suite score. Never count missing infrastructure results as losses. Keep native returns and binary success rates separate.
+Rank by descending mean primary score per family, then average families equally within one complete format and observation mode. Equal scores tie. The report exposes a partial observed macro when families are missing. Each planned task contributes one valid result. The report rejects duplicate attempts for the same task. A selected subset can be complete for its own report, so compare the selected task list with the frozen suite before publishing a full-suite score. Never count missing infrastructure results as losses. Keep native returns and binary success rates separate.
 
 The shared `Game` service validates the public grammar before it counts a submission. An optional read-only `is_legal_action` check handles state-dependent constraints. A rejected action leaves the observation and step intact. A simulator exception invalidates the trial. The monitor starts after the simulator becomes healthy. The service timer starts on first observation or accepted action. The client caps its displayed time by the remaining session budget.
 
@@ -89,3 +88,11 @@ These exams require restricted mode and a trusted host with HTTPS access to Deep
 Only the host calls `api.deepseek.com/chat/completions` with `deepseek-flash` (thinking disabled), over direct verified TLS without redirects. The host initiates a Docker exec pipe to the unprivileged opponent service. This service only accepts simulator decisions on the internal backend. It has no Docker socket, external route, published port or API key. The player cannot reach that network. The separate verifier has no opponent service or model dependency. Provider failures invalidate play. An invalid model choice may still use the harness's legal-action fallback.
 
 The original local Llama player is replaced with remote inference. The Showdown fork checks both slots jointly before submission, including forced switches and missing active slots. The host opponent now chooses four team members. These calls use the existing restricted service and share the episode budget. The wrapper requires four digits without commas.
+
+## Sealed evidence in suite 0.5.3
+
+Build `episode-files` with the other pinned dependencies. After the agent stops and the simulator closes its recorder, the simulator hashes `final.json` and `episode.jsonl`. The offline verifier requires both files and the simulator manifest, checks the ordered requests, rewards and terminal event, then applies the native metric rules. A missing or inconsistent record invalidates the trial. This relies on trusted simulator storage and Harbor collection. It does not authenticate a compromised host. Prior runs without this seal cannot certify the new verification path.
+
+## Ranking checks
+
+Run `python game_first_exam/tests/check_suite_results.py vgc` for the frozen-list fixtures. Pass a complete Harbor job directory as the second argument to check recorded scores. Rank higher primary scores first, with equal scores tied. Average tasks within each family, then weight families equally within a reporting group. Separate standings by `team_source` and `games_per_episode`. A missing or invalid task prevents a complete ranking. These are single-controller exams. Fixed opponents are not leaderboard entrants.

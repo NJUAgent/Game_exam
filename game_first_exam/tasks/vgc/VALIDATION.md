@@ -1,5 +1,47 @@
 # Integration check
 
+## Stage 2 for suite 0.5.3
+
+The base was main `a95d802ad086` and PR #2 at `e4404439c510` before these changes. The base was an ancestor of the PR. Results below use the updated frozen tasks and the episode-files 1.0.0 verifier binding.
+
+Harbor 0.31.0 on WSL2 ran the coding route with Oracle, restricted networking and enforced resource monitoring. 16 of 18 tasks produced valid results. A separate offline Harbor regrade reproduced the reward and metric files byte for byte. Each valid trial rejected six independent changes to the collected evidence (score, action, swapped trace and each of the three required files removed in turn). Video decoding at 6 fps included the initial image plus one frame per step. The final frame was compared to the recorder PNG.
+
+| Task | Seed | Steps | Frames | Native return | Primary | Goal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| vgc-vs-bc-heldout-i01-standard | 0 | 18 | 19 | 0 | 0.0 | no |
+| vgc-vs-bc-i01-standard | 0 | 22 | 23 | 0 | 1.0 | yes |
+| vgc-vs-random-heldout-i01-standard | 0 | 18 | 19 | 0 | 1.0 | yes |
+| vgc-vs-random-i01-standard | 0 | 20 | 21 | 0 | 1.0 | yes |
+| vgc-vs-maxbasepower-heldout-i01-standard | 0 | 16 | 17 | 0 | 0.0 | no |
+| vgc-vs-maxbasepower-i01-standard | 0 | 22 | 23 | 0 | 1.0 | yes |
+| vgc-vs-simpleheuristics-heldout-i01-standard | 0 | 20 | 21 | 0 | 1.0 | yes |
+| vgc-vs-simpleheuristics-i01-standard | 0 | 22 | 23 | 0 | 1.0 | yes |
+| vgc-vs-bcsp-heldout-i01-standard | 0 | 110 | 111 | 0 | 0.0 | no |
+| vgc-vs-bcsp-i01-standard | 0 | 116 | 117 | 0 | 1.0 | yes |
+| vgc-vs-sp-heldout-i01-standard | 0 | 106 | 107 | 0 | 0.0 | no |
+| vgc-vs-sp-i01-standard | 0 | 108 | 109 | 0 | 1.0 | yes |
+| vgc-vs-bcsp16-heldout-i01-standard | 0 | 118 | 119 | 0 | 0.0 | no |
+| vgc-vs-bcsp16-i01-standard | 0 | 110 | 111 | 0 | 0.6 | yes |
+| vgc-vs-sp16-heldout-i01-standard | 0 | 146 | 147 | 0 | 0.4 | no |
+| vgc-vs-sp16-i01-standard | 0 | 108 | 109 | 0 | 1.0 | yes |
+| vgc-vs-llm-heldout-i01-standard | 0 | - | - | - | - | pending |
+| vgc-vs-llm-i01-standard | 0 | - | - | - | - | pending |
+
+The seed-zero vs-random regression blocked 13 conflicting switch pairs during the first 15 decisions. The native match finished in 21 decisions without a fallback warning. Both remote trials remain pending following a provider quota failure in PTCG. A simulated draft does not establish remote availability. For the 48 completed battles, fixed and held-out single games yielded 4/4 and 2/4 wins. Five-game tasks yielded 18/20 and 2/20 wins respectively. A uniform legal controller with RNG seed 0 scored 1, 0, 0.2 and 0.2 on random, random-heldout, sp and sp-heldout, against 1, 1, 1 and 0 for Oracle. These are unpaired stochastic samples. The repeated leaderboard rejected the incomplete number of repetitions.
+
+The project check, common tests, Harbor integration tests and frozen-list ranking fixtures passed. The timing and fault fixtures exercise the shared service with a controlled clock. The Docker runs used normal deadlines. This review did not test a live model agent. The trusted simulator seal detects changes after collection under the host trust assumption.
+
+```sh
+python ci_checks/check-games.py
+bash game_first_exam/tests/run.sh common
+PYTHONPATH=scripts:. python game_first_exam/tests/test_game_harbor.py
+python game_first_exam/tests/check_suite_results.py vgc
+```
+
+## Earlier evidence
+
+The remaining sections concern earlier suite versions. They do not certify the current verifier.
+
 ## Suite 0.5.2 on native Harbor 0.31.0 in WSL2
 
 Oracle used the public coding interface on revision `cbac41a`. Each trial ran
