@@ -1,0 +1,7 @@
+{
+ "files": {
+  "verify_episode.py": "dbe880eb56afa522f514730f5ebc14b955314cbad2bf7f421fb705c838cc8a42"
+ },
+ "image": "ghcr.io/mll-lab-nu/efe:episode-files-1.0.0@sha256:21059a5b59c0760fe634047e695f69b1c1cb9457ba7586aec530ea498c1abed0",
+ "source": "game_first_exam/runtime"
+}

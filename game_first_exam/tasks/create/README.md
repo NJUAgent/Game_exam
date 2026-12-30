@@ -1,6 +1,6 @@
 # CREATE
 
-Version 0.3.0 runs [clvrai/create at 8d180cb](https://github.com/clvrai/create/tree/8d180cbdca01f4561655b889e82325a387afbeb6) with Gym 0.15.3, Pymunk 5.5.0 and pygame 2.5.2. The original checkout provides the physics, tool generator, assets, split and three deterministic levels. Chain is a custom level registered through CREATE's JSON API.
+Version 0.3.1 runs [clvrai/create at 8d180cb](https://github.com/clvrai/create/tree/8d180cbdca01f4561655b889e82325a387afbeb6) with Gym 0.15.3, Pymunk 5.5.0 and pygame 2.5.2. The original checkout provides the physics, tool generator, assets, split and three deterministic levels. Chain is a custom level registered through CREATE's JSON API.
 
 | Exam and interface demo | Native ID | Seed | Objective |
 |---|---|---:|---|
@@ -29,3 +29,11 @@ Rank by mean completion score within each family, then average the four families
 All four tasks select `coding`. A Python controller uses GameClient to query the image and tool metadata and submit placements. No viewer, screen interaction or direct-model observation template is configured. The default restricted Harbor launcher stages a private task with internal simulator access only for Oracle. Setup and separate verification have no egress. A simulator health check precedes agent and monitor startup.
 
 See [validation and reproduction](VALIDATION.md) for the offline checks, Harbor commands and version-specific results.
+
+## Sealed evidence in suite 0.3.1
+
+Build `episode-files` with the other pinned dependencies. After the agent stops and the simulator closes its recorder, the simulator hashes `final.json` and `episode.jsonl`. The offline verifier requires both files and the simulator manifest, checks the ordered requests, rewards and terminal event, then applies the native metric rules. A missing or inconsistent record invalidates the trial. This relies on trusted simulator storage and Harbor collection. It does not authenticate a compromised host. Prior runs without this seal cannot certify the new verification path.
+
+## Ranking checks
+
+Run `python game_first_exam/tests/check_suite_results.py create` for the frozen-list fixtures. Pass a complete Harbor job directory as the second argument to check recorded scores. Rank higher primary scores first, with equal scores tied. Average tasks within each family, then weight families equally within a reporting group. A missing or invalid task prevents a complete ranking. These are single-controller exams. Fixed opponents are not leaderboard entrants.

@@ -1,5 +1,33 @@
 # CREATE validation
 
+## Stage 2 for suite 0.3.1
+
+The base was main `a95d802ad086` and PR #104 at `94060dfa1d58` before these changes. The base was an ancestor of the PR. Results below use the updated frozen tasks and the episode-files 1.0.0 verifier binding.
+
+Harbor 0.31.0 on WSL2 ran the coding route with Oracle, restricted networking and enforced resource monitoring. 4 of 4 tasks produced valid results. A separate offline Harbor regrade reproduced the reward and metric files byte for byte. Each valid trial rejected six independent changes to the collected evidence (score, action, swapped trace and each of the three required files removed in turn). Video decoding at 6 fps included the initial image plus one frame per step. The final frame was compared to the recorder PNG.
+
+| Task | Seed | Steps | Frames | Native return | Primary | Goal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| create-cannon-medium-i02-standard | 1 | 17 | 18 | 10.97 | 100 | yes |
+| create-chain-expert-i04-standard | 3 | 14 | 15 | 14.84 | 100 | yes |
+| create-push-easy-i01-standard | 0 | 13 | 14 | 11.03 | 100 | yes |
+| create-seesaw-hard-i03-standard | 2 | 21 | 22 | 10.01 | 100 | yes |
+
+All four reference configurations passed. Waiting scored zero on each task. The native checks also exercised blocked placements and ordered contacts.
+
+The project check, common tests, Harbor integration tests and frozen-list ranking fixtures passed. The timing and fault fixtures exercise the shared service with a controlled clock. The Docker runs used normal deadlines. This review did not test a live model agent. The trusted simulator seal detects changes after collection under the host trust assumption.
+
+```sh
+python ci_checks/check-games.py
+bash game_first_exam/tests/run.sh common
+PYTHONPATH=scripts:. python game_first_exam/tests/test_game_harbor.py
+python game_first_exam/tests/check_suite_results.py create
+```
+
+## Earlier evidence
+
+The remaining sections concern earlier suite versions. They do not certify the current verifier.
+
 ## Suite 0.3.0 on native Harbor 0.31.0 in WSL2
 
 Oracle used the public coding interface on revision `691b1ae`. Each trial ran
