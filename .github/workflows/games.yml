@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: python ci_checks/check-games.py
+      - name: Check Magic Tower snapshot integrity and independent grading
+        run: python -m unittest discover -s game_first_exam/tests/benchmarks/mota -p 'test_*.py'
   adapters:
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -33,7 +35,6 @@ jobs:
       - run: docker run --rm -v "$PWD:/repo:ro" game-tests:${{ matrix.benchmark }} bash game_first_exam/tests/run.sh ${{ matrix.benchmark }}
   harbor:
     runs-on: ubuntu-latest
-    # Exercise native CLI integration and selection across the full suite index.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -41,16 +42,47 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: python -m pip install -e .
-      - run: python -m pip check && test "$(harbor --version)" = "0.31.0"
       - run: harbor run --game-suite minihack-balrog --standard --list
+      - run: harbor run --game-suite mota --standard --list
+      - run: python -m pip check && test "$(harbor --version)" = "0.31.0"
       - run: python game_first_exam/tests/test_game_agent_config.py
       - run: python game_first_exam/tests/test_game_selection.py
       - run: python game_first_exam/tests/test_game_parent_selection.py
       - run: python game_first_exam/tests/test_game_instructions.py
       - run: python -m unittest discover -s game_first_exam/tests -p 'test_direct_*.py'
       - run: python -m unittest discover -s game_first_exam/tests -p 'test_cua_*.py'
-      - run: python game_first_exam/tests/test_game_harbor.py
       - run: python game_first_exam/tests/test_game_offline.py
+      - run: python game_first_exam/tests/test_game_harbor.py
+      - name: Report missing Magic Tower native test prerequisite
+        if: vars.MOTA_5184_BASE_URL == ''
+        run: |
+          echo "::notice::Magic Tower native and Harbor checks need a licensed 5184 snapshot."
+          echo "Magic Tower native and Harbor checks were not run. Configure MOTA_5184_BASE_URL or run the local checks in the benchmark README." >> "$GITHUB_STEP_SUMMARY"
+      - uses: docker/setup-docker-action@v5
+        if: vars.MOTA_5184_BASE_URL != ''
+        with:
+          version: v29.5.2
+          set-host: true
+          daemon-config: '{"features":{"containerd-snapshotter":true}}'
+      - name: Prepare the authorized Magic Tower 5184 snapshot
+        if: vars.MOTA_5184_BASE_URL != ''
+        env:
+          BASE: ${{ vars.MOTA_5184_BASE_URL }}
+        run: |
+          export MOTA_PATH="$(mktemp -d)"
+          for name in main.js libs.min.js project.min.js floors.min.js lz-string.min.js priority-queue.min.js; do
+            curl --fail --silent --show-error --proto '=https' --max-time 90 --retry 2 \
+              --max-filesize 1048576 --url "${BASE%/}/$name" -o "$MOTA_PATH/$name"
+          done
+          python scripts/prepare_local_assets.py mota
+      - name: Test the Magic Tower native adapter
+        if: vars.MOTA_5184_BASE_URL != ''
+        run: |
+          docker build --no-cache -f game_first_exam/tests/envs/mota.Dockerfile -t game-tests:mota .
+          docker run --rm --network none -v "$PWD:/repo:ro" game-tests:mota bash game_first_exam/tests/run.sh mota
+      - name: Check Magic Tower 50 oracles, losing control and recordings
+        if: vars.MOTA_5184_BASE_URL != ''
+        run: python game_first_exam/tests/benchmarks/mota/verify_harbor.py
   fresh-clone-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 30
