@@ -15,6 +15,8 @@ Harbor 0.31.0 on WSL2 ran the coding route with Oracle, restricted networking an
 
 The reference passed Mirror Match. A first-legal control won 0/1, 1/1, 2/5 and 0/3 duels in task order, against 0/1, 1/1, 2/5 and 1/3 for the reference. Native checks covered both seats. Threshold fixtures alone cannot establish that all goals are reachable.
 
+Additional offline quality checks used only the public legal rows. A policy prioritizing attacks, summons and effects with tie-breaking RNG seed 0 won Blue-Eyes in 50 steps and Best of 5 by 5/5 in 258 steps. Three Decks required calibration. Eight initial controls and nine additional controls fell short. Combining public action priorities by visible duel number in a fresh series yielded 3/3 in 226 steps. An alternative fixed schedule also won 3/3. No deck identities, hidden engine state or reference action sequence were supplied to either controller. These are selected reachability examples on the frozen instances. They do not replace the Oracle results above or estimate generalization.
+
 The project check, common tests, Harbor integration tests and frozen-list ranking fixtures passed. The timing and fault fixtures exercise the shared service with a controlled clock. The Docker runs used normal deadlines. This review did not test a live model agent. The trusted simulator seal detects changes after collection under the host trust assumption.
 
 ```sh
