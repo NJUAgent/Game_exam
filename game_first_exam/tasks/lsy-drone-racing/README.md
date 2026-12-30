@@ -20,6 +20,7 @@ The adapter disables the GUI, pins CPU execution and explicitly seeds each reset
 - GameRecords reports finishes / 20 in [0, 1]. The only task and family carry the same score. There is no additional point conversion. Binary success denotes qualification under the [upstream 50% rule](https://github.com/learnsyslab/lsy_drone_racing/blob/13b69b176f52bf1c92f2830c6d4c133fe69c2797/docs/challenge/online_competition.md).
 - Rank only entries with at least 10 finishes by ascending mean finish time. A finish after N actions contributes N − 1 ticks. Compare exact fractions `total_ticks / (50 * finishes)`, display completion rate alongside time and give equal means equal ranks. Failed races have no time. Zero finishes give a null mean. Missing submissions produce 20 `no_entry` rows. Invalid infrastructure evidence is excluded.
 - Compare one valid trial per entry from the same source Exam, delivered instruction, instance and panel. Never pool different versions or practice runs. The [leaderboard](../../../scripts/lsy_leaderboard.py) checks the archived submission and reconciles the trusted race rows, action log, Harbor rewards, final state and GameRecords report.
+- Keep each job directory's original Harbor name. Each job UUID and trial UUID may appear only once. The leaderboard rejects mismatched identities, incomplete audits and missing or inconsistent monitor records, even when a saved report still contains a score. Independent trials with the same submission and exact mean time can tie.
 
 ## Reproduce with Harbor 0.31.0
 

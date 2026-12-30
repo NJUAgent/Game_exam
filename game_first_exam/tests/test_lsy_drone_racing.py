@@ -3,20 +3,24 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
 import threading
 import unittest
+from uuid import uuid4
 
 root = Path(__file__).resolve().parents[2]
 bench = root / "game_first_exam/benchmarks/lsy_drone_racing"
 task = root / "game_first_exam/tasks/lsy-drone-racing/lsy-drone-racing-level2-i01-standard"
-sys.path[:0] = list(map(str, (bench, root / "game_first_exam/runtime", root / "shared/connection", task / "environment")))
+sys.path[:0] = list(map(str, (bench, root / "game_first_exam/runtime", root / "shared/connection",
+                              task / "environment", root / "scripts")))
 from adapter import Adapter, config
 from game_client import GameClient
 from grader import freeze, Channel
 from install_codex import ensure_archive
+from lsy_leaderboard import TASK, leaderboard
 from metric_rules import rank_key, score
 import practice
 import numpy as np
@@ -77,6 +81,157 @@ class CodexCache(unittest.TestCase):
         self.assertEqual(list(self.cache.parent.iterdir()), [])
 
 
+class Leaderboard(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+
+    @staticmethod
+    def write(path, **data):
+        path.write_text(json.dumps(data))
+
+    def job(self, name, k=10, n=8, panel="b", *, job_id=None, trial_id=None):
+        d = self.folder / name
+        (d / "game-report").mkdir(parents=True)
+        v = d / "trial/verifier"
+        v.mkdir(parents=True)
+        job_id, trial_id = job_id or str(uuid4()), trial_id or str(uuid4())
+        end = "2026-01-01T00:00:00Z"
+        cfg = dict(job_id=job_id, trial_name="trial")
+        self.write(d / "config.json", job_name=name)
+        self.write(d / "result.json", id=job_id, finished_at=end, n_total_trials=1)
+        self.write(v.parent / "config.json", **cfg)
+
+        audit = dict(report_status="complete", evidence_complete=True, score_complete=True)
+        self.write(d / "game-provenance.json", status="complete", runtime=dict(resource_enforcement_requested=1),
+                   **audit)
+        resource = dict(resource_monitor_missing=0, resource_enforced=1)
+        caps = json.loads((task / "tests/rcb_limits.json").read_bytes())
+        peaks = dict(processes=1, pids=0, cpus=0, disk_gb=0, memory_gb=0, gpu_memory_gb=0)
+        self.write(v / "resource_limits.json", enforced=1, limits=caps, monitor=dict(n_samples=1),
+                   record_problems=[], peaks=peaks)
+        monitor = v.parent / "artifacts/var/rcb-monitor"
+        monitor.mkdir(parents=True)
+        self.write(monitor / "summary.json", format="rcb-monitor/1", sealed=True, enforce=1, limits=caps,
+                   scope_seen=True, n_samples=1, peaks=peaks)
+        self.write(monitor / "samples.jsonl", t=1, scope=dict(processes=1))
+        self.write(monitor / "events.jsonl", event="seal")
+
+        results = rows(k, n)
+        m = score(results)
+        trial = dict(task=TASK, trial="trial", valid=True, score_valid=True, evidence_complete=True, evidence_gaps=[],
+                     digest="sha256:" + hashlib.sha256(name.encode()).hexdigest(), instruction_sha256="a"*64,
+                     native_metrics=m, success=m["qualified"], primary_score=m["completion_rate"], **resource)
+        record = dict(instance_sha256="e"*64, digest=trial["digest"],
+                      instruction=dict(exam_digest="sha256:" + "d"*64, effective_sha256="a"*64))
+        self.write(d / "game-report/summary.json", suite=name, job_id=job_id, complete=True, trials=[trial],
+                   tasks={TASK: record}, **audit)
+        entry = v.parent / "artifacts/app/output/submission"
+        entry.mkdir(parents=True)
+        (entry / "controller.py").write_bytes(b"pass")
+        files = {"controller.py": hashlib.sha256(b"pass").hexdigest()}
+        digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+        event = dict(results=results, files=files, source_sha256=digest, panel_sha256=panel*64,
+                     practice=dict(instance_sha256="c"*64), **m)
+        self.write(v / "event.json", **event)
+        reward = {"infra_error": 0, "success": m["qualified"], "primary_score": m["completion_rate"],
+                  "result_valid": 1, "steps": n*20, "return": -k, **resource}
+        self.write(v / "reward.json", **reward)
+        self.write(v / "metrics.json", native_metrics=m, **reward)
+        self.write(v / "final.json", metrics=m, instance_sha256="e"*64)
+        self.write(v.parent / "result.json", id=trial_id, trial_name="trial", task_name=TASK, config=cfg,
+                   finished_at=end, reward_valid=True, verifier_result=dict(rewards=reward))
+        (v.parent / "artifacts/data").mkdir()
+        self.write(v.parent / "artifacts/data/practice.json", **event["practice"])
+        trace = v / "episode.jsonl"
+        with trace.open("w") as stream:
+            for r in results:
+                for i in range(n+1):
+                    gates = max(0, r["gates"] + i - n)
+                    e = dict(race=r["race"], step=i, obs=dict(n_gates_passed=gates))
+                    if i:
+                        e.update(action=[0]*16, reward=-int(gates == 5), terminated=i == n, truncated=False)
+                    print(json.dumps(e), file=stream)
+        h = hashlib.sha256(trace.read_bytes()).hexdigest()
+        self.write(v / "recording.json", episode_sha256=h)
+        return d
+
+    def test_rankings(self):
+        jobs = [self.job("slow", 20, 800), self.job("fast", 10, 600),
+                self.job("tie", 15, 600), self.job("dnf", 9, 50)]
+        board = leaderboard(jobs)
+        self.assertEqual([(r["rank"], r["job"]) for r in board["ranked"]],
+                         [(1, "fast"), (1, "tie"), (3, "slow")])
+        self.assertEqual(board["unqualified"][0]["job"], "dnf")
+        with self.assertRaises(ValueError):
+            leaderboard(jobs + [self.job("wrong", 15, 700, "f")])
+
+        trace = jobs[0] / "trial/verifier/episode.jsonl"
+        original = trace.read_bytes()
+        trace.write_bytes(original[:-50])
+        with self.assertRaises(ValueError):
+            leaderboard(jobs)
+        trace.write_bytes(original)
+        (jobs[0] / "trial/artifacts/app/output/submission/controller.py").write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            leaderboard(jobs)
+
+    def test_independent_equal_runs(self):
+        board = leaderboard([self.job("one"), self.job("two")])
+        self.assertEqual([r["rank"] for r in board["ranked"]], [1, 1])
+        for key in ("job_id", "trial_id"):
+            self.assertEqual(len({r[key] for r in board["ranked"]}), 2)
+
+    def test_copies_and_reused_ids(self):
+        job_id, trial_id = str(uuid4()), str(uuid4())
+        original = self.job("original", job_id=job_id, trial_id=trial_id)
+        renamed = shutil.copytree(original, self.folder / "renamed")
+        with self.assertRaisesRegex(ValueError, "job directory"):
+            leaderboard([renamed])
+        with self.assertRaisesRegex(ValueError, "job directory"):
+            leaderboard([original, renamed])
+        with self.assertRaisesRegex(ValueError, "duplicate Harbor job_id"):
+            leaderboard([original, self.job("other-trial", job_id=job_id)])
+        with self.assertRaisesRegex(ValueError, "duplicate Harbor trial_id"):
+            leaderboard([original, self.job("other-job", trial_id=trial_id)])
+
+    def test_identity_and_audit(self):
+        for i, (file, change) in enumerate([
+            ("result.json", dict(id=None)),
+            ("trial/result.json", dict(id=None)),
+            ("trial/config.json", dict(job_id=str(uuid4()))),
+            ("game-report/summary.json", dict(report_status="audit_incomplete", evidence_complete=False)),
+            ("game-provenance.json", dict(status="audit_incomplete")),
+            ("trial/verifier/resource_limits.json", dict(record_problems=["no samples"])),
+            ("trial/artifacts/var/rcb-monitor/summary.json", dict(sealed=False)),
+            ("trial/artifacts/var/rcb-monitor/samples.jsonl", dict(scope=dict(processes=2))),
+            ("trial/artifacts/var/rcb-monitor/events.jsonl", dict(event="fatal")),
+        ]):
+            with self.subTest(file=file):
+                d = self.job(str(i))
+                path = d / file
+                self.write(path, **(json.loads(path.read_bytes()) | change))
+                with self.assertRaises(ValueError):
+                    leaderboard([d])
+        d = self.job("trial-gap")
+        path = d / "game-report/summary.json"
+        report = json.loads(path.read_bytes())
+        report["trials"][0]["evidence_gaps"] = ["resource_record_missing_or_inconsistent"]
+        self.write(path, **report)
+        with self.assertRaisesRegex(ValueError, "audited"):
+            leaderboard([d])
+
+    def test_stale_audit_with_missing_monitor(self):
+        for file in ("verifier/resource_limits.json", "artifacts/var/rcb-monitor/samples.jsonl",
+                     "artifacts/var/rcb-monitor/summary.json", "artifacts/var/rcb-monitor/events.jsonl"):
+            with self.subTest(file=file):
+                d = self.job(Path(file).name)
+                (d / "trial" / file).unlink()
+                with self.assertRaisesRegex(ValueError, "monitor"):
+                    leaderboard([d])
+
+
 class Racing(unittest.TestCase):
     def test_score(self):
         self.assertIsNone(score(rows(0, 50))["mean_time_s"])
@@ -90,70 +245,6 @@ class Racing(unittest.TestCase):
         with self.assertRaises(ValueError):
             score(bad)
 
-    def test_rankings(self):
-        sys.path.insert(0, str(root / "scripts"))
-        from lsy_leaderboard import leaderboard, TASK
-        with tempfile.TemporaryDirectory() as folder:
-            def job(name, k, n, panel="b"):
-                d = Path(folder) / name
-                (d / "game-report").mkdir(parents=True)
-                v = d / "trial/verifier"
-                v.mkdir(parents=True)
-                results = rows(k, n)
-                m = score(results)
-                trial = dict(task=TASK, trial="trial", valid=True, digest="sha256:" + "d"*64,
-                             native_metrics=m, success=m["qualified"], primary_score=m["completion_rate"])
-                trial["digest"] = "sha256:" + hashlib.sha256(name.encode()).hexdigest()
-                trial["instruction_sha256"] = "a"*64
-                record = dict(instance_sha256="e"*64, digest=trial["digest"],
-                              instruction=dict(exam_digest="sha256:" + "d"*64, effective_sha256="a"*64))
-                (d / "game-report/summary.json").write_text(json.dumps(dict(trials=[trial], tasks={TASK: record})))
-                entry = v.parent / "artifacts/app/output/submission"
-                entry.mkdir(parents=True)
-                (entry / "controller.py").write_bytes(b"pass")
-                files = {"controller.py": hashlib.sha256(b"pass").hexdigest()}
-                digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
-                event = dict(results=results, files=files, source_sha256=digest, panel_sha256=panel*64,
-                             practice=dict(instance_sha256="c"*64), **m)
-                (v / "event.json").write_text(json.dumps(event))
-                reward = {"infra_error": 0, "success": m["qualified"], "primary_score": m["completion_rate"],
-                          "result_valid": 1, "steps": n*20, "return": -k}
-                (v / "reward.json").write_text(json.dumps(reward))
-                (v / "metrics.json").write_text(json.dumps(dict(native_metrics=m, **reward)))
-                (v / "final.json").write_text(json.dumps(dict(metrics=m, instance_sha256="e"*64)))
-                (v.parent / "result.json").write_text(json.dumps(dict(verifier_result=dict(rewards=reward))))
-                (v.parent / "artifacts/data").mkdir()
-                (v.parent / "artifacts/data/practice.json").write_text(json.dumps(event["practice"]))
-                trace = v / "episode.jsonl"
-                with trace.open("w") as stream:
-                    for r in results:
-                        for i in range(n+1):
-                            gates = max(0, r["gates"] + i - n)
-                            e = dict(race=r["race"], step=i, obs=dict(n_gates_passed=gates))
-                            if i:
-                                e.update(action=[0]*16, reward=-int(gates == 5), terminated=i == n, truncated=False)
-                            print(json.dumps(e), file=stream)
-                h = hashlib.sha256(trace.read_bytes()).hexdigest()
-                (v / "recording.json").write_text(json.dumps(dict(episode_sha256=h)))
-                return d
-            jobs = [job("slow", 20, 800), job("fast", 10, 600), job("tie", 15, 600), job("dnf", 9, 50)]
-            board = leaderboard(jobs)
-            self.assertEqual([(r["rank"], r["job"]) for r in board["ranked"]],
-                             [(1, "fast"), (1, "tie"), (3, "slow")])
-            self.assertEqual(board["unqualified"][0]["job"], "dnf")
-            with self.assertRaises(ValueError):
-                leaderboard(jobs + [job("wrong", 15, 700, "f")])
-
-            trace = jobs[0] / "trial/verifier/episode.jsonl"
-            original = trace.read_bytes()
-            trace.write_bytes(original[:-50])
-            with self.assertRaises(ValueError):
-                leaderboard(jobs)
-            trace.write_bytes(original)
-            (jobs[0] / "trial/artifacts/app/output/submission/controller.py").write_bytes(b"changed")
-            with self.assertRaises(ValueError):
-                leaderboard(jobs)
-
     def test_evidence(self):
         for change in (dict(truncated=True), dict(terminated=1), dict(race=True),
                        dict(status="no_entry", time_s=None)):
@@ -163,7 +254,6 @@ class Racing(unittest.TestCase):
                 score(bad)
 
     def test_frozen_adapter(self):
-        sys.path.insert(0, str(root / "scripts"))
         from config_schema import validate_instance, validate_spec
         from game_schemas import register_schemas
         register_schemas()
