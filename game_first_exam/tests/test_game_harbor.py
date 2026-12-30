@@ -994,9 +994,7 @@ class HarborIntegration(unittest.TestCase):
         receipt.unlink()
         self.assert_rts_audit_rejected(trial, "resource monitor receipt")
 
-    def test_rts_contest_recomputes_monitor_for_archived_trials(self):
-        from rts_contest import checked_entries
-
+    def test_rts_contest_does_not_backfill_archived_monitor_receipts(self):
         trial = self.add_rts_trial(submitted=True)
         (trial / "rts-monitor.json").unlink()
         entry = trial / "artifacts/data/entry.json"
@@ -1010,7 +1008,15 @@ class HarborIntegration(unittest.TestCase):
             report = json.loads(path.read_bytes())
             del report["report_code_sha256"]["scripts/program_clock.py"]
             path.write_text(json.dumps(report))
-        self.assertEqual(checked_entries([trial]), [data])
+        self.assert_rts_audit_rejected(trial, "resource monitor receipt")
+        self.assertFalse((trial / "rts-monitor.json").exists())
+
+    def test_rts_contest_recomputes_verifier_measurements(self):
+        from program_clock import monitor_binding
+
+        trial = self.add_rts_trial(submitted=True)
+        entry = trial / "artifacts/data/entry.json"
+        data = json.loads(entry.read_bytes())
         path = trial / "artifacts/var/rcb-monitor/samples.jsonl"
         first, last = map(json.loads, path.read_bytes().splitlines())
         for sample, reason in [
@@ -1021,6 +1027,9 @@ class HarborIntegration(unittest.TestCase):
         ]:
             with self.subTest(sample=sample):
                 path.write_text(json.dumps(first) + "\n" + json.dumps(sample))
+                # Simulate a collection that disagrees with the independent verifier.
+                binding = monitor_binding(trial, self.job_id, data["clock"]["trial_id"])
+                (trial / "rts-monitor.json").write_text(json.dumps(binding))
                 self.assert_rts_audit_rejected(trial, reason)
         path.write_text(json.dumps(first) + "\n" + json.dumps(last))
         data["clock"]["started"] += 0.1

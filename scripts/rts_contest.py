@@ -71,7 +71,7 @@ def require_monitor_clock(trial, result, clock, summary, samples, events):
         raise ValueError(f"{trial.name}: resource monitor samples outside the trial window or out of order")
 
 
-def require_monitor(trial, enforced, clock, *, receipt_required):
+def require_monitor(trial, enforced, clock):
     """Check retained monitor artifacts against the independent verifier's record."""
     from harbor.models.trial.result import TrialResult
     from program_clock import MONITOR_ARTIFACT, MONITOR_DIR, RECEIPT, monitor_binding
@@ -111,13 +111,11 @@ def require_monitor(trial, enforced, clock, *, receipt_required):
             or rcb_limits.record_problems(summary, samples, events, caps)):
         raise ValueError(f"{trial.name}: inconsistent resource monitor evidence")
 
-    # Older Harbor jobs have neither a trial UUID in the sealed clock nor a
-    # collection receipt. Never synthesize a receipt from files at ranking time.
-    receipt = trial / RECEIPT
-    if receipt_required or "trial_id" in clock or receipt.exists():
-        if (clock.get("trial_id") != str(result.id)
-                or load_json(receipt) != monitor_binding(trial, result.config.job_id, result.id)):
-            raise ValueError(f"{trial.name}: missing or mismatched resource monitor receipt")
+    # Windows and peaks can coincide across trials. Never backfill a missing
+    # receipt from the very files we are checking, even for archived jobs.
+    if (clock.get("trial_id") != str(result.id)
+            or load_json(trial / RECEIPT) != monitor_binding(trial, result.config.job_id, result.id)):
+        raise ValueError(f"{trial.name}: missing or mismatched resource monitor receipt, rerun the Harbor trial")
 
     peaks = rcb_limits.peaks(samples)
     violations = rcb_limits.violations(samples, caps, events, rcb_limits.tolerance_of(summary))
@@ -156,12 +154,13 @@ def require_audit(trial, job_id, row, clock):
     if len(saved) != 1 or any(saved[0].get(k) != row[k] for k in fields):
         raise ValueError(f"{trial.name}: missing or incomplete trial audit")
 
-    # The frozen report records the hook independently of the files under the trial.
-    # Removing the receipt and the UUID cannot turn a new trial into an archived one.
     code = provenance.get("report_code_sha256")
     if not isinstance(code, dict) or not code or code != report.get("report_code_sha256"):
         raise ValueError(f"{trial.name}: inconsistent GameRecords audit fingerprints")
-    require_monitor(trial, row["resource_enforced"], clock, receipt_required="scripts/program_clock.py" in code)
+    require_monitor(trial, row["resource_enforced"], clock)
+    hook = "scripts/program_clock.py"
+    if code.get(hook) != hashlib.sha256((ROOT / hook).read_bytes()).hexdigest():
+        raise ValueError(f"{trial.name}: mismatched resource monitor hook fingerprint")
 
 
 def entry(trial):
