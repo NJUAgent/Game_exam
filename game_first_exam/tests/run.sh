@@ -22,7 +22,11 @@ case "${1:-common}" in
     python3 game_first_exam/tests/test_minihack.py
     python3 game_first_exam/tests/test_game_modes_native.py
     ;;
-  minigrid|crafter|textworld|babaisai|gamedojo)
+  gamedojo)
+    python3 game_first_exam/tests/benchmarks/gamedojo/test_budget_trace.py
+    python3 game_first_exam/tests/benchmarks/gamedojo/check_references.py
+    ;;
+  minigrid|crafter|textworld|babaisai)
     export GAME_TEST_BENCHMARK="$1"
     python3 game_first_exam/tests/test_game_adapters.py
     python3 game_first_exam/tests/test_game_native_settings.py

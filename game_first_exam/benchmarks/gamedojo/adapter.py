@@ -25,6 +25,7 @@ class Adapter:
                 difficulty=instance["difficulty"],
             )
         self.obs, self.info = self.env.reset(seed=instance["seed"])
+        self._trace = []
 
     def spec(self):
         compact = self.instance["action_mode"] == "compact"
@@ -45,16 +46,21 @@ class Adapter:
 
     def step(self, action):
         self.obs, reward, terminated, truncated, self.info = self.env.step(action)
+        self._trace.append((action, float(reward), self.fingerprint()))
         return Transition(float(reward), bool(terminated), bool(truncated))
 
     def success(self):
         return self.info.get("outcome") == "win"
 
     def metrics(self):
+        # The verifier receives these raw HP values only after collection.
+        snap = self.env.unwrapped.snap
+        hp, maximum = snap["boss_hp"], snap["boss_max_hp"]
         v = self.env.unwrapped.verifier()
         return {"win": int(v["win"]), "boss_damage": v["boss_damage"],
                 "outcome": v["outcome"], "seconds": v["seconds"],
-                "player_hp": v["player_hp"]}
+                "player_hp": v["player_hp"], "boss_hp": hp, "boss_max_hp": maximum,
+                "trace_sha256": state_hash([self._trace, hp, maximum])}
 
     def fingerprint(self):
         return state_hash(self.env.unwrapped.snap["state"])

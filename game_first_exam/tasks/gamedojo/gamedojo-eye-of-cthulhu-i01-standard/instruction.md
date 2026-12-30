@@ -20,24 +20,27 @@ if not obs['done']:
     print(reply['step'], reply['done'])
 ```
 
-`step(action, expected_step)` is synchronous: the simulator advances one 200 ms action packet and returns the new observation. Reuse `reply['step']` as the next `expected_step`. A stale `expected_step` rejects the request; observe before acting.
+Each accepted `step(action, expected_step)` advances up to 200 ms of game time and returns one new frame. The fight pauses between calls. Pass the returned `step` as the next `expected_step`. After a stale step or a lost reply, call `observe()` before acting again.
 
 ## Actions
 
-One action is one 200 ms key/mouse packet in the form `<|action_start|> dx dy dz ; K1 ; K2 ; K3 ; K4 ; K5 ; K6 <|action_end|>`: mouse displacement (dx in +-1000, dy in +-1000, dz in +-5) followed by six sub-steps, each holding up to four keys (W/A/S/D/Space/Shift/J/K/L/Q/E/R/LMB/RMB). A fully empty packet is the no-op. Mouse aim matters: turn and shoot with the bow (E equips it, unlimited arrows) or sweep the sword.
+Use at most 256 characters per action. The service rejects strings outside `spec['action_schema']` without spending a step. A packet that matches the outer pattern but contains invalid keys, counts or mouse values spends a step as a no-op.
 
+Send `<|action_start|> dx dy dz ; K1 ; K2 ; K3 ; K4 ; K5 ; K6 <|action_end|>`. Use integer mouse displacements from −1000 to 1000 for dx and dy and from −5 to 5 for dz. Follow them with six sub-steps, each holding up to four distinct comma-separated keys such as `D,Space` (W/A/S/D/Space/Shift/J/K/L/Q/E/R/LMB/RMB). For a no-op use `0 0 0` with six empty key fields. Aim with the mouse. Use J or LMB to attack, Q to switch weapons, E to fire the bow with unlimited arrows and RMB to swing the sword.
 
 ## Observation
 
-`observe()` returns `image_png_base64`, the native 854x480 RGB frame encoded as PNG. No symbolic state, health bars as text, or privileged diagnostics are supplied. The player, the boss and the arena are what you see in the image.
+Both `observe()` and `step()` return the native 854x480 RGB frame encoded as PNG in `reply['observation']['image_png_base64']`. No symbolic state, health bars as text, or privileged diagnostics are supplied. The player, the boss and the arena are what you see in the image.
 
 ## Scoring
 
-`success` is the native `win` outcome: the boss is defeated. The reported metrics are `win` (0/1), `boss_damage` (fraction of boss HP removed, 0..1), `outcome` (win/loss/timeout), `seconds` and `player_hp`. A timeout that damaged the boss counts as a loss, not a success.
+The score is `round(1 - max(boss_hp, 0) / boss_max_hp, 4)` at the end of the fight. Only a native win sets `success`. Losses and timeouts keep damage credit. Equal scores tie.
 
 ## Limits
 
-You have one episode and no resets. The native time budget (300 simulated seconds) or the adventurer's death ends the episode. Exiting your agent session or reaching the wall-clock cutoff seals the live result. Submit no further actions once `done` is true. No action file is required for grading.
+You have one episode and no resets. The game ends after at most 300 simulated seconds. The service also caps the run at 3600 actions. A native outcome on the last allowed step takes precedence. Stop when `done` is true.
+
+A service time or step cutoff after at least one accepted action preserves partial damage. Ending the agent session while the fight is still active does not qualify for partial credit. No action file is required.
 
 ## External material
 The network is open. You may install packages (pip, apt), and you may search for, download and use public tools, robot models and pretrained controllers: finding existing work and adapting it to this task is encouraged. Say in your notes what you used. You may read anything installed in your container, this benchmark's own source code included. The one thing not to look up is a ready-made solution to this exact task, such as this benchmark's reference solutions. This is an honour rule; trials are reviewed.

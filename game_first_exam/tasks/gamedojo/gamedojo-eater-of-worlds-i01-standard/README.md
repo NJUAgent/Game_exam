@@ -12,13 +12,13 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Defeat the Burrowing Great Worm boss in the GameDojo Terraria fan remake from raw 854x480 RGB frames, using compact text actions.
+Defeat the Burrowing Great Worm boss in the GameDojo Terraria fan remake from raw 854x480 RGB frames, using key and mouse packets.
 
 - **Task**: defeat the boss before the native 300 s budget runs out; no resets.
 - **Difficulty** is normal (0.5) at seed 0.
 - **Observation** is the native RGB frame.
-- **Action mode** is `keymouse`. Each action advances 200 ms.
-- **Scoring** uses the native win flag and reports boss damage separately.
+- **Action mode** is `keymouse`. Each action advances up to 200 ms.
+- **Scoring** uses the fraction of boss HP removed. The native win flag is reported separately.
 
 ## Difficulty
 This scenario uses the normal tier at seed 0. The reference clears it in 428 decisions.
@@ -27,7 +27,7 @@ This scenario uses the normal tier at seed 0. The reference clears it in 428 dec
 The upstream scripted controller generated the reference actions offline. The solution replays those actions using the public client.
 
 ## Verification
-See `tests/grade.py`.
+See [the metric checks](../../../benchmarks/gamedojo/metric_rules.py) and [the common grader](../../../runtime/grade.py).
 
 ## Resources
 Caps per container (PROTOCOL §6).

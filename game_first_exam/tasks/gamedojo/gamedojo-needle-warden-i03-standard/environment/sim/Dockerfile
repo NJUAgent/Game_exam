@@ -6,7 +6,7 @@ RUN if [ -n "$APT_MIRROR" ]; then sed -i "s|deb.debian.org|$APT_MIRROR|g" /etc/a
     && apt-get update && apt-get install -y --no-install-recommends nodejs npm git ca-certificates libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.2.1@sha256:5823d0c6f282fc9b07fb193368ea3a0615d852a36908e2b8ccf65a006bad123f /requirements.txt /srv/requirements.txt
+COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.2.2@sha256:c2b2486f436b23cc6cd2591f96e547cb6a28464a8a266b79e3bb353bc33ff4b3 /requirements.txt /srv/requirements.txt
 ARG PIP_INDEX_URL="https://pypi.tuna.tsinghua.edu.cn/simple"
 RUN pip install --no-cache-dir --no-deps -r /srv/requirements.txt ${PIP_INDEX_URL:+-i ${PIP_INDEX_URL}} \
     && pip install --no-cache-dir ${PIP_INDEX_URL:+-i ${PIP_INDEX_URL}} huggingface_hub==1.30.0
@@ -28,8 +28,8 @@ COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd0
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /contracts.py /srv/contracts.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /encoding.py /srv/encoding.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /recording.py /srv/recording.py
-COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.2.1@sha256:5823d0c6f282fc9b07fb193368ea3a0615d852a36908e2b8ccf65a006bad123f /adapter.py /srv/adapter.py
-COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.2.1@sha256:5823d0c6f282fc9b07fb193368ea3a0615d852a36908e2b8ccf65a006bad123f /instance_schema.py /srv/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.2.2@sha256:c2b2486f436b23cc6cd2591f96e547cb6a28464a8a266b79e3bb353bc33ff4b3 /adapter.py /srv/adapter.py
+COPY --from=ghcr.io/mll-lab-nu/efe:gamedojo-files-0.2.2@sha256:c2b2486f436b23cc6cd2591f96e547cb6a28464a8a266b79e3bb353bc33ff4b3 /instance_schema.py /srv/instance_schema.py
 # Keep the evidence recorder within the existing 128-process simulator limit.
 ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 RUN ff="$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" \

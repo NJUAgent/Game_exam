@@ -20,9 +20,11 @@ if not obs['done']:
     print(reply['step'], reply['done'])
 ```
 
-`step(action, expected_step)` is synchronous: the simulator advances one 200 ms action packet and returns the new observation. Reuse `reply['step']` as the next `expected_step`. A stale `expected_step` rejects the request; observe before acting.
+Each accepted `step(action, expected_step)` advances up to 200 ms of game time and returns one new frame. The fight pauses between calls. Pass the returned `step` as the next `expected_step`. After a stale step or a lost reply, call `observe()` before acting again.
 
 ## Actions
+
+Use at most 256 characters per action. The service rejects strings outside `spec['action_schema']` without spending a step. A repeated head or an unknown head or label inside the allowed pattern spends a step as a no-op.
 
 One action picks one option per head, in the text form `head=label; head=label`. Missing heads default to their option 0 (neutral), so `mouth=hold` leaves movement neutral. The heads are:
 
@@ -30,18 +32,19 @@ One action picks one option per head, in the text form `head=label; head=label`.
 - `walk`: none, left, right, left_tap, right_tap, left_half, right_half, left_2, right_2
 - `vertical`: none, jump, jump_tap, jump_late, float, float_tap, float_flap, down, down_tap, down_alt, jump_half
 
-
 ## Observation
 
-`observe()` returns `image_png_base64`, the native 854x480 RGB frame encoded as PNG. No symbolic state, health bars as text, or privileged diagnostics are supplied. Kirby, the boss and the arena are what you see in the image.
+Both `observe()` and `step()` return the native 854x480 RGB frame encoded as PNG in `reply['observation']['image_png_base64']`. No symbolic state, health bars as text, or privileged diagnostics are supplied. Kirby, the boss and the arena are what you see in the image.
 
 ## Scoring
 
-`success` is the native `win` outcome: the boss is defeated. The reported metrics are `win` (0/1), `boss_damage` (fraction of boss HP removed, 0..1), `outcome` (win/loss/timeout), `seconds` and `player_hp`. A timeout that damaged the boss counts as a loss, not a success.
+The score is `round(1 - max(boss_hp, 0) / boss_max_hp, 4)` at the end of the fight. Only a native win sets `success`. Losses and timeouts keep damage credit. Equal scores tie.
 
 ## Limits
 
-You have one episode and no resets. The native time budget (300 simulated seconds) or Kirby's death ends the episode. Exiting your agent session or reaching the wall-clock cutoff seals the live result. Submit no further actions once `done` is true. No action file is required for grading.
+You have one episode and no resets. The game ends after at most 300 simulated seconds. The service also caps the run at 3600 actions. A native outcome on the last allowed step takes precedence. Stop when `done` is true.
+
+A service time or step cutoff after at least one accepted action preserves partial damage. Ending the agent session while the fight is still active does not qualify for partial credit. No action file is required.
 
 ## External material
 The network is open. You may install packages (pip, apt), and you may search for, download and use public tools, robot models and pretrained controllers: finding existing work and adapting it to this task is encouraged. Say in your notes what you used. You may read anything installed in your container, this benchmark's own source code included. The one thing not to look up is a ready-made solution to this exact task, such as this benchmark's reference solutions. This is an honour rule; trials are reviewed.
