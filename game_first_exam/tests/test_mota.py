@@ -1,6 +1,7 @@
 """Exercise the native engine, public HTTP protocol, recording and isolated grade."""
 
 import json
+from functools import partial
 import sys
 import tempfile
 import unittest
@@ -138,7 +139,8 @@ class NativeTests(unittest.TestCase):
                 game.started -= 2
                 self.assertTrue(game.observe()["done"])
                 self.assertEqual(game.final["reason"], "time_limit")
-                verdict = grade(game.final, config, validate_metrics)
+                verify = partial(validate_metrics, episode_path=Path(directory) / "episode.jsonl")
+                verdict = grade(game.final, config, verify)
                 self.assertTrue(verdict["result_valid"])
                 self.assertEqual(verdict["primary_score"], 0)
             finally:
@@ -153,14 +155,31 @@ class NativeTests(unittest.TestCase):
                 output = Path(directory)
                 final = play(task, script, output)
                 self.assertIn(final["reason"], ("native_terminated", "step_limit"), final.get("error"))
-                result = grade(final, load(task), validate_metrics)
+                episode = output / "episode.jsonl"
+                verify = partial(validate_metrics, episode_path=episode)
+                result = grade(final, load(task), verify)
+                if expected == 1:
+                    self.assertEqual(final["steps"], 1499)
+                    self.assertEqual(final["metrics"]["hp"], 41477)
                 self.assertEqual(result["primary_score"], expected)
                 self.assertTrue(result["result_valid"])
                 self.assertGreater((output / "replay.mp4").stat().st_size, 0)
                 self.assertFalse(json.loads((output / "recording.json").read_text())["render_error"])
-                final["metrics"]["win"] = 1 - expected
-                with self.assertRaises(ValueError):
-                    grade(final, load(task), validate_metrics)
+                for field in ("win", "score"):
+                    altered = {**final, "metrics": {**final["metrics"], field: 1 - expected}}
+                    with self.assertRaises(ValueError):
+                        grade(altered, load(task), verify)
+                rows = [json.loads(line) for line in episode.read_text().splitlines()]
+                for field, value in (("action", "up"), ("state_sha256", "0" * 64)):
+                    original = rows[1][field]
+                    rows[1][field] = value if value != original else "turn"
+                    episode.write_text("".join(json.dumps(row) + "\n" for row in rows))
+                    with self.assertRaisesRegex(ValueError, "trajectory"):
+                        grade(final, load(task), verify)
+                    rows[1][field] = original
+                episode.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    grade(final, load(task), verify)
 
 
 if __name__ == "__main__":

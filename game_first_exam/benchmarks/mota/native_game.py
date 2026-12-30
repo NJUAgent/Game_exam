@@ -16,6 +16,7 @@ class NativeGame:
         self.proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      text=True, **options)
         self.tick = 0
+        self.trace = []
         self.status = "PLAY"
         self.read()
 
@@ -34,7 +35,9 @@ class NativeGame:
         before = score(self.evidence())
         self.play(action)
         self.tick += 1
-        return Transition(score(self.evidence()) - before, self.status != "PLAY")
+        reward = score(self.evidence()) - before
+        self.trace.append((action, reward, self.fingerprint()))
+        return Transition(reward, self.status != "PLAY")
 
     def observe(self):
         return {**self.board, "status": self.status, "tick": self.tick}
@@ -51,7 +54,7 @@ class NativeGame:
 
     def metrics(self):
         return {"score": score(self.evidence()), "win": int(self.success()), "status": self.status, "tick": self.tick,
-                "family": self.family, **self.evidence()}
+                "family": self.family, "trace_sha256": state_hash([self.trace, self.evidence()]), **self.evidence()}
 
     def frame(self):
         return draw(self.observe())

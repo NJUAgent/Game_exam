@@ -2,6 +2,8 @@
 
 Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏评测。选择任务与 Agent 后，Harbor 启动容器、执行任务并收集结果。游戏保留原生环境和评分，公共框架负责题面分发、资源限制、记录核对和汇总。
 
+运行 Magic Tower 50 需要先[准备 5184 版的六个脚本](game_first_exam/benchmarks/mota/README.md#prepare-release-5184)。项目不分发游戏文件。
+
 当前发布范围为 **6 个 Benchmark、9 个套件、45 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
 
 | Benchmark | 任务数 | 评测内容 |

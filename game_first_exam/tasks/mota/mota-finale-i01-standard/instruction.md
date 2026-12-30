@@ -1,6 +1,6 @@
 # Magic Tower 50 · finale
 
-Score 0.8 × (highest floor reached − 1) / 49, plus 0.2 for finishing the true ending alive on floor 50 with the HP category. Returning to lower floors or losing preserves floor credit.
+Score 0.8 × (highest floor reached − 1) / 49, plus 0.2 for finishing the true ending alive on floor 50 with the HP category. Returning to lower floors or losing preserves floor credit. Equal scores tie.
 
 ## Rules and controls
 
@@ -12,11 +12,11 @@ Read `floor` (MT plus a number), `hero` (position, direction, HP, attack, defenc
 - `move:X:Y` uses the game's direct walk across a reachable clear path on this floor, without crossing locked doors or enemies. Use individual steps to trigger interactions.
 - `fly:MTN` tries the native floor transporter to visited floor N when available. `item:ID` activates a usable tool. See the action enum for IDs.
 - When `menu` is present, only `choices:I` with an available zero-based index works. `help` opens the in-game panel where index 4 leads to automation options (zero-damage battles, item pickup and hidden walls) and 6 resumes. At the final ranking prompt choose index 0 (生命值). No data is uploaded.
-- `accepted` reports command handling. Check the resulting state to determine movement. Out-of-context commands in the enum consume a decision even when ignored.
+- `accepted` reports command handling. Check the resulting state to determine movement. Out-of-context commands in the enum consume a decision even when ignored. The service rejects unknown commands and stale step numbers without spending a decision.
 
 ## Client
 
-Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 1850 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. Stop on `done`.
+Write and run a program using the public Python client. The game waits between calls. Each accepted request advances one decision. You have 1850 decisions and cannot reset. Check `steps_remaining` and `time_left_s`. The episode ends on death, a game ending or budget exhaustion. A win on the last decision counts. Stop on `done`.
 
 ```python
 from game_client import GameClient
@@ -25,8 +25,10 @@ game = GameClient()
 spec = game.spec()
 state = game.observe()
 print(spec["action_schema"], state["observation"])
-# Choose a valid action string before advancing.
-# state = game.step(action, expected_step=state["step"])
+if not state["done"]:
+    # Example only. Replace "turn" with your chosen action.
+    state = game.step("turn", expected_step=state["step"])
+    print(state["step"], state["done"], state["observation"]["accepted"])
 ```
 
 Requests including JSON escaping must fit 4096 bytes. After a lost response, call `observe()` before sending another command.

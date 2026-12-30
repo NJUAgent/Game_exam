@@ -35,6 +35,10 @@ def verify(job, expected, score):
             raise ValueError(f"Unexpected result for {name}")
         if recording["render_error"] or not (data / "replay.mp4").stat().st_size:
             raise ValueError(f"Recording failed for {name}")
+        if score == 1 and (final["steps"] != 1499 or final["metrics"]["hp"] != 41477):
+            raise ValueError("Reference route diverged from release 5184")
+        if score == 0 and (final["steps"] != 1850 or final["reason"] != "step_limit"):
+            raise ValueError("The turn-only control did not reach the action limit")
         print(f"{name}  score {score}  {final['steps']} ticks")
     if seen != expected:
         raise ValueError(f"Unexpected or missing tasks: {expected ^ seen}")
@@ -56,10 +60,11 @@ def main():
 
     # Replace only the staged oracle. The original task and scenario stay fixed.
     rows = [row for row in suite["tasks"] if row["name"] == CONTROL]
-    config = prepare(suite, plans, rows, batch / "control.json")
+    config = prepare(suite, plans, rows, batch / "control.json", network="restricted")
     task = Path(json.loads(config.read_text())["tasks"][0]["path"])
     shutil.copyfile(Path(__file__).with_name("loss.py"), task / "solution/solve.py")
-    task_conventions.normalize(task)
+    # prepare() has already sealed the restricted instruction. Only the solution changed.
+    (task / "DIGEST").write_text(task_conventions.digest(task) + "\n")
     stamp_mtimes.stamp_tree(str(task), full=True)
     run("loss", ["-c", str(config)], {CONTROL}, 0)
     print(f"PASS: 1 win and one loss. Results in {batch}")
