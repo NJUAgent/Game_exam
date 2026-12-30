@@ -1,6 +1,22 @@
 # RTS Arena validation for PR 65
 
-Suite 1.1.0, task `rts-arena-duel-i01-standard`, tested revision `7299dac4`, merged with main `a95d802a`. The program protocol stays at 1.0 and the briefing is 1.2.0. This is an integration audit using deterministic programs. No live model was called.
+Suite 1.1.0, task `rts-arena-duel-i01-standard`, Harbor trials from `7299dac4`, contest fix tested at `00dd3aa1`, merged with main `a95d802a`. The program protocol stays at 1.0 and the briefing is 1.2.0. This is an integration audit using deterministic programs. No live model was called.
+
+## Phase two · Contest eligibility on 2026-12-30 (UTC)
+
+**Reproduced at `a91777e8` and fixed at `00dd3aa1`.** A copy of the 8/12 Oracle A job still ranked first and ran all 16 paired games after its monitor record was removed and both reward records reported `resource_monitor_missing=1`. Removing only `verifier/resource_limits.json` or only the raw monitor directory also left the old Solo ranking unchanged. The previous contest entry check accepted a valid native score even when the audit was incomplete.
+
+Both commands now check each [entry](../../../scripts/rts_contest.py) before publishing a ranking or preparing a match. The checks use the GameRecords completion flags, the matching job and trial, the current Harbor trial summary and the monitor collector's sealed samples and events. They compare the sample count and enforcement setting with the verifier. An incomplete audit rejects the whole ranking request, including a mixed list. Pairing stops before directory creation or Docker launch if either entry fails. The existing native score stays available for diagnosis. A fully audited `NO_ENTRY` still scores zero and receives no rank.
+
+| Control | Result |
+|---|---|
+| Missing or inconsistent evidence | 21 variants of the retained job, each tried alone, in a mixed Solo list and in both paired seats. All 84 calls rejected the request. The launch mock recorded zero calls and no contest directory appeared |
+| Command-line check | With the missing-monitor copy, the same four invocations exited 2 with an audit diagnostic, empty stdout and no new match directory |
+| Complete jobs | Recomputed Solo ranking matched the original byte for byte. Both 8/12 entries tied for first. The empty submission remained unranked |
+| Complete pair | Replayed the independently sealed A and B controllers in the offline test image. 5 wins each and 6 draws. The series record and all 64 per-game files matched the prior run byte for byte |
+| Regression | 45/45 frozen tasks. 313 host tests passed, including 64 Harbor tests. The 116 common and 21 RTS tests also passed in offline Docker containers |
+
+For a minimal recheck, run `python game_first_exam/tests/test_game_harbor.py -k rts_contest`. For an end-to-end negative control, copy the entire completed Oracle A job and keep its prepared task. Remove `verifier/resource_limits.json` from the copied trial only. Run the [Solo and paired commands](README.md#execution) with that trial and a complete independent B. Repeat with the seats reversed. No new game or score should be produced. The checks above used copies of the operator records below. No agent was rerun and the original job files were unchanged.
 
 ## What ran on 2026-12-27 (UTC)
 
