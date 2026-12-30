@@ -1,5 +1,33 @@
 # Integration check
 
+## Stage 2 for suite 0.2.1
+
+The base was main `a95d802ad086` and PR #106 at `d98cc8b4af94` before these changes. The base was an ancestor of the PR. Results below use the updated frozen tasks and the episode-files 1.0.0 verifier binding.
+
+Harbor 0.31.0 on WSL2 ran the coding route with Oracle, restricted networking and enforced resource monitoring. 4 of 4 tasks produced valid results. A separate offline Harbor regrade reproduced the reward and metric files byte for byte. Each valid trial rejected six independent changes to the collected evidence (score, action, swapped trace and each of the three required files removed in turn). Video decoding at 6 fps included the initial image plus one frame per step. The final frame was compared to the recorder PNG.
+
+| Task | Seed | Steps | Frames | Native return | Primary | Goal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| animalai-button-expert-i04-standard | 3 | 13 | 14 | 0.99748002 | 100 | yes |
+| animalai-detour-hard-i03-standard | 2 | 444 | 445 | 0.94580002 | 100 | yes |
+| animalai-goal-easy-i01-standard | 0 | 17 | 18 | 0.99704002 | 100 | yes |
+| animalai-ramp-medium-i02-standard | 1 | 15 | 16 | 0.99728002 | 100 | yes |
+
+All four routes passed the independent Unity comparison. The largest ray difference was below 0.000008. Waiting failed all four, including Ramp where collecting a goal alone did not satisfy the elevation constraint.
+
+The project check, common tests, Harbor integration tests and frozen-list ranking fixtures passed. The timing and fault fixtures exercise the shared service with a controlled clock. The Docker runs used normal deadlines. This review did not test a live model agent. The trusted simulator seal detects changes after collection under the host trust assumption.
+
+```sh
+python ci_checks/check-games.py
+bash game_first_exam/tests/run.sh common
+PYTHONPATH=scripts:. python game_first_exam/tests/test_game_harbor.py
+python game_first_exam/tests/check_suite_results.py animalai
+```
+
+## Earlier evidence
+
+The remaining sections concern earlier suite versions. They do not certify the current verifier.
+
 ## Restricted Oracle verification on WSL2
 
 Branch suite 0.2.0. The selected 4 exams used native Harbor 0.31.0 with Docker Desktop and a separate network-disabled verifier. Resource enforcement was enabled. The Oracle used the public coding interface with no model host. Only the internal `sim` service was allowed during execution. Setup and grading had no egress.

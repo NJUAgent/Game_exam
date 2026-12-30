@@ -60,3 +60,11 @@ Per-exam interface demos (committed; one per exam):
 - [AnimalAI-ButtonExpert](demo-button-expert.md) — Find and press the SpawnerButton to spawn the green goal, then collect it while avoiding the red danger reward.
 
 [Isolated Harbor run and regrade results](VALIDATION.md)
+
+## Sealed evidence in suite 0.2.1
+
+Build `episode-files` with the other pinned dependencies. After the agent stops and the simulator closes its recorder, the simulator hashes `final.json` and `episode.jsonl`. The offline verifier requires both files and the simulator manifest, checks the ordered requests, rewards and terminal event, then applies the native metric rules. A missing or inconsistent record invalidates the trial. This relies on trusted simulator storage and Harbor collection. It does not authenticate a compromised host. Prior runs without this seal cannot certify the new verification path.
+
+## Ranking checks
+
+Run `python game_first_exam/tests/check_suite_results.py animalai` for the frozen-list fixtures. Pass a complete Harbor job directory as the second argument to check recorded scores. Rank higher primary scores first, with equal scores tied. Average tasks within each family, then weight families equally within a reporting group. A missing or invalid task prevents a complete ranking. These are single-controller exams. Fixed opponents are not leaderboard entrants.
