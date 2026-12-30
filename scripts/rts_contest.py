@@ -48,6 +48,66 @@ def verified_event(folder, entries, *, paired=False):
     return summary
 
 
+def require_monitor(trial, enforced):
+    """Check retained monitor artifacts against the independent verifier's record."""
+    from rcb_monitor import rcb_limits
+    from write_task_results import load_json
+
+    artifacts = trial / "artifacts"
+    transfers = [m for m in read(artifacts / "manifest.json") if m.get("service") == "rcb_monitor"]
+    if (len(transfers) != 1 or transfers[0].get("status") != "ok"
+            or transfers[0].get("source") != "/var/rcb-monitor/"
+            or transfers[0].get("destination") != "artifacts/var/rcb-monitor"):
+        raise ValueError(f"{trial.name}: missing resource monitor collection")
+
+    summary, samples, events = rcb_limits.load_record(artifacts / "var/rcb-monitor")
+    if (not isinstance(summary, dict) or summary.get("sealed") is not True
+            or not any(e.get("event") == "seal" for e in events) or not samples):
+        raise ValueError(f"{trial.name}: missing or unsealed resource monitor evidence")
+
+    if any(not isinstance(s, dict) or type(s.get("t")) not in (int, float)
+           or not isinstance(s.get("scope"), dict) for s in samples):
+        raise ValueError(f"{trial.name}: malformed resource monitor samples")
+    limits = load_json(trial / "verifier/resource_limits.json")
+    monitor = limits.get("monitor") or {}
+    for record in (summary, monitor):
+        count = record.get("n_samples")
+        if type(count) is not int or count != len(samples):
+            raise ValueError(f"{trial.name}: inconsistent resource monitor sample count")
+    if (summary.get("enforce") != enforced
+            or any(summary.get(k) != monitor.get(k) for k in ("started", "ended"))
+            or rcb_limits.record_problems(summary, samples, events, read(TASK / "tests/rcb_limits.json"))):
+        raise ValueError(f"{trial.name}: inconsistent resource monitor evidence")
+
+
+def require_audit(trial, job_id, row):
+    """A usable native score alone does not qualify a trial for a contest."""
+    from game_run_status import report_complete
+    from write_task_results import load_json
+
+    # Check both the original audit and fresh evidence. Neither can override the other.
+    if row["evidence_complete"] is not True or row["evidence_gaps"]:
+        raise ValueError(f"{trial.name}: incomplete audit: {row['evidence_gaps']}")
+
+    provenance = load_json(trial.parent / "game-provenance.json")
+    report = load_json(trial.parent / "game-report/summary.json")
+    if (not report_complete(provenance) or provenance.get("status") != "complete"
+            or not report_complete(report) or report.get("complete") is not True
+            or report.get("job_id") != job_id
+            or provenance.get("runtime", {}).get("resource_enforcement_requested") != row["resource_enforced"]):
+        raise ValueError(f"{trial.name}: missing or incomplete GameRecords audit")
+
+    trials = report.get("trials")
+    if not isinstance(trials, list) or not all(isinstance(r, dict) for r in trials):
+        raise ValueError(f"{trial.name}: invalid trial audit")
+    saved = [r for r in trials if r.get("trial") == trial.name]
+    fields = ("task", "score_valid", "evidence_complete", "evidence_gaps",
+              "resource_monitor_missing", "resource_enforced")
+    if len(saved) != 1 or any(saved[0].get(k) != row[k] for k in fields):
+        raise ValueError(f"{trial.name}: missing or incomplete trial audit")
+    require_monitor(trial, row["resource_enforced"])
+
+
 def entry(trial):
     from game_conditions import report_record
     from game_evidence import delivery_record, finished_job, read_job
@@ -75,6 +135,7 @@ def entry(trial):
                           record=record, job_id=str(job.id))
     if not row["score_valid"]:
         raise ValueError(f"invalid trial: {row['invalid_reason']}")
+    require_audit(trial, str(job.id), row)
     data = read(trial / "artifacts/data/entry.json")
     final = read(trial / "verifier/final.json")
     if (data["trial"] != trial.name or data["clock"]["trial"] != trial.name
@@ -204,11 +265,11 @@ def main():
     args = p.parse_args()
     if args.mode == "pair" and args.out is None:
         p.error("pair needs --out")
-    result = (
-        ranking(args.trials)
-        if args.mode == "solo"
-        else pair(args.trials, args.out, args.image)
-    )
+    try:
+        result = (ranking(args.trials) if args.mode == "solo"
+                  else pair(args.trials, args.out, args.image))
+    except (OSError, ValueError) as exc:
+        p.error(str(exc))
     print(json.dumps(result, indent=2))
 
 
