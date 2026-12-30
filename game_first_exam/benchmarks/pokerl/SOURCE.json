@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/reddheeraj/PokemonRL",
+  "commit": "7a6710d2cc1214e6cd606a9fc984ce789de32d2e",
+  "license": "MIT",
+  "paper": {
+    "title": "PokeRL: Reinforcement Learning for Pokemon Red",
+    "arxiv": "2604.10812"
+  },
+  "notes": "Use scripts/prepare_pokerl_rom.py to load a private ROM layer. The pinned simulator receives the ROM and bundled saves. The upstream action handler, screen and mask stack, and incremental rewards are unchanged. Custom exam objectives, limits and sweep resets are documented in the benchmark README."
+}

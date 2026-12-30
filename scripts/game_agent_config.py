@@ -85,7 +85,7 @@ def local_config(args, *, check_sources=False):
         with parsed:
             options = parsed.params
             if options["official_config"] or options["add_leaderboard"] or any(
-                is_http_url(path) for path in options["config_path"]
+                is_http_url(path) for path in (options["config_path"] or ())
             ):
                 raise ValueError("Game Exam selection requires a local Harbor config")
             if check_sources:

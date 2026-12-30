@@ -1,0 +1,1 @@
+The tracked PyBoy 2.6.1 save states are part of this task. Keep the legally obtained cartridge dump outside the task directory. Load the pinned local ROM layer with `python scripts/prepare_pokerl_rom.py /path/to/PokemonRed.gb` from the repository root. The simulation verifies the ROM size and SHA-256 on startup. Never distribute this local layer or derived simulation images.

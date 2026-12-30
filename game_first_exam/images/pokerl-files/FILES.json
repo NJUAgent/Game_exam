@@ -1,0 +1,11 @@
+{
+ "files": {
+  "SOURCE.json": "df9d29f0753bee28f2edc8f18e743abfc3e4ddcdf3f585016f396442d3d9619b",
+  "adapter.py": "344b1c175e8e8208bd66e034f8384b22525e64e01cbab8f4abb95eaa92496270",
+  "instance_schema.py": "5011948a607ed6910f960df0e3bd4706a633e21667e6fe7a3a5096e15e20aa52",
+  "metric_rules.py": "439ea02eff1e2b5fa4e62f821b335d8948e62df617d9699d970c809ac3300275",
+  "requirements.txt": "ee755341aa6d0dedafb1e26152c0f695c3b30aa5a1eb83ac2fbba822160fb9ab"
+ },
+ "image": "ghcr.io/mll-lab-nu/efe:pokerl-files-0.3.1@sha256:d74635ff1512775b7bd36946a268ec421a4f607a20d192e7322fc44d78360df3",
+ "source": "game_first_exam/benchmarks/pokerl"
+}

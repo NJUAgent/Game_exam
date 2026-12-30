@@ -1,0 +1,4 @@
+# The copyrighted ROM is supplied locally by each builder; the generated save state is bundled with this task.
+*.gb
+*.gb.ram
+*.ram
