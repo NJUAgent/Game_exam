@@ -22,3 +22,11 @@ Only the host calls `api.deepseek.com/chat/completions` with `deepseek-flash` (t
 All eight tasks declare coding. A program parses structured states and submits changing legal indices through GameClient. No image or desktop control is required. Reflexion and ExpeL each learn over five unscored seeded games against the basic harness. Reflexion retains lessons. ExpeL also retains heuristics. Only learned skills carry into the scored match. The memory layer uses a compact JSON reflection prompt, bounded history and at most 300 actions per warm-up. The service and monitor wait for warm-up. The separate verifier checks the sealed native outcome, action count and reward accounting without replaying inference.
 
 See [remote trial results and Harbor validation](VALIDATION.md).
+
+## Sealed evidence in suite 0.2.1
+
+Build `episode-files` with the other pinned dependencies. After the agent stops and the simulator closes its recorder, the simulator hashes `final.json` and `episode.jsonl`. The offline verifier requires both files and the simulator manifest, checks the ordered requests, rewards and terminal event, then applies the native metric rules. A missing or inconsistent record invalidates the trial. This relies on trusted simulator storage and Harbor collection. It does not authenticate a compromised host. Prior runs without this seal cannot certify the new verification path.
+
+## Ranking checks
+
+Run `python game_first_exam/tests/check_suite_results.py ptcg` for the frozen-list fixtures. Pass a complete Harbor job directory as the second argument to check recorded scores. Rank higher primary scores first, with equal scores tied. Average tasks within each family, then weight families equally within a reporting group. A missing or invalid task prevents a complete ranking. These are single-controller exams. Fixed opponents are not leaderboard entrants.

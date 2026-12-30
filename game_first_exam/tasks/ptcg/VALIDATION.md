@@ -1,5 +1,37 @@
 # PTCG integration check
 
+## Stage 2 for suite 0.2.1
+
+The base was main `a95d802ad086` and PR #19 at `1ac854f07ee1` before these changes. The base was an ancestor of the PR. Results below use the updated frozen tasks and the episode-files 1.0.0 verifier binding.
+
+Harbor 0.31.0 on WSL2 ran the coding route with Oracle, restricted networking and enforced resource monitoring. 7 of 8 tasks produced valid results. A separate offline Harbor regrade reproduced the reward and metric files byte for byte. Each valid trial rejected six independent changes to the collected evidence (score, action, swapped trace and each of the three required files removed in turn). Video decoding at 6 fps included the initial image plus one frame per step. The final frame was compared to the recorder PNG.
+
+| Task | Seed | Steps | Frames | Native return | Primary | Goal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| ptcg-vs-first-i01-standard | 2 | 85 | 86 | 0.995 | 0 | no |
+| ptcg-vs-greedy-i01-standard | 1 | 76 | 77 | 0.43 | 1 | yes |
+| ptcg-vs-random-i01-standard | 0 | 100 | 101 | 1.31 | 1 | yes |
+| ptcg-vs-llm-expel-i01-standard | 9 | - | - | - | - | pending |
+| ptcg-vs-llm-i01-standard | 3 | 74 | 75 | 0.77 | 0 | no |
+| ptcg-vs-llm-react-i01-standard | 7 | 144 | 145 | 0.36 | 0 | no |
+| ptcg-vs-llm-reasoning-i01-standard | 4 | 136 | 137 | 1.645 | 0 | no |
+| ptcg-vs-llm-reflexion-i01-standard | 8 | 29 | 30 | 0.83 | 0 | no |
+
+Three local opponents and four remote opponents finished. The host service received HTTP 402 during ExpeL setup. The run is incomplete. Do not rank the full suite or count this failure as a loss. Local native comparisons covered First, Greedy and Random. Remote inferences need not replay deterministically.
+
+The project check, common tests, Harbor integration tests and frozen-list ranking fixtures passed. The timing and fault fixtures exercise the shared service with a controlled clock. The Docker runs used normal deadlines. This review did not test a live model agent. The trusted simulator seal detects changes after collection under the host trust assumption.
+
+```sh
+python ci_checks/check-games.py
+bash game_first_exam/tests/run.sh common
+PYTHONPATH=scripts:. python game_first_exam/tests/test_game_harbor.py
+python game_first_exam/tests/check_suite_results.py ptcg
+```
+
+## Earlier evidence
+
+The remaining sections concern earlier suite versions. They do not certify the current verifier.
+
 ## Restricted Oracle verification on WSL2
 
 Branch suite 0.2.0. The selected 3 exams used native Harbor 0.31.0 with Docker Desktop and a separate network-disabled verifier. Resource enforcement was enabled. The Oracle used the public coding interface with no model host. Only the internal `sim` service was allowed during execution. Setup and grading had no egress.
