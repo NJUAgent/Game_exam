@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "0.2.0"
+version = "0.2.1"
 tier = "smoke"
-name = "games-sapai-native-smoke-v0.2.0"
-files_images = ["connection-files", "game-files", "sapai-files"]
+name = "games-sapai-native-smoke-v0.2.1"
+files_images = ["connection-files", "game-files", "episode-files", "sapai-files"]
 
 [[tasks]]
 name = "sapai-team-building-i01-standard"

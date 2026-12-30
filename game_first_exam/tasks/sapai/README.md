@@ -55,7 +55,7 @@ Use the default restricted Harbor 0.31.0 launcher. Staging permits the reference
 harbor run --game-suite sapai --standard -c configs/harbor/oracle.json --plugin game_harbor:GameRecords --jobs-dir jobs --job-name sapai-oracle -y
 ```
 
-The shipped Oracle is a partial deterministic baseline. It uses public observations only. No win is guaranteed. The verifier checks the sealed scores and counters independently. For each task, rank by mean binary completion points over valid attempts. Equal scores tie. Summarize the four families with equal weight via `family_macro` v1.0.0. An incomplete report has no official macro score. Native return is diagnostic only. Do not pool different observation conditions.
+The shipped Oracle is a partial deterministic baseline. It uses public observations only. No win is guaranteed. The verifier checks the sealed scores and counters independently. For each task, rank by mean binary completion points over valid attempts. Equal scores tie. Summarize the families within each format with equal weight via `family_macro` v1.0.0. An incomplete report has no official macro score. Native return is diagnostic only. Do not pool different observation conditions.
 
 ## Local verification
 
@@ -77,3 +77,11 @@ python /repo/game_first_exam/tests/native_sapai.py
 - [SAPAI-MultiSeed10Wins](demo-multi-seed-10wins.md) — Complete five consecutive Super Auto Pets arena runs with hidden shop seeds; win ten games in at least four runs (SAPAI Gym).
 
 [Isolated Harbor run and regrade results](VALIDATION.md)
+
+## Sealed evidence in suite 0.2.1
+
+Build `episode-files` with the other pinned dependencies. After the agent stops and the simulator closes its recorder, the simulator hashes `final.json` and `episode.jsonl`. The offline verifier requires both files and the simulator manifest, checks the ordered requests, rewards and terminal event, then applies the native metric rules. A missing or inconsistent record invalidates the trial. This relies on trusted simulator storage and Harbor collection. It does not authenticate a compromised host. Prior runs without this seal cannot certify the new verification path.
+
+## Ranking checks
+
+Run `python game_first_exam/tests/check_suite_results.py sapai` for the frozen-list fixtures. Pass a complete Harbor job directory as the second argument to check recorded scores. Rank higher primary scores first, with equal scores tied. Average tasks within each family, then weight families equally within a reporting group. Separate standings by `runs`. A missing or invalid task prevents a complete ranking. These are single-controller exams. Fixed opponents are not leaderboard entrants.
