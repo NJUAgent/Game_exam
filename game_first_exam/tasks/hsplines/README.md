@@ -44,7 +44,17 @@ harbor run --game-suite hsplines --standard --game-agent-type coding --game-netw
 python scripts/hsplines_rankings.py jobs/hs-oracle jobs/hs-nop > /tmp/hsplines-rankings.json
 ~~~
 
-Use one attempt per task and retain prepared tasks, locks and artifacts. The [ranking command](../../../scripts/hsplines_rankings.py) reads those files without modifying them. It checks the Harbor locks, prompt delivery, network records and run settings. It compares the packaged task across entrants excluding only the staged Agent identity. It regrades the sealed city and checks the verifier metrics and both copies of the numeric reward. An inconsistent trial is invalid on both boards. Check GameRecords audit coverage separately before publishing results. Each task has two descending tables, by_population and by_score. Ties share a rank and skip the next position (1, 1, 3). Both show funds, months, empty-city status and the other metric. Unfinished cities appear below the qualified tables in unfinished. Missing or invalid trials stay in expected and are listed in invalid. Different tasks never share a ranking. A mixed job can contain other benchmarks, which are ignored.
+Use one attempt per task and retain prepared tasks, locks and artifacts. The [ranking command](../../../scripts/hsplines_rankings.py) reads those files without modifying them. It checks the Harbor locks, prompt delivery, network records and run settings. It compares the packaged task across entrants excluding only the staged Agent identity. It regrades the sealed city and checks the verifier metrics and both copies of the numeric reward.
+
+Each task has two descending tables, `by_population` and `by_score`. Both require a city that reached the horizon without bankruptcy and a complete trial audit. The script checks the GameRecords evidence flags and gaps, the network grant and the sealed monitor record against the collected samples and verifier summary. Filtering happens before ties are ranked (1, 1, 3). A missing monitor excludes that trial even when resource enforcement was off. Check job-wide image coverage separately before publication.
+
+`expected` counts all planned trials and `completed` counts the cities eligible for both boards. The following groups have no rank.
+
+- `audit_incomplete` retains scores, the in-game completion flag and `evidence_gaps` for diagnosis.
+- `unfinished` contains audited early exits and bankruptcies.
+- `invalid` contains missing trials, conflicting scores and other invalid records.
+
+Tasks never share a ranking. A mixed job can contain other benchmarks, which are ignored.
 
 Harbor success records horizon_completed only. The framework uses population as its compatibility primary metric. Use the two per-task rankings for comparisons. The generic family macro has no role in either ranking. For a negative control, run python scripts/run_games.py --suite hsplines --mode standard --agent tamper in a separate job. The tamper fixture changes the solution digest and must be audited separately.
 

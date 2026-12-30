@@ -392,14 +392,15 @@ class CityTests(unittest.TestCase):
             self.assertLess(hook["command"].index("collection.ready"), hook["command"].index("demo.py"))
             self.assertNotIn("/srv/demo", (task(family) / "environment/Dockerfile").read_text())
 
-    def test_rankings_reconcile_verifier_and_harbor_rewards(self):
-        game = self.game()
-        submit(game, "advance 12")
+    def ranking_trial(self, family):
+        game = self.game(family)
+        for action in json.loads((task(family) / "solution/actions.json").read_text()):
+            submit(game, action)
         verdict = grade(game.final, game.instance, validate_metrics)
         reward = {k: v for k, v in verdict.items() if isinstance(v, (int, float))}
-        reward["resource_monitor_missing"] = 0
+        reward.update(resource_monitor_missing=0, resource_enforced=0)
         harbor = dict(reward, result_valid=1.0)
-        name = task("starter").name
+        name = task(family).name
         plan = {"task": {"name": name}}
         root = game.output / "trial"
         (root / "artifacts/data").mkdir(parents=True)
@@ -407,6 +408,14 @@ class CityTests(unittest.TestCase):
         (root / "lock.json").write_text(json.dumps(plan))
         (root / "artifacts/data/final.json").write_text(json.dumps(game.final))
         (root / "verifier/metrics.json").write_text(json.dumps(verdict))
+        limits = json.loads((task(family) / "tests/rcb_limits.json").read_text())
+        record = {"enforced": 0, "monitor": {"n_samples": 1}, "limits": limits, "record_problems": []}
+        (root / "verifier/resource_limits.json").write_text(json.dumps(record))
+        monitor = root / "artifacts/var/rcb-monitor"
+        monitor.mkdir(parents=True)
+        summary = dict(format="rcb-monitor/1", sealed=True, scope_seen=True, enforce=0, n_samples=1, limits=limits)
+        (monitor / "summary.json").write_text(json.dumps(summary))
+        (monitor / "samples.jsonl").write_text('{"t": 1}\n')
 
         def row(file_rewards, result_rewards):
             (root / "verifier/reward.json").write_text(json.dumps(file_rewards))
@@ -415,6 +424,10 @@ class CityTests(unittest.TestCase):
             path.write_text(json.dumps(result))
             return trial_row(path, plan, game.instance)
 
+        return root, row, reward, harbor
+
+    def test_rankings_reconcile_verifier_and_harbor_rewards(self):
+        _, row, reward, harbor = self.ranking_trial("starter")
         self.assertTrue(row(reward, harbor)["completed"])
         for key in ("primary_score", "steps", "return", "success", "result_valid", "infra_error"):
             bad = {**reward, key: reward[key] + 1}
@@ -426,12 +439,54 @@ class CityTests(unittest.TestCase):
         for bad in ({}, dict(reward, primary_score=False), dict(reward, primary_score="0")):
             self.assertIn("error", row(bad, harbor))
 
+    def test_monitor_gaps_exclude_each_city_from_both_rankings(self):
+        for family in ("starter", "waterfront"):
+            root, row, reward, harbor = self.ranking_trial(family)
+            good = row(reward, harbor)
+            self.assertTrue(good["completed"] and good["evidence_complete"], good)
+
+            def check(entry, gap):
+                self.assertTrue(entry["completed"])
+                self.assertFalse(entry["evidence_complete"])
+                self.assertIn(gap, entry["evidence_gaps"])
+                result = rankings([entry])
+                self.assertEqual((result["expected"], result["completed"]), (1, 0))
+                self.assertEqual(result["audit_incomplete"], [entry])
+                self.assertNotIn("rank", entry)
+                for board in ("by_population", "by_score"):
+                    self.assertEqual(result[board], [])
+                    self.assertEqual(rankings([entry, good])[board], [dict(good, rank=1)])
+
+            with self.subTest(family=family, missing="reward flag"):
+                check(row(dict(reward, resource_monitor_missing=1), dict(harbor, resource_monitor_missing=1)),
+                      "resource_monitor_missing")
+            for relative, gap in (
+                ("verifier/resource_limits.json", "resource_record_missing_or_inconsistent"),
+                ("artifacts/var/rcb-monitor/samples.jsonl", "monitor_artifacts_missing_or_inconsistent"),
+                ("artifacts/var/rcb-monitor/summary.json", "monitor_artifacts_missing_or_inconsistent"),
+            ):
+                with self.subTest(family=family, missing=relative):
+                    path = root / relative
+                    original = path.read_bytes()
+                    path.unlink()
+                    try:
+                        check(row(reward, harbor), gap)
+                    finally:
+                        path.write_bytes(original)
+
     def test_rankings(self):
-        rows = [dict(completed=True, population=p, city_score=s) for p, s in ((100, 200), (0, 500), (100, 450))]
-        result = rankings(rows + [dict(completed=False, population=999), dict(error="missing_trial")])
+        audited = dict(evidence_complete=True, evidence_gaps=[])
+        rows = [dict(audited, completed=True, population=p, city_score=s)
+                for p, s in ((100, 200), (0, 500), (100, 450))]
+        top = dict(completed=True, population=999, city_score=999)
+        incomplete = [top, dict(top, evidence_complete=False, evidence_gaps=[]),
+                      dict(top, evidence_complete=True, evidence_gaps=["agent_version_unknown"])]
+        result = rankings(rows + incomplete + [dict(audited, completed=False), dict(error="missing_trial")])
         self.assertEqual([r["rank"] for r in result["by_population"]], [1, 1, 3])
         self.assertEqual([r["population"] for r in result["by_score"]], [0, 100, 100])
-        self.assertEqual((result["expected"], len(result["unfinished"]), len(result["invalid"])), (5, 1, 1))
+        self.assertEqual(result["audit_incomplete"], incomplete)
+        self.assertEqual((result["expected"], result["completed"]), (8, 3))
+        self.assertEqual((len(result["unfinished"]), len(result["invalid"])), (1, 1))
 
 
 if __name__ == "__main__":

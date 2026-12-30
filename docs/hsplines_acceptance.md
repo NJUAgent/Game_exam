@@ -1,4 +1,4 @@
-# Hallucinating Splines 第一阶段自检
+# Hallucinating Splines 接入自检
 
 本次检查覆盖 [HSplines v1.1.0](../configs/game_suites/hsplines.toml) 的两个 standard 任务。基线为 Game Exam `a95d802`，使用 Harbor 0.31.0、Docker 29.1.3、Linux amd64。只运行固定参考策略 Oracle 和空操作对照 NOP。本轮不调用模型，不据此判断模型能力、调参预算或宣布开放正式评测。
 
@@ -27,7 +27,7 @@
 
 独立 verifier 读取封存终局，校验实例、时间、余额和终止条件。人口按 `20 × (resPop + 8 × (comPop + indPop))` 复算，并与原生人口及逐步奖励总和核对。城市分直接取引擎的 0–1,000 分，校验与原生统计一致，余额不另加分。完成期限且未破产得 1，否则得 0。基础设施故障按无效处理。
 
-[榜单](../scripts/hsplines_rankings.py) 只收完成局。同图人口、城市分分别降序，采用 1、1、3 并列规则。推进到期的空城可以按 0 人、500 分入榜，零动作提前结束不能入榜。两图的地图与期限不同，保留四张独立榜单，无百分制归一化和跨图总排名。公共报告使用人口作为主指标，其 family macro 不作套件排名。比较时保留任务内容和运行设置，允许冻结副本中的 Agent 身份不同。审计覆盖率单独报告。
+[榜单](../scripts/hsplines_rankings.py) 只收完成期限且逐局审计完整的城市。同图人口、城市分分别降序，采用 1、1、3 并列规则。推进到期的空城可以按 0 人、500 分入榜，零动作提前结束不能入榜。两图的地图与期限不同，保留四张独立榜单，无百分制归一化和跨图总排名。公共报告使用人口作为主指标，其 family macro 不作套件排名。比较时保留任务内容和运行设置，允许冻结副本中的 Agent 身份不同。作业级镜像覆盖率仍由 GameRecords 单独报告。
 
 ## 自检与复现
 
@@ -89,3 +89,19 @@ python scripts/hsplines_rankings.py jobs/hs-oracle jobs/hs-nop
 4 个作业均为 `complete`，8/8 局有效，8/8 局有主容器监控样本。主容器实际挂载仅有日志目录与只读资源信息，未挂载 Docker 套接字，无特权或宿主网络、宿主 PID。运行中的容器与受限网络证据一致，主容器网络按“禁止联网 → 仅 sim → 禁止联网”切换。独立 verifier 全程断网。采样中未观察到资源违规，未测试额外强制处罚或真实模型的长期负载。
 
 两组各自按图运行双榜。两关 Oracle 均到期且各榜第 1，NOP 均为零动作提前结束，只列入 `unfinished`。分别复制 Oracle 作业，仅改 Starter 的 `verifier/reward.json`，将 `primary_score` 从 200 改成 201。两次均报告 `inconsistent_evidence`，该局从两榜排除，Waterfront 不受影响。缺局标为 `missing_trial`，重复作业被拒绝。以上检查未修改原始作业。
+
+## 第二阶段复验 · 双榜入榜资格
+
+在 `ff6acabb` 上复制两组 Oracle 作业，分别删除 Starter 或 Waterfront 的 `verifier/resource_limits.json`。原脚本已报告 `resource_record_missing_or_inconsistent`，该局仍在人口榜和城市分榜各排第 1。排序只检查了游戏是否完成。
+
+修复后，两张榜在排序前共用同一批合格试次。只有完成期限、验分一致、逐局审计明确通过且无证据缺口的城市可以入榜。额外资源处罚关闭时仍须保留监控。脚本复用公共监控校验，核对封存状态、资源配置和样本数。缺少审计证据的有效成绩保留在 `audit_incomplete`，记录原生指标和缺口，不带 `rank`。单局的 `completed` 表示游戏是否完成，任务汇总的 `completed` 只计入榜局，`expected` 仍包含全部计划局。
+
+| 只在作业副本上修改一项 | 用例数 | 结果 |
+|---|---:|---|
+| 删除验分器资源记录、采样数置零、两处奖励同步标记监控缺失、Agent 版本设为 unknown | 2 组 × 2 图 × 4 项 | 16/16 从双榜排除。每次同作业另一图的结果保持不变 |
+| 保留验分器记录，单独移除监控目录下的 `summary.json` 或 `samples.jsonl` | 2 图 × 2 项 | 4/4 仅保留无名次诊断 |
+| 模拟来源不明的模型网络授权 | 2 图 × 1 项 | 2/2 记录 `network_grant_source_unknown`，均不入榜 |
+
+将缺口副本与另一组完整 Oracle 放入同一测试时，受影响的图只保留完整局且从第 1 名起排，另一图两局并列第 1。两组原始 Oracle 和 NOP 的入榜情况保持不变。奖励冲突、缺局、重复作业和 1、1、3 并列规则复查通过。复验使用已有 Harbor 0.31.0 作业和本地原生引擎，未调用模型或改动原件。
+
+本轮执行 `python ci_checks/check-games.py`，46 个冻结任务通过。公共测试 116 项、Harbor 测试 59 项、HSplines 原生测试 17 项通过。

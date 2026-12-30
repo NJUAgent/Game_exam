@@ -48,15 +48,23 @@ def comparison_profile(plan, provenance, version, task_dir):
 
 
 def rankings(rows):
-    """Competition ranking. Only completed cities qualify, including empty cities."""
-    complete = [row for row in rows if row.get("completed")]
-    result = {"expected": len(rows), "completed": len(complete),
+    """Filter once before assigning competition ranks on either official board."""
+    qualified, incomplete, unfinished, invalid = [], [], [], []
+    for row in rows:
+        if "completed" not in row:
+            invalid.append(row)
+        elif row.get("evidence_complete") is not True or row.get("evidence_gaps") != []:
+            incomplete.append(row)
+        elif row["completed"]:
+            qualified.append(row)
+        else:
+            unfinished.append(row)
+    result = {"expected": len(rows), "completed": len(qualified),
               "empty_baseline": {"population": 0, "city_score": 500},
-              "unfinished": [r for r in rows if r.get("completed") is False],
-              "invalid": [r for r in rows if "completed" not in r]}
+              "audit_incomplete": incomplete, "unfinished": unfinished, "invalid": invalid}
     for label, key in (("by_population", "population"), ("by_score", "city_score")):
         board = result[label] = []
-        for index, row in enumerate(sorted(complete, key=lambda r: -r[key]), start=1):
+        for index, row in enumerate(sorted(qualified, key=lambda r: -r[key]), start=1):
             rank = board[-1]["rank"] if board and board[-1][key] == row[key] else index
             board.append({"rank": rank, **row})
     return result
@@ -74,6 +82,20 @@ def matches_grade(rewards, verdict):
         if type(actual) not in (int, float, type(expected)) or actual != expected:
             return False
     return True
+
+
+def monitor_complete(root):
+    """A verifier summary can outlive the collected samples it describes."""
+    from task_conventions import rcb_monitor_inject
+
+    monitor = rcb_monitor_inject.rcb_limits
+    summary, samples, events = monitor.load_record(root / "artifacts/var/rcb-monitor")
+    record = read(root / "verifier/resource_limits.json")
+    count = record["monitor"]["n_samples"]
+    return (isinstance(summary, dict) and summary.get("sealed") is True
+            and type(count) is int and count == summary.get("n_samples") == len(samples)
+            and summary.get("limits") == record["limits"] and summary.get("enforce") == record["enforced"]
+            and not monitor.record_problems(summary, samples, events, record["limits"]))
 
 
 def trial_row(path, plan, instance, **context):
@@ -98,8 +120,11 @@ def trial_row(path, plan, instance, **context):
                 or trial["native_metrics"] != metrics or trial["success"] != verdict["success"]):
             return {"error": "inconsistent_evidence"}
         completed = metrics["horizon_completed"] and trial["status"] == "success"
+        gaps = list(trial["evidence_gaps"])
+        if trial["evidence_complete"] and not monitor_complete(path.parent):
+            gaps.append("monitor_artifacts_missing_or_inconsistent")
         return {"trial": trial["trial"], "completed": completed,
-                "evidence_gaps": trial["evidence_gaps"],
+                "evidence_complete": trial["evidence_complete"] and not gaps, "evidence_gaps": gaps,
                 "empty": metrics["population"] == 0,
                 "reason": "bankruptcy" if metrics["bankrupt"] else final["reason"],
                 **{key: metrics[key] for key in ("population", "city_score", "funds", "months")}}
@@ -149,10 +174,15 @@ def report(jobs):
                             enforce=bool(profile["resource_enforcement"]))
             if "completed" in row:
                 restricted = settings["agent"]["network_mode"] != "public"
-                policy = runtime.get("network_policies", {}).get(path.parent.name)
-                if not network_record(binding, policy, inference_host=runtime.get("harbor_inference_host"),
-                                      require_isolation=restricted):
+                policy = (runtime.get("network_policies") or {}).get(path.parent.name)
+                network = network_record(binding, policy, inference_host=runtime.get("harbor_inference_host"),
+                                         require_isolation=restricted)
+                if (not network or runtime.get("game_network") != ("restricted" if restricted else "public")
+                        or runtime.get("agent_extra_allowed_hosts") != list(binding.agent.extra_allowed_hosts)):
                     row = {"error": "invalid_network_evidence"}
+                elif network["unknown_model_hosts"]:
+                    row["evidence_gaps"].append("network_grant_source_unknown")
+                    row["evidence_complete"] = False
             rows.setdefault(name, []).append({"job": str(job), "agent": agent, "model": binding.agent.model_name,
                                                "digest": task.digest, **row})
     if not rows:
