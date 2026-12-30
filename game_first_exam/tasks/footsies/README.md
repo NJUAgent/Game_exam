@@ -44,7 +44,7 @@ All tasks declare `coding` through `metadata.agent_instructions.by_type` and use
 
 Use the default `restricted` launch. The public source template is rewritten by `game_network.stage` before trial execution. Setup and the separate verifier are offline. The agent reaches `sim` and at most the approved model host. The simulator has only an internal bridge. Both main and the resource monitor depend on the simulator's HTTP health check. The check uses `/status` so warm-up spends no game time.
 
-Rank by descending mean primary score per family, then average families equally within one complete suite and observation mode. Equal scores tie. The report exposes a partial observed macro when families are missing. Each planned task contributes one valid result. The report rejects duplicate attempts for the same task. A selected subset can be complete for its own report, so compare the selected task list with the frozen suite before publishing a full-suite score. Never count missing infrastructure results as losses. Keep native returns and binary success rates separate.
+Rank by descending mean primary score per family, then average families equally within one complete format and observation mode. Equal scores tie. The report exposes a partial observed macro when families are missing. Each planned task contributes one valid result. The report rejects duplicate attempts for the same task. A selected subset can be complete for its own report, so compare the selected task list with the frozen suite before publishing a full-suite score. Never count missing infrastructure results as losses. Keep native returns and binary success rates separate.
 
 The shared `Game` service validates the public grammar before it counts a submission. An optional read-only `is_legal_action` check handles state-dependent constraints. A rejected action leaves the observation and step intact. A simulator exception invalidates the trial. The monitor starts after the simulator becomes healthy. The service timer starts on first observation or accepted action. The client caps its displayed time by the remaining session budget.
 
@@ -52,4 +52,12 @@ See [validation and limitations](VALIDATION.md).
 
 ## Reference runs
 
-Suite 0.3.1 includes a fixed-seed control sequence for each task. Harbor uploads it to the Oracle only. The script uses the same public GameClient and decision budget as a coding submission. These trajectories check reproducibility and grading, not generalization.
+Suite 0.3.2 includes a fixed-seed control sequence for each task. Harbor uploads it to the Oracle only. The script uses the same public GameClient and decision budget as a coding submission. These trajectories check reproducibility and grading, not generalization.
+
+## Sealed evidence in suite 0.3.2
+
+Build `episode-files` with the other pinned dependencies. After the agent stops and the simulator closes its recorder, the simulator hashes `final.json` and `episode.jsonl`. The offline verifier requires both files and the simulator manifest, checks the ordered requests, rewards and terminal event, then applies the native metric rules. A missing or inconsistent record invalidates the trial. This relies on trusted simulator storage and Harbor collection. It does not authenticate a compromised host. Prior runs without this seal cannot certify the new verification path.
+
+## Ranking checks
+
+Run `python game_first_exam/tests/check_suite_results.py footsies` for the frozen-list fixtures. Pass a complete Harbor job directory as the second argument to check recorded scores. Rank higher primary scores first, with equal scores tied. Average tasks within each family, then weight families equally within a reporting group. Separate standings by `hide_opponent` and `wins_required`. A missing or invalid task prevents a complete ranking. These are single-controller exams. Fixed opponents are not leaderboard entrants.

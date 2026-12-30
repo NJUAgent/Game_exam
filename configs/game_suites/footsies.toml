@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "0.3.1"
+version = "0.3.2"
 tier = "smoke"
-name = "games-footsies-native-smoke-v0.3.1"
-files_images = ["connection-files", "game-files", "footsies-files"]
+name = "games-footsies-native-smoke-v0.3.2"
+files_images = ["connection-files", "game-files", "episode-files", "footsies-files"]
 
 [[tasks]]
 name = "footsies-random-fight-i01-standard"
