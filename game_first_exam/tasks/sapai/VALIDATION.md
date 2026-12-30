@@ -15,6 +15,8 @@ Harbor 0.31.0 on WSL2 ran the coding route with Oracle, restricted networking an
 
 Team Building passed. The three longer arena reference attempts scored zero. The native comparison covered all four tasks. Scoring fixtures exercise positive thresholds and near misses. They do not establish attainability of the longer objectives.
 
+Separate native quality checks used the same frozen game seeds. A control ending each turn scored zero on all four tasks. A public-state controller bought pets by attack, health and species bonuses, fed strong pets and chose between legal upgrades. With decision RNG seed 0 it cleared Team Building in 4 steps, Arena 10 in 75 and all five multi-seed runs in 401. With decision RNG seed 1 it cleared Arena 5 in 65 steps. Each example passed the metric validator. These selected calibration samples demonstrate reachability. They do not replace the Oracle results above.
+
 The project check, common tests, Harbor integration tests and frozen-list ranking fixtures passed. The timing and fault fixtures exercise the shared service with a controlled clock. The Docker runs used normal deadlines. This review did not test a live model agent. The trusted simulator seal detects changes after collection under the host trust assumption.
 
 ```sh
