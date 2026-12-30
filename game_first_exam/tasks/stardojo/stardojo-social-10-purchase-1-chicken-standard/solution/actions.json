@@ -1,0 +1,11 @@
+[
+  "interact 0",
+  "choose_option 2 0 0",
+  "wait",
+  "menu_click 470 230",
+  "wait",
+  "wait",
+  "menu_click 600 410",
+  "wait",
+  "menu_click 774 385"
+]

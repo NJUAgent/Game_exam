@@ -1,0 +1,31 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "stardojo",
+  "env_id": "exploration/go_to_marnie's_ranch",
+  "family": "exploration",
+  "seed": 0,
+  "initial_state_sha256": "8c0f4cb4cdbd918794a06c54a98722cf72ec9c186bb2c373fe34be229fa7ae97",
+  "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
+  "engine_versions": {
+    "stardew-valley": "1.6.15.24356",
+    "smapi": "4.5.2",
+    "stardojomod": "1.0.1"
+  },
+  "max_steps": 30,
+  "difficulty": "easy",
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "local-rgb-v3",
+  "metric_spec": {
+    "primary": "success",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_task_completed"
+  }
+}

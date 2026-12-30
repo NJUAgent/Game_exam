@@ -1,0 +1,31 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "stardojo",
+  "env_id": "farming/fertilize_5_dirt_with_basic_retaining_soil",
+  "family": "farming",
+  "seed": 0,
+  "initial_state_sha256": "84e818fb6d7b6a3d07d1c2eb33c7f5534010d283c9bf67b35db77d0fb7a75428",
+  "engine_commit": "e251401cf1e84ba07cbfa08283a7aba52290e578",
+  "engine_versions": {
+    "stardew-valley": "1.6.15.24356",
+    "smapi": "4.5.2",
+    "stardojomod": "1.0.1"
+  },
+  "max_steps": 30,
+  "difficulty": "easy",
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "local-rgb-v3",
+  "metric_spec": {
+    "primary": "success",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_task_completed"
+  }
+}
