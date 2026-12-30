@@ -52,6 +52,11 @@ if ag.get("network_mode") == "public":
         fail('[agent] network_mode = "public" (open egress) with allowed_hosts: drop the list, or put the task on the allowlist')
 elif ag.get("network_mode") != "allowlist":
     fail('[agent].network_mode must be "allowlist" (PROTOCOL Appendix H.6: the model APIs and the package registries; the generator writes it, scripts/set_agent_egress.py allowlist), or "public" where the task\'s author chose open egress')
+elif ag.get("allowed_hosts") == ["sim"] and (d.get("environment") or {}).get("network_mode") == "no-network":
+    # A restricted source task may grant only its own simulator, with offline setup.
+    # AgentNetwork verifies the staged bridge and any harness-supplied model endpoint.
+    if "allowed_hosts" in d["environment"] or not (t / "environment/docker-compose.yaml").is_file():
+        fail("invalid simulator-only network policy")
 elif not ag.get("allowed_hosts"):
     fail('[agent] allowlist without allowed_hosts (the agent could not reach its model API)')
 else:
@@ -287,6 +292,8 @@ _extra = getattr(load_schema(_bench), 'EXTRA_AGENT_SERVICES', ()) if _bench in _
 agent_services = {'main', *_extra}
 if env_c.is_file():
     services, bad = compose_services(env_c)
+    if ag.get("allowed_hosts") == ["sim"] and "sim" not in services:
+        fail("simulator-only network policy requires a sim service")
     for b in bad: fail(f"environment/docker-compose.yaml: {b} (ci_checks/check-verifier-isolation.sh reads no YAML: keep to the block form)")
     for svc, info in services.items():
         if svc == "rcb_monitor": continue

@@ -33,6 +33,90 @@ import efe
 import run_games
 
 
+class RTSProgramTests(unittest.TestCase):
+    def test_coding_contract(self):
+        from game_instructions import declared_for
+
+        _, plans = load_suite("rts-arena")
+        self.assertEqual(list(plans), ["rts-arena-duel-i01-standard"])
+        exam = next(iter(plans.values()))
+        view = exam.interface
+        self.assertEqual(view["action_method"], "submit")
+        self.assertEqual(view["timing"], "practice-then-evaluate")
+        self.assertEqual((view["decision_ticks"], view["match_ticks"]), (20, 15000))
+        self.assertFalse(view["images"])
+        self.assertTrue(declared_for(exam.config, "coding"))
+        for kind in ("direct_llm", "direct_vlm", "cua", "cua_viewer"):
+            self.assertFalse(declared_for(exam.config, kind))
+
+    def test_rts_offline_stage(self):
+        from game_instructions import target
+        from game_network import stage, validate
+        from game_preflight import validate_task
+
+        _, plans = load_suite("rts-arena")
+        exam = next(iter(plans.values()))
+        with tempfile.TemporaryDirectory() as tmp:
+            task = stage(exam.path, Path(tmp), "restricted", instruction_target=target("oracle", "coding"))
+            actual = validate_task(None, task, prepared=True)
+            validate(task, actual.config)
+            self.assertEqual(actual.config["agent"]["allowed_hosts"], ["sim"])
+            self.assertEqual(actual.config["environment"]["network_mode"], "no-network")
+            self.assertEqual(actual.config["verifier"]["network_mode"], "no-network")
+            self.assertEqual(actual.config["verifier"]["environment_mode"], "separate")
+            self.assertIn("test -f /data/entry.json", actual.config["verifier"]["collect"][-1]["command"])
+            self.assertNotIn("program_clock", (task / "instruction.md").read_text())
+            with self.assertRaises(ValueError):
+                stage(exam.path, Path(tmp) / "public", "public")
+            for kind in ("direct_llm", "direct_vlm", "cua", "cua_viewer"):
+                with self.subTest(agent_type=kind), self.assertRaises(ValueError):
+                    other = stage(exam.path, Path(tmp) / kind, "restricted",
+                                  instruction_target=target("oracle", kind))
+                    validate_task(None, other, prepared=True)
+
+    def test_registered_clock_once(self):
+        clock = "program_clock:ProgramClock"
+        self.assertEqual(efe._contract_plugins({"rtsarena"}, []), ["--plugin", clock])
+        self.assertEqual(efe._contract_plugins({"rtsarena"}, ["--plugin=" + clock]), ["--plugin=" + clock])
+        self.assertEqual(efe._contract_plugins({"minihack"}, []), [])
+
+    def test_rts_monitor_receipt_hook(self):
+        from program_clock import ProgramClock
+
+        callbacks = {}
+        job = SimpleNamespace(on_agent_started=lambda f: None, on_agent_ended=lambda f: None,
+                              on_verification_started=lambda f: callbacks.update(verify=f))
+        plugin = ProgramClock()
+        asyncio.run(plugin.on_job_start(job))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            trial = root / "test"
+            trial.mkdir()
+            _, plans = load_suite("rts-arena")
+            task = next(iter(plans.values())).path
+            config = SimpleNamespace(task=SimpleNamespace(path=task), trials_dir=root, job_id=uuid4())
+            event = SimpleNamespace(config=config, trial_name=trial.name, trial_id=uuid4())
+            asyncio.run(callbacks["verify"](event))
+            self.assertFalse((trial / "rts-monitor.json").exists())
+            with patch("program_clock.publish", new_callable=AsyncMock) as publish:
+                now = datetime.now(timezone.utc)
+                event.result = SimpleNamespace(agent_execution=SimpleNamespace(started_at=now, finished_at=now))
+                asyncio.run(plugin.end(event))
+                self.assertEqual(publish.await_args.args[2]["trial_id"], str(event.trial_id))
+
+    def test_separate_sim_record(self):
+        from benchmark_tools.collection import validate_sim_hook
+
+        _, plans = load_suite("rts-arena")
+        exam = next(iter(plans.values()))
+        hook = exam.config["verifier"]["collect"][-1]
+        validate_sim_hook(exam.path, hook, record="entry.json")
+        with self.assertRaises(ValueError):
+            validate_sim_hook(exam.path, hook)
+        with self.assertRaises(ValueError):
+            validate_sim_hook(exam.path, hook, record="../entry.json")
+
+
 class SharedSimulatorTests(unittest.TestCase):
     def test_suite_and_individual_family_selection(self):
         suite, plans = load_suite("minihack-balrog")
@@ -673,7 +757,7 @@ class HarborIntegration(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def save_provenance(self):
+    def save_provenance(self, benchmark="minihack"):
         from game_evidence import PROVENANCE_SCHEMA, agent_identity, delivery_record
         from task_conventions import task_toml
         config = JobConfig.model_validate_json((self.job / "config.json").read_text())
@@ -687,7 +771,7 @@ class HarborIntegration(unittest.TestCase):
                     "services": {k: {"image_id": "sha256:" + uid * 64, "networks": v}
                                  for k, v in topology(names, False).items()}}
 
-        scope = report_scope(["minihack"], agent_identity(config.agents[0]))
+        scope = report_scope([benchmark], agent_identity(config.agents[0]))
         (self.job / "game-provenance.json").write_text(json.dumps({
             "schema": PROVENANCE_SCHEMA,
             "runtime": {"game_network": "restricted", "agent_extra_allowed_hosts": [],
@@ -741,6 +825,233 @@ class HarborIntegration(unittest.TestCase):
         (trial / "artifacts/data/final.json").write_text(json.dumps({
             "metrics": metrics, "instance_sha256": frozen_instance_metadata(instance)["instance_sha256"]}))
         return trial
+
+    def add_rts_trial(self, *, submitted=False):
+        from game_instructions import target
+        from game_runtime import frozen_instance_metadata
+        from program_clock import ProgramClock
+        from rcb_monitor import rcb_limits
+        suite, plans = load_suite("rts-arena")
+        source = prepare(suite, plans, suite["tasks"], self.root / "rts.json",
+                         instruction_target=target("oracle", "coding"), build_images=False)
+        self.config = JobConfig.model_validate_json(source.read_text())
+        self.config.agents[0].name = "oracle"
+        self.task = self.config.tasks[0].path
+        self.task_lock.update(name=self.task.name, path=str(self.task),
+                              digest="sha256:" + Packager.compute_content_hash(self.task)[0])
+        self.save_job_lock()
+        (self.job / "config.json").write_text(self.config.model_dump_json())
+        trial = self.add_trial(success=int(submitted))
+        instance = json.loads((self.task / "tests/instance.json").read_bytes())
+        digest = frozen_instance_metadata(instance)["instance_sha256"]
+        source = "export function decide(){return []}" if submitted else ""
+        sha = hashlib.sha256(source.encode()).hexdigest() if submitted else None
+        result = json.loads((trial / "result.json").read_text())
+        clock = dict(trial=trial.name, trial_id=result["id"], started=6.001, ended=9.999)
+        entry = dict(trial=trial.name, clock=clock, protocol=instance["program_protocol"],
+                     instance_sha256=digest, source=source, sha256=sha, sealed=True)
+        data = trial / "artifacts/data"
+        (data / "entry.json").write_text(json.dumps(entry))
+        (data / "final.json").unlink()
+        verifier = trial / "verifier"
+
+        def utc(seconds):
+            return datetime.fromtimestamp(seconds, timezone.utc).isoformat()
+
+        result.update(started_at=utc(0), finished_at=utc(13),
+                      agent_execution=dict(started_at=utc(clock["started"]), finished_at=utc(clock["ended"])),
+                      verifier=dict(started_at=utc(12), finished_at=utc(13)))
+        samples = [dict(t=t, scope={"processes": n}, containers=[]) for t, n in [(1, 0), (6, 2)]]
+        peaks = rcb_limits.peaks(samples)
+        rewards = result["verifier_result"]["rewards"]
+        score = 8 / 12 if submitted else 0
+        rewards.update(steps=12 if submitted else 0, primary_score=score, resource_enforced=0,
+                       limits_violation_observed=0, **{"peak_" + k: v for k, v in peaks.items()})
+        (trial / "result.json").write_text(json.dumps(result))
+        (verifier / "reward.json").write_text(json.dumps(rewards))
+        native = {"weighted_win_rate": score}
+        (verifier / "final.json").write_text(json.dumps(dict(
+            metrics=native, instance_sha256=digest, submission_sha256=sha)))
+        (verifier / "metrics.json").write_text(json.dumps(dict(
+            native_metrics=native, status="GRADED" if submitted else "NO_ENTRY",
+            steps=rewards["steps"], primary_score=score, result_valid=True, infra_error=0)))
+        caps = json.loads((self.task / "tests/rcb_limits.json").read_bytes())
+        window = dict(started=0.99, ended=11, n_samples=len(samples))
+        (verifier / "resource_limits.json").write_text(json.dumps({
+            "format": "rcb-monitor/1", "enforced": 0, "record_problems": [], "monitor": window,
+            "limits": caps, "peaks": peaks,
+            "over_caps": [], "backstop": rcb_limits.backstop([]), "tolerance": 0.05,
+        }))
+        manifest = trial / "artifacts/manifest.json"
+        transfers = json.loads(manifest.read_text())
+        transfers.append(dict(service="rcb_monitor", source="/var/rcb-monitor/",
+                              destination="artifacts/var/rcb-monitor", type="directory", status="ok", exclude=[]))
+        manifest.write_text(json.dumps(transfers))
+        monitor = trial / "artifacts/var/rcb-monitor"
+        monitor.mkdir(parents=True)
+        meta = dict(format="rcb-monitor/1", started=window["started"], enforce=0, tolerance=0.05, limits=caps)
+        (monitor / "meta.json").write_text(json.dumps(meta))
+        (monitor / "summary.json").write_text(json.dumps({
+            **meta, **window, "sealed": True, "scope_seen": True, "peaks": peaks, "violations": [],
+        }))
+        (monitor / "samples.jsonl").write_text("".join(json.dumps(s) + "\n" for s in samples))
+        (monitor / "events.jsonl").write_text('{"event":"start","t":1}\n{"event":"seal","t":11.01}\n')
+        config = SimpleNamespace(task=self.config.tasks[0], trials_dir=self.job, job_id=self.job_id)
+        event = SimpleNamespace(config=config, trial_name=trial.name, trial_id=result["id"])
+        asyncio.run(ProgramClock().bind_monitor(event))
+        self.save_provenance("rtsarena")
+        path = self.job / "game-provenance.json"
+        provenance = json.loads(path.read_text())
+        images = json.dumps({"complete": True, "coverage": {trial.name: {"complete": True}}})
+        (self.job / "runtime-images.json").write_text(images)
+        provenance["runtime_images"] = {"complete": True, "sha256": hashlib.sha256(images.encode()).hexdigest()}
+        provenance["runtime"]["resource_enforcement_requested"] = 0
+        path.write_text(json.dumps(provenance))
+        report = write_harbor_report(self.job)
+        self.assertEqual(report["report_status"], "complete")
+        provenance["status"] = "complete"
+        for key in ("report_status", "score_complete", "evidence_complete"):
+            provenance[key] = report[key]
+        path.write_text(json.dumps(provenance))
+        return trial
+
+    def test_rts_ranking_checks_native_locks_and_missing_submission(self):
+        from rts_contest import ranking
+        trial = self.add_rts_trial()
+        self.assertEqual(ranking([trial]), [
+            dict(trial=trial.name, rank=None, status="NO_ENTRY", weighted_win_rate=0)])
+        with self.assertRaisesRegex(ValueError, "duplicate trial"):
+            ranking([trial, trial])
+        (self.task / "instruction.md").write_text("changed after lock")
+        with self.assertRaisesRegex(ValueError, "differ from Harbor lock"):
+            ranking([trial])
+
+    def assert_rts_audit_rejected(self, trial, reason):
+        from rts_contest import pair, ranking
+        out = self.root / "contest"
+        with self.assertRaisesRegex(ValueError, reason):
+            ranking([trial])
+        with patch("rts_contest.subprocess.run") as launch:
+            with self.assertRaisesRegex(ValueError, reason):
+                pair([trial, trial], out, "unused")
+            launch.assert_not_called()
+        self.assertFalse(out.exists())
+
+    def test_rts_contest_rechecks_monitor_despite_complete_report(self):
+        trial = self.add_rts_trial(submitted=True)
+        resources = trial / "verifier/resource_limits.json"
+        samples = trial / "artifacts/var/rcb-monitor/samples.jsonl"
+        for file in (resources, samples, samples.with_name("meta.json"),
+                     samples.with_name("summary.json"), samples.with_name("events.jsonl")):
+            with self.subTest(missing=file.name):
+                original = file.read_bytes()
+                file.unlink()
+                self.assert_rts_audit_rejected(trial, "resource")
+                file.write_bytes(original)
+        original = resources.read_bytes()
+        limits = json.loads(original)
+        for count in (0, 3, True):
+            with self.subTest(n_samples=count):
+                limits["monitor"]["n_samples"] = count
+                resources.write_text(json.dumps(limits))
+                self.assert_rts_audit_rejected(trial, "resource")
+        resources.write_bytes(original)
+        # A missing monitor can leave a valid native score in observation mode.
+        path = trial / "result.json"
+        result = json.loads(path.read_text())
+        rewards = result["verifier_result"]["rewards"]
+        rewards["resource_monitor_missing"] = 1
+        path.write_text(json.dumps(result))
+        (trial / "verifier/reward.json").write_text(json.dumps(rewards))
+        self.assert_rts_audit_rejected(trial, "resource_monitor_missing")
+        report = write_harbor_report(self.job)
+        self.assertEqual(report["report_status"], "audit_incomplete")
+        self.assertTrue(report["trials"][0]["score_valid"])
+        self.assertEqual(report["trials"][0]["primary_score"], 8 / 12)
+
+    def test_rts_contest_rejects_foreign_samples_with_same_count(self):
+        from rts_contest import checked_entries
+
+        trial = self.add_rts_trial(submitted=True)
+        self.assertEqual(checked_entries([trial])[0]["trial"], trial.name)
+        path = trial / "artifacts/var/rcb-monitor/samples.jsonl"
+        original = path.read_bytes()
+        first, last = map(json.loads, original.splitlines())
+        for times in ((20, 25), (0.5, 6), (1, 11.01), (6, 1), (6, 6), (True, 6), (1, float("nan"))):
+            with self.subTest(times=times):
+                path.write_text(json.dumps(dict(first, t=times[0])) + "\n" + json.dumps(dict(last, t=times[1])))
+                self.assert_rts_audit_rejected(trial, "resource monitor samples")
+        # A different run can overlap this one. Even the times and peaks can match.
+        path.write_text(json.dumps(dict(first, scope={"processes": 1})) + "\n" + json.dumps(last))
+        self.assert_rts_audit_rejected(trial, "resource monitor receipt")
+        path.write_bytes(original)
+        receipt = trial / "rts-monitor.json"
+        binding = json.loads(receipt.read_bytes())
+        for field in ("job_id", "trial_id", "trial"):
+            with self.subTest(field=field):
+                receipt.write_text(json.dumps({**binding, field: "other"}))
+                self.assert_rts_audit_rejected(trial, "resource monitor receipt")
+        receipt.unlink()
+        self.assert_rts_audit_rejected(trial, "resource monitor receipt")
+
+    def test_rts_contest_does_not_backfill_archived_monitor_receipts(self):
+        trial = self.add_rts_trial(submitted=True)
+        (trial / "rts-monitor.json").unlink()
+        entry = trial / "artifacts/data/entry.json"
+        data = json.loads(entry.read_bytes())
+        del data["clock"]["trial_id"]
+        entry.write_text(json.dumps(data))
+        self.assert_rts_audit_rejected(trial, "resource monitor receipt")
+        # Historical GameRecords did not fingerprint the receipt hook.
+        for name in ("game-provenance.json", "game-report/summary.json"):
+            path = trial.parent / name
+            report = json.loads(path.read_bytes())
+            del report["report_code_sha256"]["scripts/program_clock.py"]
+            path.write_text(json.dumps(report))
+        self.assert_rts_audit_rejected(trial, "resource monitor receipt")
+        self.assertFalse((trial / "rts-monitor.json").exists())
+
+    def test_rts_contest_recomputes_verifier_measurements(self):
+        from program_clock import monitor_binding
+
+        trial = self.add_rts_trial(submitted=True)
+        entry = trial / "artifacts/data/entry.json"
+        data = json.loads(entry.read_bytes())
+        path = trial / "artifacts/var/rcb-monitor/samples.jsonl"
+        first, last = map(json.loads, path.read_bytes().splitlines())
+        for sample, reason in [
+            (dict(last, t=21), "resource monitor samples"),
+            (dict(last, scope={"processes": 3}), "resource monitor measurements"),
+            (dict(last, containers=[dict(kind="scope", service="main", memory_gb=2)]),
+             "resource monitor measurements"),
+        ]:
+            with self.subTest(sample=sample):
+                path.write_text(json.dumps(first) + "\n" + json.dumps(sample))
+                # Simulate a collection that disagrees with the independent verifier.
+                binding = monitor_binding(trial, self.job_id, data["clock"]["trial_id"])
+                (trial / "rts-monitor.json").write_text(json.dumps(binding))
+                self.assert_rts_audit_rejected(trial, reason)
+        path.write_text(json.dumps(first) + "\n" + json.dumps(last))
+        data["clock"]["started"] += 0.1
+        entry.write_text(json.dumps(data))
+        self.assert_rts_audit_rejected(trial, "resource monitor clock")
+
+    def test_rts_contest_requires_job_and_trial_audit(self):
+        trial = self.add_rts_trial(submitted=True)
+        for filename in ("game-provenance.json", "game-report/summary.json"):
+            path = self.job / filename
+            original = path.read_bytes()
+            report = json.loads(original)
+            with self.subTest(file=filename):
+                report["report_status"] = "audit_incomplete"
+                path.write_text(json.dumps(report))
+                self.assert_rts_audit_rejected(trial, "GameRecords audit")
+                path.write_bytes(original)
+        path = self.job / "game-report/summary.json"
+        report = json.loads(path.read_text())
+        report["trials"][0]["evidence_complete"] = False
+        path.write_text(json.dumps(report))
+        self.assert_rts_audit_rejected(trial, "trial audit")
 
     def test_validity_is_independent_of_score(self):
         from harbor.models.trial.result import TrialResult, ExceptionInfo

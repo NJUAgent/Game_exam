@@ -1,0 +1,5 @@
+FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
+RUN python -c "import urllib.request, hashlib, tarfile; p='/tmp/node.tar.xz'; urllib.request.urlretrieve('https://nodejs.org/dist/v24.22.2/node-v24.22.2-linux-x64.tar.xz',p); assert hashlib.file_digest(open(p,'rb'),'sha256').hexdigest() == '48cc0e21e048790e54c0cf5749c2725005313d652651c40b7a21feb9697aaf75'; tarfile.open(p).extractall('/opt',filter='data')" && rm /tmp/node.tar.xz
+ENV PATH=/opt/node-v24.22.2-linux-x64/bin:$PATH
+RUN pip install --no-cache-dir quickjs==1.19.4
+WORKDIR /repo
