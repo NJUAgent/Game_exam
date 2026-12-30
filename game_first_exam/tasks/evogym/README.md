@@ -2,7 +2,7 @@
 
 Source: `https://github.com/EvolutionGym/evogym` at commit `f63c649c688adda1accad5f86731aad96606388a` (MIT; PyPI release `evogym==2.0.0`, installed inside the sim image).
 
-## Exams in suite 0.5.2
+## Exams in suite 0.5.3
 
 Each trial has one episode and 600 seconds. Passing earns 100 points and any other valid result earns 0. Native return is reported separately. A native failure ends the attempt.
 
@@ -55,4 +55,12 @@ See [validation and limitations](VALIDATION.md).
 
 ## Reference runs
 
-Suite 0.5.2 includes a fixed-seed control sequence for each task. Harbor uploads it to the Oracle only. The script uses the same public GameClient and decision budget as a coding submission. These trajectories check reproducibility and grading, not generalization.
+Suite 0.5.3 includes a fixed-seed control sequence for each task. Harbor uploads it to the Oracle only. The script uses the same public GameClient and decision budget as a coding submission. These trajectories check reproducibility and grading, not generalization.
+
+## Sealed evidence in suite 0.5.3
+
+Build `episode-files` with the other pinned dependencies. After the agent stops and the simulator closes its recorder, the simulator hashes `final.json` and `episode.jsonl`. The offline verifier requires both files and the simulator manifest, checks the ordered requests, rewards and terminal event, then applies the native metric rules. A missing or inconsistent record invalidates the trial. This relies on trusted simulator storage and Harbor collection. It does not authenticate a compromised host. Prior runs without this seal cannot certify the new verification path.
+
+## Ranking checks
+
+Run `python game_first_exam/tests/check_suite_results.py evogym` for the frozen-list fixtures. Pass a complete Harbor job directory as the second argument to check recorded scores. Rank higher primary scores first, with equal scores tied. Average tasks within each family, then weight families equally within a reporting group. A missing or invalid task prevents a complete ranking. These are single-controller exams. Fixed opponents are not leaderboard entrants.

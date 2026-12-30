@@ -1,5 +1,33 @@
 # Integration check
 
+## Stage 2 for suite 0.5.3
+
+The base was main `a95d802ad086` and PR #105 at `2dcfa3987c4b` before these changes. The base was an ancestor of the PR. Results below use the updated frozen tasks and the episode-files 1.0.0 verifier binding.
+
+Harbor 0.31.0 on WSL2 ran the coding route with Oracle, restricted networking and enforced resource monitoring. 4 of 4 tasks produced valid results. A separate offline Harbor regrade reproduced the reward and metric files byte for byte. Each valid trial rejected six independent changes to the collected evidence (score, action, swapped trace and each of the three required files removed in turn). Video decoding at 6 fps included the initial image plus one frame per step. The final frame was compared to the recorder PNG.
+
+| Task | Seed | Steps | Frames | Native return | Primary | Goal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| evogym-catcher-medium-i02-standard | 1 | 198 | 199 | 0.64908875 | 100 | yes |
+| evogym-climber-expert-i04-standard | 3 | 143 | 144 | 1.2161016 | 100 | yes |
+| evogym-platformjumper-hard-i03-standard | 2 | 719 | 720 | 2.1528122 | 100 | yes |
+| evogym-walker-easy-i01-standard | 0 | 307 | 308 | 0.15045791 | 100 | yes |
+
+All four active controls passed. The 32 passive controls (constant, static alternating and single impulse) all failed, including Catcher and Climber. The simulator used init and a status health check. All four environment setups finished before agent execution and took less than 60 seconds each.
+
+The project check, common tests, Harbor integration tests and frozen-list ranking fixtures passed. The timing and fault fixtures exercise the shared service with a controlled clock. The Docker runs used normal deadlines. This review did not test a live model agent. The trusted simulator seal detects changes after collection under the host trust assumption.
+
+```sh
+python ci_checks/check-games.py
+bash game_first_exam/tests/run.sh common
+PYTHONPATH=scripts:. python game_first_exam/tests/test_game_harbor.py
+python game_first_exam/tests/check_suite_results.py evogym
+```
+
+## Earlier evidence
+
+The remaining sections concern earlier suite versions. They do not certify the current verifier.
+
 ## Restricted Oracle verification on WSL2
 
 Branch suite 0.5.2. The selected 4 exams used native Harbor 0.31.0 with Docker Desktop and a separate network-disabled verifier. Resource enforcement was enabled. The Oracle used the public coding interface with no model host. Only the internal `sim` service was allowed during execution. Setup and grading had no egress.
