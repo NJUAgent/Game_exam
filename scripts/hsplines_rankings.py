@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Read-only, per-task dual rankings from single-attempt Harbor GameRecords jobs."""
 import argparse
+from datetime import datetime
 import hashlib
-import tomllib
 import json
+import math
 from pathlib import Path
 import sys
+import tomllib
 
 from game_reports import summarize_trial
 from game_runtime import validate_report_code
@@ -84,18 +86,82 @@ def matches_grade(rewards, verdict):
     return True
 
 
-def monitor_complete(root):
-    """A verifier summary can outlive the collected samples it describes."""
+# Only the frozen v1.1.0 verifier predates the checksum file. read_job binds the
+# task tree to the Harbor lock, so removing a new receipt cannot select this path.
+LEGACY_TEST_SHA256 = "ff9e45204fce83e7a5bca16d21ac0a37687623c3fa9065fe8cd9e71399d80667"
+AUDIT_FILES = ("/data/final.json", "/var/rcb-monitor/summary.json",
+               "/var/rcb-monitor/samples.jsonl", "/var/rcb-monitor/events.jsonl")
+
+
+def audit_files(root, task_dir):
+    """Read only fixed artifact paths. Never follow paths supplied in a checksum file."""
+    receipt = root / "verifier/hsplines.sha256"
+    paths = {name: root / "artifacts" / name.lstrip("/") for name in AUDIT_FILES}
+    if receipt.is_symlink() or any(p.is_symlink() for p in paths.values()):
+        raise ValueError("unexpected link in audit evidence")
+    files = {name: path.read_bytes() for name, path in paths.items()}
+    script = (task_dir / "tests/test.sh").read_bytes()
+    if receipt.exists() or hashlib.sha256(script).hexdigest() != LEGACY_TEST_SHA256:
+        expected = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in files.items())
+        if receipt.read_bytes() != expected.encode():
+            raise ValueError("verifier checksums differ from collected artifacts")
+    return files
+
+
+def trial_time(value):
+    stamp = datetime.fromisoformat(value)
+    if stamp.tzinfo is None:
+        raise ValueError("missing Harbor time zone")
+    # The resource monitor writes Unix timestamps rounded to hundredths.
+    return round(stamp.timestamp(), 2)
+
+
+def monitor_complete(root, task_dir, result):
+    """Bind sealed samples to this trial, including jobs retained before v1.1.1."""
     from task_conventions import rcb_monitor_inject
 
     monitor = rcb_monitor_inject.rcb_limits
-    summary, samples, events = monitor.load_record(root / "artifacts/var/rcb-monitor")
-    record = read(root / "verifier/resource_limits.json")
-    count = record["monitor"]["n_samples"]
-    return (isinstance(summary, dict) and summary.get("sealed") is True
-            and type(count) is int and count == summary.get("n_samples") == len(samples)
-            and summary.get("limits") == record["limits"] and summary.get("enforce") == record["enforced"]
-            and not monitor.record_problems(summary, samples, events, record["limits"]))
+    try:
+        files = audit_files(root, task_dir)
+        # The shared monitor reader tolerates interrupted writes. A published
+        # ranking needs every line of the sealed record to be readable.
+        summary = json.loads(files["/var/rcb-monitor/summary.json"])
+        samples = [json.loads(line) for line in files["/var/rcb-monitor/samples.jsonl"].splitlines()]
+        events = [json.loads(line) for line in files["/var/rcb-monitor/events.jsonl"].splitlines()]
+        record = read(root / "verifier/resource_limits.json")
+        limits = read(task_dir / "tests/rcb_limits.json")
+        info = record["monitor"]
+        if (summary["sealed"] is not True or not samples or type(info["n_samples"]) is not int
+                or not (info["n_samples"] == summary["n_samples"] == len(samples))
+                or not (limits == summary["limits"] == record["limits"])
+                or summary["enforce"] != record["enforced"]
+                or summary["tolerance"] != record["tolerance"]):
+            return False
+
+        start, end = summary["started"], summary["ended"]
+        times = [sample["t"] for sample in samples]
+        agent = result["agent_execution"]
+        if (any(type(t) not in (int, float) or not math.isfinite(t) for t in (start, end, *times))
+                or (start, end) != (info["started"], info["ended"])
+                or not (trial_time(result["started_at"]) <= start <= trial_time(agent["started_at"])
+                        <= trial_time(agent["finished_at"]) <= end <= trial_time(result["finished_at"]))
+                or not (start <= times[0] <= times[-1] <= end)
+                or any(a >= b for a, b in zip(times, times[1:]))):
+            return False
+        if not any(c["kind"] == "scope" and c["role"] == "main"
+                   for sample in samples for c in sample["containers"]):
+            return False
+        if monitor.record_problems(summary, samples, events, limits):
+            return False
+        peaks = monitor.peaks(samples)
+        violations = monitor.violations(samples, limits, events, summary["tolerance"])
+        rewards = result["verifier_result"]["rewards"]
+        return (peaks == summary["peaks"] == record["peaks"]
+                and all(rewards["peak_" + k] == v for k, v in peaks.items())
+                and violations == summary["violations"] == record["over_caps"]
+                and int(bool(violations)) == rewards["limits_violation_observed"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
+        return False
 
 
 def trial_row(path, plan, instance, **context):
@@ -114,14 +180,15 @@ def trial_row(path, plan, instance, **context):
         verdict = grade(final, instance, validate_metrics)
         metrics = verdict["native_metrics"]
         reward = read(path.parent / "verifier/reward.json")
-        recorded = read(path)["verifier_result"]["rewards"]
+        result = read(path)
+        recorded = result["verifier_result"]["rewards"]
         if (not verdict["result_valid"] or read(path.parent / "verifier/metrics.json") != verdict
                 or not matches_grade(reward, verdict) or not matches_grade(recorded, verdict)
                 or trial["native_metrics"] != metrics or trial["success"] != verdict["success"]):
             return {"error": "inconsistent_evidence"}
         completed = metrics["horizon_completed"] and trial["status"] == "success"
         gaps = list(trial["evidence_gaps"])
-        if trial["evidence_complete"] and not monitor_complete(path.parent):
+        if trial["evidence_complete"] and not monitor_complete(path.parent, Path(plan["task"]["path"]), result):
             gaps.append("monitor_artifacts_missing_or_inconsistent")
         return {"trial": trial["trial"], "completed": completed,
                 "evidence_complete": trial["evidence_complete"] and not gaps, "evidence_gaps": gaps,

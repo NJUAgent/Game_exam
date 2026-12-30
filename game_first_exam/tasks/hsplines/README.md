@@ -1,6 +1,6 @@
 # Hallucinating Splines
 
-The [v1.1.0 suite](../../../configs/game_suites/hsplines.toml) runs one offline city per standard episode. The two frozen tasks are independent planning problems. The same final city supplies both leaderboards for its task.
+The [v1.1.1 suite](../../../configs/game_suites/hsplines.toml) runs one offline city per standard episode. The two frozen tasks are independent planning problems. The same final city supplies both leaderboards for its task.
 
 | Family | Seed | Months | Command cap | Agent wall clock | Reference population | Reference score | Reference funds |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -46,7 +46,11 @@ python scripts/hsplines_rankings.py jobs/hs-oracle jobs/hs-nop > /tmp/hsplines-r
 
 Use one attempt per task and retain prepared tasks, locks and artifacts. The [ranking command](../../../scripts/hsplines_rankings.py) reads those files without modifying them. It checks the Harbor locks, prompt delivery, network records and run settings. It compares the packaged task across entrants excluding only the staged Agent identity. It regrades the sealed city and checks the verifier metrics and both copies of the numeric reward.
 
-Each task has two descending tables, `by_population` and `by_score`. Both require a city that reached the horizon without bankruptcy and a complete trial audit. The script checks the GameRecords evidence flags and gaps, the network grant and the sealed monitor record against the collected samples and verifier summary. Filtering happens before ties are ranked (1, 1, 3). A missing monitor excludes that trial even when resource enforcement was off. Check job-wide image coverage separately before publication.
+Each task has two descending tables, `by_population` and `by_score`. Both require a city that reached the horizon without bankruptcy and a complete trial audit. Filtering happens before ties are ranked (1, 1, 3). A missing monitor excludes that trial even when resource enforcement was off. Check job-wide image coverage separately before publication.
+
+Keep `verifier/hsplines.sha256` with each v1.1.1 trial. The separate verifier records SHA-256 checksums for the final city, monitor summary, samples and events. The ranking command compares those files with the verifier's copy. It checks the monitoring window against the Harbor trial and Agent execution, requires ordered timestamps and a main-container sample, then recomputes resource peaks and violations. A copied sample file, missing checksum or inconsistent record excludes the affected trial from both boards.
+
+Retained v1.1.0 trials have no verifier checksums. The script recognizes the frozen verifier by its file digest and applies the timing and resource checks. These historical records cannot establish byte-for-byte identity. Run the two suite versions separately and preserve the original Harbor and verifier records on trusted storage.
 
 `expected` counts all planned trials and `completed` counts the cities eligible for both boards. The following groups have no rank.
 

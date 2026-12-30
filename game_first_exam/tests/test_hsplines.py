@@ -19,7 +19,7 @@ from adapter import Adapter
 from city_tools import buildable, tiles
 from game_schemas import register_schemas
 from grade import grade
-from hsplines_rankings import rankings, trial_row
+from hsplines_rankings import AUDIT_FILES, rankings, trial_row
 from metric_rules import validate_metrics
 from server import Game, EnvironmentFault
 
@@ -99,6 +99,9 @@ class CityTests(unittest.TestCase):
         for family in ("starter", "waterfront"):
             exam = load_exam(task(family))
             self.assertEqual(exam.agent_instructions, {"by_type": {"coding": "instruction.md"}})
+            verifier = (task(family) / "tests/test.sh").read_text()
+            self.assertIn("sha256sum " + " ".join(AUDIT_FILES), verifier)
+            self.assertIn("> /logs/verifier/hsplines.sha256", verifier)
             self.assertEqual(select_instruction(exam.config, target("codex")), ("agent_type", "instruction.md"))
             self.assertEqual(exam.interface, {**exam.instance["capabilities"], "mode": "standard",
                                              "protocol": "game-standard/2.2", "action_method": "step",
@@ -392,16 +395,18 @@ class CityTests(unittest.TestCase):
             self.assertLess(hook["command"].index("collection.ready"), hook["command"].index("demo.py"))
             self.assertNotIn("/srv/demo", (task(family) / "environment/Dockerfile").read_text())
 
-    def ranking_trial(self, family):
+    def ranking_trial(self, family, start=1):
         game = self.game(family)
         for action in json.loads((task(family) / "solution/actions.json").read_text()):
             submit(game, action)
         verdict = grade(game.final, game.instance, validate_metrics)
         reward = {k: v for k, v in verdict.items() if isinstance(v, (int, float))}
-        reward.update(resource_monitor_missing=0, resource_enforced=0)
+        peaks = dict(memory_gb=0.01, cpus=0.25, disk_gb=0, processes=2, pids=2, gpu_memory_gb=0)
+        reward.update(resource_monitor_missing=0, resource_enforced=0, limits_violation_observed=0)
+        reward.update({"peak_" + key: value for key, value in peaks.items()})
         harbor = dict(reward, result_valid=1.0)
         name = task(family).name
-        plan = {"task": {"name": name}}
+        plan = {"task": {"name": name, "path": str(task(family))}}
         root = game.output / "trial"
         (root / "artifacts/data").mkdir(parents=True)
         (root / "verifier").mkdir()
@@ -409,22 +414,42 @@ class CityTests(unittest.TestCase):
         (root / "artifacts/data/final.json").write_text(json.dumps(game.final))
         (root / "verifier/metrics.json").write_text(json.dumps(verdict))
         limits = json.loads((task(family) / "tests/rcb_limits.json").read_text())
-        record = {"enforced": 0, "monitor": {"n_samples": 1}, "limits": limits, "record_problems": []}
+        timing = dict(started=start, ended=start + 10, n_samples=2)
+        record = dict(enforced=0, monitor=timing, limits=limits, record_problems=[], tolerance=0.05,
+                      peaks=peaks, over_caps=[])
         (root / "verifier/resource_limits.json").write_text(json.dumps(record))
         monitor = root / "artifacts/var/rcb-monitor"
         monitor.mkdir(parents=True)
-        summary = dict(format="rcb-monitor/1", sealed=True, scope_seen=True, enforce=0, n_samples=1, limits=limits)
+        summary = dict(format="rcb-monitor/1", sealed=True, scope_seen=True, enforce=0, tolerance=0.05,
+                       peaks=peaks, violations=[], limits=limits, **timing)
         (monitor / "summary.json").write_text(json.dumps(summary))
-        (monitor / "samples.jsonl").write_text('{"t": 1}\n')
+        container = dict(kind="scope", role="main", service="main", cpu=0.25, pids=2)
+        samples = [dict(t=t, scope=peaks, containers=[container]) for t in (start, start + 5)]
+        (monitor / "samples.jsonl").write_text("".join(json.dumps(s) + "\n" for s in samples))
+        (monitor / "events.jsonl").write_text('{"event":"start"}\n{"event":"seal"}\n')
+        self.seal_trial(root)
+
+        def timestamp(second):
+            return f"1970-01-01T00:00:{second:02d}Z"
 
         def row(file_rewards, result_rewards):
             (root / "verifier/reward.json").write_text(json.dumps(file_rewards))
-            result = {"task_name": name, "verifier_result": {"rewards": result_rewards}}
+            result = {"task_name": name, "verifier_result": {"rewards": result_rewards},
+                      "started_at": timestamp(start - 1), "finished_at": timestamp(start + 13),
+                      "agent_execution": {"started_at": timestamp(start + 1), "finished_at": timestamp(start + 8)}}
             path = root / "result.json"
             path.write_text(json.dumps(result))
             return trial_row(path, plan, game.instance)
 
         return root, row, reward, harbor
+
+    @staticmethod
+    def seal_trial(root):
+        lines = []
+        for name in AUDIT_FILES:
+            data = (root / "artifacts" / name.lstrip("/")).read_bytes()
+            lines.append(f"{hashlib.sha256(data).hexdigest()}  {name}\n")
+        (root / "verifier/hsplines.sha256").write_text("".join(lines))
 
     def test_rankings_reconcile_verifier_and_harbor_rewards(self):
         _, row, reward, harbor = self.ranking_trial("starter")
@@ -462,6 +487,7 @@ class CityTests(unittest.TestCase):
                       "resource_monitor_missing")
             for relative, gap in (
                 ("verifier/resource_limits.json", "resource_record_missing_or_inconsistent"),
+                ("verifier/hsplines.sha256", "monitor_artifacts_missing_or_inconsistent"),
                 ("artifacts/var/rcb-monitor/samples.jsonl", "monitor_artifacts_missing_or_inconsistent"),
                 ("artifacts/var/rcb-monitor/summary.json", "monitor_artifacts_missing_or_inconsistent"),
             ):
@@ -473,6 +499,44 @@ class CityTests(unittest.TestCase):
                         check(row(reward, harbor), gap)
                     finally:
                         path.write_bytes(original)
+
+    def test_swapped_monitor_samples_never_rank(self):
+        first = self.ranking_trial("starter")
+        second = self.ranking_trial("waterfront", start=21)
+        relative = "artifacts/var/rcb-monitor/samples.jsonl"
+        for (root, row, reward, harbor), donor in ((first, second[0]), (second, first[0])):
+            good = row(reward, harbor)
+            self.assertTrue(good["evidence_complete"])
+            path = root / relative
+            original = path.read_bytes()
+            receipt = root / "verifier/hsplines.sha256"
+            saved = receipt.read_bytes()
+            foreign = (donor / relative).read_bytes()
+            self.assertEqual(len(original.splitlines()), len(foreign.splitlines()))
+            for case in ("foreign", "foreign_rehashed", "same_times_and_peaks", "reordered", "peak"):
+                with self.subTest(months=good["months"], case=case):
+                    receipt.write_bytes(saved)
+                    rows = list(map(json.loads, original.splitlines()))
+                    if case == "same_times_and_peaks":
+                        rows[0]["scope"]["cpus"] = 0.125
+                    elif case == "reordered":
+                        rows.reverse()
+                    elif case == "peak":
+                        rows[0]["scope"]["cpus"] = 0.75
+                    path.write_bytes(foreign if case.startswith("foreign") else
+                                     b"".join((json.dumps(s) + "\n").encode() for s in rows))
+                    # Exercise timing and peak checks independently of the checksum.
+                    if case in ("foreign_rehashed", "reordered", "peak"):
+                        self.seal_trial(root)
+                    bad = row(reward, harbor)
+                    board = rankings([bad, good])
+                    self.assertEqual(bad["evidence_gaps"], ["monitor_artifacts_missing_or_inconsistent"])
+                    self.assertEqual(board["audit_incomplete"], [bad])
+                    self.assertNotIn("rank", bad)
+                    for key in ("by_population", "by_score"):
+                        self.assertEqual(board[key], [dict(good, rank=1)])
+            path.write_bytes(original)
+            receipt.write_bytes(saved)
 
     def test_rankings(self):
         audited = dict(evidence_complete=True, evidence_gaps=[])

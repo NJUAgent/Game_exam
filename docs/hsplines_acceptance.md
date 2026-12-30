@@ -1,13 +1,15 @@
 # Hallucinating Splines 接入自检
 
-本次检查覆盖 [HSplines v1.1.0](../configs/game_suites/hsplines.toml) 的两个 standard 任务。基线为 Game Exam `a95d802`，使用 Harbor 0.31.0、Docker 29.1.3、Linux amd64。只运行固定参考策略 Oracle 和空操作对照 NOP。本轮不调用模型，不据此判断模型能力、调参预算或宣布开放正式评测。
+本次检查覆盖 [HSplines v1.1.1](../configs/game_suites/hsplines.toml) 的两个 standard 任务。基线为 Game Exam `a95d802`，使用 Harbor 0.31.0、Docker 29.1.3、Linux amd64。只运行固定参考策略 Oracle 和空操作对照 NOP。本轮不调用模型，不据此判断模型能力、调参预算或宣布开放正式评测。
+
+[v1.1.1 监控采样复验](#监控采样复验)记录了新版独立验分器的改动。前两阶段保留当时的运行记录。
 
 ## 入口、题面和交互
 
 | Task | Agent 类型 | 种子 | 期限 | 命令上限 | 墙钟 | 源任务 DIGEST 前 12 位 |
 |---|---|---:|---:|---:|---:|---|
-| [Starter](../game_first_exam/tasks/hsplines/hsplines-starter-i01-standard/instruction.md) | coding | 42 | 12 个月 | 256 | 1,200 秒 | `0da208c17b3b` |
-| [Waterfront](../game_first_exam/tasks/hsplines/hsplines-waterfront-i01-standard/instruction.md) | coding | 123 | 120 个月 | 1,024 | 1,200 秒 | `812a0d516d9b` |
+| [Starter](../game_first_exam/tasks/hsplines/hsplines-starter-i01-standard/instruction.md) | coding | 42 | 12 个月 | 256 | 1,200 秒 | `fef1e8370596` |
+| [Waterfront](../game_first_exam/tasks/hsplines/hsplines-waterfront-i01-standard/instruction.md) | coding | 123 | 120 个月 | 1,024 | 1,200 秒 | `9d7e8f3b52ef` |
 
 两关均要求 Agent 编写程序，用公开 Python 客户端解码 120×100 地块，读取统计、历史和动作反馈，提交包含坐标的文本命令。当前 [直接交互入口](../configs/game_agents.toml) 要求枚举动作，`direct_llm` 使用局部裁剪，`direct_vlm` 使用 RGB。`cua` 和 `cua_viewer` 要求随墙钟推进的画布。两关的 `public-city-v1` 无图像，按动作推进，故仅声明 `coding`。局后录像不提供给玩家。
 
@@ -29,7 +31,7 @@
 
 [榜单](../scripts/hsplines_rankings.py) 只收完成期限且逐局审计完整的城市。同图人口、城市分分别降序，采用 1、1、3 并列规则。推进到期的空城可以按 0 人、500 分入榜，零动作提前结束不能入榜。两图的地图与期限不同，保留四张独立榜单，无百分制归一化和跨图总排名。公共报告使用人口作为主指标，其 family macro 不作套件排名。比较时保留任务内容和运行设置，允许冻结副本中的 Agent 身份不同。作业级镜像覆盖率仍由 GameRecords 单独报告。
 
-## 自检与复现
+## 第一阶段自检与复现（v1.1.0）
 
 | 检查 | 结果 |
 |---|---|
@@ -64,7 +66,7 @@ python scripts/hsplines_rankings.py jobs/hs-oracle jobs/hs-nop
 
 4/4 局重放检查了初态、逐步奖励、状态摘要、终局和验分指标。8/8 段视频完整解码。慢放时间线中的指令、月份、人口、城市分和资金逐步一致，海报均为 1920×1080。轨迹中包含实际时间，每次复跑文件摘要可能不同。
 
-## Harbor 容器检查
+## Harbor 容器检查（v1.1.0）
 
 已检查两关生成的受限任务副本。主容器和独立验分器的环境基线均为 `no-network`，固定策略执行期仅放行 `sim`。主容器移除 `NET_RAW`，只读挂载 `/run/rcb-limits`。模拟器位于隔离内网，独立 verifier 无外网。主容器配置为 1 CPU、1 GiB、256 个进程或线程和 2 GiB 新文件预算，模拟器为 1 CPU、1 GiB、128 个进程或线程。监控服务单独运行，无网络，按公共协议使用宿主 PID 和 `SYS_PTRACE`。监控默认每 5 秒采样，设置 `RCB_LIMITS_ENFORCE=0` 时只报告额外资源检查的结果。未采样不能当成零消耗。
 
@@ -105,3 +107,38 @@ python scripts/hsplines_rankings.py jobs/hs-oracle jobs/hs-nop
 将缺口副本与另一组完整 Oracle 放入同一测试时，受影响的图只保留完整局且从第 1 名起排，另一图两局并列第 1。两组原始 Oracle 和 NOP 的入榜情况保持不变。奖励冲突、缺局、重复作业和 1、1、3 并列规则复查通过。复验使用已有 Harbor 0.31.0 作业和本地原生引擎，未调用模型或改动原件。
 
 本轮执行 `python ci_checks/check-games.py`，46 个冻结任务通过。公共测试 116 项、Harbor 测试 59 项、HSplines 原生测试 17 项通过。
+
+## 监控采样复验
+
+### 问题与修复
+
+在 `9d8b90f3` 上复制已有的两组 Oracle 作业，只把目标局的 `artifacts/var/rcb-monitor/samples.jsonl` 换成另一局相同条数的文件。跨图互换 4 次，同图跨作业替换 2 次，旧脚本均未报缺口，仍把目标局列为双榜第 1。原检查只核对条数、资源配置和公共监控可用性，未核对采样所属的时间段及原始内容。
+
+v1.1.1 的两关在独立验分器内生成 `verifier/hsplines.sha256`，记录 `final.json`、监控 `summary.json`、`samples.jsonl` 和 `events.jsonl` 的摘要。排名脚本按固定路径逐项复算，核对冻结资源配置、Harbor 试次和 Agent 执行时间、封存时段、采样顺序及主容器记录。复用公共监控函数计算峰值和违规项，与监控摘要、验分器记录和奖励对账。校验失败时双榜均排除该局，`audit_incomplete` 保留无名次诊断。游戏规则、奖励、动作预算和排名方式保持不变。
+
+验收假设 Harbor 原始记录和独立验分器输出由评测方保管。校验文件没有外部签名。v1.1.0 只对 Harbor 锁定的旧版验分脚本摘要开放兼容读取，执行时间与资源复算，无法补证历史文件的逐字节一致性。删除新版校验文件不能触发兼容读取。跨版本混排会因任务摘要不同被拒绝。
+
+### Harbor 0.31.0 复跑（v1.1.1）
+
+使用受限网络、containerd 镜像存储和原始固定摘要构建。两轮 Oracle 和一轮 NOP 共 6 局，3 个作业均为 `complete`。每局有 3 条采样、4 项校验值。两轮 Oracle 独立计榜时各为第 1，NOP 均列入 `unfinished`。合并两轮 Oracle 仅用于验证并列名次。
+
+| 策略 | Starter 试次后缀 | Waterfront 试次后缀 | Starter 人口 / 城市分 | Waterfront 人口 / 城市分 |
+|---|---|---|---:|---:|
+| Oracle 第 1 轮 | `5SvQkPq` | `UZHy9xU` | 200 / 785 | 800 / 773 |
+| Oracle 第 2 轮 | `Z4iS6MA` | `Tn3JB6D` | 200 / 785 | 800 / 773 |
+| NOP | `gBh2WNX` | `jjGSYvP` | 0 / 500 | 0 / 500 |
+
+另有一次构建因未加载 Buildx 插件而在试次前停止。首次启动容器后，Docker 守护进程无法读取挂载的 `limits.json`，两局被标为审计不完整并从双榜排除。上表为改用守护进程可见的工作目录后，用相同冻结任务重新运行的结果。
+
+### 负对照
+
+两轮 Oracle 的 4 个计分局分别在临时副本上执行以下 13 项修改，每次只改一局。运行 `python scripts/hsplines_rankings.py <作业副本>` 后，目标局的两张榜均为空，诊断记录不含 `rank`，另一图的结果与原件相同。混入完整局的对照中，完整局从第 1 名起排。原始作业文件摘要保持不变。
+
+| 修改 | 用例 | 双榜排除 |
+|---|---:|---:|
+| 跨图换入整份采样、同图跨作业换入整份采样，两种情况均再测一次同步重算校验文件 | 4 × 4 | 16/16 |
+| 换入单条采样、保留时间和峰值仅替换观测字段 | 4 × 2 | 8/8 |
+| 删除校验文件、借用其他局的校验文件、事件文件或整组监控及验分器资源记录 | 4 × 4 | 16/16 |
+| 整体移出试次时间范围、改变峰值、颠倒采样顺序，各自同步重算校验文件 | 4 × 3 | 12/12 |
+
+新版 52/52 项通过，其中 8 次直接替换均保持采样条数一致。另对 v1.1.0 作业副本复验 38 项采样异常和上一轮的 22 项审计缺口，全部排除。奖励冲突、缺局与重复作业复验通过。静态检查覆盖 46 个冻结任务，公共测试 116 项、Harbor 测试 59 项、HSplines 测试 18 项均通过。
