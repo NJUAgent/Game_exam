@@ -1,5 +1,33 @@
 # Integration check
 
+## Stage 2 for suite 0.3.1
+
+The base was main `a95d802ad086` and PR #89 at `545eb5c7c4d7` before these changes. The base was an ancestor of the PR. Results below use the updated frozen tasks and the episode-files 1.0.0 verifier binding.
+
+Harbor 0.31.0 on WSL2 ran the coding route with Oracle, restricted networking and enforced resource monitoring. 4 of 4 tasks produced valid results. A separate offline Harbor regrade reproduced the reward and metric files byte for byte. Each valid trial rejected six independent changes to the collected evidence (score, action, swapped trace and each of the three required files removed in turn). Video decoding at 6 fps included the initial image plus one frame per step. The final frame was compared to the recorder PNG.
+
+| Task | Seed | Steps | Frames | Native return | Primary | Goal |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| pyleste-custom-spire-i01-standard | 3 | 79 | 80 | 1 | 100 | yes |
+| pyleste-custom-tower-i01-standard | 2 | 147 | 148 | 1 | 100 | yes |
+| pyleste-room-100m-i01-standard | 0 | 67 | 68 | 1 | 100 | yes |
+| pyleste-room-2100m-i01-standard | 1 | 34 | 35 | 1 | 100 | yes |
+
+All four exit routes matched frame-by-frame room and button-mask checks. Controls covered death, early exit and the frame limit, including an exit on the last allowed frame. Custom rooms remain exam-specific.
+
+The project check, common tests, Harbor integration tests and frozen-list ranking fixtures passed. The timing and fault fixtures exercise the shared service with a controlled clock. The Docker runs used normal deadlines. This review did not test a live model agent. The trusted simulator seal detects changes after collection under the host trust assumption.
+
+```sh
+python ci_checks/check-games.py
+bash game_first_exam/tests/run.sh common
+PYTHONPATH=scripts:. python game_first_exam/tests/test_game_harbor.py
+python game_first_exam/tests/check_suite_results.py pyleste
+```
+
+## Earlier evidence
+
+The remaining sections concern earlier suite versions. They do not certify the current verifier.
+
 ## Suite 0.3.0 on native Harbor 0.31.0 in WSL2
 
 Oracle used the public coding interface on revision `b5f1938`. Each trial ran

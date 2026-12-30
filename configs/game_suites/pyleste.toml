@@ -1,8 +1,8 @@
 schema_version = "game-suite/2.1"
-version = "0.3.0"
+version = "0.3.1"
 tier = "smoke"
-name = "games-pyleste-native-smoke-v0.3.0"
-files_images = ["connection-files", "game-files", "pyleste-files"]
+name = "games-pyleste-native-smoke-v0.3.1"
+files_images = ["connection-files", "game-files", "episode-files", "pyleste-files"]
 
 [[tasks]]
 name = "pyleste-room-100m-i01-standard"

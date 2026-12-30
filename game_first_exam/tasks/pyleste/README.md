@@ -1,6 +1,6 @@
 # Pyleste single-room exams
 
-Suite 0.3.0 uses [Pyleste at db213e9](https://github.com/CelesteClassic/Pyleste/tree/db213e980908fb69c9ba7ddd3d4f215a450bc50f).
+Suite 0.3.1 uses [Pyleste at db213e9](https://github.com/CelesteClassic/Pyleste/tree/db213e980908fb69c9ba7ddd3d4f215a450bc50f).
 The simulator uses the unchanged `PICO8`, `Carts/Celeste.py` and `CelesteUtils`
 modules. Each exam allows one life in one room. The two original levels and two
 custom layouts use the same physics. Custom rooms use `replace_room` before
@@ -131,3 +131,11 @@ Sample Usage shows. The upstream README's animated GIFs (hosted on
 `celesteclassic.github.io` and imgur) are screen recordings of the original PICO-8 game
 itself; Pyleste's `_draw` is a stub and has no pixel renderer. The adapter's audit
 video frames are rendered by the adapter itself from the cart sprite sheet.
+
+## Sealed evidence in suite 0.3.1
+
+Build `episode-files` with the other pinned dependencies. After the agent stops and the simulator closes its recorder, the simulator hashes `final.json` and `episode.jsonl`. The offline verifier requires both files and the simulator manifest, checks the ordered requests, rewards and terminal event, then applies the native metric rules. A missing or inconsistent record invalidates the trial. This relies on trusted simulator storage and Harbor collection. It does not authenticate a compromised host. Prior runs without this seal cannot certify the new verification path.
+
+## Ranking checks
+
+Run `python game_first_exam/tests/check_suite_results.py pyleste` for the frozen-list fixtures. Pass a complete Harbor job directory as the second argument to check recorded scores. Rank higher primary scores first, with equal scores tied. Average tasks within each family, then weight families equally within a reporting group. A missing or invalid task prevents a complete ranking. These are single-controller exams. Fixed opponents are not leaderboard entrants.
