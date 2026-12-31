@@ -12,6 +12,7 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
 import task_conventions as tc
 from benchmark_tools.exam_binding import consistent_jobs, exam_digest
+from benchmark_tools.exam_audit import audit_complete
 from game_schemas import load_schema
 from grade import grade
 from metric_rules import validate_metrics
@@ -147,6 +148,9 @@ def score(jobs, schedule):
             if (status == "not_a_result" or rewards.get("result_valid") != 1
                     or rewards.get("infra_error") or rewards.get("grader_error")):
                 excluded.append({"task": task, "trial": trial.name, "reason": "not_a_result"})
+                continue
+            if not audit_complete(trial):
+                excluded.append({"task": task, "trial": trial.name, "reason": "incomplete_evidence"})
                 continue
             try:
                 turn, value, metrics = regrade(trial, instance, rewards, task, schedule)
