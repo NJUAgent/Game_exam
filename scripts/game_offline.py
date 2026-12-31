@@ -63,14 +63,9 @@ async def build(directory, platform, service="main", spec=None, timeout=1200):
 
 async def prepare_job(job):
     platform = await default_docker_platform()
-    cls = DockerEnvironment
-    ctx = cls._EGRESS_CONTROL_SIDECAR_CONTEXT_PATH
-    ref = await ensure_docker_image_built(
-        docker_name=cls._EGRESS_CONTROL_SIDECAR_DOCKER_NAME, docker_build_context=ctx,
-        dockerfile_path=ctx / "Dockerfile", build_args={}, platform=platform,
-    )
-    sidecar = image_id(ref)
-    images = {}
+    from game_wsl import ImagePlan, prepare_sidecar
+    images = ImagePlan()
+    sidecar = await prepare_sidecar(platform, images, docker, image_id)
     for entry in job.config.tasks:
         task = Task(entry.path)
         verifier = resolve_verifier_environment_definition(task.config, task.paths)

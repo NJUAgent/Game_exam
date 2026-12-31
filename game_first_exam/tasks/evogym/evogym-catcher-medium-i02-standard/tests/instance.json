@@ -1,0 +1,39 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "benchmark": "evogym",
+  "env_id": "EvoGym-CatcherMedium",
+  "family": "catcher-medium",
+  "seed": 1,
+  "max_steps": 400,
+  "early_stop_policy": "objective_reached",
+  "native_max_steps": 400,
+  "native_env_id": "Catcher-v0",
+  "body_profile": "tray6x6",
+  "target_x": 2.7,
+  "target_height": null,
+  "min_height": 0.5,
+  "hold_steps": 50,
+  "engine_versions": {
+    "gymnasium": "1.4.0",
+    "numpy": "1.26.4",
+    "evogym": "2.0.0",
+    "Pillow": "11.1.0"
+  },
+  "engine_commit": "f63c649c688adda1accad5f86731aad96606388a",
+  "initial_state_sha256": "17de172be87dea694510d806c55e8e759cdf0a8487ee8f07b3f4fc04320d7e3c",
+  "observation_profile": "state-json-v1",
+  "metric_spec": {
+    "primary": "completion_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "exam_objective_met"
+  }
+}

@@ -1,0 +1,11 @@
+{
+ "files": {
+  "SOURCE.json": "6be4065c419e9a565be7cc60ba5405d9dd3936e29ced0f1df1b11d50fb5528c9",
+  "adapter.py": "f0ff7e97cd249e5976d7212d66218e57da9e43d38db5bc78d8312196c35e6fb7",
+  "instance_schema.py": "8d8d1837da33e47e39810368de502bb3bb8dfcc47112b5ae879570d42bddf94f",
+  "metric_rules.py": "ea9023822ebbf9174a839540a78278d149969de86b12df53eba1e8d080291f83",
+  "requirements.txt": "c025930156ef80238cd34f759650158e1ec48b7b5fee287b2db974cd35277d49"
+ },
+ "image": "ghcr.io/mll-lab-nu/efe:evogym-files-0.5.0@sha256:a288a8d56a6c1b44d5d8508c98c637d4e0381655226b51c40fc7671940634c57",
+ "source": "game_first_exam/benchmarks/evogym"
+}
