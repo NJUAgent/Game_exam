@@ -17,6 +17,12 @@ print(obs["observation"])
 
 The public envelope contains step, done, steps_remaining and time_left_s. Each action requires the current expected_step and a request_id; the client creates an ID if omitted. Retry a lost response only with the same ID and identical payload. The service deduplicates it without advancing the environment again. Only spec, observe, status and submit are available. Agent-written output files do not determine scores.
 
+### Invalid input
+
+The service rejects malformed strings (for example, `z9`) without using a step. A well-formed command for the wrong phase (for example, `e2e4` during sense), or a move outside the available choices, uses one step but leaves the board and phase unchanged. A legal request may still be shortened or blocked by a hidden piece. Check the returned phase before continuing.
+
+## External material` above).
+
 ## External material
 The network is open. You may install packages and use public tools or general game-playing methods. Say in your notes what you used. Do not look up a ready-made solution, seed, map or action sequence for this exact task, including reference solutions. Obtain the game state only through the documented service endpoints.
 

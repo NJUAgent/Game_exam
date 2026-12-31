@@ -9,6 +9,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
 from benchmark_tools.exam_binding import consistent_jobs, exam_digest, sample_count
+from benchmark_tools.exam_audit import audit_complete
 
 
 def read(path):
@@ -62,6 +63,11 @@ def score(jobs):
                 raise ValueError("Duplicate or mismatched trial")
             trials.add(trial_id)
             rewards = result["verifier_result"]["rewards"]
+            if (rewards.get("result_valid") != 1 or rewards.get("infra_error")
+                    or rewards.get("grader_error") or result.get("reward_valid") is False):
+                raise ValueError("An invalid trial cannot complete a round")
+            if not audit_complete(file.parent):
+                raise ValueError(f"{file.parent.name}: incomplete trial evidence")
             won = rewards["success"]
             if won not in (0, 1) or read(file.parent / "verifier/reward.json")["success"] != won:
                 raise ValueError("Inconsistent verifier evidence")
