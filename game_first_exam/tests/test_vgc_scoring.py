@@ -129,7 +129,6 @@ class Scoring(unittest.TestCase):
         local = source["local_checkpoints"]
         self.assertEqual(local["reference_only"]["commit"], source["commit"])
         self.assertIsNone(local["unverified"]["training_seed"])
-        self.assertIsNone(local["unverified"]["run_id"])
         self.assertIn(local["model_index"]["revision"], source["models"]["bc_100.zip"]["source"])
         opponents = {"sp2.zip": "sp", "bcsp2.zip": "bcsp", "sp16.zip": "sp16", "bcsp16.zip": "bcsp16"}
         self.assertEqual(set(source["models"]), set(opponents) | {"bc_100.zip"})
@@ -155,6 +154,52 @@ class Scoring(unittest.TestCase):
                                  {"tensorboard_log", "_total_timesteps", "num_timesteps", "_n_updates"})
                 for key, value in (local["saved_settings"] | spec["saved_run"]).items():
                     self.assertEqual(meta[key], value, key)
+
+    def test_download_paths_and_reference_teams(self):
+        import hashlib
+        import random
+        import zipfile
+
+        bench = ROOT / "game_first_exam/benchmarks/vgc"
+        src = json.loads((bench / "SOURCE.json").read_bytes())
+        reference = src["local_checkpoints"]["reference_only"]
+
+        def digest(paths):
+            h = hashlib.sha256()
+            for path in paths:
+                content = (bench / path).read_bytes().replace(b"\r\n", b"\n")
+                h.update(f"{path.as_posix()}\n{hashlib.sha256(content).hexdigest()}\n".encode())
+            return h.hexdigest()
+
+        pools = []
+        for reg in ("reg_ma", "reg_mb"):
+            paths = sorted((p.relative_to(bench) for p in (bench / "teams" / reg).rglob("*.txt")),
+                           key=lambda p: p.parts)
+            self.assertEqual(reference["pools"][reg], {"count": len(paths), "sha256": digest(paths)})
+            pools.append(paths)
+        # Run labels transcribed from the retained download records. The
+        # training checkout is lost, so only test the conditional reconstruction.
+        for name, run in {"bcsp2.zip": 1, "bcsp16.zip": 2, "sp2.zip": 2, "sp16.zip": 1}.items():
+            with self.subTest(name=name):
+                spec = src["models"][name]
+                download = spec["download"]
+                self.assertEqual(download["run_id_from_path"], run)
+                with zipfile.ZipFile(bench / "models" / name) as archive:
+                    meta = json.loads(archive.read("data"))
+                self.assertEqual(download["start_time_ns"], str(meta["start_time"]))
+                saves = meta["tensorboard_log"].replace("/logs_", "/saves_")
+                count = spec["reported_team_count"]
+                self.assertEqual(download["checkpoint_path"],
+                                 f"{saves}/reg_all/{count}_teams/seed{run}/{meta['num_timesteps']}.zip")
+                selected = []
+                for pool in pools:
+                    shuffled = pool.copy()
+                    random.Random(run).shuffle(shuffled)
+                    selected.extend(shuffled[:count // 2])
+                self.assertEqual(spec["reference_reconstruction"], {
+                    "global_seed": run, "team_ids": [p.as_posix() for p in selected],
+                    "team_sha256": digest(selected),
+                })
 
     def test_series(self):
         a = Adapter.__new__(Adapter)

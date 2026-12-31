@@ -18,7 +18,7 @@ For slot 0 we require at least one continuation. Slot 1 is filtered with native 
 
 ## Team preview and public information
 
-Suite 0.5.4 uses `choose_on_teampreview` in the pinned doubles environment.
+Suite 0.5.5 uses `choose_on_teampreview` in the pinned doubles environment.
 Reset waits for the native decision queues. The first decision is team preview.
 Waiting for turn one here would prevent the player from picking a team.
 The native wrapper obtains the opponent draft independently. Learned opponents use
@@ -67,9 +67,32 @@ The [upstream tree](https://github.com/cameronangliss/vgc-bench/tree/d79f9532947
 
 The BC weights match [upstream seed 1, epoch 100](https://huggingface.co/cameronangliss/vgc-bench-models/blob/204c76741829ca0681629e41382043c385850d5c/results/saves_bc/seed1/100.zip) by SHA-256. The other four archives came from [the local integration commit](https://github.com/NJUAgent/Game_exam/commit/7be63f9ccf2fd335871f2a27d83139e7fec02533). Their SHA-256 values have no match in that model repository at the cited revision. Use them only as fixed local opponents. Do not attribute their scores to the paper models.
 
-[The source manifest](../../benchmarks/vgc/SOURCE.json) records each archive and policy hash, the shared saved settings and the per-file training counters. The introduction commit describes two teams for SP and BCSP and sixteen for SP16 and BCSP16. The saved log paths are consistent with self-play and BC-initialized self-play respectively. The original training command, team IDs, initialization weights and global seed cannot be established from those labels. Held-out refers only to the exam's team sampling rule. Overlap with the training teams is unknown.
+### AutoDL training evidence
 
-The [reference trainer](https://github.com/cameronangliss/vgc-bench/blob/d79f9532947ac114dce1dda2456a590afcd375b2/vgc_bench/train.py#L276) seeds globally from the run ID. All four archives have a null SB3 seed. Reproducing training requires the original run manifest, including code revision, team list, initialization and run ID. The reference revision identifies the code used for comparison only.
+The trainer identified AutoDL as the training platform. Each original download
+matched the corresponding local ZIP byte for byte. Both the Jupyter file and
+referrer paths in Windows download metadata identified the save directory.
+The [source manifest](../../benchmarks/vgc/SOURCE.json) includes the relative
+paths, archive and policy digests, saved PPO settings and update counters.
+
+| Local opponent | Download path relative to vgc-bench/results | Run label |
+|---|---|---:|
+| bcsp | saves_bc_sp/reg_all/2_teams/seed1/301056.zip | 1 |
+| sp | saves_sp/reg_all/2_teams/seed2/301056.zip | 2 |
+| bcsp16 | saves_bc_sp/reg_all/16_teams/seed2/1001472.zip | 2 |
+| sp16 | saves_sp/reg_all/16_teams/seed1/1001472.zip | 1 |
+
+The [reference trainer](https://github.com/cameronangliss/vgc-bench/blob/d79f9532947ac114dce1dda2456a590afcd375b2/vgc_bench/train.py#L117-L134)
+uses the same run ID for its seed directory and [global seeding](https://github.com/cameronangliss/vgc-bench/blob/d79f9532947ac114dce1dda2456a590afcd375b2/vgc_bench/train.py#L276).
+The SB3 seed stored inside each archive is null. The training directory is
+gone. The run labels support a conditional reconstruction of global seeds
+and team IDs with the pinned [team builder](https://github.com/cameronangliss/vgc-bench/blob/d79f9532947ac114dce1dda2456a590afcd375b2/vgc_bench/src/teams.py).
+The actual training code, command, teams, seeds and BC initialization remain
+unconfirmed. Held-out describes the exam sampling rule only.
+
+Run python game_first_exam/tests/test_vgc_scoring.py from the repository
+root to check the archived parameters, path conventions and reconstructed
+team hashes. The test works without access to the private download metadata.
 
 The [mirror test](../../tests/native_vgc_mirror.cjs) is loaded only in test runs. Start the pinned Showdown worker with `NODE_OPTIONS=--require=/audit/compare.cjs` after mounting that file at the specified path. Each completed match must emit one `VGC_MIRROR_OK` and no `VGC_MIRROR_FAILURE`. It captures the actual server seed on battle construction and feeds the same team and order messages to a second native BattleStream. It compares battle events excluding clock stamps, turn, PRNG state, ending and winner after each input. The Python test checks the public state, submission grouping, wrapper rewards and native termination. No server seed or second battle is exposed to the player.
 

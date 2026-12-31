@@ -43,6 +43,33 @@
         "_total_timesteps": 1000000,
         "num_timesteps": 1001472,
         "_n_updates": 3260
+      },
+      "download": {
+        "checkpoint_path": "results/saves_bc_sp/reg_all/16_teams/seed2/1001472.zip",
+        "run_id_from_path": 2,
+        "start_time_ns": "1797067763377308180"
+      },
+      "reference_reconstruction": {
+        "global_seed": 2,
+        "team_ids": [
+          "teams/reg_ma/featured/PC836.txt",
+          "teams/reg_ma/PC552.txt",
+          "teams/reg_ma/PC269.txt",
+          "teams/reg_ma/PC663.txt",
+          "teams/reg_ma/PC434.txt",
+          "teams/reg_ma/PC537.txt",
+          "teams/reg_ma/featured/PC513.txt",
+          "teams/reg_ma/PC925.txt",
+          "teams/reg_mb/MB327.txt",
+          "teams/reg_mb/MB129.txt",
+          "teams/reg_mb/MB568.txt",
+          "teams/reg_mb/MB572.txt",
+          "teams/reg_mb/MB204.txt",
+          "teams/reg_mb/MB363.txt",
+          "teams/reg_mb/MB90.txt",
+          "teams/reg_mb/MB497.txt"
+        ],
+        "team_sha256": "42b8b821bfc745fd2cae81a90c1e646986a471002dcc5b71417d13b46a2e8f78"
       }
     },
     "bcsp2.zip": {
@@ -58,6 +85,19 @@
         "_total_timesteps": 300000,
         "num_timesteps": 301056,
         "_n_updates": 980
+      },
+      "download": {
+        "checkpoint_path": "results/saves_bc_sp/reg_all/2_teams/seed1/301056.zip",
+        "run_id_from_path": 1,
+        "start_time_ns": "1796621956673513546"
+      },
+      "reference_reconstruction": {
+        "global_seed": 1,
+        "team_ids": [
+          "teams/reg_ma/PC689.txt",
+          "teams/reg_mb/MB216.txt"
+        ],
+        "team_sha256": "11d43aa64a917398bf1271f9fa6c7ac3e27540710f32f4adede1a0bf28c208a5"
       }
     },
     "sp16.zip": {
@@ -73,6 +113,33 @@
         "_total_timesteps": 1000000,
         "num_timesteps": 1001472,
         "_n_updates": 3260
+      },
+      "download": {
+        "checkpoint_path": "results/saves_sp/reg_all/16_teams/seed1/1001472.zip",
+        "run_id_from_path": 1,
+        "start_time_ns": "1797059470328605369"
+      },
+      "reference_reconstruction": {
+        "global_seed": 1,
+        "team_ids": [
+          "teams/reg_ma/PC689.txt",
+          "teams/reg_ma/PC192.txt",
+          "teams/reg_ma/PC393.txt",
+          "teams/reg_ma/PC753.txt",
+          "teams/reg_ma/featured/PC522.txt",
+          "teams/reg_ma/PC43.txt",
+          "teams/reg_ma/PC161.txt",
+          "teams/reg_ma/PC1001.txt",
+          "teams/reg_mb/MB216.txt",
+          "teams/reg_mb/MB446.txt",
+          "teams/reg_mb/MB84.txt",
+          "teams/reg_mb/MB348.txt",
+          "teams/reg_mb/MB25.txt",
+          "teams/reg_mb/MB153.txt",
+          "teams/reg_mb/MB212.txt",
+          "teams/reg_mb/MB553.txt"
+        ],
+        "team_sha256": "dc01ae5b13da16aeb2a60c4275004cd1b16fb6ccac9f79aae6855621b9347907"
       }
     },
     "sp2.zip": {
@@ -88,6 +155,19 @@
         "_total_timesteps": 300000,
         "num_timesteps": 301056,
         "_n_updates": 980
+      },
+      "download": {
+        "checkpoint_path": "results/saves_sp/reg_all/2_teams/seed2/301056.zip",
+        "run_id_from_path": 2,
+        "start_time_ns": "1796624413438938219"
+      },
+      "reference_reconstruction": {
+        "global_seed": 2,
+        "team_ids": [
+          "teams/reg_ma/featured/PC836.txt",
+          "teams/reg_mb/MB327.txt"
+        ],
+        "team_sha256": "c6112191f0123fccb501c3c66d4c92dd74acca8043612854c90026ed1fbc52f6"
       }
     }
   },
@@ -97,7 +177,25 @@
       "repository": "https://github.com/cameronangliss/vgc-bench",
       "commit": "d79f9532947ac114dce1dda2456a590afcd375b2",
       "path": "vgc_bench/train.py",
-      "sha256": "dc0ce889762fb54df4f666097e16b36a5460048daff4f3b922dd35120b14c6ae"
+      "sha256": "dc0ce889762fb54df4f666097e16b36a5460048daff4f3b922dd35120b14c6ae",
+      "supporting_files_sha256": {
+        "vgc_bench/src/env.py": "67a94726c34b647fbaf673365758e43526cfc6f089ca905f78ade1bca6eca0de",
+        "vgc_bench/src/teams.py": "7f13500b1e0fa063e0676ea9990b75c66ade1a0011edd689acde1ebd4029515a",
+        "vgc_bench/src/utils.py": "534b93ea18806b84a52f21998b8485b56915794751ab77497e882734caaf0313",
+        "vgc_bench/src/callback.py": "bfe5e0ebea7d7f905e8c0a0c890ac2e6a270f46c83c85d68139fc134d8c6aa66"
+      },
+      "team_selection": "Conditional reconstruction only. For reg_all, split the count evenly across ma and mb. Independently shuffle each sorted list of paths with random.Random(run_id) and take its prefix. Assumes the pinned upstream pools, selection code and defaults.",
+      "team_digest_format": "SHA-256 over UTF-8 records: benchmark-relative POSIX path, LF, lowercase SHA-256 of file with CRLF converted to LF, LF. Pool order is sorted by path components. Candidate order is selection order, ma then mb.",
+      "pools": {
+        "reg_ma": {
+          "count": 951,
+          "sha256": "2762eacc93a1b31870e3a5f50d60370ac7f5d1354b45b354c95677dab7038357"
+        },
+        "reg_mb": {
+          "count": 545,
+          "sha256": "83ddca9582d6468dd03fb1832186345ab0b9e4b38d67841ea8b023ac083573b6"
+        }
+      }
     },
     "model_index": {
       "repository": "https://huggingface.co/cameronangliss/vgc-bench-models",
@@ -110,10 +208,9 @@
       "training_team_ids": null,
       "dataset_sha256": null,
       "bc_initialization_sha256": null,
-      "run_id": null,
       "training_seed": null
     },
-    "seed_note": "The reference trainer calls set_global_seed(args.run_id) outside PPO. A null SB3 seed does not identify the run. Neither the CLI default nor an exam seed establishes it.",
+    "seed_note": "The pinned trainer names the directory seed{run_id} and calls set_global_seed(args.run_id) separately from PPO. Each archive records a null SB3 seed. The exam seed is unrelated.",
     "saved_settings": {
       "seed": null,
       "policy_kwargs": {
@@ -133,6 +230,11 @@
       "normalize_advantage": true,
       "use_sde": false
     },
-    "stable_baselines3": "2.8.0"
+    "stable_baselines3": "2.8.0",
+    "origin": {
+      "platform": "AutoDL (reported by the trainer)",
+      "evidence": "The four retained downloads matched the committed ZIPs byte for byte. HostUrl and ReferrerUrl in their Windows Zone.Identifier streams agreed on each Jupyter save directory. Only relative paths are retained here.",
+      "scope": "The run IDs are directory labels. The reference code uses these IDs as global seeds. Original server files and logs are unavailable. Download metadata is mutable and cannot attest the training checkout or command."
+    }
   }
 }

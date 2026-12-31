@@ -1,5 +1,13 @@
 # Integration check
 
+## Provenance update for suite 0.5.5
+
+The files image changes only SOURCE.json to document recovered checkpoint
+paths and conditional team selection. Simulator and verifier Dockerfiles
+copy the same runtime files. The files image reference and all 18 task
+digests changed. The full Harbor runs below used 0.5.4. The new metadata
+is covered by the [checkpoint tests](../../tests/test_vgc_scoring.py).
+
 ## Checkpoint audit for suite 0.5.4
 
 The four local opponent archives are byte-identical to their introduction in
