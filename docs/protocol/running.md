@@ -53,3 +53,11 @@ monitor 的采样结果和 resource_enforced 字段决定哪些额外限制实�
 Harbor 按 verifier.collect 的顺序结束或封存运行、收集可信记录，然后在独立 verifier 中评分。GameRecords 派生汇总检查实例与代码指纹、完整性、重复局和故障分类。不要删掉失败局再计算成功率。
 
 保留整个 job 与 jobs/prepared 冻结副本；旧报告使用旧代码/版本解释。正常评测默认不重试；重跑必须说明原因并保留原始尝试。
+
+#### WSL2 上的受限运行
+
+使用相同的 Harbor 0.31.0 命令，无需修改 WSL 内核或 Harbor 安装目录。原生探测成功时直接使用 Harbor 的出站控制镜像。只有 Docker 引擎运行在 WSL2 且内核明确缺少 `CONFIG_NFT_FIB_INET` 时，启动器才会在临时目录中根据已核对 SHA-256 的 Harbor 规则构建兼容镜像。
+
+兼容规则只对经 `lo` 发往 `127.0.0.0/8` 或 `::1` 的流量保留本地地址例外。DNS 重定向和解析器保护仍然优先。切回断网时，内核先拦截非回环流量以及对解析器的请求，再等待代理重载，避免旧许可残留。此限制也覆盖代理已建立的连接。主容器不授予 `NET_RAW` 或 `NET_ADMIN`。
+
+启动器在一次性的 `--network none` 容器内核对镜像中的策略脚本，实际执行断网、仅允许 `sim`、再次断网。版本、规则、内核或探测结果不符合要求时停止启动。受限作业仅使用通过探测并锁定的镜像 ID。复核时可检查 `runtime.network_policies` 中的 `isolation.agent.egress_policy` 和 `isolation.verifier.egress_policy`，兼容路径的值均为 `harbor-0.31.0-wsl2-loopback`。

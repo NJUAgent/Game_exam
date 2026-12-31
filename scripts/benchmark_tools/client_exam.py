@@ -88,6 +88,15 @@ def validate_layout(exam, schema, *, images, schema_file):
             paths['environment/Dockerfile']['/app/realtime_client.py'] = modes_root / 'realtime_client.py'
             paths['environment/sim/Dockerfile']['/srv/realtime_server.py'] = modes_root / 'realtime_server.py'
             paths['environment/sim/Dockerfile']['/srv/mode_config.py'] = modes_root / 'mode_config.py'
+    from benchmark_tools.collection import SEAL_EPISODE
+    sealed = any(h.get('command', '').endswith(SEAL_EPISODE) for h in config['verifier']['collect'])
+    if sealed or '/tests/verify_episode.py' in (task / 'tests/test.sh').read_text():
+        artifacts = config.get('artifacts', [])
+        if (mode != 'standard' or not sealed
+                or {'source': '/data/episode.sha256', 'service': 'sim'} not in artifacts
+                or 'python3 /tests/verify_episode.py || exit 1' not in (task / 'tests/test.sh').read_text().splitlines()):
+            raise ValueError(f'{task.name}: incomplete episode verification')
+        paths['tests/Dockerfile']['/tests/verify_episode.py'] = ROOT / 'game_first_exam/runtime/verify_episode.py'
     for file, expected in paths.items():
         copied, errors = files_image.copied_from(task / file, index=images)
         if errors or any(copied.get(target) != source for target, source in expected.items()):

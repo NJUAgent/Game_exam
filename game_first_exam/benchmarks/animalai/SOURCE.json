@@ -1,0 +1,7 @@
+{
+  "upstream": "https://github.com/Kinds-of-Intelligence-CFI/animal-ai",
+  "commit": "a6404f8211379eaf9ad19b44b17944354986079c",
+  "package": "animalai==6.2.0 (Unity binary release v4.4.0, Linux SHA-256 9cb45af8042e3e8f6b38bf6efa050a808366821686ff460f9d9275a9fa1c6c84)",
+  "license": "LICENSE in the upstream repository",
+  "notes": "The sim image installs the pinned animalai package and downloads the package-pinned Unity binary at build time (verified by the package SHA-256). The four arena YAMLs are custom frozen scenes built from native Animal-AI objects and embedded in the adapter; no Unity source is modified."
+}
