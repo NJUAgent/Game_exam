@@ -1,0 +1,11 @@
+{
+ "files": {
+  "SOURCE.json": "9cde2e105d5a3cc0c2b686cb455462634c2960dbb239bb1835fd986a6a9437a9",
+  "adapter.py": "7cc3a6038ee78597022bbc7145660ba550bc597a06218cfdee99d403a6b4a74c",
+  "instance_schema.py": "ceb2b0ac563996aab6cf8c11bea181f233126196f83dd60c96ec1769229f5c9c",
+  "metric_rules.py": "f3f355332f68d01474b5a8a46912b4a048d8ac05a84ca61915f516d69bbaa769",
+  "requirements.txt": "acc028695b9dd65948046e7be47a36ccd5474b4e56d00bd9326d5827b10c2173"
+ },
+ "image": "ghcr.io/mll-lab-nu/efe:footsies-files-0.2.0@sha256:8626ad0f515c961bad210acc739b719eb71f26cc9bcaf09d191f22ac8ce6cba4",
+ "source": "game_first_exam/benchmarks/footsies"
+}

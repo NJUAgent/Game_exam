@@ -1,0 +1,11 @@
+{
+  "upstream": "https://github.com/como-research/FootsiesGym",
+  "commit": "f0c36a81686b409a427e05ced0098ed5c65b78ad",
+  "package": "footsies-gym==1.2.0",
+  "license": "GPL-3.0",
+  "paper": {
+    "title": "FootsiesGym: A Fighting Game Benchmark for Two-Player Zero-Sum Imperfect-Information Games",
+    "arxiv": "2607.06514"
+  },
+  "notes": "The adapter wraps the pinned footsies-gym package (C backend, bit-identical to the Unity game) only. The package is installed from PyPI inside the sim image; the C extension is compiled on first use from the package's own sources."
+}
