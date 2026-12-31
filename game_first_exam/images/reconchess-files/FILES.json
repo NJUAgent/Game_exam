@@ -1,0 +1,12 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:reconchess-files-0.6.1@sha256:3aa4dfaac146a4e830ebc40b094acfba2f2419a5761d6512aa9d725793a05d43",
+  "source": "game_first_exam/benchmarks/reconchess",
+  "files": {
+    "adapter.py": "673a890b04c6936d45a1386d1028d6ea65784d1b292a1efb5a558f49a1c76ac4",
+    "instance_schema.py": "93c0cd30b563c6631ae72424bda82b6f672d347f43890e1f59829a8a926f46ad",
+    "metric_rules.py": "e745fd0e17e37986e50166cdc7f615a8f08577b047ce8b3eca4f7a9324bd470f",
+    "opponents.py": "81f52630d446bde5c84671d5fd30fab7c92b534473fbe24b71de09b385e09822",
+    "requirements.txt": "ef3c0e22930ef6a40660a464f966013b12b72f057257db5f2fbed8013f305c90",
+    "serve.py": "768229b64ccda6e038a13401284be4b5d6195d54dcfa9c8d166da828de53afe9"
+  }
+}

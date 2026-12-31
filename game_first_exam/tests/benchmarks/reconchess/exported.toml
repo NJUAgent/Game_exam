@@ -1,0 +1,92 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "reconchess-seek-i01-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-seek-i02-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-seek-i03-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-seek-i04-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-seek-i05-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-seek-i06-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-shield-i01-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-shield-i02-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-shield-i03-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-shield-i04-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-shield-i05-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-shield-i06-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-belief-i01-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-belief-i02-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-belief-i03-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-belief-i04-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-belief-i05-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "reconchess-belief-i06-standard"
+source_task = "ReconChess-LocalGame-v1"
+protocol = "game-standard/2.2"
