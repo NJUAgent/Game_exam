@@ -18,6 +18,10 @@ Save a working controller early, before long experiments. Run `python /app/submi
 
 Only the last saved regular file at `/app/output/solution.py` is graded. Files left under `/tmp` or `/app` alone earn zero. Check `time_left_s` in `/run/rcb-limits/usage.json`. Submit one self-contained Python file. The offline callback limit is 0.1 CPU seconds per decision. The helper does not check this limit.
 
+### Invalid input
+
+In scored matches, return a Python integer from 0 through 4. A different return value (including a Boolean, a float, or 5) ends the current match before that action reaches the engine. Only the actions already played count. The next match starts in a fresh process.
+
 ## External material
 The network is open during development. You may use public tools, install dependencies and inspect the supplied training and validation SDK. Do not obtain, reconstruct or embed the test corpus, its labels, test scenarios or ready-made solutions. This includes lookup tables built from the test split. Describe any external materials you used. Trials are reviewed.
 
