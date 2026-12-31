@@ -176,8 +176,10 @@ def validate_layout(exam, schema, *, images, schema_file):
         suite, plans = load_suite('minihack')
         selected = suite['tasks'][:1]
         with tempfile.TemporaryDirectory() as tmp, patch('files_image.build') as build, \
+             patch('prepare_games.monitor_image.ensure') as monitor, \
              patch('prepare_games.prepare_shared_sims') as shared:
             config = prepare(suite, plans, selected, Path(tmp) / 'preview.json', build_images=False)
+            monitor.assert_not_called()
             build.assert_not_called()
             shared.assert_not_called()
             task = Path(json.loads(config.read_text())['tasks'][0]['path'])
@@ -186,6 +188,7 @@ def validate_layout(exam, schema, *, images, schema_file):
             prepare(suite, plans, selected, Path(tmp) / 'run.json')
             self.assertEqual({call.args[0] for call in build.call_args_list},
                              {'minihack-files', 'game-files', 'connection-files'})
+            monitor.assert_called_once_with()
             shared.assert_called_once_with(plans, selected)
 
     def test_local_and_suite_paths_share_the_same_exam(self):

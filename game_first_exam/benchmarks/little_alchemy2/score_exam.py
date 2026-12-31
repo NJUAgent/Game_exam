@@ -13,7 +13,10 @@ from grade import grade
 from instance_schema import CHALLENGES
 from metric_rules import validate_metrics
 from prepare_games import load_suite
+from game_agent_config import effective_agent_id
+from harbor.models.trial.config import AgentConfig
 from benchmark_tools.exam_binding import consistent_jobs, exam_digest, sample_count
+from benchmark_tools.exam_audit import audit_complete
 from write_task_results import classify
 
 SUITE = "little-alchemy2-exam"
@@ -85,6 +88,8 @@ def trial_score(trial, result, instance):
         if not rewards and exception in (None, "AgentTimeoutError"):
             return None, None
         return None, why
+    if not audit_complete(trial):
+        return None, None
     final_path = trial / "artifacts/data/final.json"
     episode = final_path.with_name("episode.jsonl")
     report = trial / "verifier/metrics.json"
@@ -103,7 +108,9 @@ def trial_score(trial, result, instance):
 
 
 def identity(agent):
-    return (agent["name"], agent.get("model_name"), agent.get("kwargs", {}))
+    # Imported controllers may omit the display name. Bind the class path as well.
+    parsed = AgentConfig.model_validate(agent)
+    return (effective_agent_id(parsed), parsed.name, parsed.import_path, parsed.model_name, parsed.kwargs)
 
 
 def check_execution(trial, entry, result):
@@ -128,7 +135,8 @@ def check_execution(trial, entry, result):
     info = result["agent_info"]
     actual = info.get("model_info") or {}
     expected = cfg["agent"].get("model_name")
-    if (info["name"] != cfg["agent"]["name"]
+    if (not isinstance(info.get("name"), str) or not info["name"].strip()
+            or (cfg["agent"].get("name") and info["name"] != cfg["agent"]["name"])
             or (expected and actual.get("name") != expected.split("/", 1)[-1])):
         raise ValueError(f"{trial.name}: executed agent or model differs from configuration")
 
