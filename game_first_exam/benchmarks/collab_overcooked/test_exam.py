@@ -16,6 +16,37 @@ INSTANCE = json.loads((TASK / "tests/instance.json").read_bytes())
 
 
 class ExamTest(unittest.TestCase):
+
+    def test_kitchen_return_and_deadline_in_game_records(self):
+        from game_reports import grading_issue
+        from verify import checked_result
+        from unittest.mock import patch
+
+        for offset in (-1, 0, 1):
+            with self.subTest(offset=offset):
+                steps = INSTANCE["native"]["delivery_step"] + offset
+                live = dict(delivered=1, kitchen_steps=steps, oven_plate_steps=[])
+                final = {"success": True, "steps": steps, "return": 1.0, "terminated": True,
+                         "env_id": INSTANCE["env_id"], "metrics": live}
+                status = dict(steps=steps, delivered=1, on_time=int(offset <= 0),
+                              native_episode_completed=1, reason="native_terminated", native_sha256="test")
+                native = dict(SR=float(offset <= 0), PC=0.5, native_PC=0.5, IC=0.0, RC=0.0)
+                score = native["SR"] * 70 + 15
+                verdict = {"steps": steps, "return": 1.0, "infra_error": 0, "native_metrics": live.copy(),
+                           "primary_score": score, "result_valid": True}
+                with patch("verify.grade", return_value=verdict):
+                    rw, metrics = checked_result(INSTANCE, final, status, [], native)
+                self.assertEqual(rw["return"], 1)
+                self.assertEqual(rw["primary_score"], score)
+
+                def issue(w, f):
+                    return grading_issue(w, metrics, f, "exam_score", w, benchmark=INSTANCE["benchmark"])
+
+                self.assertIsNone(issue(rw, final))
+                self.assertIsNotNone(issue({**rw, "return": 0}, final))
+                self.assertIsNotNone(issue({**rw, "late": int(offset <= 0)}, final))
+                self.assertIsNotNone(issue(rw, {**final, "metrics": {**live, "delivered": 0}}))
+
     def test_missing_kitchen_record_is_not_a_valid_zero(self):
         from verify import main
         with tempfile.TemporaryDirectory() as tmp:

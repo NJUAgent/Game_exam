@@ -12,6 +12,8 @@ Earn **70 × SR + 30 × PC** points. SR is 1 for delivery by step 83 and 0 other
 
 Count completed joint actions from 1 using `kitchen_steps`. Delivery ends the episode, even if late. The kitchen stops after at most 120 joint actions or when time runs out. If you miss the delivery deadline, only completed actions logged at timestamps 0 through 81 count toward PC. The native log starts at timestamp 0.
 
+If the native log labels a completed oven plating action as adding an ingredient, official PC counts it as plating when that action falls within the scoring window. The original PC is retained as `native_PC` for comparison.
+
 ## Client
 ```python
 from game_client import GameClient

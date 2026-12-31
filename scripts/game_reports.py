@@ -103,7 +103,7 @@ def output_collected(trial):
         return False
 
 
-def grading_issue(rewards, metrics, final, primary, verifier, mode=None):
+def grading_issue(rewards, metrics, final, primary, verifier, mode=None, *, benchmark=None):
     """Game validity is separate from both the score and Harbor execution policy."""
     category = metrics.get("error_category") or final.get("error_category")
     if category or any(rewards.get(k) for k in ("infra_error", "grader_error", "environment_error", "sim_error")):
@@ -139,6 +139,14 @@ def grading_issue(rewards, metrics, final, primary, verifier, mode=None):
         return "evidence", "Final counters differ from verifier rewards"
     if not rejected and (final.get("metrics") != native
                          or ("success" in final and final["success"] != rewards.get("success"))):
+        if benchmark:
+            from game_schemas import load_contract
+            try:
+                check = getattr(load_contract(benchmark), "report_verdict", None)
+                if check and check(final, metrics, rewards):
+                    return None
+            except (KeyError, ValueError, TypeError, OverflowError, AttributeError):
+                pass
         return "evidence", "Final state differs from verifier metrics"
     return None
 
@@ -178,7 +186,8 @@ def summarize_trial(path, *, require_output=False, planned=None, record=None, en
     primary = record["metric_spec"]["primary"] if record else None
     verifier = load_json(path.parent / "verifier/reward.json") if record else None
     mode = record.get("conditions", {}).get("mode") if record else None
-    issue = issue or grading_issue(rewards, metrics, final, primary, verifier, mode)
+    issue = issue or grading_issue(rewards, metrics, final, primary, verifier, mode,
+                                   benchmark=record.get("benchmark") if record else None)
     if not issue and record and "instance_sha256" in record and final.get("instance_sha256") != record["instance_sha256"]:
         issue = ("evidence", "Final state belongs to a different or unidentified frozen instance")
     if not issue:

@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "5.0.3"
+version = "5.0.4"
 tier = "evaluation"
-name = "games-collab-overcooked-exam-v5.0.3"
+name = "games-collab-overcooked-exam-v5.0.4"
 files_images = ["collab-overcooked-files", "connection-files", "episode-evidence-files", "game-files"]
 
 [[tasks]]

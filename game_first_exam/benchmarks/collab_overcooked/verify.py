@@ -60,6 +60,8 @@ def checked_result(instance, final, status, corrections, native):
     result.update(success=rewards["success"], native_sha256=status["native_sha256"],
                   oven_corrections=corrections)
     result["native_metrics"].update(rewards)
+    # Keep the simulator return distinct from the independently calculated exam score.
+    rewards.update({"return": result["return"], "primary_score": result["primary_score"]})
     return rewards, result
 
 

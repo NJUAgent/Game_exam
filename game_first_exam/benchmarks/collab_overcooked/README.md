@@ -1,6 +1,6 @@
 # Collab-Overcooked
 
-[正式试卷 v5.0.3](../../../configs/game_suites/collab-overcooked-exam.toml) · [冻结任务](../../tasks/collab-overcooked/) · [固定版本的原生厨房](https://github.com/YusaeMeow/Collab-Overcooked/tree/d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4)
+[正式试卷 v5.0.4](../../../configs/game_suites/collab-overcooked-exam.toml) · [冻结任务](../../tasks/collab-overcooked/) · [固定版本的原生厨房](https://github.com/YusaeMeow/Collab-Overcooked/tree/d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4)
 
 两席分别控制主厨和助手，协作完成一道菜。只有主厨拿到完整菜谱。每道菜两局均从同一初始布局开始。
 
@@ -90,7 +90,7 @@ python game_first_exam/benchmarks/collab_overcooked/score_exam.py jobs/kitchen-0
 
 ## Harbor 0.31.0 接入
 
-本卷 v5.0.3 的 10 个任务声明 `coding`。脚本驱动两名角色的独立观测、同步动作和对话。需要专用双角色入口，普通单会话预览不能替代。每局最多 120 个联合动作，墙钟 2,260 或 2,540 秒。 通过 run_pair.py 启动双席，普通单席客户端无法代替两名协作者。
+本卷 v5.0.4 的 10 个任务声明 `coding`。脚本驱动两名角色的独立观测、同步动作和对话。需要专用双角色入口，普通单会话预览不能替代。每局最多 120 个联合动作，墙钟 2,260 或 2,540 秒。 通过 run_pair.py 启动双席，普通单席客户端无法代替两名协作者。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -107,6 +107,8 @@ harbor run --game-suite collab-overcooked-exam --standard -l 1 -a codex --show-i
 ### 收卷与独立验分
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
+
+v5.0.4 在十道题的评分段补充了烤箱装盘的 PC 匹配规则和 `native_PC` 对照字段。原生动作、验分逻辑和截止时间均沿用 v5.0.3。本版仅复核分发题面和非模型回归。
 
 ### 固定输入复核（v5.0.3）
 
