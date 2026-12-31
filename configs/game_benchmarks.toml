@@ -11,6 +11,11 @@ label = "Crafter"
 schema = "game_first_exam/benchmarks/crafter/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
 
+[benchmarks.sapai]
+label = "SAPAI Gym"
+schema = "game_first_exam/benchmarks/sapai/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
+
 [benchmarks.textworld]
 label = "TextWorld"
 schema = "game_first_exam/benchmarks/textworld/instance_schema.py"
