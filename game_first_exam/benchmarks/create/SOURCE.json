@@ -1,0 +1,6 @@
+{
+  "upstream": "https://github.com/clvrai/create",
+  "commit": "8d180cbdca01f4561655b889e82325a387afbeb6",
+  "license": "MIT",
+  "notes": "The sim installs the pinned upstream source, including level JSON, assets and full_clean train split. Inventory sampling, 84x84 observations, rewards and endings use native CreateGameSettings defaults. The custom Chain JSON and ordered subgoal assessment are exam extensions."
+}

@@ -1,0 +1,11 @@
+{
+ "files": {
+  "SOURCE.json": "b42dd24607c3dacc8a80345aab4631f3b8a2e1b1132f97e9a43584fa84e2e673",
+  "adapter.py": "a2a2a6ef32167e5ea00edfcc5c63c570525a736c9cf3367b316502b711ff6bdd",
+  "instance_schema.py": "144fe2bdcf5a2d2e863ded2732d7f16b206af251110e598f3fad70ed22b02af7",
+  "metric_rules.py": "3fe5c8cf0c39f87db58613384385a45fb333890eeb271f879a804a025c5771c0",
+  "requirements.txt": "58844d78f5d5a7cec77331b49a7e6ff19bdd60b170703e3f535adb5c518528a6"
+ },
+ "image": "ghcr.io/mll-lab-nu/efe:create-files-0.3.0@sha256:8a19691891c1dbf4396d7f2683b6bdd9f81325cf183e1835e876dd58cd690f69",
+ "source": "game_first_exam/benchmarks/create"
+}
