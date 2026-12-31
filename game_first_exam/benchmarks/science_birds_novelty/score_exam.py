@@ -14,6 +14,7 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import task_conventions as tc
 from benchmark_tools.exam_binding import consistent_jobs, exam_digest
+from benchmark_tools.exam_audit import audit_complete
 from write_task_results import classify, load_json
 
 SUITE = "science-birds-novelty-exam"
@@ -88,7 +89,7 @@ def score(jobs):
             final = load_json(trial / "artifacts/data/final.json") or load_json(trial / "verifier/final.json")
             metrics = load_json(trial / "verifier/metrics.json").get("native_metrics", final.get("metrics")) or {}
             status, _, _ = classify(trial, result, rewards)
-            if status == "not_a_result":
+            if status == "not_a_result" or not audit_complete(trial):
                 continue
             disqualified = (status == "fail" and load_json(trial / "gateway/totals.json").get("over_token_budget")
                             and "ended_session_end" not in rewards)

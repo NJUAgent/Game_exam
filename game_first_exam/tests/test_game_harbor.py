@@ -570,7 +570,7 @@ class GameSelection(unittest.TestCase):
                 patch("socket.socket.connect", side_effect=AssertionError("offline")),
                 patch("efe.prepull", return_value=[]),
                 patch("game_offline.image_id", return_value="sha256:" + "a" * 64),
-                patch("prepare_games.files_image.build"),
+                patch("prepare_games.monitor_image.ensure"), patch("prepare_games.files_image.build"),
                 patch("prepare_games.prepare", side_effect=stage),
                 patch("efe.harbor", side_effect=lambda argv, app: self.native_config(argv[1:])),
             ):
@@ -648,7 +648,7 @@ class HarborIntegration(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.suite, self.plans = load_suite("minihack")
         self.selected = [row for row in select_tasks(self.suite, families=["room"]) if row["name"].endswith("-standard")]
-        with patch("prepare_games.files_image.build"):
+        with patch("prepare_games.monitor_image.ensure"), patch("prepare_games.files_image.build"):
             self.config_path = prepare(self.suite, self.plans, self.selected, self.root / "run.json")
         self.config = JobConfig.model_validate_json(self.config_path.read_text())
         self.config.agents[0].name = "oracle"
