@@ -1,0 +1,67 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "selenia-city-balance-i01-standard"
+source_task = "test3.json"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "selenia-city-balance-i02-standard"
+source_task = "C1-B.json"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "selenia-city-balance-i03-standard"
+source_task = "C1-C.json"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "selenia-city-expansion-i01-standard"
+source_task = "C2-A.json"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "selenia-city-expansion-i02-standard"
+source_task = "C2-B.json"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "selenia-city-expansion-i03-standard"
+source_task = "C2-C.json"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "selenia-city-expansion-i04-standard"
+source_task = "C2-D.json"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "selenia-city-expansion-i05-standard"
+source_task = "C2-E.json"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "selenia-city-transfer-i01-standard"
+source_task = "C3-A.json"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "selenia-city-transfer-i02-standard"
+source_task = "C3-B.json"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "selenia-city-transfer-i03-standard"
+source_task = "C3-C.json"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "selenia-city-transfer-i04-standard"
+source_task = "C3-D.json"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "selenia-city-transfer-i05-standard"
+source_task = "C3-E.json"
+protocol = "game-standard/2.2"

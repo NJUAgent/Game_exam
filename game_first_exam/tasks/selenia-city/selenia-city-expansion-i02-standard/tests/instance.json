@@ -1,0 +1,29 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "selenia_city",
+  "family": "expansion",
+  "env_id": "C2-B.json",
+  "seed": 0,
+  "max_steps": 20,
+  "initial_state_sha256": "2b7a024ffb80e8351c918b03b7a865cea613b547abd3f4d91fd08db43373db60",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "native-month-input-v1",
+  "metric_spec": {
+    "primary": "native_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_referee_win"
+  },
+  "source_commit": "d1cc8a14b1f43692f5ce52c17946ef9039d4cb0e",
+  "scenario_sha256": "c3e2bf17d46fdec4d02ef1702fd27d658952b4399a3107dc4df4dc2d5a6c5da7",
+  "engine_versions": {
+    "codingame-sdk": "4.5.0"
+  }
+}

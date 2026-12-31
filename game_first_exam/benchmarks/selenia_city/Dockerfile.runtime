@@ -1,0 +1,18 @@
+FROM maven:3.9.9-eclipse-temurin-17@sha256:f58d59b6273e785ac0a4477f6e9b5ba1d7731c75b906c0f7b34076f1851318cc AS referee
+ARG SOURCE_COMMIT=d1cc8a14b1f43692f5ce52c17946ef9039d4cb0e
+WORKDIR /native
+RUN curl -fsSL --retry 4 "https://codeload.github.com/CodinGame/FallChallenge2024-SeleniaCity/tar.gz/${SOURCE_COMMIT}" -o /tmp/upstream.tgz \
+    && tar -xzf /tmp/upstream.tgz --strip-components=1 \
+    && rm /tmp/upstream.tgz
+RUN mvn -B -q test-compile org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies
+COPY game_first_exam/benchmarks/selenia_city/bridge/ /bridge/
+RUN java /bridge/PatchReferee.java && mvn -B -q test-compile
+
+FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
+COPY game_first_exam/tests/envs/locks/common.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --no-deps -r /tmp/requirements.txt
+COPY --from=referee /opt/java/openjdk /opt/java
+COPY --from=referee /native/target /native/target
+COPY --from=referee /native/config /native/config
+ENV PATH=/opt/java/bin:$PATH PYTHONDONTWRITEBYTECODE=1
+WORKDIR /repo
