@@ -1,0 +1,77 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "powderworld-plant-gas-burn-i01-standard"
+source_task = "PWTaskGenPlantGasBurn"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-plant-gas-burn-i02-standard"
+source_task = "PWTaskGenPlantGasBurn"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-plant-gas-burn-i03-standard"
+source_task = "PWTaskGenPlantGasBurn"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-build-kangaroo-bridge-i01-standard"
+source_task = "PWTaskGenBuildKangarooBridge"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-build-kangaroo-bridge-i02-standard"
+source_task = "PWTaskGenBuildKangarooBridge"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-build-kangaroo-bridge-i03-standard"
+source_task = "PWTaskGenBuildKangarooBridge"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-make-plant-spread-wood-i01-standard"
+source_task = "PWTaskGenMakePlantSpreadWood"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-make-plant-spread-wood-i02-standard"
+source_task = "PWTaskGenMakePlantSpreadWood"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-make-plant-spread-wood-i03-standard"
+source_task = "PWTaskGenMakePlantSpreadWood"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-preserve-ice-i01-standard"
+source_task = "PWTaskGenPreserveIce"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-preserve-ice-i02-standard"
+source_task = "PWTaskGenPreserveIce"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-preserve-ice-i03-standard"
+source_task = "PWTaskGenPreserveIce"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-water-move-i01-standard"
+source_task = "PWTaskGenWaterMove"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-water-move-i02-standard"
+source_task = "PWTaskGenWaterMove"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "powderworld-water-move-i03-standard"
+source_task = "PWTaskGenWaterMove"
+protocol = "game-standard/2.2"

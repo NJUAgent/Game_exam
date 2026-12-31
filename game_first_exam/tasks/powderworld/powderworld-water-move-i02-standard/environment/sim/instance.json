@@ -1,0 +1,36 @@
+{
+  "benchmark": "powderworld",
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "family": "water-move",
+  "env_id": "PWTaskGenWaterMove",
+  "seed": 22,
+  "max_steps": 200,
+  "initial_state_sha256": "30e974f711be8866d7d105cfe9f9721835057a9afa00617f697fe3ddb2e37ec0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "native-elems-v1",
+  "metric_spec": {
+    "primary": "native_return",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "above_passive"
+  },
+  "source_commit": "100770995c8f436c97a759566865e72090161bbf",
+  "engine_versions": {
+    "powderworld": "1.0.0",
+    "torch": "2.6.0",
+    "numpy": "1.26.4",
+    "gym": "0.26.2",
+    "scikit-image": "0.24.0"
+  },
+  "calibration": {
+    "baseline": 0,
+    "reference": 16264
+  }
+}
