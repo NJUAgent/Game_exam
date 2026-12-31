@@ -1,0 +1,9 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:qwop-files-0.4.0@sha256:a49caaee2b293ef8762bf38c7faa3400715d04e35d71ef90a5b3dbe87f66fd0d",
+  "source": "game_first_exam/benchmarks/qwop",
+  "files": {
+    "adapter.py": "9f8c646a9ac567f1fab0e4af530fab6eaa364f1113824de03692dae8186395bd",
+    "instance_schema.py": "e500aefabef770c8b774eb2870fbb2a6ee69c18163a80e8d3ccfaaec49a191cb",
+    "metric_rules.py": "95e2daa477c6037a247afe1575b185692f98fa2a6a6aa3e2deb9c8fb24d81adc"
+  }
+}
