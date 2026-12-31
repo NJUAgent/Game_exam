@@ -26,3 +26,8 @@ cutoff_notes = { minihack-room-i01-standard = "session" }
 label = "MiniHack"
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.science_birds_novelty]
+label = "Science Birds Novelty"
+schema = "game_first_exam/benchmarks/science_birds_novelty/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"

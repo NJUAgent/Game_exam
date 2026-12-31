@@ -1,0 +1,17 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "science-birds-novelty-easy-i01-standard"
+source_task = "easy"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "science-birds-novelty-medium-i02-standard"
+source_task = "medium"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "science-birds-novelty-hard-i03-standard"
+source_task = "hard"
+protocol = "game-standard/2.2"
