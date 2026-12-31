@@ -13,6 +13,7 @@ sys.path[:0] = [str(HERE), str(ROOT / "scripts"), str(ROOT / "game_first_exam/ru
 
 import task_conventions as tc
 from benchmark_tools.exam_binding import consistent_jobs, exam_digest
+from benchmark_tools.exam_audit import audit_complete
 from config_schema import validate_instance
 from game_schemas import load_schema
 from grade import grade
@@ -70,7 +71,7 @@ def trial_points(trial, result, instance):
     if not rewards or rewards.get("infra_error") or not rewards.get("result_valid", True):
         return None
     status, _, over = classify(trial, result, rewards)
-    if status == "not_a_result":
+    if status == "not_a_result" or not audit_complete(trial):
         return None
     final = load_json(trial / "artifacts/data/final.json") or load_json(trial / "verifier/final.json")
     if not final:
