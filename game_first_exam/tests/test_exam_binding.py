@@ -15,6 +15,26 @@ import task_conventions as tc
 
 
 class ExamBindingTest(unittest.TestCase):
+
+    def test_invalid_reward_evidence(self):
+        # Reject a missing file, a mismatched reward, a non-finite value and a missing episode.
+        with tempfile.TemporaryDirectory() as tmp:
+            job = Path(tmp)
+            trial = job / "trial"
+            (trial / "verifier").mkdir(parents=True)
+            ref = {"task": {"name": "minihack-room-i01-standard"}}
+            (job / "lock.json").write_text('{"trials":[]}')
+            (trial / "lock.json").write_text(json.dumps(ref))
+            reward_file = trial / "verifier/reward.json"
+            for saved, score in [(None, 1), (0, 1), (float("inf"), float("inf")), (1, 1)]:
+                with self.subTest(saved=saved):
+                    if saved is not None:
+                        reward_file.write_text(json.dumps({"result_valid": 1, "success": saved}))
+                    result = {"verifier_result": {"rewards": {"result_valid": 1, "success": score}}}
+                    (trial / "result.json").write_text(json.dumps(result))
+                    with self.assertRaises(ValueError):
+                        consistent_jobs([job])
+
     def test_counts(self):
         self.assertEqual(sample_count({}), 1)
         self.assertEqual(sample_count({"n_samples": 3}), 3)

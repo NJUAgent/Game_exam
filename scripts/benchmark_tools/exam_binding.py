@@ -1,11 +1,17 @@
 """Read-only checks shared by the standalone game exam scorers."""
 import json
+import math
+import sys
 from pathlib import Path
 import tempfile
 
 import game_instructions as instructions
 import game_network
 import task_conventions as tc
+from game_schemas import load_contract
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from game_first_exam.runtime.episode_evidence import verify as verify_episode
 
 
 def sample_count(config):
@@ -16,6 +22,48 @@ def sample_count(config):
                 for k in ("n_samples", "n_attempts") if k in config)):
         raise ValueError("Invalid or conflicting sample counts")
     return count
+
+
+def _check_reward(trial, result, rewards):
+    """Verify a scored trial against its isolated verifier and collector."""
+    def read(path):
+        try:
+            return json.loads(path.read_bytes())
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"{trial.name}: missing or invalid {path.name}") from exc
+
+    saved = read(trial / "verifier/reward.json")
+    if not isinstance(saved, dict) or saved != rewards:
+        raise ValueError(f"{trial.name}: Harbor and independent rewards differ")
+    if any(type(v) not in (int, float, bool) or (isinstance(v, float) and not math.isfinite(v))
+           for v in (*rewards.values(), *saved.values())):
+        raise ValueError(f"{trial.name}: non-finite or nonnumeric reward")
+    if rewards.get("result_valid") == 0 or rewards.get("infra_error") or rewards.get("grader_error"):
+        # Let each scorer handle voids and their replacements according to its schedule.
+        return
+    if rewards.get("result_valid") != 1 or result.get("reward_valid") is False:
+        raise ValueError(f"{trial.name}: no valid verifier verdict")
+    task = read(trial / "lock.json")["task"]["name"]
+    instance = read(tc.task_dir(task) / "tests/instance.json")
+    data = trial / "artifacts/data"
+    try:
+        checked = verify_episode(data, instance)
+    except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+        raise ValueError(f"{trial.name}: invalid collected episode") from exc
+    if not checked["checked"] or checked != read(trial / "verifier/episode_check.json"):
+        raise ValueError(f"{trial.name}: different or unverified episode")
+    final = read(data / "final.json")
+    # Some benchmarks distinguish a live delivery from an on-time, independently scored delivery.
+    # Only a registered contract can opt in to those public report semantics.
+    if getattr(load_contract(instance["benchmark"]), "report_verdict", None) is not None:
+        from game_reports import grading_issue
+        problem = grading_issue(rewards, read(trial / "verifier/metrics.json"), final,
+                                instance["metric_spec"]["primary"], saved,
+                                benchmark=instance["benchmark"])
+        if problem:
+            raise ValueError(f"{trial.name}: {problem[1]}")
+    elif any(rewards[k] != final.get(k) for k in ("success", "steps", "return") if k in rewards):
+        raise ValueError(f"{trial.name}: reward contradicts the sealed episode")
 
 
 def consistent_jobs(jobs):
@@ -30,6 +78,12 @@ def consistent_jobs(jobs):
                             selection.get("agent_id", ""), selection.get("source", "instruction.md")))
     if len(conditions) > 1:
         raise ValueError("Mixed network or instruction policies")
+    for job in jobs:
+        for file in job.glob("*/result.json"):
+            result = json.loads(file.read_bytes())
+            rewards = (result.get("verifier_result") or {}).get("rewards")
+            if rewards:
+                _check_reward(file.parent, result, rewards)
     return jobs
 
 

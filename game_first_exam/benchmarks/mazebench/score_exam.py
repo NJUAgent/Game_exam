@@ -12,6 +12,7 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
 import task_conventions as tc
 from benchmark_tools.exam_binding import consistent_jobs, exam_digest
+from benchmark_tools.exam_audit import audit_complete
 from game_schemas import load_schema
 from grade import grade
 from instance_schema import ROOMS
@@ -79,7 +80,7 @@ def score(jobs, *, attempts=1):
         if not rewards or rewards.get("infra_error") or not rewards.get("result_valid", True):
             continue
         status, _, over = classify(trial, result, rewards)
-        if status == "not_a_result":
+        if status == "not_a_result" or not audit_complete(trial):
             continue
         final = read(trial / "artifacts/data/final.json")
         verdict = grade(final, instance, validate_metrics)
