@@ -11,12 +11,76 @@ data selection remain unverified.
 
 This revision corrects the eight affected task descriptions and repins the
 files image for all 18 tasks. No policy weights, actions, game rules or
-scoring code changed. The Harbor runs below belong to the previous digests.
+scoring code changed. Historical runs for older digests are listed separately below.
 
 The tracked executable mode of verify_episode.py is restored to match the
 existing episode-files 1.0.0 OCI digest. Local checks cover the files image
 contents, all suite bindings, common tests, Harbor 0.31.0 integration tests
-and the 18-task synthetic ranking fixture. No new matches were played.
+and the 18-task synthetic ranking fixture.
+
+### Isolated Harbor runs on suite 0.5.4
+
+Tested commit `7aaee7909afa435a3c690c8df71e1cb60a467d9a` on WSL2 with
+Harbor 0.31.0, Oracle, seed 0 and resource enforcement. The local build
+of `vgc-files-0.5.2` matched the [pinned manifest](../../images/vgc-files/FILES.json).
+Run the following selection in three batches with the flags listed below.
+The two LLM opponents require the host bridge credential. Never pass it
+to the agent, opponent or simulator containers.
+
+```sh
+export RCB_LIMITS_ENFORCE=1
+run_vgc() {
+  harbor run --game-suite vgc --standard --game-network restricted \
+    -c configs/harbor/oracle.json --plugin game_harbor:GameRecords "$@" -y
+}
+run_vgc -n 2 -i '*-vs-random-*' -i '*-vs-maxbasepower-*' -i '*-vs-simpleheuristics-*'
+run_vgc -n 1 -i '*-vs-llm-*'
+run_vgc -n 2 -i '*-vs-bc*' -i '*-vs-sp*'
+```
+
+A separate network-disabled seed-zero vs-random regression on this
+build rejected five duplicate switches in 16 native decisions. The
+preview, player view and strict joint-order tests passed.
+
+All 18 trials ran to completion. Agents could reach only sim. Separate
+network-disabled verifiers graded each trial. A second Harbor regrade
+without agent execution reproduced reward.json and metrics.json byte
+for byte. The host bridge handled 16 fixed and 14 held-out DeepSeek
+requests with no reported failures. No invalid action was recorded.
+
+Showdown replays agreed with the outcomes of all 50 battles. Each live
+6 fps video decoded to one initial frame plus one per submission. Frame
+headers were checked against the draft and joint decision counts and
+the last result against the final battle. Two submissions form one
+decision. The next battle starts automatically in a series. The original
+evidence passed and each verifier rejected a changed score, changed
+action, swapped trajectory and removal of the final state, trace or seal.
+
+| Task | Wins | Submissions | Frames | Score | Success |
+|---|---:|---:|---:|---:|---|
+| vgc-vs-bc-heldout-i01-standard | 0/1 | 26 | 27 | 0 | no |
+| vgc-vs-bc-i01-standard | 1/1 | 26 | 27 | 1 | yes |
+| vgc-vs-bcsp-heldout-i01-standard | 0/5 | 134 | 135 | 0 | no |
+| vgc-vs-bcsp-i01-standard | 5/5 | 106 | 107 | 1 | yes |
+| vgc-vs-bcsp16-heldout-i01-standard | 1/5 | 108 | 109 | 0.2 | no |
+| vgc-vs-bcsp16-i01-standard | 4/5 | 102 | 103 | 0.8 | yes |
+| vgc-vs-llm-heldout-i01-standard | 0/1 | 20 | 21 | 0 | no |
+| vgc-vs-llm-i01-standard | 1/1 | 22 | 23 | 1 | yes |
+| vgc-vs-maxbasepower-heldout-i01-standard | 0/1 | 20 | 21 | 0 | no |
+| vgc-vs-maxbasepower-i01-standard | 1/1 | 22 | 23 | 1 | yes |
+| vgc-vs-random-heldout-i01-standard | 1/1 | 18 | 19 | 1 | yes |
+| vgc-vs-random-i01-standard | 1/1 | 22 | 23 | 1 | yes |
+| vgc-vs-simpleheuristics-heldout-i01-standard | 0/1 | 20 | 21 | 0 | no |
+| vgc-vs-simpleheuristics-i01-standard | 0/1 | 46 | 47 | 0 | no |
+| vgc-vs-sp-heldout-i01-standard | 2/5 | 136 | 137 | 0.4 | no |
+| vgc-vs-sp-i01-standard | 4/5 | 108 | 109 | 0.8 | yes |
+| vgc-vs-sp16-heldout-i01-standard | 2/5 | 108 | 109 | 0.4 | no |
+| vgc-vs-sp16-i01-standard | 5/5 | 116 | 117 | 1 | yes |
+
+Oracle passed 9 of the 18 tasks. The primary score is the fraction of battles won. Native incremental
+return was zero throughout. These are single stochastic runs. Keep
+fixed and held-out results separate and distinguish single battles from
+five-battle series. This sample does not meet the repeated ranking schedule.
 
 ## Stage 2 for suite 0.5.3
 
