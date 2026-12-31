@@ -104,13 +104,15 @@ def test_verify():
             for x in (rec, tests, logs):
                 os.makedirs(x)
             json.dump(lim, open(os.path.join(tests, "rcb_limits.json"), "w"))
+            sample_count = 40
             with open(os.path.join(rec, "samples.jsonl"), "w") as f:
-                for i in range(40):
+                for i in range(sample_count):
                     f.write(json.dumps({"t": 1000 + 5 * i, "scope": {"gpu_memory_gb": gpu if i > 5 else 0.5,
                                                                     "memory_gb": 2.0, "processes": 10,
                                                                     "disk_gb": 0.1 if i % 12 == 0 else None}}) + "\n")
             open(os.path.join(rec, "events.jsonl"), "w").close()
-            json.dump({"format": r.FORMAT, "sealed": True, "enforce": enforce, "scope_seen": True},
+            json.dump({"format": r.FORMAT, "sealed": True, "enforce": enforce, "scope_seen": True,
+                       "n_samples": sample_count},
                       open(os.path.join(rec, "summary.json"), "w"))
             json.dump({"success": 1, "infra_error": 0}, open(os.path.join(logs, "reward.json"), "w"))
             open(os.path.join(logs, "reward.txt"), "w").write("1\n")

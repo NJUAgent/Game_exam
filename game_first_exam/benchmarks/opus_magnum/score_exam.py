@@ -13,6 +13,7 @@ from grade import grade
 from metric_rules import validate_metrics
 from prepare_games import load_suite
 from benchmark_tools.exam_binding import consistent_jobs, exam_digest
+from benchmark_tools.exam_audit import audit_complete
 from write_task_results import classify
 
 SUITE = "opus-magnum-exam"
@@ -109,6 +110,8 @@ def trial_result(trial, result, instance):
         if not rewards and (not failure or failure == "AgentTimeoutError" or output_limit_reached(trial, result)):
             return None, None
         return None, reason
+    if not audit_complete(trial):
+        return None, None
     final = read_record(trial / "artifacts/data/final.json")
     report = read_record(trial / "verifier/metrics.json")
     if not final or not report or not saved or not rewards:
