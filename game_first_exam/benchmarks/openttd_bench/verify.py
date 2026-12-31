@@ -16,7 +16,8 @@ def main():
         if not result["result_valid"]:
             raise ValueError("Invalid simulation")
         rewards = {**result["native_metrics"], "result_valid": 1, "infra_error": 0,
-                   "steps": result["steps"], "primary_score": result["primary_score"]}
+                   "steps": result["steps"], "return": result["return"],
+                   "primary_score": result["primary_score"]}
     except Exception as exc:
         (output / "reward.json").write_text('{"success":0,"infra_error":1,"result_valid":0}')
         raise SystemExit(f"Railway verification failed: {exc}") from exc

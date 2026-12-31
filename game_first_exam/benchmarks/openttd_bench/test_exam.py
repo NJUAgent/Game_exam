@@ -14,6 +14,30 @@ INSTANCE = json.loads((TASK / "tests/instance.json").read_bytes())
 
 
 class ExamTest(unittest.TestCase):
+
+    def test_verifier_return_reaches_game_records(self):
+        from game_reports import grading_issue
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from verify import main
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "data").mkdir()
+            live = {"success": 0, "exam_score": 0.0}
+            final = {"success": False, "steps": 1, "return": 0.0, "metrics": live}
+            (root / "data/final.json").write_text(json.dumps(final))
+            verdict = {"success": 0, "steps": 1, "return": 0.0, "primary_score": 0.0,
+                       "native_metrics": live, "result_valid": True}
+            paths = {"/logs/verifier": root / "verifier", "/data/final.json": root / "data/final.json",
+                     "/tests/instance.json": TASK / "tests/instance.json"}
+            with patch("verify.Path", side_effect=paths.__getitem__), patch("verify.grade", return_value=verdict):
+                main()
+            rw = json.loads((root / "verifier/reward.json").read_text())
+            self.assertIsNone(grading_issue(rw, verdict, final, "exam_score", rw))
+            rw.pop("return")
+            self.assertIsNotNone(grading_issue(rw, verdict, final, "exam_score", rw))
+
     def test_async_terminal_save(self):
         import importlib.util
         import lzma
