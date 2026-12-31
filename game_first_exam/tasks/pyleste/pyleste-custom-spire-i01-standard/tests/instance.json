@@ -1,0 +1,31 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "pyleste",
+  "env_id": "Pyleste-Custom-Spire",
+  "family": "custom-spire",
+  "seed": 3,
+  "max_steps": 300,
+  "level_id": 0,
+  "custom_map": "..........b.....\n................\n................\n..........b.....\n................\n................\n..........b.....\n................\n................\n..........b.....\n................\n................\n................\n................\n.p........s...^^\nwwwwwwwwwwwwwwww",
+  "engine_versions": {
+    "pillow": "10.4.0"
+  },
+  "engine_commit": "db213e980908fb69c9ba7ddd3d4f215a450bc50f",
+  "initial_state_sha256": "edd3d5675cc503fe0aa30ff367b522d7b121993b1d4e98fc70e1fac2b3223089",
+  "observation_profile": "map-state-v2",
+  "metric_spec": {
+    "primary": "completion_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "exam_objective_met"
+  },
+  "early_stop_policy": "pyleste-one-room-one-life-v1"
+}

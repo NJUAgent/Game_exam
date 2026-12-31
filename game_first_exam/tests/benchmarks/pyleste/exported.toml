@@ -1,0 +1,22 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "pyleste-room-100m-i01-standard"
+source_task = "Pyleste-100m"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "pyleste-room-2100m-i01-standard"
+source_task = "Pyleste-2100m"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "pyleste-custom-tower-i01-standard"
+source_task = "Pyleste-Custom-Tower"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "pyleste-custom-spire-i01-standard"
+source_task = "Pyleste-Custom-Spire"
+protocol = "game-standard/2.2"
