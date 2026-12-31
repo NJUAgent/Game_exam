@@ -1,0 +1,22 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "opus-magnum-construction-i02-standard"
+source_task = "Elbow"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "opus-magnum-multi-output-i02-standard"
+source_task = "Conversion"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "opus-magnum-multi-output-i03-standard"
+source_task = "Triage"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "opus-magnum-multi-output-i04-standard"
+source_task = "Weave"
+protocol = "game-standard/2.2"
