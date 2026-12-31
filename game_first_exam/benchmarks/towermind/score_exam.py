@@ -11,7 +11,10 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
 from exam_metrics import verify, rewards_for
 from instance_schema import LEVEL_SECONDS, SEEDS
 from prepare_games import load_suite
+from game_agent_config import effective_agent_id
+from harbor.models.trial.config import AgentConfig
 from benchmark_tools.exam_binding import consistent_jobs, exam_digest, sample_count
+from benchmark_tools.exam_audit import audit_complete
 from write_task_results import classify
 
 SUITE = "towermind-exam"
@@ -79,6 +82,8 @@ def trial_score(trial, result, instance):
                 or (not rewards and exception in (None, "AgentTimeoutError"))):
             return None, None
         return None, why
+    if not audit_complete(trial):
+        return None, None
     if (not saved or not rewards or not report or not (data / "final.json").is_file()
             or not (data / "episode.jsonl").is_file()):
         return None, None
@@ -103,7 +108,9 @@ def trial_score(trial, result, instance):
 
 
 def identity(agent):
-    return (agent["name"], agent.get("model_name"), agent.get("kwargs", {}))
+    # Imported controllers may omit the display name. Bind the class path as well.
+    parsed = AgentConfig.model_validate(agent)
+    return (effective_agent_id(parsed), parsed.name, parsed.import_path, parsed.model_name, parsed.kwargs)
 
 
 def check_execution(trial, entry, result, seconds):
@@ -131,7 +138,8 @@ def check_execution(trial, entry, result, seconds):
     info = result["agent_info"]
     actual = info.get("model_info") or {}
     expected = cfg["agent"].get("model_name")
-    if (info["name"] != cfg["agent"]["name"]
+    if (not isinstance(info.get("name"), str) or not info["name"].strip()
+            or (cfg["agent"].get("name") and info["name"] != cfg["agent"]["name"])
             or (expected and actual.get("name") != expected.split("/", 1)[-1])):
         raise ValueError(f"{trial.name}: executed agent or model differs from configuration")
 

@@ -39,6 +39,10 @@ Submit `x y action_type` using coordinates in [-3, 3] relative to the map center
 
 Each accepted command advances one decision and returns the next image. If a response is lost or a step number is stale, read the latest observation before choosing a new action.
 
+### Invalid input
+
+Malformed commands and out-of-range coordinates (for example, `4 0 0`) are rejected before a decision is taken. Retry with the current step and a new request ID for the corrected action. A well-formed action that the game cannot perform, such as building on an unavailable site, still advances one native decision. Its error does not directly subtract exam points.
+
 ## External material
 The network is open. You may install packages and use public tools, general game-playing methods and pretrained controllers. Document what you use. Do not look up solutions to this specific task. Read game state only through the documented client.
 

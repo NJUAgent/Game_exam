@@ -8,6 +8,7 @@ import tomllib
 from pathlib import Path
 
 import files_image
+import monitor_image
 import game_network
 from shared_sim import prepare_shared_sims
 from game_preflight import preflight, preflight_selection, required_images, validate_declaration
@@ -65,6 +66,7 @@ def prepare_images(suite, plans, selected):
         names = suite["files_images"]  # Full preflight already checked exact equality.
     else:
         names = sorted(required_images({row["name"]: plans[row["name"]] for row in selected}))
+    monitor_image.ensure()
     for name in names:
         files_image.build(name)
     prepare_shared_sims(plans, selected)
