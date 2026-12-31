@@ -1,5 +1,8 @@
 """Drive the public client with a frozen mouse trace or a 3D smoke input."""
 import json
+from http.client import IncompleteRead
+from urllib.error import URLError
+from uuid import uuid4
 from pathlib import Path
 
 from game_client import GameClient
@@ -11,7 +14,16 @@ state = game.observe()
 if not game.save_image(state, "/app/output/start.png"):
     raise RuntimeError("missing initial frame")
 for action in actions:
-    state = game.step(json.dumps(action), expected_step=state["step"])
+    # A long native frame may finish after the connection closes. Resend the
+    # same request so the server can return the cached reply without advancing.
+    payload, step, key = json.dumps(action), state["step"], str(uuid4())
+    for attempt in range(4):
+        try:
+            state = game.step(payload, expected_step=step, request_id=key)
+            break
+        except (ConnectionError, TimeoutError, URLError, IncompleteRead):
+            if attempt == 3:
+                raise
     if not state["observation"]["accepted"]:
         raise RuntimeError("rejected reference action")
 if path.exists() and (not state["done"] or state["observation"]["outcome"] != "success"):
