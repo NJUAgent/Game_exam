@@ -12,7 +12,7 @@
 | Base image | `docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db` |
 
 ## Task
-Select two leads and two reserves per battle. Win at least three of five VGC doubles battles against the 16-team self-play initialized from behavior cloning policy (bcsp16). Both teams are fixed. Each win earns **20 points** out of 100. The primary score is wins divided by five. At least three wins count as success. Unfinished battles contribute zero wins. The next battle starts automatically under the same time limit. Keep playing until `done` is true.
+Select two leads and two reserves per battle. Win at least three of five VGC doubles battles against the frozen local opponent (bcsp16). Both teams are fixed. Each win earns **20 points** out of 100. The primary score is wins divided by five. At least three wins count as success. Unfinished battles contribute zero wins. The next battle starts automatically under the same time limit. Keep playing until `done` is true.
 
 ## Difficulty
 Piloting a doubles team under partial information and stochastic battle mechanics (damage rolls, speed ties), with the opponent policy fixed but its in-battle RNG unseeded.

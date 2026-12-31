@@ -2,7 +2,7 @@
 
 You control two active Pokémon at a time. Each side has a fixed team roster. You choose two leads and two reserves during team preview.
 
-**Task.** Win at least three of five VGC doubles battles against the 16-team self-play policy (`sp16`). Use the Python client to select your four team members and play both slots.
+**Task.** Win at least three of five VGC doubles battles against the frozen local opponent (`sp16`). Use the Python client to select your four team members and play both slots.
 
 ## Rules
 - **Drive the battle with a program.** Use the Python client to read observations and submit actions. Your program may run many turns in a loop.

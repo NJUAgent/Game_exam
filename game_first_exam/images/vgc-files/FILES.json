@@ -1,9 +1,9 @@
 {
- "image": "ghcr.io/mll-lab-nu/efe:vgc-files-0.5.1@sha256:15dc2749e63177a848a1677e2f8f2ceef8355363acfed902adf5192d6beeb525",
+ "image": "ghcr.io/mll-lab-nu/efe:vgc-files-0.5.2@sha256:836d432abf72a21673f71e7d965f693ddc3ee9a136224a00776404572189fd0a",
  "source": "game_first_exam/benchmarks/vgc",
  "files": {
-  "SOURCE.json": "ba798bd430d433a1f6c494cab2d9774e723db26b285d55899d084ff30521b566",
-  "adapter.py": "3ccf222d5e1f6b1a009fe4c22091ae1e68ff580a09dab2ffdc7585d79359dcdc",
+  "SOURCE.json": "ee3ec391b1448f3b9d9cda8e7b063951a6527ff39385d2122d54171eef7253ce",
+  "adapter.py": "ea353dc4f56656c532f9e79887261317b56a5b835d822019aa82945ad432c31e",
   "data/abilities.json": "c6110d7963365d44d5741b204df8a92aa543db1d2a20a6e96233815c96d09d68",
   "data/items.json": "0bdc97131a61608de77cc1de8e4142d39561895d9cfc796d9f6a1fb576624c9b",
   "data/moves.json": "f0cb56065ec93cdf028f4ca187df0b9943a25a75812cd8a89d2c90e2ce24373e",

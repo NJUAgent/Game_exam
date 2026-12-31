@@ -48,9 +48,8 @@ def _make_opponent(policy, *, battle_format, team, server_configuration):
         return SimpleHeuristicsPlayer(**common)
     if policy in ("bc", "sp", "bcsp", "sp16", "bcsp16"):
         # Vendored vgc-bench policy code + checkpoint (see vgc_bench/ and models/).
-        # bc = behavior cloning; sp = pure self-play; bcsp = self-play initialized
-        # with the BC checkpoint; sp16/bcsp16 = the 16-team variants. Each loads
-        # its own PPO checkpoint from models/.
+        # Only bc matches a published checkpoint. The other four keys select
+        # frozen local opponents. See SOURCE.json for provenance limits.
         sys.path.insert(0, _BENCH_DIR)
         import torch
         from stable_baselines3 import PPO

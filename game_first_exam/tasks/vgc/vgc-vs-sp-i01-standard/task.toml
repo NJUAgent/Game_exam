@@ -12,7 +12,7 @@ artifacts = [{ source = "/var/rcb-monitor/", service = "rcb_monitor" }, { source
 
 [task]
 name = "embodied-first-exam/vgc-vs-sp-i01-standard"
-description = "Select two leads and two reserves per battle. Win at least three of five VGC doubles battles against the self-play policy (sp). Both teams are fixed."
+description = "Select two leads and two reserves per battle. Win at least three of five VGC doubles battles against the frozen local opponent (sp). Both teams are fixed."
 keywords = ["game", "vgc", "pokemon", "doubles", "standard-mode"]
 
 [metadata]

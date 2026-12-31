@@ -1,5 +1,23 @@
 # Integration check
 
+## Checkpoint audit for suite 0.5.4
+
+The four local opponent archives are byte-identical to their introduction in
+7be63f9. The archive settings and model index comparison are recorded in
+[SOURCE.json](../../benchmarks/vgc/SOURCE.json). Run the source tests in
+[the scoring suite](../../tests/test_vgc_scoring.py) to verify the local
+artifacts without deserializing model objects. Original training seeds and
+data selection remain unverified.
+
+This revision corrects the eight affected task descriptions and repins the
+files image for all 18 tasks. No policy weights, actions, game rules or
+scoring code changed. The Harbor runs below belong to the previous digests.
+
+The tracked executable mode of verify_episode.py is restored to match the
+existing episode-files 1.0.0 OCI digest. Local checks cover the files image
+contents, all suite bindings, common tests, Harbor 0.31.0 integration tests
+and the 18-task synthetic ranking fixture. No new matches were played.
+
 ## Stage 2 for suite 0.5.3
 
 The base was main `a95d802ad086` and PR #2 at `e4404439c510` before these changes. The base was an ancestor of the PR. Results below use the updated frozen tasks and the episode-files 1.0.0 verifier binding.

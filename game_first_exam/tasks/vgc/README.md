@@ -7,7 +7,7 @@ The 18 standard tasks pair nine opponents with fixed and held-out team settings.
 | random, max_base_power, simple_heuristics, bc, llm | 1 | win (0 or 1) | Win the battle |
 | sp, bcsp, sp16, bcsp16 | 5 | wins / 5 | At least 3 wins |
 
-SP uses self-play. BCSP uses self-play initialized from behavior cloning. The 16 suffix identifies the 16-team checkpoint. The adapter starts the next battle automatically. All battles share the episode deadline. Unfinished battles contribute no wins. `games_played` counts completed battles, while the denominator stays fixed. `completion_score` equals 100 times the win fraction. Report the mean win fraction and the proportion of successful episodes separately.
+SP and BCSP are local checkpoint labels. The suffix distinguishes the two files in each pair. The adapter starts the next battle automatically. All battles share the episode deadline. Unfinished battles contribute no wins. `games_played` counts completed battles, while the denominator stays fixed. `completion_score` equals 100 times the win fraction. Report the mean win fraction and the proportion of successful episodes separately.
 
 The agent submits one legal index per slot, starting with four distinct team indices. Two submissions form one joint decision. Replacements can keep the current turn number. The outer step counter counts submissions. The battle state is in `obs["observation"]["observation"]`. The verifier recounts wins from sealed per-battle outcomes. It checks four distinct draft slots, at least two paired decisions per completed battle, increasing end steps, the win fraction, success and zero native return. The observation profile is `state-json-v2`. No training is performed.
 
@@ -18,7 +18,7 @@ For slot 0 we require at least one continuation. Slot 1 is filtered with native 
 
 ## Team preview and public information
 
-Suite 0.5.3 uses `choose_on_teampreview` in the pinned doubles environment.
+Suite 0.5.4 uses `choose_on_teampreview` in the pinned doubles environment.
 Reset waits for the native decision queues. The first decision is team preview.
 Waiting for turn one here would prevent the player from picking a team.
 The native wrapper obtains the opponent draft independently. Learned opponents use
@@ -65,7 +65,11 @@ a replication of upstream training seeds or its published evaluation.
 
 The [upstream tree](https://github.com/cameronangliss/vgc-bench/tree/d79f9532947ac114dce1dda2456a590afcd375b2) pins the same Showdown submodule. All 1,496 team files match after line-ending normalization. The three lookup tables, team builder and policy network also match. The local utilities resolve tables relative to the package. The policy encoder is byte-identical to the pinned upstream source. It no longer silently discards entries after slot six. All five checkpoint metadata records enable team preview and expect 6,936 features plus a 214-element action mask.
 
-The BC weights match [upstream seed 1, epoch 100](https://huggingface.co/cameronangliss/vgc-bench-models/blob/204c76741829ca0681629e41382043c385850d5c/results/saves_bc/seed1/100.zip) by SHA-256. The four SP and BCSP checkpoints are repository fixtures from commits `b68af43` and `7be63f9`. These four local fixtures lack verified upstream training provenance. See [checkpoint hashes and origins](../../benchmarks/vgc/SOURCE.json). Do not attribute their scores to the paper models.
+The BC weights match [upstream seed 1, epoch 100](https://huggingface.co/cameronangliss/vgc-bench-models/blob/204c76741829ca0681629e41382043c385850d5c/results/saves_bc/seed1/100.zip) by SHA-256. The other four archives came from [the local integration commit](https://github.com/NJUAgent/Game_exam/commit/7be63f9ccf2fd335871f2a27d83139e7fec02533). Their SHA-256 values have no match in that model repository at the cited revision. Use them only as fixed local opponents. Do not attribute their scores to the paper models.
+
+[The source manifest](../../benchmarks/vgc/SOURCE.json) records each archive and policy hash, the shared saved settings and the per-file training counters. The introduction commit describes two teams for SP and BCSP and sixteen for SP16 and BCSP16. The saved log paths are consistent with self-play and BC-initialized self-play respectively. The original training command, team IDs, initialization weights and global seed cannot be established from those labels. Held-out refers only to the exam's team sampling rule. Overlap with the training teams is unknown.
+
+The [reference trainer](https://github.com/cameronangliss/vgc-bench/blob/d79f9532947ac114dce1dda2456a590afcd375b2/vgc_bench/train.py#L276) seeds globally from the run ID. All four archives have a null SB3 seed. Reproducing training requires the original run manifest, including code revision, team list, initialization and run ID. The reference revision identifies the code used for comparison only.
 
 The [mirror test](../../tests/native_vgc_mirror.cjs) is loaded only in test runs. Start the pinned Showdown worker with `NODE_OPTIONS=--require=/audit/compare.cjs` after mounting that file at the specified path. Each completed match must emit one `VGC_MIRROR_OK` and no `VGC_MIRROR_FAILURE`. It captures the actual server seed on battle construction and feeds the same team and order messages to a second native BattleStream. It compares battle events excluding clock stamps, turn, PRNG state, ending and winner after each input. The Python test checks the public state, submission grouping, wrapper rewards and native termination. No server seed or second battle is exposed to the player.
 

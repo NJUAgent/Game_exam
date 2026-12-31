@@ -2,7 +2,7 @@
 
 You control two active Pokémon at a time. Teams are drawn from the held-out pool.
 
-**Task.** Win at least three of five VGC doubles battles against the 16-team self-play initialized from behavior cloning policy (`bcsp16`). Use the Python client to select your four team members and play both slots.
+**Task.** Win at least three of five VGC doubles battles against the frozen local opponent (`bcsp16`). Use the Python client to select your four team members and play both slots.
 
 ## Rules
 - **Drive the battle with a program.** Use the Python client to read observations and submit actions. Your program may run many turns in a loop.

@@ -25,6 +25,9 @@ class Scoring(unittest.TestCase):
                 self.assertNotIn('Team preview is automatic', instruction)
                 self.assertIn('select_leads', instruction)
                 self.assertIn('select_reserves', instruction)
+                if instance['opponent_policy'] in {'sp', 'sp16', 'bcsp', 'bcsp16'}:
+                    self.assertIn('frozen local opponent', instruction)
+                    self.assertNotIn('self-play', instruction)
                 for field, value in [('family', 'vs-unknown'), ('num_heldout_teams', 0)]:
                     with self.assertRaises(ValueError):
                         validate({**instance, field: value})
@@ -116,6 +119,42 @@ class Scoring(unittest.TestCase):
             self.assertIn("(214,), int64", spaces)
         self.assertEqual(hashlib.sha256((bench / "vgc_bench/src/policy_player.py").read_bytes()).hexdigest(),
                          "3c8cefbdea8d68a6504d9dd5fbf97a2d689b80cecb3e7522d67138b8b129d86f")
+
+    def test_local_checkpoint_provenance(self):
+        import hashlib
+        import zipfile
+
+        bench = ROOT / "game_first_exam/benchmarks/vgc"
+        source = json.loads((bench / "SOURCE.json").read_bytes())
+        local = source["local_checkpoints"]
+        self.assertEqual(local["reference_only"]["commit"], source["commit"])
+        self.assertIsNone(local["unverified"]["training_seed"])
+        self.assertIsNone(local["unverified"]["run_id"])
+        self.assertIn(local["model_index"]["revision"], source["models"]["bc_100.zip"]["source"])
+        opponents = {"sp2.zip": "sp", "bcsp2.zip": "bcsp", "sp16.zip": "sp16", "bcsp16.zip": "bcsp16"}
+        self.assertEqual(set(source["models"]), set(opponents) | {"bc_100.zip"})
+        for name, opponent in opponents.items():
+            with self.subTest(name=name):
+                spec = source["models"][name]
+                self.assertEqual(spec["source"], "local_checkpoints")
+                self.assertEqual(spec["opponent"], opponent)
+                self.assertEqual(spec["reported_team_count"], 16 if "16" in name else 2)
+                path = bench / "models" / name
+                data = path.read_bytes()
+                header = f"blob {len(data)}\0".encode()
+                self.assertEqual(hashlib.sha1(header + data).hexdigest(), spec["git_blob"])
+                # Read JSON and hash the stored policy without loading pickled objects.
+                with zipfile.ZipFile(path) as archive:
+                    meta = json.loads(archive.read("data"))
+                    self.assertEqual(archive.read("_stable_baselines3_version").decode(),
+                                     local["stable_baselines3"])
+                    self.assertEqual(hashlib.sha256(archive.read("policy.pth")).hexdigest(),
+                                     spec["policy_sha256"])
+                self.assertIsNone(meta["seed"])
+                self.assertEqual(set(spec["saved_run"]),
+                                 {"tensorboard_log", "_total_timesteps", "num_timesteps", "_n_updates"})
+                for key, value in (local["saved_settings"] | spec["saved_run"]).items():
+                    self.assertEqual(meta[key], value, key)
 
     def test_series(self):
         a = Adapter.__new__(Adapter)
