@@ -312,14 +312,19 @@ def archive(name: str, out) -> str:
     """Write the image as an OCI image-layout archive (with docker's manifest.json, for `docker load`) to the binary
     file object out; the image's digest."""
     manifest, blobs = oci(name)
-    d, ref = _digest(manifest), tag(name)
+    return write_archive(tag(name), manifest, blobs, out)
+
+
+def write_archive(ref, manifest, blobs, out) -> str:
+    """Serialize a pinned OCI manifest and all its blobs for docker load."""
+    d = _digest(manifest)
     m = json.loads(manifest)
     index = _json({"schemaVersion": 2, "mediaType": "application/vnd.oci.image.index.v1+json",
                    "manifests": [{"mediaType": MANIFEST, "digest": d, "size": len(manifest),
                                   "annotations": {"io.containerd.image.name": ref,
                                                   "org.opencontainers.image.ref.name": ref.rsplit(":", 1)[1]}}]})
     legacy = _json([{"Config": "blobs/sha256/" + m["config"]["digest"][7:], "RepoTags": [ref],
-                     "Layers": ["blobs/sha256/" + m["layers"][0]["digest"][7:]]}])
+                     "Layers": ["blobs/sha256/" + layer["digest"][7:] for layer in m["layers"]]}])
     with tarfile.open(fileobj=out, mode="w", format=tarfile.PAX_FORMAT) as t:
         for n, b in [("oci-layout", b'{"imageLayoutVersion":"1.0.0"}'), ("index.json", index), ("manifest.json", legacy),
                      ("blobs/sha256/" + d[7:], manifest)] + [("blobs/sha256/" + k[7:], v) for k, v in sorted(blobs.items())]:

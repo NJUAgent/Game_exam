@@ -17,6 +17,7 @@ from grade import grade
 from metric_rules import validate_metrics
 import task_conventions as tc
 from benchmark_tools.exam_binding import consistent_jobs, exam_digest
+from benchmark_tools.exam_audit import audit_complete
 from write_task_results import classify, load_json
 
 SUITE = "selenia-city-exam"
@@ -122,7 +123,7 @@ def score(jobs):
             if rewards.get("infra_error") or not rewards.get("result_valid"):
                 continue
             status, _, _ = classify(trial, result, rewards)
-            if status == "not_a_result":
+            if status == "not_a_result" or not audit_complete(trial):
                 continue
             metrics = verified_metrics(task, trial, rewards)
             value = fraction(task, metrics, rewards, trial, status)

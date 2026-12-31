@@ -121,11 +121,16 @@ def main(argv):
                   f"what {inject.IMAGE} carries: build and push a new images/monitor/ version, then update IMAGE and CONTENTS "
                   "(images/monitor/rcb_monitor/inject.py contents; verify-image) and re-run scripts/task_conventions.py on every task")
             bad = 1
-    if tier != "invariants":   # what the pinned image really carries (anonymous registry read; a network failure warns)
+    if tier != "invariants":   # inspect the exact image used by Harbor
         try:
-            bad_img = inject.registry_contents_problems()
+            if inject.IMAGE.split("@")[0].endswith("-local"):
+                import monitor_image
+                monitor_image.ensure()
+                bad_img = inject.verify_image()
+            else:
+                bad_img = inject.registry_contents_problems()
         except Exception as e:   # noqa: BLE001  (no network on this runner, registry down)
-            bad_img = [f"could not read {inject.IMAGE} from the registry: {e}"]
+            bad_img = [f"could not verify {inject.IMAGE}: {e}"]
         for e in bad_img:
             print(f"FAIL {inject.IMAGE}: {e}")
             bad = 1
