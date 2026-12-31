@@ -39,6 +39,16 @@ Harbor 根据容器内 Agent 的推理端点解析模型主机。可选域名为
 
 隔离范围是本局评测容器。宿主机的调度、构建、外部人工操作和模型服务端的工具调用不在此范围内。Harbor 的授权粒度是主机名，同一 Agent 容器内的程序共享权限，无法限制到特定进程或 HTTP 路径。正式评测还需关闭服务端联网工具。API 凭据只在运行时提供。
 
+#### WSL2 上的受限运行
+
+使用相同的 Harbor 0.31.0 命令，无需修改 WSL 内核或 Harbor 安装目录。原生探测成功时直接使用 Harbor 的出站控制镜像。只有 Docker 引擎运行在 WSL2 且内核明确缺少 `CONFIG_NFT_FIB_INET` 时，启动器才会在临时目录中根据已核对 SHA-256 的 Harbor 规则构建兼容镜像。
+
+兼容规则只对经 `lo` 发往 `127.0.0.0/8` 或 `::1` 的流量保留本地地址例外。DNS 重定向和解析器保护仍然优先。切回断网时，内核先拦截非回环流量以及对解析器的请求，再等待代理重载，避免旧许可残留。此限制也覆盖代理已建立的连接。主容器不授予 `NET_RAW` 或 `NET_ADMIN`。
+
+启动器在一次性的 `--network none` 容器内核对镜像中的策略脚本，实际执行断网、仅允许 `sim`、再次断网。版本、规则、内核或探测结果不符合要求时停止启动。受限作业仅使用通过探测并锁定的镜像 ID。复核时可检查 `runtime.network_policies` 中的 `isolation.agent.egress_policy` 和 `isolation.verifier.egress_policy`，兼容路径的值均为 `harbor-0.31.0-wsl2-loopback`。
+
+远程对手任务禁止使用 `public`。参考程序遇到回复连接中断时，在原时限内以相同动作、步号和请求编号重试。模拟器按编号返回已缓存的结果，不重复执行已接受的动作。
+
 #### 复核与调试
 
 - 使用 `--plugin game_harbor:GameRecords`。从 `game-provenance/1.4` 起，`game-provenance.json` 的 `runtime.network_policies` 记录各试次 Agent 和 verifier 的策略、阶段切换、桥接网络 ID、服务挂载网络和实际镜像 ID。它记录生效的权限，不记录网络流量。

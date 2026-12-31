@@ -1,0 +1,240 @@
+{
+  "benchmark": "vgc-bench",
+  "repository": "https://github.com/cameronangliss/vgc-bench",
+  "paper": "https://arxiv.org/abs/2506.10326",
+  "environment": {
+    "library": "poke-env",
+    "repository": "https://github.com/cameronangliss/poke-env",
+    "branch": "vgc-bench",
+    "commit": "379a04628e42b2a2c94790c0788204b652f7ae1b",
+    "version": "0.15.0",
+    "modifications": "none"
+  },
+  "simulator": {
+    "library": "pokemon-showdown",
+    "repository": "https://github.com/cameronangliss/pokemon-showdown",
+    "branch": "vgc-bench",
+    "commit": "913da3602a3aa1db79f9fdc5d5222eaf8d39569d",
+    "modifications": "none"
+  },
+  "team_source": {
+    "repository": "https://github.com/cameronangliss/vgc-bench",
+    "path": "teams/reg_ma",
+    "license_note": "Team text files are redistributed research data; verify upstream license before publication."
+  },
+  "note": "Native doubles and two-pair team preview. Vendored upstream policy encoder, local table paths and legal-action guards. LLM inference uses the private host bridge. No training or paper leaderboard replication.",
+  "commit": "d79f9532947ac114dce1dda2456a590afcd375b2",
+  "models": {
+    "bc_100.zip": {
+      "sha256": "57f5edcab415cf6ccc1b6231923c8b66d3b1b7249b6b2562b97531471e4ca60b",
+      "introduced": "b68af43c4bade24b811736ce6908a13e46875e7f",
+      "source": "cameronangliss/vgc-bench-models@204c76741829ca0681629e41382043c385850d5c/results/saves_bc/seed1/100.zip"
+    },
+    "bcsp16.zip": {
+      "sha256": "20f6c25e121e189fe2ae7af5cd9440ee9d20f83ea6309830a169de041219d199",
+      "introduced": "7be63f9ccf2fd335871f2a27d83139e7fec02533",
+      "source": "local_checkpoints",
+      "opponent": "bcsp16",
+      "git_blob": "141e2716f073afaa552c1e802455b86ad5b86c16",
+      "policy_sha256": "4aea287fecd213216752b069842ed3f244989c19a70cc9f3f620764cd38b101a",
+      "reported_team_count": 16,
+      "saved_run": {
+        "tensorboard_log": "results/logs_bc_sp",
+        "_total_timesteps": 1000000,
+        "num_timesteps": 1001472,
+        "_n_updates": 3260
+      },
+      "download": {
+        "checkpoint_path": "results/saves_bc_sp/reg_all/16_teams/seed2/1001472.zip",
+        "run_id_from_path": 2,
+        "start_time_ns": "1797067763377308180"
+      },
+      "reference_reconstruction": {
+        "global_seed": 2,
+        "team_ids": [
+          "teams/reg_ma/featured/PC836.txt",
+          "teams/reg_ma/PC552.txt",
+          "teams/reg_ma/PC269.txt",
+          "teams/reg_ma/PC663.txt",
+          "teams/reg_ma/PC434.txt",
+          "teams/reg_ma/PC537.txt",
+          "teams/reg_ma/featured/PC513.txt",
+          "teams/reg_ma/PC925.txt",
+          "teams/reg_mb/MB327.txt",
+          "teams/reg_mb/MB129.txt",
+          "teams/reg_mb/MB568.txt",
+          "teams/reg_mb/MB572.txt",
+          "teams/reg_mb/MB204.txt",
+          "teams/reg_mb/MB363.txt",
+          "teams/reg_mb/MB90.txt",
+          "teams/reg_mb/MB497.txt"
+        ],
+        "team_sha256": "42b8b821bfc745fd2cae81a90c1e646986a471002dcc5b71417d13b46a2e8f78"
+      }
+    },
+    "bcsp2.zip": {
+      "sha256": "9475cc7fa01eccd557b849848b2965611de3dc5116944bc09a85259cbb73e130",
+      "introduced": "7be63f9ccf2fd335871f2a27d83139e7fec02533",
+      "source": "local_checkpoints",
+      "opponent": "bcsp",
+      "git_blob": "aa856aa848386afd39ee2b18dc45667bbe5f9346",
+      "policy_sha256": "863d1e9f61a9734eaddf1ce37fa87d6a3f786569a40238f83eb7925423147aa9",
+      "reported_team_count": 2,
+      "saved_run": {
+        "tensorboard_log": "results/logs_bc_sp",
+        "_total_timesteps": 300000,
+        "num_timesteps": 301056,
+        "_n_updates": 980
+      },
+      "download": {
+        "checkpoint_path": "results/saves_bc_sp/reg_all/2_teams/seed1/301056.zip",
+        "run_id_from_path": 1,
+        "start_time_ns": "1796621956673513546"
+      },
+      "reference_reconstruction": {
+        "global_seed": 1,
+        "team_ids": [
+          "teams/reg_ma/PC689.txt",
+          "teams/reg_mb/MB216.txt"
+        ],
+        "team_sha256": "11d43aa64a917398bf1271f9fa6c7ac3e27540710f32f4adede1a0bf28c208a5"
+      }
+    },
+    "sp16.zip": {
+      "sha256": "0c45b75fc53b3e5ce7df1b963c29b0329263ce5936caa2cfa0709bcbda33751e",
+      "introduced": "7be63f9ccf2fd335871f2a27d83139e7fec02533",
+      "source": "local_checkpoints",
+      "opponent": "sp16",
+      "git_blob": "e3c60638a673764c3a964215060828a5c2141ae3",
+      "policy_sha256": "060c2f35452f9b792d8858f01d17c79c2502e3899a796074adb41e39e8ad223f",
+      "reported_team_count": 16,
+      "saved_run": {
+        "tensorboard_log": "results/logs_sp",
+        "_total_timesteps": 1000000,
+        "num_timesteps": 1001472,
+        "_n_updates": 3260
+      },
+      "download": {
+        "checkpoint_path": "results/saves_sp/reg_all/16_teams/seed1/1001472.zip",
+        "run_id_from_path": 1,
+        "start_time_ns": "1797059470328605369"
+      },
+      "reference_reconstruction": {
+        "global_seed": 1,
+        "team_ids": [
+          "teams/reg_ma/PC689.txt",
+          "teams/reg_ma/PC192.txt",
+          "teams/reg_ma/PC393.txt",
+          "teams/reg_ma/PC753.txt",
+          "teams/reg_ma/featured/PC522.txt",
+          "teams/reg_ma/PC43.txt",
+          "teams/reg_ma/PC161.txt",
+          "teams/reg_ma/PC1001.txt",
+          "teams/reg_mb/MB216.txt",
+          "teams/reg_mb/MB446.txt",
+          "teams/reg_mb/MB84.txt",
+          "teams/reg_mb/MB348.txt",
+          "teams/reg_mb/MB25.txt",
+          "teams/reg_mb/MB153.txt",
+          "teams/reg_mb/MB212.txt",
+          "teams/reg_mb/MB553.txt"
+        ],
+        "team_sha256": "dc01ae5b13da16aeb2a60c4275004cd1b16fb6ccac9f79aae6855621b9347907"
+      }
+    },
+    "sp2.zip": {
+      "sha256": "763d23695293d0cab639d89f5c054a57729ab12f71f9116eaaa446c471c67ce7",
+      "introduced": "7be63f9ccf2fd335871f2a27d83139e7fec02533",
+      "source": "local_checkpoints",
+      "opponent": "sp",
+      "git_blob": "e9fa92e4ea357adc7e3da7b2ae180976c8675410",
+      "policy_sha256": "56e96492f19714e96e206b7d03261cc7d6b39ebb6587615baa6ccb9a587a9667",
+      "reported_team_count": 2,
+      "saved_run": {
+        "tensorboard_log": "results/logs_sp",
+        "_total_timesteps": 300000,
+        "num_timesteps": 301056,
+        "_n_updates": 980
+      },
+      "download": {
+        "checkpoint_path": "results/saves_sp/reg_all/2_teams/seed2/301056.zip",
+        "run_id_from_path": 2,
+        "start_time_ns": "1796624413438938219"
+      },
+      "reference_reconstruction": {
+        "global_seed": 2,
+        "team_ids": [
+          "teams/reg_ma/featured/PC836.txt",
+          "teams/reg_mb/MB327.txt"
+        ],
+        "team_sha256": "c6112191f0123fccb501c3c66d4c92dd74acca8043612854c90026ed1fbc52f6"
+      }
+    }
+  },
+  "local_checkpoints": {
+    "use": "Frozen opponents for local evaluation only. Do not report these results as paper model scores.",
+    "reference_only": {
+      "repository": "https://github.com/cameronangliss/vgc-bench",
+      "commit": "d79f9532947ac114dce1dda2456a590afcd375b2",
+      "path": "vgc_bench/train.py",
+      "sha256": "dc0ce889762fb54df4f666097e16b36a5460048daff4f3b922dd35120b14c6ae",
+      "supporting_files_sha256": {
+        "vgc_bench/src/env.py": "67a94726c34b647fbaf673365758e43526cfc6f089ca905f78ade1bca6eca0de",
+        "vgc_bench/src/teams.py": "7f13500b1e0fa063e0676ea9990b75c66ade1a0011edd689acde1ebd4029515a",
+        "vgc_bench/src/utils.py": "534b93ea18806b84a52f21998b8485b56915794751ab77497e882734caaf0313",
+        "vgc_bench/src/callback.py": "bfe5e0ebea7d7f905e8c0a0c890ac2e6a270f46c83c85d68139fc134d8c6aa66"
+      },
+      "team_selection": "Conditional reconstruction only. For reg_all, split the count evenly across ma and mb. Independently shuffle each sorted list of paths with random.Random(run_id) and take its prefix. Assumes the pinned upstream pools, selection code and defaults.",
+      "team_digest_format": "SHA-256 over UTF-8 records: benchmark-relative POSIX path, LF, lowercase SHA-256 of file with CRLF converted to LF, LF. Pool order is sorted by path components. Candidate order is selection order, ma then mb.",
+      "pools": {
+        "reg_ma": {
+          "count": 951,
+          "sha256": "2762eacc93a1b31870e3a5f50d60370ac7f5d1354b45b354c95677dab7038357"
+        },
+        "reg_mb": {
+          "count": 545,
+          "sha256": "83ddca9582d6468dd03fb1832186345ab0b9e4b38d67841ea8b023ac083573b6"
+        }
+      }
+    },
+    "model_index": {
+      "repository": "https://huggingface.co/cameronangliss/vgc-bench-models",
+      "revision": "204c76741829ca0681629e41382043c385850d5c",
+      "comparison": "Compared archive SHA-256 to LFS object hashes. Only bc_100.zip matched."
+    },
+    "evidence": "The introduction commit describes team counts and target steps. The ZIP data and _stable_baselines3_version members supply the saved settings. The log path is a label, not a training record.",
+    "unverified": {
+      "training_commit": null,
+      "training_team_ids": null,
+      "dataset_sha256": null,
+      "bc_initialization_sha256": null,
+      "training_seed": null
+    },
+    "seed_note": "The pinned trainer names the directory seed{run_id} and calls set_global_seed(args.run_id) separately from PPO. Each archive records a null SB3 seed. The exam seed is unrelated.",
+    "saved_settings": {
+      "seed": null,
+      "policy_kwargs": {
+        "d_model": 256,
+        "choose_on_teampreview": true
+      },
+      "learning_rate": 1e-05,
+      "n_envs": 16,
+      "n_steps": 192,
+      "batch_size": 512,
+      "n_epochs": 10,
+      "gamma": 1,
+      "gae_lambda": 0.95,
+      "ent_coef": 0.02,
+      "vf_coef": 0.5,
+      "max_grad_norm": 0.5,
+      "normalize_advantage": true,
+      "use_sde": false
+    },
+    "stable_baselines3": "2.8.0",
+    "origin": {
+      "platform": "AutoDL (reported by the trainer)",
+      "evidence": "The four retained downloads matched the committed ZIPs byte for byte. HostUrl and ReferrerUrl in their Windows Zone.Identifier streams agreed on each Jupyter save directory. Only relative paths are retained here.",
+      "scope": "The run IDs are directory labels. The reference code uses these IDs as global seeds. Original server files and logs are unavailable. Download metadata is mutable and cannot attest the training checkout or command."
+    }
+  }
+}

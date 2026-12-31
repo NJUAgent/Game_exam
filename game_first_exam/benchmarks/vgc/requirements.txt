@@ -1,0 +1,6 @@
+# Native engine and recording dependencies.
+numpy==2.0.2
+pillow==10.4.0
+imageio==2.37.0
+imageio-ffmpeg==0.6.0
+poke-env @ https://codeload.github.com/cameronangliss/poke-env/zip/379a04628e42b2a2c94790c0788204b652f7ae1b#sha256=5b9f0ae2e655e7cddbc4e7aac663a51536f8df6dbd51a0c45cb3fdb3d5f6e4ac

@@ -1,0 +1,92 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "vgc-vs-bc-heldout-i01-standard"
+source_task = "vgc-vs-bc-heldout-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-bc-i01-standard"
+source_task = "gen9championsvgc2026regma"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-bcsp-heldout-i01-standard"
+source_task = "vgc-vs-bcsp-heldout-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-bcsp-i01-standard"
+source_task = "vgc-vs-bcsp-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-bcsp16-heldout-i01-standard"
+source_task = "vgc-vs-bcsp16-heldout-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-bcsp16-i01-standard"
+source_task = "vgc-vs-bcsp16-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-llm-heldout-i01-standard"
+source_task = "vgc-vs-llm-heldout-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-llm-i01-standard"
+source_task = "vgc-vs-llm-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-maxbasepower-heldout-i01-standard"
+source_task = "vgc-vs-maxbasepower-heldout-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-maxbasepower-i01-standard"
+source_task = "gen9championsvgc2026regma"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-random-heldout-i01-standard"
+source_task = "vgc-vs-random-heldout-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-random-i01-standard"
+source_task = "gen9championsvgc2026regma"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-simpleheuristics-heldout-i01-standard"
+source_task = "vgc-vs-simpleheuristics-heldout-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-simpleheuristics-i01-standard"
+source_task = "gen9championsvgc2026regma"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-sp-heldout-i01-standard"
+source_task = "vgc-vs-sp-heldout-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-sp-i01-standard"
+source_task = "vgc-vs-sp-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-sp16-heldout-i01-standard"
+source_task = "vgc-vs-sp16-heldout-v1"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "vgc-vs-sp16-i01-standard"
+source_task = "vgc-vs-sp16-v1"
+protocol = "game-standard/2.2"

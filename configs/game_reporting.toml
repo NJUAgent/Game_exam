@@ -4,3 +4,6 @@
 # [example]
 # group_by = ["split"]
 # macro_by = "family"
+
+[vgc]
+group_by = ["team_source", "games_per_episode"]
