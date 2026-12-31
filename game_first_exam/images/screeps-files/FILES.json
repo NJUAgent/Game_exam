@@ -1,0 +1,14 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:screeps-files-0.6.1@sha256:cf1799d7acca78c3b0cc74e5e1957c5798c568764c35ce7fd5d349c38040ba3d",
+  "source": "game_first_exam/benchmarks/screeps",
+  "files": {
+    "adapter.py": "9127355088f26a87e4a51eb8c937b1523980e55ab7bce7dc9aa227d25d4d3cd0",
+    "engine.cjs": "2ee2d9f876c30d460f48404720ca9ba7a8c0b79f1a4dff81fdecd53204e1bda9",
+    "instance_schema.py": "3afbc78d794eb13aca94052a8d3431043a03c219e5a50b1b0e04aa2079e1dd80",
+    "metric_rules.py": "81d0a3c751d8964f1ce4ed9521a235452b24c62a106a09aaa778caaef58588a6",
+    "prepare_viewer.py": "8c7a2766ca8fed0ec3c73e72c19391b28f809e5e615a411b667f2f92b543a64b",
+    "replay.py": "5bd12572b60aef71088bc925649bcc26d9ff37c2e3febc0edd21822119bb6705",
+    "team.js": "474db8c77a00c2cb0dc4a0c712ade81fa6a45c3d1679780f384a2a855ae6849f",
+    "viewer.js": "e24b30e7fe7f991c4bc460a1b4ebb34f75835d23bfce257647c622a909a5c8d4"
+  }
+}

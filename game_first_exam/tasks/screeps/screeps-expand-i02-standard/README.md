@@ -1,0 +1,43 @@
+# screeps-expand-i02-standard
+
+| | |
+|---|---|
+| Benchmark | Screeps |
+| Mode | standard (`game-standard/2.2`) |
+| Twin | — (none: this task evaluates the native player interface only) |
+| Simulator / robot | `screeps` / `game-agent` |
+| Family / instance | `expand` / seed 0 |
+| Oracle | `none` — All objectives verified on the native S2-3 layout with public orders within 300 ticks. No solution is bundled. |
+| Agent time budget | 900 s; tokens: protocol default (docs/protocol/running.md "Official runs") |
+| Base image | `game-tests:screeps` |
+
+## Task
+Upgrade the controller in W0N1 from level 1 to level 2 (200 progress). Deliver at least 100 energy to the spawn between the two workers in any split. A must contribute at least 50 upgrade points and B at least 50.
+
+Score out of 100 = `0.75 * (25 U + 75 min(U, D, P, Q)) + 25 * success`. Cap ratios at 1. U is controller progress / 200, or 1 at level 2. D is `sum(delivered) / 100`. P and Q are A and B upgrade contributions divided by their respective quotas. Success is 1 only at level 2 with every goal met. Otherwise it is 0.
+
+## Difficulty
+S2-3 allows 300 ticks and 900 seconds. See [exam design](../../../benchmarks/screeps/README.md) for the controls and scoring rule.
+
+## Reference solution
+No solution is distributed with this task.
+
+## Verification
+The exam checks the sealed native metrics against the schedule, tick log and verifier result.
+
+## Resources
+Caps per container (PROTOCOL §6).
+
+| Container | CPUs | Memory | Processes | GPU memory | Disk |
+|---|---|---|---|---|---|
+| `main` (the agent's) | 2 | 2 GiB | 256 | no GPU | 2 GiB |
+| `sim` | 2 | 4 GiB | 512 | no GPU | — |
+| verifier (as `main`) | 2 | 2 GiB | no cap | no GPU | 2 GiB |
+
+- GPU: not needed.
+
+## Details
+| | |
+|---|---|
+| Protocol | game-standard/2.2 |
+| Instance seed | 0 |
