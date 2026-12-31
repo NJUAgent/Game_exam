@@ -10,11 +10,13 @@ case "${1:-common}" in
     done
     python3 -m unittest discover -s game_first_exam/tests -p 'test_layout.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_service.py'
+    python3 -m unittest discover -s game_first_exam/tests -p 'test_sealed_episode.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_configuration.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_games_runner.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_runtime.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_connection.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_modes.py'
+    python3 -m unittest discover -s game_first_exam/tests -p 'test_*_scoring.py'
     ;;
   minihack)
     export GAME_TEST_BENCHMARK=minihack

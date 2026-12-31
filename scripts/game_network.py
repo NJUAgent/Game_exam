@@ -216,6 +216,11 @@ def stage(source, root, mode=None, *, tamper=False, instruction_target=None):
     from game_instructions import freeze_selection, install_instruction, target
 
     mode = resolve(mode)
+    if mode != "restricted":
+        from task_conventions import rcb_monitor_inject
+        compose = Path(source) / "environment/docker-compose.yaml"
+        if compose.is_file() and "opponent" in rcb_monitor_inject.service_names(compose.read_text()):
+            raise ValueError("remote game opponents require restricted networking")
     task = Path(stamp_mtimes.stage(str(source), str(root)))
     config = tc.task_toml(task)
     routed = instruction_target is not None and (
