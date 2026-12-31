@@ -2,7 +2,7 @@
 
 Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏评测。选择任务与 Agent 后，Harbor 启动容器、执行任务并收集结果。游戏保留原生环境和评分，公共框架负责题面分发、资源限制、记录核对和汇总。
 
-当前发布范围为 **5 个 Benchmark、8 个套件、44 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
+基础套件覆盖 **5 个 Benchmark、8 个套件、44 道去重任务**。套件可以重叠，任务数包含不同的关卡、种子和运行设置。
 
 | Benchmark | 任务数 | 评测内容 |
 | --- | ---: | --- |
@@ -11,6 +11,30 @@ Game Exam 用 [Harbor](https://github.com/laude-institute/harbor) 运行游戏�
 | TextWorld | 9 | 文字冒险、收集与烹饪 |
 | Baba Is AI | 2 | 移动文字块改变规则 |
 | MiniHack | 11 | 房间导航、迷宫与解谜，包含 1 道特权任务 |
+
+## 本分支的游戏接入
+
+六组游戏通过 Harbor 0.31.0 的原生入口运行。扩展部分有 13 个套件、92 道去重任务。PuzzleJAX 的两个套件共用 Not Snake。
+
+| 游戏 | 套件 | 去重任务 | Agent 输入和控制方式 |
+| --- | --- | ---: | --- |
+| [LLM4CardGame](game_first_exam/tasks/llm4cardgame-match/README.md) | `llm4cardgame`、`llm4cardgame-paper` | 17 | 结构化牌桌与合法动作 |
+| [Neural MMO](game_first_exam/tasks/nmmo/README.md) | `nmmo`、`nmmo-minigames` | 14 | 局部观测与结构化动作 |
+| [AgenticSTS](game_first_exam/benchmarks/agenticsts/README.md) | `agenticsts-baseline-strict`、`agenticsts-prompt-only`、`agenticsts-mode-a`、`agenticsts-mode-b-frozen`、`agenticsts-full-frozen` | 50 | 原生 Mod 的公开状态和合法动作 |
+| [LOLPlay](game_first_exam/benchmarks/lolplay/README.md) | `lolplay` | 2 | 实时截图和有界键鼠输入 |
+| [Vending-Bench](game_first_exam/benchmarks/vending_bench/README.md) | `vending-bench` | 1 | 商业工具调用及文本反馈 |
+| [PuzzleJAX](game_first_exam/benchmarks/puzzlejax/README.md) | `puzzlejax`、`puzzlejax-six` | 8 | ASCII 关卡和五种原生输入 |
+
+上述题面都声明 `coding`。Agent 通过 Python 客户端获取观测并提交动作。LOLPlay 的 Agent 通过本地工具查看客户端保存的 PNG；原生游戏在思考期间继续运行。两套商业游戏需要独立游戏宿主和桥接。各游戏的兼容性、评分和运行证据见[迁移验收记录](docs/gex-migration.md)。
+
+```bash
+harbor run --game-suite puzzlejax-six --standard --list
+harbor run --game-suite lolplay --realtime --family caitlyn --list
+python ci_checks/check-games.py
+```
+
+适配器在 `game_first_exam/benchmarks/`，任务在 `game_first_exam/tasks/`，套件在 `configs/game_suites/`。运行时、版本与程序入口参见[游戏框架](docs/game_framework.md)。
+
 
 ## 跑通第一局
 

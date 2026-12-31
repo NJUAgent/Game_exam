@@ -1,0 +1,36 @@
+{
+  "upstream": "https://github.com/AlayaLab/AgenticSTS",
+  "commit": "e93a7b166b0c4b8721bd802d1e9d6731eecbffcf",
+  "license": "AGPL-3.0",
+  "mod_version": "0.5.5-gameexam.3",
+  "game_version": "v0.111.1",
+  "game_build": "26655341",
+  "sdk_version": "9.0.321",
+  "dll_sha256": "910bf28ce3a844af81c2a34082180a1c6cc8453ba7835fcb068e6c668687bc98",
+  "source_files": {
+    "EvaluationSaveIsolation.cs": "06fdc8bf2f9f5b4ddf8467cbb47a947bbcace7d6f61f9c8880837ed79d365cbd",
+    "Game/EnglishLocResolver.cs": "c8b8cde72937618df6026ff57cda70d180a2ff812c3ed970786081d139acb589",
+    "Game/GameActionService.cs": "5a7587bf9d2d7c7bef9166f0183822e297f18ff720ee8788d0641b3e2c99270c",
+    "Game/GameStateService.cs": "daba884ee67c07e0d5553c6f8eecfdfe1ae21ce0c7b99bf0c71a5d16de2ac7e3",
+    "Game/GameThread.cs": "968774c5ced9722bbbce6c6161ab4ece369b5f47da4484a23626bdc1dcf990e8",
+    "ModEntry.cs": "6cc5df4023ce6bd9be199b14698333d69cb4ac1947e278d25dbdc50e05330841",
+    "STS2AIAgent.csproj": "5515e1fc97045b700dd72309eb174b893d608da7e81a9060c38cfd5f9be29bd1",
+    "Server/ApiException.cs": "fd52c06ddd789257167a39c3d442c0310167605bea50830ab151648125b61506",
+    "Server/GameEventService.cs": "79b922c73539fb3a4b1290e9d17c398214279171ee7f6466de4192f9adacf8a6",
+    "Server/HttpServer.cs": "105ba775873994dbcf5348b2e60ac5dc3512ac4ddbafaeb2fba74d2e962a120b",
+    "Server/JsonHelper.cs": "d0596c09fdb8685bb7e92873a209b2f3e0cd48043a2c86375147954b05ff9aa7",
+    "Server/Router.cs": "62bbd9cd04b2c88430e9789c4175a8176274194840943e5a2ae8ed7ed5dab43b"
+  },
+  "native_initials_checked": 10,
+  "native_initials_unchanged": true,
+  "boss_regression_actions": 23,
+  "patch_sha256": "81b80785602f01f9b9ee34039f72f92d4146d89ea5f22513bfb74c939b206c40",
+  "patch_applies_to_pinned_upstream": true,
+  "patch_option": "--ignore-space-change",
+  "source_line_endings": {
+    "Game/GameActionService.cs": "lf",
+    "Game/GameStateService.cs": "crlf",
+    "Server/Router.cs": "lf"
+  },
+  "compiled_source_files_matched": 12
+}

@@ -1,0 +1,35 @@
+schema_version = "game-suite/2.1"
+version = "0.1.2"
+tier = "smoke"
+name = "games-puzzlejax-six-native-ascii-v0.1.2"
+files_images = ["connection-files", "game-files", "puzzlejax-files"]
+
+[[tasks]]
+name = "puzzlejax-atlas-shrank-l00-i01-standard"
+benchmark = "puzzlejax"
+family = "atlas shrank"
+
+[[tasks]]
+name = "puzzlejax-limerick-l00-i01-standard"
+benchmark = "puzzlejax"
+family = "limerick"
+
+[[tasks]]
+name = "puzzlejax-take-heart-lass-l00-i01-standard"
+benchmark = "puzzlejax"
+family = "Take_Heart_Lass"
+
+[[tasks]]
+name = "puzzlejax-zen-puzzle-garden-l00-i01-standard"
+benchmark = "puzzlejax"
+family = "Zen_Puzzle_Garden"
+
+[[tasks]]
+name = "puzzlejax-notsnake-l00-i01-standard"
+benchmark = "puzzlejax"
+family = "notsnake"
+
+[[tasks]]
+name = "puzzlejax-multi-word-dictionary-game-l00-i01-standard"
+benchmark = "puzzlejax"
+family = "Multi-word_Dictionary_Game"

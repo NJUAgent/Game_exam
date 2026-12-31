@@ -1,0 +1,14 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:nmmo-files-0.1.1@sha256:af56423a8380e4a9456874f9a5d4a31a27e4eaa98f7b40ba715acdc39ee4178f",
+  "source": "game_first_exam/benchmarks/nmmo",
+  "files": {
+    "adapter.py": "f708245c11d5d24cb8508e69cb5258261509d90365e0a83729bf12d31da823fc",
+    "install_native.py": "01d0856a363faeb8bbf8f814758f9c60819134bca661b0606fbdc75cc3c7fb15",
+    "instance_schema.py": "a11a2212419527d1f5aad96181cccd3b4fea93e427c4c6407df786b319a8a039",
+    "LICENSE.upstream.txt": "f1ebf503f59d12927b7782fd6b9c76dd8d88d9fcdf135d0bbb7484c868923a3e",
+    "metric_rules.py": "ff7f43b2018a9fb01a33a31429fee56154314a387c350529e8e3b12eeb06a40f",
+    "nmmo-2.0.2.tar.gz": "65eb34d31f8e22dee04569090c08b346de27f8ef31a398ef675dabba629e1102",
+    "requirements.txt": "481e4304cfb3ce9b6ad70cdd371a57e95352bf829d0c0947eeb51a180c8af6b3",
+    "SOURCE.json": "62278e2522ac97374427c47269fd24da0cd56ab42f2049df69f65e69a1d358d2"
+  }
+}

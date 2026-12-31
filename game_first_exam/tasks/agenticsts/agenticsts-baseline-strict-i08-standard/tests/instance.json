@@ -1,0 +1,35 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "agenticsts",
+  "env_id": "SlayTheSpire2",
+  "family": "silent-a0",
+  "seed": 0,
+  "max_steps": 10000,
+  "initial_state_sha256": "4b156d78ab0ea80125ec049879614b52dfb45c3290f186416199c291d2dc8d08",
+  "observation_profile": "native-structured-v1",
+  "metric_spec": {
+    "primary": "win_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_victory"
+  },
+  "upstream_commit": "e93a7b166b0c4b8721bd802d1e9d6731eecbffcf",
+  "game_version": "v0.111.1",
+  "mod_version": "0.5.5-gameexam.3",
+  "native_protocol": "2026-04-06-v1",
+  "state_version": 10,
+  "character": "SILENT",
+  "ascension": 0,
+  "native_run_id_sha256": "2d01752ef94d80a58cd517d23c5261f4814576a2a7aa5dcc5c3d5df1a3d0278b",
+  "initialization": "preinitialized-native-run",
+  "experiment_condition": "baseline-strict",
+  "context_sha256": {}
+}

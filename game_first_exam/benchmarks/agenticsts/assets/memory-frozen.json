@@ -1,0 +1,2613 @@
+[
+  {
+    "id": "e177536c5234",
+    "kind": "combat",
+    "key": "Battle Friend V1.0",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Battle Friend V1.0\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 36, \"hp_after\": 37, \"won\": true, \"deck_size\": 26, \"played_cards\": [[\"Corrosive Wave+\", \"Burst\", \"Backflip+\", \"Neutralize+\"], [\"Strike+\", \"Snakebite+\"], [\"Poisoned Stab+\"]]}"
+  },
+  {
+    "id": "2ac40d73a67e",
+    "kind": "combat",
+    "key": "Battle Friend V1.0",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Battle Friend V1.0\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 33, \"hp_after\": 33, \"won\": true, \"deck_size\": 35, \"played_cards\": [[\"Phantom Blades+\", \"Leading Strike\", \"Shiv\", \"Strike\", \"Backstab\", \"Calculated Gamble\"], [\"Ricochet\", \"Finisher+\"]]}"
+  },
+  {
+    "id": "cf5c62283625",
+    "kind": "combat",
+    "key": "Battle Friend V2.0",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Battle Friend V2.0\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 63, \"hp_after\": 63, \"won\": true, \"deck_size\": 30, \"played_cards\": [[\"Expose\", \"Blade Dance\", \"Cloak and Dagger\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Defend\"], [\"Blade Dance\", \"Leading Strike\", \"Dagger Spray\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Strangle\", \"Blade Dance\", \"Cloak and Dagger\", \"Neutralize+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "5923d674c2f6",
+    "kind": "combat",
+    "key": "Battle Friend V2.0",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Battle Friend V2.0\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 60, \"hp_after\": 60, \"won\": true, \"deck_size\": 29, \"played_cards\": [[\"Footwork+\", \"Footwork+\", \"Afterimage+\", \"Noxious Fumes+\", \"Calculated Gamble\", \"Neutralize+\", \"Strike\"], [\"Snakebite+\", \"Poisoned Stab\", \"Strike\", \"Defend\"], [\"Accelerant\", \"Bouncing Flask\"]]}"
+  },
+  {
+    "id": "7088c182b7c4",
+    "kind": "combat",
+    "key": "Battle Friend V3.0",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Battle Friend V3.0\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 70, \"hp_after\": 70, \"won\": true, \"deck_size\": 34, \"played_cards\": [[\"Backstab\", \"Leading Strike+\", \"Shiv\", \"Shiv\", \"Backflip+\", \"Strike\", \"Ricochet\", \"Shiv+\", \"Shiv+\", \"Shiv+\", \"Malaise+\"], [\"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Piercing Wail\", \"Blur+\"], [\"Escape Plan\", \"Cloak and Dagger+\", \"Hidden Daggers+\", \"Strike\", \"Shiv\", \"Shiv+\", \"Shiv+\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"]]}"
+  },
+  {
+    "id": "594b4c9aa1bb",
+    "kind": "combat",
+    "key": "Battle Friend V3.0",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Battle Friend V3.0\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 78, \"hp_after\": 78, \"won\": true, \"deck_size\": 32, \"played_cards\": [[\"Adrenaline\", \"Neutralize+\", \"Acrobatics\", \"Flick-Flack+\", \"Supercritical\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Backflip\", \"Hidden Daggers\", \"Shiv\", \"Shiv\", \"Strike\", \"Strike\", \"Expertise+\", \"Footwork+\", \"Strike\", \"Strike\", \"Malaise+\"], [\"Accuracy+\", \"Predator+\", \"Well-Laid Plans\"], [\"Adrenaline\", \"Backflip\", \"Phantom Blades\", \"Prepared+\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "1ef410607122",
+    "kind": "combat",
+    "key": "Bygone Effigy",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Bygone Effigy\", \"act\": 1, \"combat_type\": \"elite\", \"hp_before\": 48, \"hp_after\": 49, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Footwork\", \"Expose\", \"Up My Sleeve\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Survivor\", \"Strike\", \"Strike\"], [\"Cloak and Dagger\", \"Neutralize\", \"Shiv\", \"Predator+\"]]}"
+  },
+  {
+    "id": "0402d33350c6",
+    "kind": "combat",
+    "key": "Bygone Effigy",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Bygone Effigy\", \"act\": 1, \"combat_type\": \"elite\", \"hp_before\": 41, \"hp_after\": 19, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Survivor\", \"Untouchable\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\"], [\"Neutralize+\", \"Memento Mori\", \"Leg Sweep\"], [\"Blade Dance\", \"Defend\", \"Shiv\", \"Shiv\", \"Shiv\", \"Dagger Spray\"], [\"Leg Sweep\", \"Defend\", \"Neutralize+\"]]}"
+  },
+  {
+    "id": "76d398e70e83",
+    "kind": "combat",
+    "key": "Byrdonis",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Byrdonis\", \"act\": 1, \"combat_type\": \"elite\", \"hp_before\": 57, \"hp_after\": 48, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Neutralize\", \"Cloak and Dagger\", \"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Defend\"], [\"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Defend\", \"Strike\"], [\"Footwork\", \"Defend\", \"Survivor\"], [\"Cloak and Dagger\", \"Shiv\", \"Defend\", \"Survivor\"]]}"
+  },
+  {
+    "id": "5eaf022bce95",
+    "kind": "combat",
+    "key": "Byrdonis",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Byrdonis\", \"act\": 1, \"combat_type\": \"elite\", \"hp_before\": 41, \"hp_after\": 22, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Footwork\", \"Survivor\", \"Defend\"], [\"Phantom Blades\", \"Defend\", \"Defend\"], [\"Neutralize+\", \"Strike\", \"Strike\", \"Storm of Steel\", \"Shiv\"], [\"Defend\", \"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "c033da9f76b7",
+    "kind": "combat",
+    "key": "Ceremonial Beast",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Ceremonial Beast\", \"act\": 1, \"combat_type\": \"boss\", \"hp_before\": 26, \"hp_after\": 4, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Byrd Swoop\", \"Poisoned Stab\", \"Strike\", \"Strike\", \"Dagger Throw\"], [\"Neutralize+\", \"Thinking Ahead\", \"Backflip\", \"Prepared\", \"Survivor\", \"Memento Mori\"], [\"Deflect\", \"Backflip\", \"Backflip\", \"Strike\", \"Pinpoint\"], [\"Survivor\"]]}"
+  },
+  {
+    "id": "6c313f687eac",
+    "kind": "combat",
+    "key": "Ceremonial Beast",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Ceremonial Beast\", \"act\": 1, \"combat_type\": \"boss\", \"hp_before\": 38, \"hp_after\": 16, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Expose\", \"Strike\", \"Strike\", \"Defend\"], [\"Cloak and Dagger\", \"Defend\", \"Poisoned Stab\", \"Shiv\", \"Restlessness\"], [\"Noxious Fumes+\", \"Cloak and Dagger\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Neutralize+\", \"Strike\", \"Survivor\", \"Restlessness\", \"Defend\", \"Strike\"]]}"
+  },
+  {
+    "id": "179ccfbfb983",
+    "kind": "combat",
+    "key": "Chomper",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Chomper\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 53, \"hp_after\": 54, \"won\": true, \"deck_size\": 27, \"played_cards\": [[\"Cloak and Dagger\", \"Shiv\", \"Defend\", \"Survivor\"], [\"Noxious Fumes\", \"Neutralize+\", \"Deflect\", \"Volley+\"], [\"Slice\", \"Strike\"]]}"
+  },
+  {
+    "id": "33a766638813",
+    "kind": "combat",
+    "key": "Cubex Construct",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Cubex Construct\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 35, \"hp_after\": 31, \"won\": true, \"deck_size\": 15, \"played_cards\": [[\"Production\", \"Follow Through\", \"Strike\", \"Survivor\", \"Defend\", \"Defend\"], [\"Neutralize+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Dagger Throw\", \"Defend\"], [\"Survivor\", \"Ricochet\", \"Strike\", \"Defend\"], [\"Strike\"]]}"
+  },
+  {
+    "id": "edee33ff09b8",
+    "kind": "combat",
+    "key": "Cubex Construct",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Cubex Construct\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 70, \"hp_after\": 70, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\", \"Strike\"], [\"Neutralize\", \"Defend\", \"Defend\", \"Strike\"], [\"Dagger Throw\", \"Expose\", \"Cloak and Dagger\", \"Shiv\", \"Survivor\"], [\"Strike\", \"Cloak and Dagger\", \"Shiv\", \"Strike\"]]}"
+  },
+  {
+    "id": "2e3f6394ef01",
+    "kind": "combat",
+    "key": "Devoted Sculptor",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Devoted Sculptor\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 74, \"hp_after\": 66, \"won\": true, \"deck_size\": 29, \"played_cards\": [[\"Envenom\", \"Neutralize\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Deflect\"], [\"Footwork+\", \"Predator+\"], [\"Apparition\", \"Secret Technique\", \"Expose\", \"Calculated Gamble+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\"], [\"Apparition\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Finisher\"]]}"
+  },
+  {
+    "id": "7fb9fa3d6dc7",
+    "kind": "combat",
+    "key": "Devoted Sculptor",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Devoted Sculptor\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 52, \"hp_after\": 52, \"won\": true, \"deck_size\": 32, \"played_cards\": [[\"Serpent Form+\", \"Backstab+\", \"Neutralize+\", \"Ultimate Strike+\", \"Dagger Throw+\", \"Strike\"], [\"Footwork\", \"Phantom Blades\", \"Survivor\", \"Storm of Steel\", \"Shiv\"], [\"Acrobatics+\", \"Flick-Flack\", \"Strike\"]]}"
+  },
+  {
+    "id": "518b5437c376",
+    "kind": "combat",
+    "key": "Door",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Door\", \"act\": 3, \"combat_type\": \"boss\", \"hp_before\": 70, \"hp_after\": 19, \"won\": true, \"deck_size\": 35, \"played_cards\": [[\"Noxious Fumes+\", \"Backflip+\"], [\"Piercing Wail+\", \"Backflip+\", \"Survivor\"], [\"Backflip+\", \"Defend\", \"Malaise+\"], [\"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"]]}"
+  },
+  {
+    "id": "cf0dcbd7c4fb",
+    "kind": "combat",
+    "key": "Door",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Door\", \"act\": 3, \"combat_type\": \"boss\", \"hp_before\": 60, \"hp_after\": 22, \"won\": true, \"deck_size\": 32, \"played_cards\": [[\"Infinite Blades\"], [\"Adrenaline\", \"Poisoned Stab\", \"Mirage+\", \"Shiv\", \"Expertise+\", \"Neutralize+\", \"Backflip+\", \"Dagger Throw\", \"Tactician+\", \"Accelerant+\", \"Bubble Bubble\"], [\"Shiv\", \"Leg Sweep\", \"Backflip+\", \"Tools of the Trade+\"], [\"Noxious Fumes+\", \"Shiv\", \"Flick-Flack+\"]]}"
+  },
+  {
+    "id": "2d4223008482",
+    "kind": "combat",
+    "key": "Entomancer",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Entomancer\", \"act\": 2, \"combat_type\": \"elite\", \"hp_before\": 53, \"hp_after\": 41, \"won\": true, \"deck_size\": 30, \"played_cards\": [[\"Adrenaline+\", \"Adrenaline+\", \"Defend+\", \"Defend+\", \"Backstab+\", \"Flick-Flack+\", \"Flick-Flack+\", \"Strike+\", \"Strike\", \"Defend\"], [\"Noxious Fumes\", \"Dagger Throw\"], [\"Neutralize+\", \"Defend\", \"Defend\"], [\"Acrobatics\", \"Piercing Wail\", \"Well-Laid Plans\"]]}"
+  },
+  {
+    "id": "ccb7e5e3f072",
+    "kind": "combat",
+    "key": "Entomancer",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Entomancer\", \"act\": 2, \"combat_type\": \"elite\", \"hp_before\": 44, \"hp_after\": 44, \"won\": true, \"deck_size\": 28, \"played_cards\": [[\"Adrenaline+\", \"Afterimage+\", \"Piercing Wail+\", \"Defend+\", \"Expertise+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Finisher+\"], [\"Corrosive Wave+\", \"Defend+\", \"Survivor\", \"Echoing Slash+\"], [\"Neutralize+\", \"Acrobatics+\", \"Ricochet\", \"Predator+\", \"Acrobatics+\"], [\"Prepared+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "21af650af986",
+    "kind": "combat",
+    "key": "Exoskeleton",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Exoskeleton\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 21, \"hp_after\": 11, \"won\": true, \"deck_size\": 27, \"played_cards\": [[\"Impatience\"], [\"Deflect+\", \"Defend\", \"Calculated Gamble\", \"Poisoned Stab\", \"Deadly Poison\"]]}"
+  },
+  {
+    "id": "568504b72f64",
+    "kind": "combat",
+    "key": "Fabricator",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Fabricator\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 52, \"hp_after\": 52, \"won\": true, \"deck_size\": 33, \"played_cards\": [[\"Serpent Form+\", \"Backstab+\", \"Noxious Fumes+\", \"Strike+\", \"Flick-Flack+\"], [\"Footwork+\", \"Dash+\"], [\"Backflip+\", \"Acrobatics+\", \"Flick-Flack\", \"Adrenaline+\", \"Strike\", \"Adrenaline+\", \"Phantom Blades\", \"Dagger Throw\", \"Neutralize+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "f2d931729992",
+    "kind": "combat",
+    "key": "Fabricator",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Fabricator\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 70, \"hp_after\": 55, \"won\": true, \"deck_size\": 34, \"played_cards\": [[\"Backstab\", \"Noxious Fumes+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Malaise+\"], [\"Calculated Gamble+\", \"Backflip+\", \"Strike\", \"Dagger Throw\"], [\"Neutralize+\", \"Leading Strike+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Defend\", \"Shiv\", \"Shiv\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Footwork+\", \"Escape Plan\", \"Hidden Daggers+\", \"Tactician+\", \"Ricochet\", \"Survivor\", \"Shiv+\"]]}"
+  },
+  {
+    "id": "40aede4eee77",
+    "kind": "combat",
+    "key": "Fogmog",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Fogmog\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 66, \"hp_after\": 65, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Noxious Fumes+\", \"Slice\", \"Backflip\", \"Strike\"], [\"Neutralize+\", \"Defend\", \"Defend\", \"Poisoned Stab\"], [\"Deadly Poison+\", \"Backflip\", \"Defend\", \"Slice\"], [\"Survivor\", \"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "63e304c483ec",
+    "kind": "combat",
+    "key": "Fogmog",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Fogmog\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 25, \"hp_after\": 19, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Poisoned Stab\", \"Strike\", \"Strike\", \"Neutralize\"], [\"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\", \"Defend\"], [\"Cloak and Dagger\", \"Shiv\", \"Survivor\", \"Defend\"], [\"Neutralize\", \"Defend\", \"Defend\", \"Strike\"]]}"
+  },
+  {
+    "id": "31e034298771",
+    "kind": "combat",
+    "key": "Fossil Stalker",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Fossil Stalker\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 22, \"hp_after\": 19, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Backstab\", \"Up My Sleeve\", \"Shiv\", \"Shiv\", \"Shiv\", \"Survivor\"], [\"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "7ae84c97e89d",
+    "kind": "combat",
+    "key": "Fossil Stalker",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Fossil Stalker\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 46, \"hp_after\": 46, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Neutralize\", \"Backflip\", \"Footwork\", \"Cloak and Dagger\", \"Shiv\"], [\"Defend\", \"Defend\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Strike\", \"Dagger Throw\", \"Survivor\"], [\"Neutralize\", \"Strike\", \"Defend\", \"Defend\"]]}"
+  },
+  {
+    "id": "79e5707bdc29",
+    "kind": "combat",
+    "key": "Frog Knight",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Frog Knight\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 75, \"hp_after\": 74, \"won\": true, \"deck_size\": 47, \"played_cards\": [[\"Afterimage+\", \"Leading Strike+\", \"Shiv\", \"Shiv\", \"Acrobatics+\", \"Ricochet+\"], [\"Adrenaline+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Dagger Throw+\", \"Haze+\", \"Finisher+\", \"Prolong+\"]]}"
+  },
+  {
+    "id": "ee33936e1baf",
+    "kind": "combat",
+    "key": "Frog Knight",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Frog Knight\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 63, \"hp_after\": 63, \"won\": true, \"deck_size\": 31, \"played_cards\": [[\"Tools of the Trade+\", \"Abrasive\", \"Neutralize+\", \"Leg Sweep\", \"Deadly Poison\", \"Dodge and Roll\", \"Tactician+\"], [\"Afterimage\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Strike\", \"Flick-Flack\", \"Abrasive\"], [\"Bubble Bubble+\", \"Dodge and Roll\", \"Acrobatics+\"], [\"Footwork+\", \"Hidden Daggers\", \"Shiv\", \"Shiv\", \"Dagger Throw\", \"Purity\", \"Expertise\", \"Poisoned Stab\", \"Tactician+\"]]}"
+  },
+  {
+    "id": "cc69ec1da79f",
+    "kind": "combat",
+    "key": "Fuzzy Wurm Crawler",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Fuzzy Wurm Crawler\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 58, \"hp_after\": 58, \"won\": true, \"deck_size\": 12, \"played_cards\": [[\"Neutralize\", \"Deflect\", \"Strike\", \"Strike\", \"Strike\"], [\"Ricochet\", \"Strike\"], [\"Neutralize\", \"Strike\", \"Ricochet\"]]}"
+  },
+  {
+    "id": "f2e3fb13aae2",
+    "kind": "combat",
+    "key": "Fuzzy Wurm Crawler",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Fuzzy Wurm Crawler\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 55, \"hp_after\": 55, \"won\": true, \"deck_size\": 14, \"played_cards\": [[\"Defend\", \"Strike\", \"Strike\"], [\"Leading Strike\", \"Shiv\", \"Shiv\", \"Strike\", \"Neutralize\"], [\"Defend\", \"Defend+\", \"Strike+\"], [\"Neutralize\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Strike\"]]}"
+  },
+  {
+    "id": "c29944e006dc",
+    "kind": "combat",
+    "key": "Globe Head",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Globe Head\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 44, \"hp_after\": 36, \"won\": true, \"deck_size\": 34, \"played_cards\": [[\"Apparition\", \"Envenom+\"], [\"Dagger Throw\", \"Deflect\", \"Defend+\", \"Defend\"], [\"Expose\", \"Neutralize\", \"Apparition\", \"Backflip\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\"], [\"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Calculated Gamble+\", \"Secret Technique\", \"Defend+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "4ed645b402e0",
+    "kind": "combat",
+    "key": "Globe Head",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Globe Head\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 70, \"hp_after\": 70, \"won\": true, \"deck_size\": 37, \"played_cards\": [[\"Adrenaline+\", \"Backstab+\", \"Dash\", \"Dodge and Roll+\", \"Well-Laid Plans+\", \"Storm of Steel+\", \"Shiv+\", \"Shiv+\", \"Shiv+\", \"Shiv+\", \"Shiv+\"], [\"Neutralize+\", \"Strike\"], [\"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Defend\", \"Dagger Throw\"], [\"Ultimate Strike\", \"Blade Dance+\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "3b20414c22ee",
+    "kind": "combat",
+    "key": "Gremlin Merc",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Gremlin Merc\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 37, \"hp_after\": 37, \"won\": true, \"deck_size\": 13, \"played_cards\": [[\"Defend\", \"Defend\", \"Defend\"], [\"Neutralize\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Defend\", \"Survivor\"], [\"Neutralize\", \"Sucker Punch\", \"Defend\", \"Defend\"], [\"Poisoned Stab\", \"Defend\", \"Survivor\"]]}"
+  },
+  {
+    "id": "e00e4ca604f8",
+    "kind": "combat",
+    "key": "Gremlin Merc",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Gremlin Merc\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 41, \"hp_after\": 41, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Neutralize\", \"Survivor\", \"Ricochet\", \"Defend\", \"Deadly Poison\"], [\"Strike\", \"Strike\", \"Strike\"], [\"Strike\", \"Bouncing Flask\"]]}"
+  },
+  {
+    "id": "6fc4912e22e1",
+    "kind": "combat",
+    "key": "Haunted Ship",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Haunted Ship\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 34, \"hp_after\": 35, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Backstab\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Dagger Spray\", \"Strike\"], [\"Neutralize\", \"Accuracy\", \"Defend\", \"Defend\"], [\"Up My Sleeve\", \"Shiv\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "ca6b3f7409e3",
+    "kind": "combat",
+    "key": "Haunted Ship",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Haunted Ship\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 44, \"hp_after\": 44, \"won\": true, \"deck_size\": 17, \"played_cards\": [[\"Backstab\", \"Neutralize+\", \"Strike\"], [\"Strike\", \"Defend\", \"Defend\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Noxious Fumes+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Survivor\"], [\"Neutralize+\", \"Defend\", \"Defend\", \"Defend\"]]}"
+  },
+  {
+    "id": "d84d0e10c652",
+    "kind": "combat",
+    "key": "Hunter Killer",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Hunter Killer\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 37, \"hp_after\": 37, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Alchemize+\", \"Expose+\", \"Accuracy+\", \"Backflip+\", \"Leading Strike\", \"Shiv\", \"Shiv\"], [\"Neutralize+\", \"Afterimage\", \"Deadly Poison\", \"Calculated Gamble+\", \"Leading Strike\", \"Shiv\", \"Shiv\"], [\"Neutralize+\", \"Afterimage\", \"Expertise+\", \"Survivor+\"], [\"Backflip+\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Well-Laid Plans+\"]]}"
+  },
+  {
+    "id": "d00bdf7459ac",
+    "kind": "combat",
+    "key": "Hunter Killer",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Hunter Killer\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 90, \"hp_after\": 74, \"won\": true, \"deck_size\": 25, \"played_cards\": [[\"Blade of Ink\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Dagger Throw\", \"Shiv\", \"Shiv\", \"Precise Cut\"], [\"Backflip+\", \"Accuracy+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\"], [\"Leg Sweep+\", \"Storm of Steel\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Expose\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Strike\", \"Strike\", \"Neutralize+\"]]}"
+  },
+  {
+    "id": "8588f45d0591",
+    "kind": "combat",
+    "key": "Infested Prism",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Infested Prism\", \"act\": 2, \"combat_type\": \"elite\", \"hp_before\": 20, \"hp_after\": 14, \"won\": true, \"deck_size\": 28, \"played_cards\": [[\"Poisoned Stab\", \"Escape Plan\", \"Deflect\", \"Backflip\", \"Neutralize+\", \"Well-Laid Plans+\", \"Backflip\", \"Pinpoint\", \"Dagger Throw\", \"Haze+\", \"Byrd Swoop\"], [\"Strangle+\", \"Deadly Poison+\", \"Prepared\", \"Reflex+\", \"Prepared\", \"Abrasive\", \"Bouncing Flask\"], [\"Cloak and Dagger\", \"Shiv\", \"Cloak and Dagger\", \"Shiv\", \"Dodge and Roll+\"], [\"Neutralize+\", \"Prepared\", \"Haze+\", \"Survivor\", \"Reflex+\", \"Memento Mori\", \"Prepared\", \"Cloak and Dagger\", \"Shiv\", \"Dodge and Roll+\"]]}"
+  },
+  {
+    "id": "2d284999844f",
+    "kind": "combat",
+    "key": "Infested Prism",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Infested Prism\", \"act\": 2, \"combat_type\": \"elite\", \"hp_before\": 73, \"hp_after\": 63, \"won\": true, \"deck_size\": 27, \"played_cards\": [[\"Dagger Throw\", \"Ricochet\", \"Accuracy+\", \"Defend\", \"Survivor\"], [\"Expose\", \"Strike\", \"Backflip\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Defend\", \"Defend\"], [\"Precise Cut\", \"Backflip+\", \"Leg Sweep+\", \"Leading Strike\", \"Cloak and Dagger+\", \"Neutralize+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Cloak and Dagger\", \"Shiv\"], [\"Blade of Ink\", \"Up My Sleeve\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "93e936e7ed70",
+    "kind": "combat",
+    "key": "Kin Priest",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Kin Priest\", \"act\": 1, \"combat_type\": \"boss\", \"hp_before\": 30, \"hp_after\": 30, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Defend\"]]}"
+  },
+  {
+    "id": "5bea04b473e2",
+    "kind": "combat",
+    "key": "Knowledge Demon",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Knowledge Demon\", \"act\": 2, \"combat_type\": \"boss\", \"hp_before\": 70, \"hp_after\": 20, \"won\": true, \"deck_size\": 31, \"played_cards\": [[\"Backstab+\", \"Well-Laid Plans+\", \"Adrenaline+\", \"Adrenaline+\", \"Footwork+\", \"Noxious Fumes\", \"Acrobatics+\", \"Phantom Blades\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Dagger Throw\"], [\"Shadowmeld+\", \"Backflip+\", \"Flick-Flack\", \"Flick-Flack\"], [\"Piercing Wail\", \"Defend\", \"Strike\"], [\"Defend\", \"Ultimate Strike\", \"Strike+\"]]}"
+  },
+  {
+    "id": "95b1d082a938",
+    "kind": "combat",
+    "key": "Knowledge Demon",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Knowledge Demon\", \"act\": 2, \"combat_type\": \"boss\", \"hp_before\": 52, \"hp_after\": 35, \"won\": true, \"deck_size\": 32, \"played_cards\": [[\"Backflip+\", \"Purity\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\"], [\"Escape Plan\", \"Neutralize+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\", \"Finisher+\"], [\"Footwork+\", \"Cloak and Dagger\", \"Shiv\", \"Survivor\"], [\"Adrenaline+\", \"Slice\", \"Dagger Spray\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Piercing Wail\"]]}"
+  },
+  {
+    "id": "4841193b4c13",
+    "kind": "combat",
+    "key": "Lagavulin Matriarch",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Lagavulin Matriarch\", \"act\": 1, \"combat_type\": \"boss\", \"hp_before\": 42, \"hp_after\": 0, \"won\": false, \"deck_size\": 22, \"played_cards\": [[], [\"Accuracy\", \"Survivor\", \"Defend\"], [\"Up My Sleeve\", \"Shiv\", \"Shiv\", \"Shiv\", \"Backflip\", \"Neutralize\"], [\"Up My Sleeve\", \"Shiv\", \"Shiv\", \"Shiv\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\"]]}"
+  },
+  {
+    "id": "c0a098e0f4fa",
+    "kind": "combat",
+    "key": "Lagavulin Matriarch",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Lagavulin Matriarch\", \"act\": 1, \"combat_type\": \"boss\", \"hp_before\": 54, \"hp_after\": 0, \"won\": false, \"deck_size\": 20, \"played_cards\": [[\"Backflip\", \"Dagger Throw\", \"Defend\"], [\"Footwork+\", \"Well-Laid Plans\", \"Strike\"], [\"Cloak and Dagger\", \"Shiv\", \"Defend\", \"Survivor\"], [\"Neutralize+\", \"Dash+\", \"Strike\"]]}"
+  },
+  {
+    "id": "4713c012b28c",
+    "kind": "combat",
+    "key": "Leaf Slime (M)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Leaf Slime (M)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 27, \"hp_after\": 27, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Slimed\", \"Defend\"], [\"Deadly Poison\", \"Strike\", \"Dodge and Roll\"], [\"Slice+\"]]}"
+  },
+  {
+    "id": "5123cd3e784f",
+    "kind": "combat",
+    "key": "Living Fog",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Living Fog\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 45, \"hp_after\": 44, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Expose\", \"Defend\", \"Defend\", \"Dagger Throw\"], [\"Strike\", \"Strike\", \"Survivor\"], [\"Leading Strike\", \"Shiv\", \"Shiv\", \"Backflip\", \"Neutralize+\", \"Strike\"], [\"Cloak and Dagger\", \"Shiv\", \"Strike\", \"Precise Cut\"]]}"
+  },
+  {
+    "id": "333fc9216823",
+    "kind": "combat",
+    "key": "Living Fog",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Living Fog\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 43, \"hp_after\": 43, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Neutralize+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\", \"Survivor\", \"Ricochet\"], [\"Defend\", \"Strike\", \"Strike\"], [\"Echoing Slash\", \"Predator+\"]]}"
+  },
+  {
+    "id": "08df7a84aafa",
+    "kind": "combat",
+    "key": "Louse Progenitor",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Louse Progenitor\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 31, \"hp_after\": 24, \"won\": true, \"deck_size\": 25, \"played_cards\": [[\"Strangle+\", \"Deflect\", \"Backflip\", \"Byrd Swoop\", \"Dagger Throw\", \"Haze+\", \"Deadly Poison+\"], [\"Neutralize+\", \"Survivor\", \"Reflex+\", \"Defend\", \"Defend\", \"Pinpoint\", \"Prepared\", \"Ricochet\"], [\"Escape Plan\", \"Backflip\", \"Cloak and Dagger\", \"Shiv\", \"Well-Laid Plans+\"], [\"Neutralize+\", \"Strangle+\", \"Cloak and Dagger\", \"Shiv\"]]}"
+  },
+  {
+    "id": "5f3438f9fbcc",
+    "kind": "combat",
+    "key": "Louse Progenitor",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Louse Progenitor\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 56, \"hp_after\": 49, \"won\": true, \"deck_size\": 24, \"played_cards\": [[\"Neutralize\", \"Expose\", \"Dagger Throw\", \"Deflect\", \"Strike+\", \"Strike\", \"Finisher\"], [\"Footwork\", \"Up My Sleeve\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\"], [\"Blade Dance\", \"Shiv\", \"Shiv\", \"Cloak and Dagger\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Survivor\"], [\"Predator+\", \"Cloak and Dagger\", \"Shiv\", \"Defend\"]]}"
+  },
+  {
+    "id": "73442df180ab",
+    "kind": "combat",
+    "key": "Mawler",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Mawler\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 66, \"hp_after\": 66, \"won\": true, \"deck_size\": 19, \"played_cards\": [[\"Neutralize+\", \"Backflip\", \"Poisoned Stab\", \"Survivor\", \"Haze\"], [\"Noxious Fumes+\", \"Cloak and Dagger\", \"Shiv\", \"Slice\", \"Strike\"], [\"Strike+\", \"Strike+\", \"Strike+\"]]}"
+  },
+  {
+    "id": "91d5269597da",
+    "kind": "combat",
+    "key": "Mawler",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Mawler\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 30, \"hp_after\": 42, \"won\": true, \"deck_size\": 19, \"played_cards\": [[\"Defend\", \"Defend\", \"Ultimate Strike+\"], [\"Dagger Throw\", \"Flick-Flack\", \"Neutralize\", \"Dagger Spray\", \"Strike\"], [\"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "4262f003c04e",
+    "kind": "combat",
+    "key": "Mecha Knight",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Mecha Knight\", \"act\": 3, \"combat_type\": \"elite\", \"hp_before\": 60, \"hp_after\": 18, \"won\": true, \"deck_size\": 26, \"played_cards\": [[\"Well-Laid Plans\", \"Dodge and Roll\", \"Blade Dance+\", \"Assassinate\", \"Backstab\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Neutralize+\", \"Leading Strike+\", \"Shiv\", \"Shiv\", \"Strike\"], [\"Envenom+\", \"Accuracy+\"], [\"Defend+\", \"Defend+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "4a36a91dda05",
+    "kind": "combat",
+    "key": "Mecha Knight",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Mecha Knight\", \"act\": 3, \"combat_type\": \"elite\", \"hp_before\": 70, \"hp_after\": 44, \"won\": true, \"deck_size\": 30, \"played_cards\": [[\"Afterimage+\", \"Backflip+\", \"Cloak and Dagger\", \"Shiv\", \"Blade Dance+\", \"Shiv\", \"Shiv\"], [\"Adrenaline+\", \"Footwork\", \"Prowess+\", \"Deadly Poison\", \"Survivor\", \"Defend\", \"Neutralize+\"], [\"Neutralize+\", \"Ultimate Strike\", \"Defend\", \"Defend\"], [\"Calculated Gamble\", \"Cloak and Dagger\", \"Shiv\", \"Expertise\", \"Backflip+\", \"Cloak and Dagger\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "00b972960d47",
+    "kind": "combat",
+    "key": "Mysterious Knight",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Mysterious Knight\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 60, \"hp_after\": 61, \"won\": true, \"deck_size\": 30, \"played_cards\": [[\"Backstab\", \"Backflip\", \"Hidden Daggers\", \"Ricochet\", \"Dash\", \"Survivor\", \"Shiv\", \"Shiv\"], [\"Prepared+\", \"Flick-Flack\", \"Adrenaline+\", \"Acrobatics+\", \"Neutralize+\", \"Defend\", \"Defend\", \"Dagger Spray+\", \"Dagger Throw\", \"Prepared+\", \"Abrasive\", \"Expose+\"], [\"Flick-Flack\", \"Flick-Flack\", \"Strike\"]]}"
+  },
+  {
+    "id": "01cebda3f998",
+    "kind": "combat",
+    "key": "Mysterious Knight",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Mysterious Knight\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 70, \"hp_after\": 39, \"won\": true, \"deck_size\": 28, \"played_cards\": [[\"Escape Plan\", \"Production\", \"Accuracy+\", \"Cloak and Dagger\", \"Cloak and Dagger\", \"Defend\", \"Shiv\", \"Shiv\", \"Poisoned Stab\"], [\"Pounce\", \"Survivor\", \"Defend\"], [\"Neutralize+\", \"Footwork+\", \"Defend\", \"Predator+\"], [\"Leg Sweep\", \"Dodge and Roll\", \"Strike\"]]}"
+  },
+  {
+    "id": "6dcd2e784506",
+    "kind": "combat",
+    "key": "Nibbit",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Nibbit\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 49, \"hp_after\": 49, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Deflect\", \"Cloak and Dagger\", \"Shiv\", \"Dagger Throw\", \"Ricochet\", \"Defend\"], [\"Survivor\", \"Strike\", \"Defend\"], [\"Neutralize\", \"Cloak and Dagger\", \"Shiv\", \"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "d4ffdbdb36c1",
+    "kind": "combat",
+    "key": "Nibbit",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Nibbit\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 56, \"hp_after\": 55, \"won\": true, \"deck_size\": 13, \"played_cards\": [[\"Neutralize\", \"Strike\", \"Defend+\", \"Defend\"], [\"Defend\", \"Defend\", \"Strike\"], [\"Strike+\", \"Strike\", \"Strike\"], [\"Strike\", \"Defend\", \"Survivor\"]]}"
+  },
+  {
+    "id": "58aa7ba7a3bf",
+    "kind": "combat",
+    "key": "Ovicopter",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Ovicopter\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 31, \"hp_after\": 31, \"won\": true, \"deck_size\": 24, \"played_cards\": [[\"Well-Laid Plans+\", \"Cloak and Dagger\", \"Shiv\", \"Prepared\", \"Haze+\", \"Poisoned Stab\", \"Survivor\", \"Abrasive\"], [\"Backflip\", \"Dagger Throw\", \"Ricochet\", \"Byrd Swoop\", \"Strangle+\"], [\"Backflip\", \"Cloak and Dagger\", \"Defend\", \"Deflect\", \"Escape Plan\", \"Pinpoint\", \"Shiv\", \"Neutralize+\"], [\"Prepared\", \"Reflex+\", \"Dagger Throw\", \"Haze+\", \"Escape Plan\", \"Byrd Swoop\", \"Backflip\", \"Memento Mori\"]]}"
+  },
+  {
+    "id": "42d556af79da",
+    "kind": "combat",
+    "key": "Ovicopter",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Ovicopter\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 60, \"hp_after\": 59, \"won\": true, \"deck_size\": 24, \"played_cards\": [[\"Backstab\", \"Neutralize+\", \"Backflip+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Strike\"], [\"Escape Plan\", \"Dagger Throw\", \"Flick-Flack+\", \"Backflip+\", \"Strike\", \"Calculated Gamble+\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Neutralize+\", \"Footwork+\", \"Noxious Fumes+\", \"Defend\"], [\"Escape Plan\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Strike\"]]}"
+  },
+  {
+    "id": "6e9cdaf60801",
+    "kind": "combat",
+    "key": "Owl Magistrate",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Owl Magistrate\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 70, \"hp_after\": 70, \"won\": true, \"deck_size\": 36, \"played_cards\": [[\"Serpent Form+\", \"Phantom Blades+\", \"Backstab+\", \"Shadowmeld+\", \"Defend+\", \"Adrenaline+\", \"Adrenaline+\", \"Master of Strategy\", \"Footwork+\", \"Well-Laid Plans\", \"Ultimate Strike\", \"Acrobatics+\", \"Flick-Flack\", \"Dagger Throw\"], [\"Piercing Wail\", \"Noxious Fumes\", \"Storm of Steel\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Neutralize+\", \"Strike+\"]]}"
+  },
+  {
+    "id": "d2c1f07a93b2",
+    "kind": "combat",
+    "key": "Owl Magistrate",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Owl Magistrate\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 58, \"hp_after\": 58, \"won\": true, \"deck_size\": 33, \"played_cards\": [[\"Footwork+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Slice+\", \"Survivor+\"], [\"Neutralize\", \"Master of Strategy\", \"Escape Plan\", \"Blur\", \"Backflip\", \"Defend+\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Purity+\", \"Accuracy+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Cloak and Dagger\", \"Shiv\", \"Calculated Gamble\", \"Adrenaline+\", \"Backflip\", \"Cloak and Dagger\", \"Defend+\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Shiv\", \"Slice+\"]]}"
+  },
+  {
+    "id": "a5c80b618514",
+    "kind": "combat",
+    "key": "Phrog Parasite",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Phrog Parasite\", \"act\": 1, \"combat_type\": \"elite\", \"hp_before\": 12, \"hp_after\": 9, \"won\": true, \"deck_size\": 23, \"played_cards\": [[\"Backstab\", \"Footwork\", \"Acrobatics\", \"Strike\"], [\"Defend\", \"Defend\", \"Flick-Flack\"], [\"Phantom Blades\", \"Strike\", \"Storm of Steel\", \"Shiv\", \"Shiv\"], [\"Neutralize+\", \"Dash\", \"Defend\"]]}"
+  },
+  {
+    "id": "23326da91fd2",
+    "kind": "combat",
+    "key": "Phrog Parasite",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Phrog Parasite\", \"act\": 1, \"combat_type\": \"elite\", \"hp_before\": 59, \"hp_after\": 44, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Phantom Blades\", \"Leading Strike\", \"Shiv\", \"Strike\"], [\"Piercing Wail\", \"Shiv\", \"Neutralize+\", \"Strike\", \"Calculated Gamble\", \"Defend\"], [\"Backflip\", \"Dagger Throw\", \"Strike\"], [\"Neutralize+\", \"Survivor\", \"Defend\", \"Defend\"]]}"
+  },
+  {
+    "id": "a53d16553050",
+    "kind": "combat",
+    "key": "Punch Construct",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Punch Construct\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 51, \"hp_after\": 47, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Accuracy\", \"Neutralize\", \"Strike\", \"Finisher\"], [\"Slice\", \"Defend\", \"Defend\", \"Strike\"], [\"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Blade Dance\", \"Shiv\"]]}"
+  },
+  {
+    "id": "2bf00bf5a14d",
+    "kind": "combat",
+    "key": "Punch Construct",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Punch Construct\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 39, \"hp_after\": 33, \"won\": true, \"deck_size\": 19, \"played_cards\": [[\"Footwork+\", \"Neutralize+\", \"Strike\", \"Survivor\"], [\"Well-Laid Plans\", \"Defend\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Dash+\", \"Dagger Throw\"], [\"Backflip\", \"Cloak and Dagger\", \"Shiv\", \"Dagger Throw\"]]}"
+  },
+  {
+    "id": "934827b63efa",
+    "kind": "combat",
+    "key": "Seapunk",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Seapunk\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 69, \"hp_after\": 69, \"won\": false, \"deck_size\": 13, \"played_cards\": [[\"Neutralize\", \"Well-Laid Plans+\", \"Strike\", \"Survivor\"], [\"Defend\", \"Defend\", \"Strike\"], [\"Strike\", \"Strike\", \"Strike\"], [\"Neutralize\", \"Defend\", \"Defend\", \"Survivor\"]]}"
+  },
+  {
+    "id": "026e41095592",
+    "kind": "combat",
+    "key": "Seapunk",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Seapunk\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 52, \"hp_after\": 52, \"won\": true, \"deck_size\": 14, \"played_cards\": [[\"Survivor\", \"Flick-Flack+\", \"Strike\", \"Defend\"], [\"Neutralize\", \"Defend\", \"Strike\", \"Strike\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Strike\"]]}"
+  },
+  {
+    "id": "2b494631aaaf",
+    "kind": "combat",
+    "key": "Sewer Clam",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Sewer Clam\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 35, \"hp_after\": 22, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Backstab\", \"Defend\", \"Defend\", \"Strike\"], [\"Up My Sleeve\", \"Strike\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Accuracy\"], [\"Neutralize\", \"Strike\", \"Strike\", \"Defend\"]]}"
+  },
+  {
+    "id": "7235da7edcd0",
+    "kind": "combat",
+    "key": "Sewer Clam",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Sewer Clam\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 41, \"hp_after\": 41, \"won\": true, \"deck_size\": 22, \"played_cards\": [[\"Neutralize+\", \"Slice+\", \"Defend+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike+\"], [\"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Finisher\"]]}"
+  },
+  {
+    "id": "46b460c7683e",
+    "kind": "combat",
+    "key": "Shrinker Beetle",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Shrinker Beetle\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 56, \"hp_after\": 56, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Dagger Spray\", \"Strike\", \"Strike\"], [\"Defend\", \"Defend\", \"Memento Mori\"], [\"Neutralize\", \"Strike\", \"Defend\", \"Survivor\"], [\"Strike\", \"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "8600756d5761",
+    "kind": "combat",
+    "key": "Shrinker Beetle",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Shrinker Beetle\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 48, \"hp_after\": 48, \"won\": true, \"deck_size\": 17, \"played_cards\": [[\"Poisoned Stab\", \"Strike\", \"Strike\", \"Neutralize\"], [\"Defend\", \"Defend\", \"Echoing Slash\"], [\"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "a0be8b1efcdc",
+    "kind": "combat",
+    "key": "Skulking Colony",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Skulking Colony\", \"act\": 1, \"combat_type\": \"elite\", \"hp_before\": 44, \"hp_after\": 40, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Escape Plan\", \"Backflip\", \"Cloak and Dagger+\", \"Survivor\", \"Flick-Flack+\", \"Backstab\", \"Shiv\", \"Shiv\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Neutralize+\", \"Noxious Fumes+\", \"Defend\", \"Defend\"], [\"Calculated Gamble\", \"Strike\", \"Strike\", \"Survivor\"], [\"Hidden Daggers+\", \"Flick-Flack+\", \"Shiv\", \"Shiv+\", \"Backflip\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Defend\"]]}"
+  },
+  {
+    "id": "d3708321778c",
+    "kind": "combat",
+    "key": "Skulking Colony",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Skulking Colony\", \"act\": 1, \"combat_type\": \"elite\", \"hp_before\": 39, \"hp_after\": 39, \"won\": true, \"deck_size\": 22, \"played_cards\": [[\"Backstab\", \"Backflip\", \"Dagger Throw\", \"Survivor\"], [\"Dash\", \"Defend\"], [\"Footwork+\", \"Neutralize+\", \"Dodge and Roll\", \"Strike\"], [\"Leading Strike\", \"Shiv\", \"Shiv\", \"Dash\"]]}"
+  },
+  {
+    "id": "cfcfe7f5af7a",
+    "kind": "combat",
+    "key": "Slimed Berserker",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Slimed Berserker\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 58, \"hp_after\": 58, \"won\": true, \"deck_size\": 33, \"played_cards\": [[\"Accuracy+\", \"Backflip+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Footwork+\", \"Cloak and Dagger\", \"Shiv\", \"Survivor\"], [\"Purity\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Adrenaline+\", \"Escape Plan\", \"Slice\", \"Master of Strategy\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Pinpoint+\", \"Neutralize\", \"Finisher\"]]}"
+  },
+  {
+    "id": "50b483a7f3b4",
+    "kind": "combat",
+    "key": "Slimed Berserker",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Slimed Berserker\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 68, \"hp_after\": 68, \"won\": true, \"deck_size\": 38, \"played_cards\": [[\"Adrenaline+\", \"Follow Through\", \"Afterimage+\", \"Up My Sleeve\", \"Shiv\", \"Shiv\", \"Shiv\", \"Backstab\", \"Strike+\", \"Defend+\"], [\"Backflip+\", \"Footwork+\", \"Defend+\", \"Strike+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Hidden Daggers\", \"Shiv\", \"Shiv\"], [\"Acrobatics\", \"Ricochet\", \"Follow Through\", \"Footwork\", \"Deflect\", \"Prepared+\"], [\"Neutralize+\", \"Accuracy+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Backflip+\", \"Production\", \"Well-Laid Plans\", \"Dagger Spray\", \"Survivor\"]]}"
+  },
+  {
+    "id": "09d3e152cf1c",
+    "kind": "combat",
+    "key": "Slithering Strangler",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Slithering Strangler\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 66, \"hp_after\": 66, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Shiv\"], [\"Strike\"]]}"
+  },
+  {
+    "id": "52c8bec7852d",
+    "kind": "combat",
+    "key": "Sludge Spinner",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Sludge Spinner\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 58, \"hp_after\": 58, \"won\": true, \"deck_size\": 14, \"played_cards\": [[\"Strike\", \"Strike\", \"Survivor\", \"Hidden Daggers\", \"Shiv\", \"Shiv\"], [\"Neutralize\", \"Defend\", \"Strike\", \"Strike\"], [\"Deadly Poison\", \"Survivor\", \"Defend\"], [\"Neutralize\", \"Strike\"]]}"
+  },
+  {
+    "id": "4e3a2581c24c",
+    "kind": "combat",
+    "key": "Sludge Spinner",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Sludge Spinner\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 56, \"hp_after\": 55, \"won\": true, \"deck_size\": 13, \"played_cards\": [[\"Defend\", \"Defend\", \"Strike\"], [\"Neutralize\", \"Strike\", \"Defend\", \"Survivor\"], [\"Defend\", \"Strike\", \"Strike\"], [\"Neutralize\", \"Defend\", \"Defend\", \"Strike\"]]}"
+  },
+  {
+    "id": "f6d8c26cae37",
+    "kind": "combat",
+    "key": "Soul Fysh",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Soul Fysh\", \"act\": 1, \"combat_type\": \"boss\", \"hp_before\": 60, \"hp_after\": 44, \"won\": true, \"deck_size\": 23, \"played_cards\": [[\"Backflip+\", \"Leading Strike+\", \"Shiv\", \"Shiv\", \"Strike+\"], [\"Slice\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Dagger Spray\", \"Survivor\"], [\"Accuracy+\", \"Beckon\", \"Defend\"], [\"Neutralize\", \"Shiv+\", \"Shiv+\", \"Shiv+\", \"Backflip\", \"Hidden Daggers\", \"Shiv\", \"Shiv\", \"Strike\", \"Finisher\"]]}"
+  },
+  {
+    "id": "be7201b13223",
+    "kind": "combat",
+    "key": "Soul Fysh",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Soul Fysh\", \"act\": 1, \"combat_type\": \"boss\", \"hp_before\": 60, \"hp_after\": 40, \"won\": true, \"deck_size\": 23, \"played_cards\": [[\"Backstab\", \"Neutralize+\", \"Defend\", \"Defend\", \"Survivor\", \"Strike\"], [\"Footwork+\", \"Infinite Blades\", \"Dodge and Roll\"], [\"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Dagger Throw\", \"Strike\"], [\"Shiv\", \"Dash\", \"Strike\"]]}"
+  },
+  {
+    "id": "45ff552d2b36",
+    "kind": "combat",
+    "key": "Soul Nexus",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Soul Nexus\", \"act\": 3, \"combat_type\": \"elite\", \"hp_before\": 70, \"hp_after\": 68, \"won\": true, \"deck_size\": 38, \"played_cards\": [[\"Afterimage+\", \"Adrenaline+\", \"Accuracy+\", \"Backstab\", \"Deflect\", \"Deflect+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Blur\", \"Defend+\", \"Strike+\"], [\"Phantom Blades\", \"Blade Dance\", \"Dagger Throw\", \"Ricochet\", \"Flechettes\", \"Shiv\", \"Shiv\", \"Shiv\", \"Hidden Daggers\", \"Shiv\", \"Shiv\"], [\"Production\", \"Backflip+\", \"Anointed\", \"Backflip+\", \"Strike+\", \"Survivor\", \"Ricochet\"], [\"Up My Sleeve\", \"Shiv\"]]}"
+  },
+  {
+    "id": "a22320d59020",
+    "kind": "combat",
+    "key": "Soul Nexus",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Soul Nexus\", \"act\": 3, \"combat_type\": \"elite\", \"hp_before\": 39, \"hp_after\": 36, \"won\": true, \"deck_size\": 40, \"played_cards\": [[\"Strangle\", \"Finesse\", \"Tools of the Trade+\", \"Defend\", \"Defend\", \"Defend\", \"Strike\"], [\"Neutralize+\", \"Escape Plan\", \"Escape Plan\", \"Backflip\", \"Infinite Blades\", \"Dash\", \"Slice\", \"Survivor\"], [\"Footwork+\", \"Footwork+\", \"Leg Sweep\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\"], [\"Backflip\", \"Defend\", \"Tracking+\"]]}"
+  },
+  {
+    "id": "6b193c83abcc",
+    "kind": "combat",
+    "key": "Spiny Toad",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Spiny Toad\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 53, \"hp_after\": 49, \"won\": true, \"deck_size\": 28, \"played_cards\": [[\"Backstab\", \"Acrobatics\", \"Dash\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Ultimate Strike\", \"Dagger Spray\", \"Defend\", \"Defend\", \"Deflect\"], [\"Backflip\", \"Piercing Wail\", \"Survivor\", \"Neutralize+\"], [\"Footwork+\", \"Backflip\", \"Dodge and Roll\"], [\"Afterimage\", \"Seeker Strike\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Strike\"]]}"
+  },
+  {
+    "id": "c1d38db1ec91",
+    "kind": "combat",
+    "key": "Spiny Toad",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Spiny Toad\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 50, \"hp_after\": 29, \"won\": true, \"deck_size\": 27, \"played_cards\": [[\"Expose\", \"Neutralize\", \"Prepared\", \"Backflip\", \"Tools of the Trade\", \"Well-Laid Plans\"], [\"Accelerant\", \"Survivor\", \"Defend\", \"Ricochet\"], [\"Piercing Wail\", \"Bouncing Flask\", \"Flick-Flack+\"], [\"Strike\", \"Strike\", \"Defend\"]]}"
+  },
+  {
+    "id": "3b3d127d86e6",
+    "kind": "combat",
+    "key": "Terror Eel",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Terror Eel\", \"act\": 1, \"combat_type\": \"elite\", \"hp_before\": 47, \"hp_after\": 47, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Accuracy+\", \"Neutralize\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Blade Dance\", \"Strike\", \"Shiv\", \"Shiv\", \"Shiv\", \"Finisher\"]]}"
+  },
+  {
+    "id": "f4ec290df66b",
+    "kind": "combat",
+    "key": "Terror Eel",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Terror Eel\", \"act\": 1, \"combat_type\": \"elite\", \"hp_before\": 48, \"hp_after\": 29, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Backstab\", \"Footwork\", \"Defend\", \"Defend\"], [\"Acrobatics\", \"Backflip\", \"Neutralize+\", \"Infinite Blades\"], [\"Neutralize+\", \"Shiv\", \"Dash\", \"Defend\"], [\"Shiv\", \"Backflip\", \"Dagger Throw\", \"Strike\"]]}"
+  },
+  {
+    "id": "3c2099f5fc9f",
+    "kind": "combat",
+    "key": "Test Subject #C10",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Test Subject #C10\", \"act\": 3, \"combat_type\": \"boss\", \"hp_before\": 36, \"hp_after\": 0, \"won\": false, \"deck_size\": 42, \"played_cards\": [[\"Acrobatics\", \"Hidden Daggers\", \"Flick-Flack\", \"Flick-Flack\", \"Apparition+\", \"Well-Laid Plans\", \"Shiv\", \"Shiv\"], [\"Pounce+\", \"Cloak and Dagger+\", \"Leading Strike\", \"Shiv\", \"Shiv\"], [\"Apparition+\", \"Well-Laid Plans\", \"Acrobatics\", \"Flick-Flack\", \"Hidden Daggers\", \"Flick-Flack\", \"Shiv\", \"Shiv\"], [\"Pounce+\", \"Cloak and Dagger+\", \"Leading Strike\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "97a99d7abf4e",
+    "kind": "combat",
+    "key": "Test Subject #C11",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Test Subject #C11\", \"act\": 3, \"combat_type\": \"boss\", \"hp_before\": 76, \"hp_after\": 0, \"won\": false, \"deck_size\": 46, \"played_cards\": [[\"Assassinate\", \"Neutralize+\", \"Shiv+\", \"Shiv+\", \"Shiv+\"], [\"Noxious Fumes\", \"Thrumming Hatchet+\"], [\"Footwork+\", \"Thrumming Hatchet+\", \"Strike+\"], [\"Outbreak\"]]}"
+  },
+  {
+    "id": "db8b3acaf0ab",
+    "kind": "combat",
+    "key": "Test Subject #C13",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Test Subject #C13\", \"act\": 3, \"combat_type\": \"boss\", \"hp_before\": 47, \"hp_after\": 15, \"won\": true, \"deck_size\": 31, \"played_cards\": [[\"Backstab\", \"Acrobatics+\", \"Malaise\"], [\"Neutralize+\", \"Outbreak\", \"Defend+\", \"Deadly Poison+\", \"Bubble Bubble\"], [\"Mirage+\", \"Backflip+\", \"Backflip+\", \"Blur\", \"Accelerant+\"], [\"Poisoned Stab+\", \"Calculated Gamble+\", \"Acrobatics+\", \"Bubble Bubble+\", \"Bubble Bubble\"]]}"
+  },
+  {
+    "id": "3f7d69f0b228",
+    "kind": "combat",
+    "key": "Test Subject #C15",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Test Subject #C15\", \"act\": 3, \"combat_type\": \"boss\", \"hp_before\": 80, \"hp_after\": 33, \"won\": true, \"deck_size\": 32, \"played_cards\": [[\"Backstab\", \"Shiv\", \"Shiv\", \"Shiv\", \"Hidden Daggers\", \"Haze\", \"Well-Laid Plans\", \"Blur\", \"Survivor\", \"Shiv\"], [\"Strangle+\", \"Accuracy+\", \"Neutralize+\", \"Footwork+\"], [\"Accuracy+\", \"Deflect\", \"Cloak and Dagger\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Expose\", \"Burst+\", \"Defend+\", \"Expertise+\", \"Flash of Steel\", \"Panache\"]]}"
+  },
+  {
+    "id": "1a271d6020d6",
+    "kind": "combat",
+    "key": "Test Subject #C17",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Test Subject #C17\", \"act\": 3, \"combat_type\": \"boss\", \"hp_before\": 56, \"hp_after\": 0, \"won\": false, \"deck_size\": 34, \"played_cards\": [[\"Adrenaline+\", \"Neutralize+\", \"Strangle+\", \"Anticipate+\", \"Backflip+\", \"Accuracy+\", \"Slice\", \"Acrobatics+\", \"Blade Dance+\", \"Shiv\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Calculated Gamble\", \"Accuracy+\"], [\"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Dagger Spray\", \"Shiv\", \"Shiv\", \"Shiv\", \"Calculated Gamble+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Strike\"], [\"Defend+\", \"Defend\", \"Defend\", \"Slice\", \"Dagger Spray\", \"Finisher\"]]}"
+  },
+  {
+    "id": "ba3c2b359e9a",
+    "kind": "combat",
+    "key": "Test Subject #C19",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Test Subject #C19\", \"act\": 3, \"combat_type\": \"boss\", \"hp_before\": 50, \"hp_after\": 36, \"won\": false, \"deck_size\": 31, \"played_cards\": [[\"Afterimage+\", \"Neutralize+\", \"Dash+\", \"Bouncing Flask+\", \"Poisoned Stab\", \"Survivor\"], [\"Footwork+\", \"Accelerant+\", \"Well-Laid Plans+\", \"Leg Sweep+\"], [\"Footwork+\", \"Noxious Fumes\", \"Piercing Wail\", \"Defend\", \"Calculated Gamble\"], [\"Dagger Throw\", \"Flick-Flack+\", \"Noxious Fumes+\", \"Defend\", \"Peck\"]]}"
+  },
+  {
+    "id": "7b099d6f03d5",
+    "kind": "combat",
+    "key": "Test Subject #C8",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Test Subject #C8\", \"act\": 3, \"combat_type\": \"boss\", \"hp_before\": 22, \"hp_after\": 0, \"won\": false, \"deck_size\": 34, \"played_cards\": [[\"Afterimage\", \"Shiv\", \"Shiv\", \"Shiv\", \"Up My Sleeve+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Precise Cut\"], [\"Escape Plan\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Echoing Slash+\", \"Defend\"], [\"Prepared+\", \"Apparition+\", \"Ultimate Strike+\", \"Poisoned Stab+\"], [\"Apparition+\", \"Expose\", \"Leading Strike\", \"Shiv\", \"Dodge and Roll+\"]]}"
+  },
+  {
+    "id": "fd5334615565",
+    "kind": "combat",
+    "key": "Test Subject",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Test Subject\", \"act\": 3, \"combat_type\": \"boss\", \"hp_before\": 76, \"hp_after\": 76, \"won\": true, \"deck_size\": 48, \"played_cards\": [[\"Afterimage+\", \"Adrenaline+\", \"Acrobatics+\", \"Flick-Flack+\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Acrobatics+\", \"Ricochet+\", \"Stratagem+\", \"Leading Strike+\", \"Shiv\", \"Prolong+\"], [\"Calamity\", \"Neutralize+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Finisher\", \"Backstab\", \"Assassinate\"], [\"Phantom Blades+\", \"Cloak and Dagger+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Slice\"], [\"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Prepared+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Finisher\"]]}"
+  },
+  {
+    "id": "6c9346eb9ef7",
+    "kind": "combat",
+    "key": "Test Subject",
+    "act": 3,
+    "text": "{\"enemy_key\": \"Test Subject\", \"act\": 3, \"combat_type\": \"boss\", \"hp_before\": 59, \"hp_after\": 0, \"won\": false, \"deck_size\": 33, \"played_cards\": [[\"Brightest Flame\", \"Footwork\", \"Neutralize\", \"Assassinate\", \"Metamorphosis\", \"Cloak and Dagger\", \"Shiv\", \"Cloak and Dagger\", \"Shiv\"], [\"Blur+\", \"Defend\", \"Strangle\", \"Hidden Daggers\", \"Shiv\", \"Shiv\", \"Skewer\"], [\"Piercing Wail\", \"Fan of Knives+\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Survivor+\", \"Abrasive\", \"Accuracy\", \"Assassinate\", \"Leading Strike\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "fa15c8107dc8",
+    "kind": "combat",
+    "key": "The Insatiable",
+    "act": 2,
+    "text": "{\"enemy_key\": \"The Insatiable\", \"act\": 2, \"combat_type\": \"boss\", \"hp_before\": 56, \"hp_after\": 54, \"won\": true, \"deck_size\": 32, \"played_cards\": [[\"Footwork+\", \"Backstab\", \"Dagger Throw\", \"Strike\"], [\"Neutralize+\", \"Footwork+\", \"Backflip+\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Noxious Fumes+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Escape Plan\", \"Frantic Escape\", \"Frantic Escape\", \"Malaise+\"]]}"
+  },
+  {
+    "id": "d2da0eee1c7b",
+    "kind": "combat",
+    "key": "The Insatiable",
+    "act": 2,
+    "text": "{\"enemy_key\": \"The Insatiable\", \"act\": 2, \"combat_type\": \"boss\", \"hp_before\": 69, \"hp_after\": 0, \"won\": false, \"deck_size\": 32, \"played_cards\": [[\"Afterimage\", \"Dodge and Roll+\", \"Defend\", \"Defend\", \"Backstab\", \"Neutralize+\"], [\"Backflip\", \"Blade of Ink\", \"Shiv\", \"Shiv\", \"Dagger Throw\"], [\"Acrobatics+\", \"Dash\"], [\"Footwork+\", \"Ultimate Strike\", \"Dagger Spray\", \"Deflect\"]]}"
+  },
+  {
+    "id": "bf57f3c12e85",
+    "kind": "combat",
+    "key": "The Obscura",
+    "act": 2,
+    "text": "{\"enemy_key\": \"The Obscura\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 44, \"hp_after\": 27, \"won\": true, \"deck_size\": 25, \"played_cards\": [[\"Fan of Knives\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Leading Strike\", \"Cloak and Dagger\", \"Shiv\", \"Shiv\", \"Shiv\", \"Deflect\"], [\"Footwork\", \"Neutralize\", \"Dagger Throw\", \"Strike\"], [\"Expose\", \"Up My Sleeve\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Finisher\"]]}"
+  },
+  {
+    "id": "159759ab6eaf",
+    "kind": "combat",
+    "key": "The Obscura",
+    "act": 2,
+    "text": "{\"enemy_key\": \"The Obscura\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 59, \"hp_after\": 59, \"won\": true, \"deck_size\": 30, \"played_cards\": [[\"Backstab+\", \"Footwork+\", \"Phantom Blades+\", \"Well-Laid Plans+\"], [\"Shadowmeld+\", \"Defend\", \"Dagger Throw+\", \"Flick-Flack\", \"Noxious Fumes\"], [\"Neutralize+\", \"Strike\", \"Flick-Flack\", \"Defend\"], [\"Adrenaline+\", \"Adrenaline+\", \"Defend+\", \"Defend\", \"Defend\", \"Ultimate Strike\", \"Strike+\", \"Storm of Steel\", \"Shiv\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "f5e6cc55257d",
+    "kind": "combat",
+    "key": "Thieving Hopper",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Thieving Hopper\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 62, \"hp_after\": 57, \"won\": true, \"deck_size\": 22, \"played_cards\": [[\"Cloak and Dagger\", \"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Blade Dance\", \"Expose\", \"Shiv\", \"Shiv\", \"Shiv\", \"Defend\"], [\"Footwork\", \"Dagger Throw\", \"Strike\"], [\"Neutralize\", \"Up My Sleeve\", \"Shiv\", \"Shiv\", \"Shiv\", \"Dagger Throw\", \"Strike+\"], [\"Leading Strike\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "51431011ff3c",
+    "kind": "combat",
+    "key": "Thieving Hopper",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Thieving Hopper\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 63, \"hp_after\": 58, \"won\": true, \"deck_size\": 31, \"played_cards\": [[\"Backstab+\", \"Neutralize+\", \"Defend+\", \"Defend+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Well-Laid Plans\", \"Survivor\", \"Flick-Flack\", \"Strike\"], [\"Defend\", \"Defend\", \"Phantom Blades\"], [\"Strike+\", \"Strike\"]]}"
+  },
+  {
+    "id": "75ae699c7e5d",
+    "kind": "combat",
+    "key": "Toadpole",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Toadpole\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 59, \"hp_after\": 57, \"won\": true, \"deck_size\": 13, \"played_cards\": [[\"Defend\", \"Strike\", \"Strike\"], [\"Strike\"]]}"
+  },
+  {
+    "id": "01eabc4a11ff",
+    "kind": "combat",
+    "key": "Toadpole",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Toadpole\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 57, \"hp_after\": 57, \"won\": true, \"deck_size\": 13, \"played_cards\": [[\"Defend\"], [\"Strike\"]]}"
+  },
+  {
+    "id": "1a1ce165af89",
+    "kind": "combat",
+    "key": "Tunneler",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Tunneler\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 58, \"hp_after\": 41, \"won\": true, \"deck_size\": 22, \"played_cards\": [[\"Cloak and Dagger\", \"Shiv\", \"Defend\", \"Defend\", \"Pinpoint\", \"Dagger Throw\", \"Prepared\"], [\"Backflip\", \"Strangle+\", \"Cloak and Dagger\", \"Shiv\", \"Neutralize+\", \"Byrd Swoop\", \"Deflect\"], [\"Poisoned Stab\", \"Ricochet\"], [\"Prepared\", \"Reflex+\", \"Byrd Swoop\", \"Dagger Throw\"]]}"
+  },
+  {
+    "id": "65198e68a8cb",
+    "kind": "combat",
+    "key": "Tunneler",
+    "act": 2,
+    "text": "{\"enemy_key\": \"Tunneler\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 64, \"hp_after\": 64, \"won\": true, \"deck_size\": 24, \"played_cards\": [[\"Infinite Blades\", \"Dash\", \"Backstab\", \"Strike\", \"Strike\", \"Defend\", \"Defend\"], [\"Afterimage\", \"Neutralize+\", \"Shiv\", \"Strike\", \"Dodge and Roll\"], [\"Footwork+\", \"Shiv\", \"Backflip\", \"Strike\"], [\"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Dagger Throw\", \"Leading Strike\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "533405e9b2d6",
+    "kind": "combat",
+    "key": "Vantom",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Vantom\", \"act\": 1, \"combat_type\": \"boss\", \"hp_before\": 74, \"hp_after\": 46, \"won\": true, \"deck_size\": 17, \"played_cards\": [[\"Leading Strike\", \"Shiv\", \"Shiv\", \"Neutralize+\", \"Corrosive Wave\", \"Backflip\"], [\"Calculated Gamble\", \"Phantom Blades\", \"Survivor\", \"Defend\"], [\"Panache\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Piercing Wail\", \"Defend\"], [\"Neutralize+\", \"Backflip\", \"Knife Trap\"]]}"
+  },
+  {
+    "id": "7496aac29bd4",
+    "kind": "combat",
+    "key": "Vantom",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Vantom\", \"act\": 1, \"combat_type\": \"boss\", \"hp_before\": 53, \"hp_after\": 41, \"won\": true, \"deck_size\": 23, \"played_cards\": [[\"Well-Laid Plans\", \"Backflip\", \"Survivor\", \"Reflex\"], [\"Phantom Blades\", \"Piercing Wail\", \"Escape Plan\", \"Byrd Swoop\", \"Leading Strike\", \"Shiv\", \"Shiv\"], [\"Neutralize\", \"Acrobatics\", \"Shadowmeld+\", \"Defend\", \"Defend\"], [\"Peck\", \"Dagger Throw\", \"Reflex\", \"Neutralize\", \"Byrd Swoop\", \"Backflip\", \"Escape Plan\"]]}"
+  },
+  {
+    "id": "e951a188233e",
+    "kind": "combat",
+    "key": "Vine Shambler",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Vine Shambler\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 50, \"hp_after\": 39, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Defend\", \"Accuracy\", \"The Hunt\", \"Hidden Daggers\", \"Shiv\", \"Shiv\"], [\"Neutralize\", \"Piercing Wail\", \"Strike\", \"Strike\"], [\"Footwork\", \"Cloak and Dagger\", \"Survivor\", \"Haze\"], [\"Defend\", \"Defend\", \"Strike\"]]}"
+  },
+  {
+    "id": "6f14fb302281",
+    "kind": "combat",
+    "key": "Vine Shambler",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Vine Shambler\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 54, \"hp_after\": 54, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Follow Through\", \"Neutralize+\", \"Defend\", \"Defend\", \"Strike\"], [\"Cloak and Dagger+\", \"Byrd Swoop\", \"Shiv\", \"Shiv\", \"Defend\", \"Defend\"], [\"Dagger Throw\"]]}"
+  },
+  {
+    "id": "5873585f75ca",
+    "kind": "combat",
+    "key": "Waterfall Giant",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Waterfall Giant\", \"act\": 1, \"combat_type\": \"boss\", \"hp_before\": 61, \"hp_after\": 22, \"won\": true, \"deck_size\": 22, \"played_cards\": [[\"Backstab\", \"Calculated Gamble\", \"Noxious Fumes+\", \"Backflip\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\"], [\"Escape Plan\", \"Neutralize+\", \"Defend\", \"Survivor\"], [\"Escape Plan\", \"Neutralize+\", \"Defend\", \"Defend\", \"Strike\"], [\"Backflip\", \"Dagger Throw\", \"Strike\"]]}"
+  },
+  {
+    "id": "044614949bc5",
+    "kind": "combat",
+    "key": "Waterfall Giant",
+    "act": 1,
+    "text": "{\"enemy_key\": \"Waterfall Giant\", \"act\": 1, \"combat_type\": \"boss\", \"hp_before\": 71, \"hp_after\": 64, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Corrosive Wave+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Expertise+\", \"Neutralize+\", \"Adrenaline+\", \"Acrobatics+\", \"Ricochet\", \"Echoing Slash+\"], [\"Strike\", \"Defend\", \"Survivor\"], [\"Neutralize+\", \"Cloak and Dagger\", \"Shiv\", \"Echoing Slash+\", \"Defend\"], [\"Expertise+\", \"Predator+\"]]}"
+  },
+  {
+    "id": "48c59eb7d015",
+    "kind": "combat",
+    "key": "multi:Assassin Raider+Axe Raider+Brute Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Assassin Raider+Axe Raider+Brute Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 41, \"hp_after\": 42, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Survivor\", \"Abrasive\", \"Defend\", \"Defend\", \"Predator+\"], [\"Neutralize+\", \"Defend\", \"Snakebite+\"], [\"Predator+\", \"Strike\", \"Defend\", \"Strike\"]]}"
+  },
+  {
+    "id": "a09f64919fd8",
+    "kind": "combat",
+    "key": "multi:Assassin Raider+Axe Raider+Brute Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Assassin Raider+Axe Raider+Brute Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 57, \"hp_after\": 52, \"won\": true, \"deck_size\": 17, \"played_cards\": [[\"Neutralize+\", \"Piercing Wail\", \"Survivor\", \"Memento Mori\", \"Skewer\"], [\"Strike\", \"Defend\", \"Noxious Fumes\"], [\"Sucker Punch\", \"Defend\", \"Predator\"], [\"Strike\", \"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "7bdae076659c",
+    "kind": "combat",
+    "key": "multi:Assassin Raider+Axe Raider+Crossbow Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Assassin Raider+Axe Raider+Crossbow Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 55, \"hp_after\": 49, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Dagger Spray\", \"Defend\", \"Defend\"], [\"Dagger Throw\", \"Neutralize\", \"Strike\", \"Defend\"], [\"Dagger Spray\", \"Strike\", \"Strike\"], [\"Neutralize\", \"Strike\"]]}"
+  },
+  {
+    "id": "318c702666a8",
+    "kind": "combat",
+    "key": "multi:Assassin Raider+Axe Raider+Crossbow Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Assassin Raider+Axe Raider+Crossbow Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 51, \"hp_after\": 50, \"won\": true, \"deck_size\": 17, \"played_cards\": [[\"Acrobatics\", \"Haze\", \"Piercing Wail\", \"Neutralize\", \"Backstab\", \"Cloak and Dagger\", \"Shiv\"], [\"Defend\", \"Survivor\", \"Defend\"], [\"Neutralize\", \"Acrobatics\", \"Haze\", \"Defend\", \"Defend\"], [\"Cloak and Dagger\", \"Shiv\", \"Defend\", \"Defend\"]]}"
+  },
+  {
+    "id": "d6739f6b23a8",
+    "kind": "combat",
+    "key": "multi:Assassin Raider+Axe Raider+Tracker Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Assassin Raider+Axe Raider+Tracker Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 80, \"hp_after\": 77, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Blade Dance\", \"Dagger Throw\", \"Ricochet\", \"Shiv\", \"Shiv\", \"Shiv\", \"Defend\"], [\"Strangle+\", \"Cloak and Dagger\", \"Shiv\", \"Defend\"], [\"Neutralize+\", \"Survivor\", \"Strike\", \"Strike\"], [\"Strike\"]]}"
+  },
+  {
+    "id": "3c76b0be62af",
+    "kind": "combat",
+    "key": "multi:Assassin Raider+Axe Raider+Tracker Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Assassin Raider+Axe Raider+Tracker Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 57, \"hp_after\": 57, \"won\": true, \"deck_size\": 17, \"played_cards\": [[\"Neutralize+\", \"Slice\", \"Dagger Throw\", \"Dagger Throw\", \"Defend\"], [\"Noxious Fumes\", \"Survivor\", \"Defend\"], [\"Survivor\", \"Defend\", \"Defend\"], [\"Slice\", \"Dagger Throw\", \"Neutralize+\", \"Defend\"]]}"
+  },
+  {
+    "id": "4beea11d44d5",
+    "kind": "combat",
+    "key": "multi:Assassin Raider+Brute Raider+Crossbow Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Assassin Raider+Brute Raider+Crossbow Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 33, \"hp_after\": 28, \"won\": true, \"deck_size\": 22, \"played_cards\": [[\"Neutralize+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Defend\", \"Defend\"], [\"Escape Plan\", \"Piercing Wail\", \"Dagger Spray\", \"Strike\", \"Infinite Blades\", \"Strike\"], [\"Follow Through+\", \"Shiv\", \"Footwork+\", \"Survivor\"], [\"Strike\", \"Strike\", \"Shiv\"]]}"
+  },
+  {
+    "id": "416c4f48fdb0",
+    "kind": "combat",
+    "key": "multi:Assassin Raider+Brute Raider+Crossbow Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Assassin Raider+Brute Raider+Crossbow Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 50, \"hp_after\": 48, \"won\": true, \"deck_size\": 14, \"played_cards\": [[\"Strike\", \"Noxious Fumes\", \"Defend\"], [\"Neutralize+\", \"Survivor\", \"Backflip\", \"Dagger Spray\"], [\"Strangle\", \"Survivor\", \"Flick-Flack\", \"Defend\"]]}"
+  },
+  {
+    "id": "d0d4ec2bfe8f",
+    "kind": "combat",
+    "key": "multi:Assassin Raider+Brute Raider+Tracker Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Assassin Raider+Brute Raider+Tracker Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 67, \"hp_after\": 67, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Expose\", \"Defend\", \"Defend\", \"Pinpoint\", \"Strike\"], [\"Survivor\", \"Defend\", \"Strike\"], [\"Dash\", \"Neutralize+\", \"Neow's Fury\", \"Neutralize+\"], [\"Strike\", \"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "cd68218350a9",
+    "kind": "combat",
+    "key": "multi:Assassin Raider+Brute Raider+Tracker Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Assassin Raider+Brute Raider+Tracker Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 63, \"hp_after\": 62, \"won\": true, \"deck_size\": 17, \"played_cards\": [[\"Cloak and Dagger\", \"Survivor\", \"Defend\", \"Shiv\"], [\"Shockwave+\", \"Strike\"], [\"Defend\", \"Peck\", \"Strike\", \"Neutralize+\"], [\"Peck\", \"Strike\", \"Neutralize+\", \"Defend\"]]}"
+  },
+  {
+    "id": "4a5c5ef310d1",
+    "kind": "combat",
+    "key": "multi:Assassin Raider+Crossbow Raider+Tracker Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Assassin Raider+Crossbow Raider+Tracker Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 58, \"hp_after\": 40, \"won\": true, \"deck_size\": 14, \"played_cards\": [[\"Neutralize+\", \"Survivor\", \"Defend\", \"Pinpoint\"], [\"Flick-Flack\", \"Defend\", \"Defend\"], [\"Acrobatics\", \"Defend\", \"Defend\"], [\"Piercing Wail\", \"Survivor\", \"Pinpoint\", \"Neutralize+\"]]}"
+  },
+  {
+    "id": "bb06f07169d3",
+    "kind": "combat",
+    "key": "multi:Assassin Raider+Crossbow Raider+Tracker Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Assassin Raider+Crossbow Raider+Tracker Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 31, \"hp_after\": 11, \"won\": true, \"deck_size\": 19, \"played_cards\": [[\"Neutralize\", \"Defend\", \"Pinpoint\"], [\"Hidden Daggers\", \"Defend\", \"Strike\", \"Shiv\", \"Shiv\"], [\"Sucker Punch\", \"Survivor\", \"Defend\"], [\"Survivor\", \"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "16e7ef25815f",
+    "kind": "combat",
+    "key": "multi:Axe Raider+Brute Raider+Crossbow Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Axe Raider+Brute Raider+Crossbow Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 37, \"hp_after\": 32, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Noxious Fumes+\", \"Survivor\", \"Defend\", \"Poisoned Stab\"], [\"Acrobatics\", \"Neutralize\", \"Defend\", \"Defend\"], [\"Deadly Poison\", \"Dash+\"], [\"Outbreak+\", \"Deadly Poison\", \"Strike\", \"Neutralize\", \"Acrobatics\"]]}"
+  },
+  {
+    "id": "99d4382232bd",
+    "kind": "combat",
+    "key": "multi:Axe Raider+Brute Raider+Crossbow Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Axe Raider+Brute Raider+Crossbow Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 51, \"hp_after\": 51, \"won\": true, \"deck_size\": 19, \"played_cards\": [[\"Backflip\", \"Survivor\", \"Sucker Punch\", \"Strike\", \"Neutralize\"], [\"Adrenaline+\", \"Flick-Flack\", \"Strike\", \"Strike\", \"Strike\", \"Defend\"], [\"Dash+\", \"Strike\"], [\"Strike\", \"Strike\", \"Strike\", \"Neutralize\"]]}"
+  },
+  {
+    "id": "87d702f209b9",
+    "kind": "combat",
+    "key": "multi:Axe Raider+Brute Raider+Tracker Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Axe Raider+Brute Raider+Tracker Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 38, \"hp_after\": 35, \"won\": true, \"deck_size\": 19, \"played_cards\": [[\"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Defend\"], [\"Predator+\", \"Survivor\"], [\"Strike\", \"Neutralize\", \"Defend\", \"Defend+\"], [\"Leading Strike\", \"Shiv\", \"Shiv\", \"Strike\", \"Dagger Throw\"]]}"
+  },
+  {
+    "id": "3eb321728ef4",
+    "kind": "combat",
+    "key": "multi:Axe Raider+Brute Raider+Tracker Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Axe Raider+Brute Raider+Tracker Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 43, \"hp_after\": 27, \"won\": true, \"deck_size\": 22, \"played_cards\": [[\"Dagger Throw\", \"Survivor\", \"Accelerant\", \"Defend\"], [\"Footwork\", \"Flash of Steel\", \"Backflip\", \"Defend\"], [\"Neutralize+\", \"Backflip\", \"Dash\"], [\"Flash of Steel+\", \"Defend\", \"Defend\", \"Defend\", \"Pinpoint\", \"Defend+\"]]}"
+  },
+  {
+    "id": "40b31bb2dd73",
+    "kind": "combat",
+    "key": "multi:Axe Raider+Crossbow Raider+Tracker Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Axe Raider+Crossbow Raider+Tracker Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 59, \"hp_after\": 57, \"won\": true, \"deck_size\": 17, \"played_cards\": [[\"Defend\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\"], [\"Leading Strike\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Neutralize\", \"Shiv\", \"Shiv\", \"Survivor\"], [\"Acrobatics\", \"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "eacf0d7ccef4",
+    "kind": "combat",
+    "key": "multi:Axe Raider+Crossbow Raider+Tracker Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Axe Raider+Crossbow Raider+Tracker Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 51, \"hp_after\": 38, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Flechettes\", \"Snakebite+\"], [\"Strike\", \"Strike\", \"Poisoned Stab\"], [\"Neutralize\", \"Strike\", \"Snakebite+\"], []]}"
+  },
+  {
+    "id": "4ed7fc2f6a6e",
+    "kind": "combat",
+    "key": "multi:Axebot+Axebot",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Axebot+Axebot\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 38, \"hp_after\": 19, \"won\": true, \"deck_size\": 33, \"played_cards\": [[\"Malaise\", \"Malaise\", \"Mirage+\"], [\"Backflip\", \"Cloak and Dagger\", \"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\"], [\"Accuracy\", \"Footwork+\", \"Production\", \"Neutralize+\", \"Survivor\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Backflip+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Deadly Poison+\"]]}"
+  },
+  {
+    "id": "155f29e35ab8",
+    "kind": "combat",
+    "key": "multi:Axebot+Axebot",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Axebot+Axebot\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 60, \"hp_after\": 60, \"won\": true, \"deck_size\": 25, \"played_cards\": [[\"Neutralize+\", \"Assassinate\", \"Backstab\", \"Mad Science\", \"Backflip\", \"Leading Strike+\", \"Shiv\", \"Shiv\"], [\"Phantom Blades+\", \"Defend\", \"Envenom+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Well-Laid Plans\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\"], [\"Accuracy\", \"Dodge and Roll\", \"Defend+\"], [\"Backflip\", \"Neutralize+\", \"Leading Strike+\", \"Shiv\", \"Strike\"]]}"
+  },
+  {
+    "id": "1e8ba67fead5",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Egg)+Bowlbug (Nectar)+Bowlbug (Rock)",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Egg)+Bowlbug (Nectar)+Bowlbug (Rock)\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 45, \"hp_after\": 44, \"won\": true, \"deck_size\": 29, \"played_cards\": [[\"Backstab\", \"Footwork+\", \"Piercing Wail\", \"Defend\", \"Backflip\", \"Dagger Throw\", \"Strike\", \"Dodge and Roll\", \"Defend\"], [\"Neutralize+\", \"Cloak and Dagger\", \"Shiv\", \"Deflect\", \"Acrobatics\", \"Leading Strike\", \"Shiv\", \"Shiv\"], [\"Dash\", \"Defend\"], [\"Ultimate Strike\", \"Dagger Spray\", \"Defend\"]]}"
+  },
+  {
+    "id": "cc1bacd057cc",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Egg)+Bowlbug (Nectar)+Bowlbug (Rock)",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Egg)+Bowlbug (Nectar)+Bowlbug (Rock)\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 39, \"hp_after\": 32, \"won\": true, \"deck_size\": 31, \"played_cards\": [[\"Tools of the Trade+\", \"Escape Plan\", \"Follow Through+\", \"Strangle\", \"Neutralize+\", \"Strike\", \"Skewer+\"], [\"Footwork+\", \"Backflip\", \"Dagger Spray\", \"Strike\", \"Strike\"], [\"Escape Plan\", \"Defend\"], [\"Backflip\", \"Deflect\", \"Phantom Blades\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "2a222e94b519",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Egg)+Bowlbug (Rock)",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Egg)+Bowlbug (Rock)\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 41, \"hp_after\": 31, \"won\": true, \"deck_size\": 23, \"played_cards\": [[\"Strangle+\", \"Poisoned Stab\", \"Well-Laid Plans+\", \"Defend\"], [\"Cloak and Dagger\", \"Shiv\", \"Backflip\", \"Deflect\", \"Byrd Swoop\", \"Pinpoint\", \"Backflip\"], [\"Neutralize+\", \"Dagger Throw\"]]}"
+  },
+  {
+    "id": "1f4f81dd9dcf",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Egg)+Bowlbug (Rock)",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Egg)+Bowlbug (Rock)\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 57, \"hp_after\": 56, \"won\": true, \"deck_size\": 23, \"played_cards\": [[\"Neutralize\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Dagger Throw\", \"Finisher\", \"Defend\"], [\"Cloak and Dagger\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Expose\", \"Shiv\", \"Defend+\", \"Defend\"], [\"Up My Sleeve\", \"Strike\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "f1d176bfc866",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Egg)+Bowlbug (Rock)+Bowlbug (Silk)",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Egg)+Bowlbug (Rock)+Bowlbug (Silk)\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 51, \"hp_after\": 51, \"won\": true, \"deck_size\": 31, \"played_cards\": [[\"Neutralize+\", \"Backstab\", \"Backflip+\", \"Flick-Flack+\", \"Defend\"], [\"Footwork+\", \"Footwork+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\"], [\"Noxious Fumes+\", \"Backflip+\", \"Defend\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Leading Strike+\", \"Shiv\", \"Shiv\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\", \"Survivor\"]]}"
+  },
+  {
+    "id": "5f4c7dde5b98",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Egg)+Bowlbug (Rock)+Bowlbug (Silk)",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Egg)+Bowlbug (Rock)+Bowlbug (Silk)\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 58, \"hp_after\": 54, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Afterimage+\", \"Production\", \"Backstab\", \"Defend+\", \"Survivor\", \"Dagger Throw\"], [\"Accuracy\", \"Deflect\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Up My Sleeve\", \"Shiv\", \"Shiv\", \"Shiv\", \"Defend\"], [\"Blade Dance\", \"Follow Through\", \"Neutralize+\", \"Footwork+\", \"Well-Laid Plans\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Neutralize+\", \"Deflect\", \"Defend+\", \"Dagger Throw\"]]}"
+  },
+  {
+    "id": "e1a7a4d4a1b0",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Egg)+Tunneler",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Egg)+Tunneler\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 60, \"hp_after\": 47, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Dash+\", \"Poisoned Stab\"], [\"Poisoned Stab\", \"Strike\", \"Mirage\"], [\"Neutralize\", \"Untouchable\", \"Outbreak+\", \"Noxious Fumes+\", \"Bouncing Flask\", \"Defend\"], [\"Survivor\", \"Defend\", \"Deadly Poison\"]]}"
+  },
+  {
+    "id": "517a457769b0",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Egg)+Tunneler",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Egg)+Tunneler\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 49, \"hp_after\": 44, \"won\": true, \"deck_size\": 26, \"played_cards\": [[\"Adrenaline+\", \"Prowess\", \"Acrobatics\", \"Dash\", \"Defend\", \"Backstab+\"], [\"Cloak and Dagger+\", \"Neutralize+\", \"Shiv\", \"Shiv\", \"Bouncing Flask\", \"Flick-Flack\"], [\"Escape Plan\", \"Survivor\", \"Defend+\", \"Defend+\"], [\"Cloak and Dagger\", \"Cloak and Dagger\", \"Defend+\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "142af46d1ee4",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Nectar)+Bowlbug (Rock)",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Nectar)+Bowlbug (Rock)\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 56, \"hp_after\": 52, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Backstab\", \"Phantom Blades\", \"Backflip\", \"Survivor\"], [\"Neutralize+\", \"Dagger Spray\", \"Dagger Throw\", \"Tools of the Trade\", \"Up My Sleeve\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strangle\", \"Anticipate\", \"Calculated Gamble\"], [\"Dagger Throw\"]]}"
+  },
+  {
+    "id": "ad2b0e367ea8",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Nectar)+Bowlbug (Rock)",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Nectar)+Bowlbug (Rock)\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 54, \"hp_after\": 54, \"won\": true, \"deck_size\": 24, \"played_cards\": [[\"Neutralize\", \"Byrd Swoop\", \"Defend\", \"Peck\", \"Strike\", \"Escape Plan\"], [\"Phantom Blades\", \"Dagger Throw\", \"Flick-Flack\", \"Leading Strike\", \"Shiv\", \"Shiv\"], [\"Backflip\", \"Survivor\", \"Reflex\", \"Acrobatics\", \"Strike\"]]}"
+  },
+  {
+    "id": "43538fa8dab8",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Nectar)+Bowlbug (Rock)+Bowlbug (Silk)",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Nectar)+Bowlbug (Rock)+Bowlbug (Silk)\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 56, \"hp_after\": 56, \"won\": true, \"deck_size\": 26, \"played_cards\": [[\"Adrenaline+\", \"Dagger Spray+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Finisher+\", \"Backflip+\", \"Slice\", \"Calculated Gamble+\"], [\"Accuracy+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Survivor\"], [\"Leading Strike\", \"Shiv\", \"Shiv\", \"Blade Dance\", \"Shiv\"]]}"
+  },
+  {
+    "id": "05431e74aa6c",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Nectar)+Bowlbug (Rock)+Bowlbug (Silk)",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Nectar)+Bowlbug (Rock)+Bowlbug (Silk)\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 52, \"hp_after\": 53, \"won\": true, \"deck_size\": 24, \"played_cards\": [[\"Backstab\", \"Envenom+\", \"Exterminate\", \"Calculated Gamble\", \"Neutralize+\"], [\"Piercing Wail\", \"Anticipate\", \"Leading Strike\", \"Leading Strike+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "f24c02fa043f",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Rock)+Bowlbug (Silk)+Slumbering Beetle",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Rock)+Bowlbug (Silk)+Slumbering Beetle\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 52, \"hp_after\": 52, \"won\": true, \"deck_size\": 31, \"played_cards\": [[\"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Backflip+\", \"Blur+\"], [\"Strike\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Finisher+\"], [\"Accuracy+\", \"Defend+\", \"Survivor\", \"Calculated Gamble\", \"Adrenaline+\", \"Master of Strategy\", \"Footwork\", \"Slice\", \"Neutralize\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Escape Plan\", \"Backflip\", \"Cloak and Dagger\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "39c5de110f72",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Rock)+Bowlbug (Silk)+Slumbering Beetle",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Rock)+Bowlbug (Silk)+Slumbering Beetle\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 29, \"hp_after\": 0, \"won\": false, \"deck_size\": 28, \"played_cards\": [[\"Ultimate Defend\", \"Follow Through\", \"Backflip\", \"Expose\", \"Prepared\"], [\"Defend\", \"Strike\", \"Strike\", \"Prepared\"], [\"Neutralize\", \"Acrobatics\", \"Flick-Flack+\", \"Strike\", \"Defend\"], [\"Piercing Wail\", \"Ultimate Defend\", \"Strike\"]]}"
+  },
+  {
+    "id": "aeff92b7696e",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Rock)+Slumbering Beetle",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Rock)+Slumbering Beetle\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 57, \"hp_after\": 50, \"won\": true, \"deck_size\": 25, \"played_cards\": [[\"Shiv\"], [\"Backflip+\", \"Adrenaline+\", \"Neutralize+\", \"Dash\", \"Blur+\", \"Defend+\"], [\"Accuracy+\", \"Cloak and Dagger\", \"Shiv\", \"Strike+\"], [\"Dagger Spray\", \"Backflip+\", \"Survivor\"]]}"
+  },
+  {
+    "id": "8dc3eca63cbc",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Silk)+Tunneler",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Silk)+Tunneler\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 47, \"hp_after\": 40, \"won\": true, \"deck_size\": 23, \"played_cards\": [[\"Well-Laid Plans+\", \"Survivor+\", \"Defend+\"], [\"Neutralize+\", \"Predator+\", \"Defend\"], [\"Brightest Flame\", \"Dagger Throw+\", \"Dagger Throw+\", \"Strike\", \"Strike\", \"Noxious Fumes+\"], [\"Accelerant+\", \"Defend+\", \"Defend\"]]}"
+  },
+  {
+    "id": "6aacd4c965e7",
+    "kind": "combat",
+    "key": "multi:Bowlbug (Silk)+Tunneler",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Bowlbug (Silk)+Tunneler\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 63, \"hp_after\": 63, \"won\": true, \"deck_size\": 29, \"played_cards\": [[\"Suppress\", \"Dagger Spray\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\", \"Survivor\", \"Untouchable\"], [\"Accuracy\", \"Tracking+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Sucker Punch\", \"Dagger Throw\", \"Dagger Throw\", \"Ricochet\"], [\"Blade Dance\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "4b672123d202",
+    "kind": "combat",
+    "key": "multi:Brute Raider+Crossbow Raider+Tracker Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Brute Raider+Crossbow Raider+Tracker Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 50, \"hp_after\": 50, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Strangle+\", \"Bullet Time+\", \"Defend\", \"Strike\", \"Strike\", \"Dagger Throw\"], [\"Neutralize+\", \"Defend\", \"Defend\", \"Strike\"], [\"Leading Strike\", \"Shiv\", \"Shiv\", \"Strike\"]]}"
+  },
+  {
+    "id": "5eb18379a3e9",
+    "kind": "combat",
+    "key": "multi:Brute Raider+Crossbow Raider+Tracker Raider",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Brute Raider+Crossbow Raider+Tracker Raider\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 56, \"hp_after\": 56, \"won\": true, \"deck_size\": 19, \"played_cards\": [[\"Survivor\", \"Flick-Flack\", \"Predator\"], [\"Defend\", \"Defend\", \"Defend\", \"Pinpoint+\"], [\"Neutralize\", \"Strike\", \"Acrobatics+\", \"Neutralize\", \"Defend\"], [\"Survivor\", \"Strike\", \"Defend\"]]}"
+  },
+  {
+    "id": "ccfff801602c",
+    "kind": "combat",
+    "key": "multi:Calcified Cultist+Damp Cultist",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Calcified Cultist+Damp Cultist\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 35, \"hp_after\": 35, \"won\": true, \"deck_size\": 19, \"played_cards\": [[\"Backstab\", \"Strike\", \"Strike\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Strike\", \"Neutralize\", \"Survivor\"], [\"Accuracy\", \"Piercing Wail\", \"Defend\"], [\"Defend\", \"Defend\", \"Survivor\"]]}"
+  },
+  {
+    "id": "778c5eafe33e",
+    "kind": "combat",
+    "key": "multi:Calcified Cultist+Damp Cultist",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Calcified Cultist+Damp Cultist\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 39, \"hp_after\": 39, \"won\": true, \"deck_size\": 22, \"played_cards\": [[\"Backstab\", \"Neutralize+\", \"Backflip\", \"Dagger Throw\", \"Strike\"], [\"Footwork+\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Defend\"], [\"Acrobatics\", \"Backflip\", \"Survivor\"], [\"Leading Strike\", \"Shiv\", \"Shiv\", \"Dash\"]]}"
+  },
+  {
+    "id": "8c621f02ec6e",
+    "kind": "combat",
+    "key": "multi:Calcified Cultist+Seapunk",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Calcified Cultist+Seapunk\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 35, \"hp_after\": 35, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Backstab\", \"Dagger Spray\", \"Defend\", \"Defend\"], [\"Accuracy\", \"Piercing Wail\", \"Defend\"], [\"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Neutralize\", \"Strike\", \"Strike\"], [\"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "0d03a69f77bf",
+    "kind": "combat",
+    "key": "multi:Calcified Cultist+Seapunk",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Calcified Cultist+Seapunk\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 44, \"hp_after\": 44, \"won\": true, \"deck_size\": 19, \"played_cards\": [[\"Hidden Daggers+\", \"Flick-Flack+\", \"Cloak and Dagger+\", \"Defend\", \"Backstab\", \"Shiv+\", \"Shiv+\", \"Shiv\", \"Shiv\"], [\"Neutralize+\", \"Noxious Fumes+\", \"Defend\", \"Strike\"], [\"Backflip\", \"Escape Plan\", \"Strike\", \"Strike\"], [\"Neutralize+\", \"Strike\", \"Strike\", \"Backflip\", \"Hidden Daggers+\"]]}"
+  },
+  {
+    "id": "af739d23008c",
+    "kind": "combat",
+    "key": "multi:Calcified Cultist+Toadpole",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Calcified Cultist+Toadpole\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 36, \"hp_after\": 36, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Leading Strike\", \"Shiv\", \"Echoing Slash\", \"Backflip\"], [\"Survivor\", \"Defend\", \"Accuracy\"], [\"Neutralize+\", \"Blade Dance\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "02a76e2cc93f",
+    "kind": "combat",
+    "key": "multi:Calcified Cultist+Toadpole",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Calcified Cultist+Toadpole\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 54, \"hp_after\": 54, \"won\": true, \"deck_size\": 22, \"played_cards\": [[\"Hidden Daggers\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\", \"Survivor\", \"Thinking Ahead\"], [\"Neutralize+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Acrobatics\", \"Strike\"], [\"Slice\", \"Omnislice+\", \"Dagger Throw\"]]}"
+  },
+  {
+    "id": "decca0c6fa06",
+    "kind": "combat",
+    "key": "multi:Chomper+Chomper",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Chomper+Chomper\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 24, \"hp_after\": 20, \"won\": true, \"deck_size\": 26, \"played_cards\": [[\"Escape Plan\", \"Dagger Throw\", \"Reflex+\", \"Neutralize+\", \"Survivor\", \"Ricochet\", \"Dodge and Roll+\", \"Memento Mori\"], [\"Strangle+\", \"Prepared\", \"Abrasive\", \"Cloak and Dagger\", \"Shiv\", \"Poisoned Stab\"], [\"Byrd Swoop\", \"Backflip\", \"Deflect\", \"Deadly Poison+\", \"Well-Laid Plans+\", \"Pinpoint\"], [\"Backflip\", \"Defend\", \"Poisoned Stab\"]]}"
+  },
+  {
+    "id": "e598b9ea32ce",
+    "kind": "combat",
+    "key": "multi:Chomper+Chomper",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Chomper+Chomper\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 25, \"hp_after\": 17, \"won\": true, \"deck_size\": 31, \"played_cards\": [[\"Backstab\", \"Pounce+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Dagger Throw\", \"Infinite Blades\", \"Survivor\"], [\"Expose\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\", \"Dodge and Roll\", \"Calculated Gamble\"], [\"Anticipate+\", \"Shiv\", \"Neutralize\", \"Accelerant+\", \"Well-Laid Plans\", \"Defend\"], [\"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\"]]}"
+  },
+  {
+    "id": "4c53beb092a7",
+    "kind": "combat",
+    "key": "multi:Corpse Slug+Corpse Slug",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Corpse Slug+Corpse Slug\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 60, \"hp_after\": 58, \"won\": true, \"deck_size\": 13, \"played_cards\": [[\"Neutralize\", \"Defend\", \"Deadly Poison\", \"Strike\"], [\"Survivor\", \"Defend\", \"Defend\"], [\"Neutralize\", \"Defend\", \"Defend\", \"Strike\"], [\"Strike\", \"Strike\", \"Deadly Poison\"]]}"
+  },
+  {
+    "id": "6e8e213d1980",
+    "kind": "combat",
+    "key": "multi:Corpse Slug+Corpse Slug",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Corpse Slug+Corpse Slug\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 36, \"hp_after\": 34, \"won\": true, \"deck_size\": 17, \"played_cards\": [[\"Defend\", \"Defend\", \"Dagger Spray\"], [\"Neutralize\", \"Accuracy\", \"Defend\", \"Survivor\"], [\"Blade Dance\", \"Shiv\", \"Shiv\", \"Strike\", \"Shiv\", \"Strike\"], [\"Strike\"]]}"
+  },
+  {
+    "id": "73d021492715",
+    "kind": "combat",
+    "key": "multi:Corpse Slug+Corpse Slug+Corpse Slug",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Corpse Slug+Corpse Slug+Corpse Slug\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 52, \"hp_after\": 52, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Backstab\", \"Hidden Daggers+\", \"Flick-Flack+\", \"Shiv\", \"Shiv+\"], [\"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Strike\", \"Strike\"], [\"Neutralize+\", \"Strike\", \"Survivor\", \"Defend\"], [\"Cloak and Dagger+\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "5b9cc0e48d93",
+    "kind": "combat",
+    "key": "multi:Corpse Slug+Corpse Slug+Corpse Slug",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Corpse Slug+Corpse Slug+Corpse Slug\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 45, \"hp_after\": 45, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Neutralize+\", \"Blade of Ink\", \"Shiv\", \"Shiv\", \"Cloak and Dagger\", \"Shiv\", \"Survivor\"], [\"Backflip\", \"Expose\", \"Dagger Throw\", \"Strike\"], [\"Leading Strike\", \"Strike\", \"Shiv\", \"Shiv\", \"Defend\"], [\"Backflip\", \"Neutralize+\", \"Cloak and Dagger\", \"Shiv\", \"Defend\"]]}"
+  },
+  {
+    "id": "58e7233d1a73",
+    "kind": "combat",
+    "key": "multi:Crusher+Rocket",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Crusher+Rocket\", \"act\": 2, \"combat_type\": \"boss\", \"hp_before\": 72, \"hp_after\": 0, \"won\": false, \"deck_size\": 28, \"played_cards\": [[\"Assassinate\", \"Strike\", \"Strike\", \"Strike\", \"Defend\", \"Defend\", \"Survivor\"], [\"Cloak and Dagger\", \"Shiv\", \"Expertise+\", \"Noxious Fumes\"], [\"Shadowmeld+\", \"Piercing Wail\", \"Noxious Fumes\", \"Backflip\", \"Neutralize+\"], [\"Flechettes\", \"Deflect\", \"Defend\", \"Exterminate\", \"Slice\"]]}"
+  },
+  {
+    "id": "a4ab6e40f72d",
+    "kind": "combat",
+    "key": "multi:Crusher+Rocket",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Crusher+Rocket\", \"act\": 2, \"combat_type\": \"boss\", \"hp_before\": 82, \"hp_after\": 68, \"won\": true, \"deck_size\": 25, \"played_cards\": [[\"Fan of Knives\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Neutralize\", \"Dodge and Roll\"], [\"Expose\", \"Secret Technique\", \"Deflect\", \"Predator+\", \"Cloak and Dagger\", \"Shiv\", \"Strike\"], [\"Footwork+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Finisher\", \"Defend+\", \"Survivor\"], [\"Dodge and Roll\", \"Cloak and Dagger\", \"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Defend\", \"Neutralize\"]]}"
+  },
+  {
+    "id": "079b0a6b6bf4",
+    "kind": "combat",
+    "key": "multi:Cubex Construct+Cubex Construct+Punch Construct",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Cubex Construct+Cubex Construct+Punch Construct\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 67, \"hp_after\": 42, \"won\": true, \"deck_size\": 32, \"played_cards\": [[\"Neutralize\", \"Accuracy+\", \"Strike\", \"Strike+\", \"Deflect\"], [\"Apparition\", \"Well-Laid Plans+\", \"Secret Technique\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Expose\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Finisher\", \"Defend+\"], [\"Cloak and Dagger\", \"Shiv\", \"Predator+\", \"Calculated Gamble+\"]]}"
+  },
+  {
+    "id": "2454e1ca927c",
+    "kind": "combat",
+    "key": "multi:Cubex Construct+Cubex Construct+Punch Construct",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Cubex Construct+Cubex Construct+Punch Construct\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 58, \"hp_after\": 53, \"won\": true, \"deck_size\": 34, \"played_cards\": [[\"Footwork+\", \"Leading Strike+\", \"Shiv\", \"Shiv\", \"Adrenaline+\", \"Purity\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Pinpoint+\", \"Master of Strategy+\", \"Escape Plan\", \"Neutralize\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Backflip+\", \"Calculated Gamble+\"], [\"Slice\", \"Cloak and Dagger\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Finisher\"], [\"Mad Science\", \"Accuracy+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Blur\", \"Dagger Spray\"], [\"Slice\", \"Strike\"]]}"
+  },
+  {
+    "id": "f4dbb8582512",
+    "kind": "combat",
+    "key": "multi:Decimillipede+Decimillipede+Decimillipede",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Decimillipede+Decimillipede+Decimillipede\", \"act\": 2, \"combat_type\": \"elite\", \"hp_before\": 50, \"hp_after\": 17, \"won\": true, \"deck_size\": 23, \"played_cards\": [[\"Dagger Throw\", \"Dodge and Roll\", \"Defend\", \"Survivor\"], [\"Expose\", \"Cloak and Dagger\", \"Blade Dance\", \"Up My Sleeve\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Fan of Knives\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Neutralize\", \"Finisher\", \"Defend\"], [\"Deflect\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Strike\"]]}"
+  },
+  {
+    "id": "c03cf274c5ff",
+    "kind": "combat",
+    "key": "multi:Decimillipede+Decimillipede+Decimillipede",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Decimillipede+Decimillipede+Decimillipede\", \"act\": 2, \"combat_type\": \"elite\", \"hp_before\": 70, \"hp_after\": 53, \"won\": true, \"deck_size\": 31, \"played_cards\": [[\"Shadowmeld+\", \"Footwork+\", \"Phantom Blades+\", \"Backstab+\", \"Survivor+\"], [\"Noxious Fumes\", \"Defend\", \"Defend\"], [\"Neutralize+\", \"Well-Laid Plans\", \"Defend\", \"Flick-Flack\"], [\"Dash+\", \"Defend\"]]}"
+  },
+  {
+    "id": "217a72849a11",
+    "kind": "combat",
+    "key": "multi:Exoskeleton+Exoskeleton+Exoskeleton",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Exoskeleton+Exoskeleton+Exoskeleton\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 63, \"hp_after\": 63, \"won\": true, \"deck_size\": 28, \"played_cards\": [[\"Backstab+\", \"Dash+\", \"Strike+\"], [\"Adrenaline\", \"Piercing Wail\", \"Footwork+\", \"Defend\", \"Strike\"], [\"Flick-Flack\", \"Strike\", \"Dagger Throw\"], [\"Storm of Steel\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "ba128cded78a",
+    "kind": "combat",
+    "key": "multi:Exoskeleton+Exoskeleton+Exoskeleton",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Exoskeleton+Exoskeleton+Exoskeleton\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 60, \"hp_after\": 60, \"won\": true, \"deck_size\": 24, \"played_cards\": [[\"Backstab\", \"Neutralize+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Backflip+\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\", \"Strike\"], [\"Strike\", \"Strike\", \"Noxious Fumes+\"], [\"Escape Plan\", \"Calculated Gamble+\", \"Dagger Throw\", \"Backflip+\"]]}"
+  },
+  {
+    "id": "cd31637a805c",
+    "kind": "combat",
+    "key": "multi:Exoskeleton+Exoskeleton+Exoskeleton+Exoskeleton",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Exoskeleton+Exoskeleton+Exoskeleton+Exoskeleton\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 20, \"hp_after\": 20, \"won\": true, \"deck_size\": 27, \"played_cards\": [[\"Prepared\", \"Reflex+\", \"Deflect\", \"Cloak and Dagger\", \"Shiv\", \"Backflip\", \"Well-Laid Plans+\", \"Deadly Poison+\"], [\"Escape Plan\", \"Prepared\", \"Haze+\", \"Byrd Swoop\", \"Dagger Throw\", \"Abrasive\", \"Pinpoint\", \"Backflip\", \"Cloak and Dagger\", \"Shiv\"], [\"Strangle+\", \"Memento Mori\", \"Neutralize+\", \"Defend\"]]}"
+  },
+  {
+    "id": "f5e0d6700105",
+    "kind": "combat",
+    "key": "multi:Exoskeleton+Exoskeleton+Exoskeleton+Exoskeleton",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Exoskeleton+Exoskeleton+Exoskeleton+Exoskeleton\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 52, \"hp_after\": 53, \"won\": true, \"deck_size\": 22, \"played_cards\": [[\"Piercing Wail\", \"Leading Strike\", \"Backstab\", \"Shiv\", \"Shiv\", \"Anticipate\", \"Calculated Gamble\", \"Survivor\"], [\"Neutralize+\", \"Fan of Knives\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Dagger Throw\"]]}"
+  },
+  {
+    "id": "44bccf09f6ef",
+    "kind": "combat",
+    "key": "multi:Flail Knight+Magi Knight+Spectral Knight",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Flail Knight+Magi Knight+Spectral Knight\", \"act\": 3, \"combat_type\": \"elite\", \"hp_before\": 70, \"hp_after\": 64, \"won\": true, \"deck_size\": 33, \"played_cards\": [[\"Backstab\", \"Neutralize+\", \"Footwork+\", \"Noxious Fumes+\", \"Defend\", \"Malaise+\"], [\"Backflip+\", \"Backflip+\", \"Leading Strike+\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Finisher+\"], [\"Piercing Wail\", \"Defend\", \"Defend\", \"Dagger Throw\", \"Hidden Daggers\", \"Shiv\", \"Shiv\"], [\"Backflip\", \"Cloak and Dagger\", \"Survivor\", \"Hidden Daggers\", \"Flick-Flack\", \"Shiv\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "96ad169a05dc",
+    "kind": "combat",
+    "key": "multi:Flail Knight+Magi Knight+Spectral Knight",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Flail Knight+Magi Knight+Spectral Knight\", \"act\": 3, \"combat_type\": \"elite\", \"hp_before\": 52, \"hp_after\": 53, \"won\": true, \"deck_size\": 30, \"played_cards\": [[\"Backstab\", \"Mad Science\", \"Neutralize+\", \"Expose\", \"Storm of Steel+\", \"Shiv+\"]]}"
+  },
+  {
+    "id": "ccad81567570",
+    "kind": "combat",
+    "key": "multi:Flyconid+Leaf Slime (M)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Flyconid+Leaf Slime (M)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 48, \"hp_after\": 37, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Defend\", \"Defend\", \"Echoing Slash\"], [\"Neutralize+\", \"Dagger Spray\", \"Defend\", \"Defend\"], [\"Poisoned Stab\", \"Strike\", \"Defend\"], [\"Leg Sweep\", \"Dagger Spray\"]]}"
+  },
+  {
+    "id": "9b3f460556a1",
+    "kind": "combat",
+    "key": "multi:Flyconid+Leaf Slime (M)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Flyconid+Leaf Slime (M)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 36, \"hp_after\": 36, \"won\": true, \"deck_size\": 22, \"played_cards\": [[\"Shadowmeld+\", \"Survivor\", \"Reflex\", \"Dagger Throw\", \"Ricochet\", \"Leading Strike\", \"Shiv\", \"Shiv\"], [\"Escape Plan\", \"Byrd Swoop\", \"Strike\", \"Defend\", \"Peck\"], [\"Neutralize\", \"Piercing Wail\", \"Backflip\", \"Escape Plan\", \"Acrobatics\", \"Ricochet\"]]}"
+  },
+  {
+    "id": "2178d7d5132b",
+    "kind": "combat",
+    "key": "multi:Flyconid+Snapping Jaxfruit",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Flyconid+Snapping Jaxfruit\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 49, \"hp_after\": 44, \"won\": true, \"deck_size\": 17, \"played_cards\": [[\"Neutralize+\", \"Dagger Throw\", \"Ricochet\", \"Memento Mori\", \"Survivor\"], [\"Cloak and Dagger\", \"Shiv\", \"Strike\", \"Strike\", \"Prepared\"], [\"Memento Mori\", \"Deflect\", \"Defend\", \"Defend\"], [\"Cloak and Dagger\", \"Shiv\", \"Dagger Throw\", \"Ricochet\"]]}"
+  },
+  {
+    "id": "bbbaf28aa637",
+    "kind": "combat",
+    "key": "multi:Flyconid+Snapping Jaxfruit",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Flyconid+Snapping Jaxfruit\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 40, \"hp_after\": 36, \"won\": true, \"deck_size\": 19, \"played_cards\": [[\"Leg Sweep\", \"Memento Mori\"], [\"Blade Dance\", \"Blade Dance\", \"Strike\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Neutralize+\", \"Dagger Spray\", \"Strike\", \"Survivor\"], [\"Defend\", \"Defend\", \"Defend\"]]}"
+  },
+  {
+    "id": "2413e87a18aa",
+    "kind": "combat",
+    "key": "multi:Flyconid+Twig Slime (M)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Flyconid+Twig Slime (M)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 67, \"hp_after\": 65, \"won\": true, \"deck_size\": 15, \"played_cards\": [[\"Neutralize+\", \"Slice\", \"Survivor\", \"Strike\", \"Strike\"], [\"Dagger Throw+\", \"Defend\", \"Defend\"], [\"Leading Strike+\", \"Shiv\", \"Shiv\", \"Strike\", \"Strike\"], [\"Neutralize+\", \"Defend\", \"Defend\", \"Defend\"]]}"
+  },
+  {
+    "id": "212f5fe0ddd8",
+    "kind": "combat",
+    "key": "multi:Flyconid+Twig Slime (M)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Flyconid+Twig Slime (M)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 39, \"hp_after\": 31, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Backstab\", \"Backflip\", \"Neutralize\", \"Well-Laid Plans\", \"Defend\"], [\"Dagger Spray+\", \"Skewer+\"], [\"Poisoned Stab\", \"Dagger Throw\", \"Finisher\"]]}"
+  },
+  {
+    "id": "c1c242e52693",
+    "kind": "combat",
+    "key": "multi:Fuzzy Wurm Crawler+Shrinker Beetle",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Fuzzy Wurm Crawler+Shrinker Beetle\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 36, \"hp_after\": 36, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Phantom Blades\", \"Defend\", \"Byrd Swoop\", \"Neutralize\", \"Peck\"], [\"Escape Plan\", \"Dagger Throw\", \"Ricochet\", \"Acrobatics\", \"Reflex\", \"Shadowmeld+\", \"Survivor\", \"Flick-Flack\"], [\"Leading Strike\", \"Shiv\", \"Shiv\", \"Strike\", \"Survivor\", \"Ricochet\"]]}"
+  },
+  {
+    "id": "bd4f6d94d9e8",
+    "kind": "combat",
+    "key": "multi:Fuzzy Wurm Crawler+Shrinker Beetle",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Fuzzy Wurm Crawler+Shrinker Beetle\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 54, \"hp_after\": 51, \"won\": true, \"deck_size\": 22, \"played_cards\": [[\"Phantom Blades\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\", \"Dagger Throw\", \"Strike\", \"Shiv+\", \"Shiv+\", \"Shiv+\"], [\"Accuracy\", \"Strike\"], [\"Neutralize+\", \"Defend\", \"Ricochet\"], [\"Byrd Swoop\", \"Blade Dance\", \"Shiv\"]]}"
+  },
+  {
+    "id": "9a2e3e6b2021",
+    "kind": "combat",
+    "key": "multi:Inklet+Inklet+Inklet",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Inklet+Inklet+Inklet\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 35, \"hp_after\": 36, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Neutralize\", \"Dagger Throw\", \"Strike\", \"Survivor\"], [\"Shiv+\", \"Shiv+\", \"Shiv+\", \"Defend\", \"Defend\", \"Strike\"], [\"Leading Strike\", \"Shiv\", \"Shiv\", \"Strike\"]]}"
+  },
+  {
+    "id": "011756c0f496",
+    "kind": "combat",
+    "key": "multi:Inklet+Inklet+Inklet",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Inklet+Inklet+Inklet\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 44, \"hp_after\": 38, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Dagger Spray\", \"Neutralize+\", \"Backflip\", \"Defend\"], [\"Strike\", \"Defend\", \"Defend\"], [\"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\", \"Survivor\"], [\"Echoing Slash\"]]}"
+  },
+  {
+    "id": "931c617ed093",
+    "kind": "combat",
+    "key": "multi:Kin Follower+Kin Follower+Kin Priest",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Kin Follower+Kin Follower+Kin Priest\", \"act\": 1, \"combat_type\": \"boss\", \"hp_before\": 71, \"hp_after\": 7, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Expose\", \"Cloak and Dagger\", \"Shiv\", \"Strike\", \"Survivor\"], [\"Neutralize\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Dagger Throw\", \"Up My Sleeve\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\"], [\"Footwork\", \"Predator+\"], [\"Defend+\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Strike\", \"Neutralize\"]]}"
+  },
+  {
+    "id": "ad49e09a19f7",
+    "kind": "combat",
+    "key": "multi:Kin Follower+Kin Follower+Kin Priest",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Kin Follower+Kin Follower+Kin Priest\", \"act\": 1, \"combat_type\": \"boss\", \"hp_before\": 51, \"hp_after\": 0, \"won\": false, \"deck_size\": 23, \"played_cards\": [[\"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Dagger Spray\", \"Survivor\"], [\"Neutralize+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Backflip\", \"Finisher\"], [\"Leg Sweep\", \"Defend\"], [\"Defend\", \"Defend\", \"Strike\"]]}"
+  },
+  {
+    "id": "087318b49a14",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (M)+Leaf Slime (S)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (M)+Leaf Slime (S)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 60, \"hp_after\": 60, \"won\": true, \"deck_size\": 12, \"played_cards\": [[\"Slice\", \"Slimed\", \"Slimed\", \"Strike\"], [\"Neutralize\", \"Survivor\", \"Strike\", \"Defend\"], [\"Slimed\", \"Strike\", \"Strike\"], [\"Neutralize\"]]}"
+  },
+  {
+    "id": "828368ced883",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (M)+Leaf Slime (S)+Twig Slime (M)+Twig Slime (S)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (M)+Leaf Slime (S)+Twig Slime (M)+Twig Slime (S)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 26, \"hp_after\": 26, \"won\": true, \"deck_size\": 17, \"played_cards\": [[\"Neutralize+\", \"Strike\", \"Deflect\", \"Strike\", \"Strike\", \"Defend\"], [\"Cloak and Dagger\", \"Shiv\", \"Dagger Throw\", \"Memento Mori\"], [\"Strike\", \"Prepared\", \"Ricochet\", \"Cloak and Dagger\", \"Shiv\", \"Strike\"], [\"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "b0e7a036dd01",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (M)+Leaf Slime (S)+Twig Slime (M)+Twig Slime (S)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (M)+Leaf Slime (S)+Twig Slime (M)+Twig Slime (S)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 42, \"hp_after\": 42, \"won\": true, \"deck_size\": 24, \"played_cards\": [[\"Backstab\", \"Strike\", \"Storm of Steel\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Strike+\", \"Dash+\"], [\"Flick-Flack\", \"Neutralize+\"]]}"
+  },
+  {
+    "id": "5c6708738de0",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (M)+Leaf Slime (S)+Twig Slime (S)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (M)+Leaf Slime (S)+Twig Slime (S)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 50, \"hp_after\": 49, \"won\": true, \"deck_size\": 15, \"played_cards\": [[\"Cloak and Dagger\", \"Shiv\", \"Strike\", \"Memento Mori\"], [\"Neutralize\", \"Dagger Throw\", \"Ricochet\", \"Defend\", \"Strike\"], [\"Cloak and Dagger\", \"Shiv\", \"Memento Mori\"]]}"
+  },
+  {
+    "id": "2e65f11e3e43",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (M)+Leaf Slime (S)+Twig Slime (S)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (M)+Leaf Slime (S)+Twig Slime (S)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 41, \"hp_after\": 41, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Dagger Spray\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\"], [\"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Survivor\", \"Untouchable\", \"Defend\"], [\"Memento Mori\"]]}"
+  },
+  {
+    "id": "a14fb3bf9ffa",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (M)+Slithering Strangler",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (M)+Slithering Strangler\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 53, \"hp_after\": 49, \"won\": true, \"deck_size\": 19, \"played_cards\": [[\"Dagger Throw\", \"Flick-Flack\", \"Backflip\", \"Memento Mori+\"], [\"Hidden Daggers\", \"Reflex+\", \"Cloak and Dagger+\", \"Defend\", \"Strike\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Memento Mori+\"]]}"
+  },
+  {
+    "id": "d51727579cf6",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (M)+Slithering Strangler",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (M)+Slithering Strangler\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 41, \"hp_after\": 30, \"won\": true, \"deck_size\": 19, \"played_cards\": [[\"Neutralize+\", \"Bouncing Flask\", \"Deadly Poison\"], [\"Defend\", \"Defend\", \"Strike\"], [\"Blade Dance\", \"Strike\", \"Strike+\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Dagger Spray\", \"Survivor\", \"Dodge and Roll\"]]}"
+  },
+  {
+    "id": "e3d0eedddd7d",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (S)+Leaf Slime (S)+Slithering Strangler",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (S)+Leaf Slime (S)+Slithering Strangler\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 49, \"hp_after\": 33, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Neutralize\", \"Backstab\", \"Strike\", \"Bubble Bubble\", \"Defend\"], [\"Strike\", \"Deadly Poison\", \"Survivor\"], [\"Strike\", \"Strike\", \"Deadly Poison\"], [\"Slimed\", \"Survivor\"]]}"
+  },
+  {
+    "id": "3d790b033519",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (S)+Leaf Slime (S)+Slithering Strangler",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (S)+Leaf Slime (S)+Slithering Strangler\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 53, \"hp_after\": 43, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Neutralize\", \"Strike\", \"Strike\", \"Sucker Punch+\"], [\"Strike\", \"Defend\", \"Defend\"], [\"Sucker Punch+\", \"Snakebite\"], [\"Strike\", \"Defend\", \"Slimed\"]]}"
+  },
+  {
+    "id": "e1407f11c06c",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (S)+Slithering Strangler+Twig Slime (S)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (S)+Slithering Strangler+Twig Slime (S)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 48, \"hp_after\": 35, \"won\": true, \"deck_size\": 13, \"played_cards\": [[\"Strike\", \"Strike\", \"Survivor\", \"Ricochet\"], [\"Dagger Throw\", \"Neutralize\", \"Strike\", \"Defend\"], [\"Ricochet\", \"Strike\"], [\"Neutralize\", \"Survivor\", \"Strike\", \"Dagger Throw\"]]}"
+  },
+  {
+    "id": "bc8a852f3f90",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (S)+Slithering Strangler+Twig Slime (S)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (S)+Slithering Strangler+Twig Slime (S)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 68, \"hp_after\": 62, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Backstab\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Noxious Fumes+\", \"Strike\", \"Strike\", \"Expertise\"], [\"Neutralize+\", \"Defend\", \"Well-Laid Plans+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Strike\"], [\"Strike\", \"Expertise\", \"Strike\"], [\"Neutralize+\"]]}"
+  },
+  {
+    "id": "6574815fd58c",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (S)+Twig Slime (M)+Twig Slime (S)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (S)+Twig Slime (M)+Twig Slime (S)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 41, \"hp_after\": 38, \"won\": true, \"deck_size\": 17, \"played_cards\": [[\"Strike\", \"Blade Dance\", \"Strike+\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Strike\", \"Survivor\", \"Defend\"], [\"Neutralize\", \"Predator\", \"Leading Strike\", \"Shiv\"]]}"
+  },
+  {
+    "id": "0fdc7ffc09b3",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (S)+Twig Slime (M)+Twig Slime (S)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (S)+Twig Slime (M)+Twig Slime (S)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 52, \"hp_after\": 49, \"won\": true, \"deck_size\": 17, \"played_cards\": [[\"Acrobatics\", \"Survivor\", \"Flick-Flack\", \"Strike\"], [\"Piercing Wail\", \"Defend\", \"Phantom Blades\"], [\"Neutralize\", \"Defend\", \"Ricochet\"], [\"Strike\", \"Slimed\", \"Peck\"]]}"
+  },
+  {
+    "id": "92a68a4ef440",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (S)+Twig Slime (S)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (S)+Twig Slime (S)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 54, \"hp_after\": 54, \"won\": true, \"deck_size\": 13, \"played_cards\": [[\"Neutralize\", \"Defend\", \"Skewer\"]]}"
+  },
+  {
+    "id": "62f153f6751b",
+    "kind": "combat",
+    "key": "multi:Leaf Slime (S)+Twig Slime (S)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Leaf Slime (S)+Twig Slime (S)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 54, \"hp_after\": 0, \"won\": false, \"deck_size\": 13, \"played_cards\": [[]]}"
+  },
+  {
+    "id": "eaf671b887d4",
+    "kind": "combat",
+    "key": "multi:Living Shield+Turret Operator",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Living Shield+Turret Operator\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 68, \"hp_after\": 65, \"won\": true, \"deck_size\": 31, \"played_cards\": [[\"Secret Technique\", \"Apparition\", \"Well-Laid Plans\", \"Defend\"], [\"Accuracy+\", \"Cloak and Dagger\", \"Shiv\", \"Survivor\"], [\"Neutralize\", \"Dodge and Roll\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Finisher\"], [\"Expose\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Up My Sleeve\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "cd20ec806f24",
+    "kind": "combat",
+    "key": "multi:Living Shield+Turret Operator",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Living Shield+Turret Operator\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 60, \"hp_after\": 52, \"won\": true, \"deck_size\": 32, \"played_cards\": [[\"Noxious Fumes+\", \"Backstab+\", \"Adrenaline+\", \"Adrenaline+\", \"Strike+\", \"Dash+\", \"Backflip+\", \"Strike+\", \"Storm of Steel+\", \"Shiv+\", \"Shiv+\", \"Shiv+\", \"Shiv+\", \"Shiv+\", \"Shiv+\"], [\"Neutralize+\", \"Footwork+\", \"Flick-Flack\", \"Flick-Flack\"], [\"Strike\"]]}"
+  },
+  {
+    "id": "67cfda71d1f7",
+    "kind": "combat",
+    "key": "multi:Myte+Myte",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Myte+Myte\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 58, \"hp_after\": 59, \"won\": true, \"deck_size\": 24, \"played_cards\": [[\"Dagger Throw\", \"Blade Dance\", \"Cloak and Dagger\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Finisher\"], [\"Secret Technique\", \"Survivor\", \"Dodge and Roll\", \"Toxic\", \"Footwork+\", \"Deflect\"], [\"Fan of Knives\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Leading Strike\", \"Shiv\", \"Neutralize\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Predator+\"]]}"
+  },
+  {
+    "id": "81722e6990a3",
+    "kind": "combat",
+    "key": "multi:Myte+Myte",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Myte+Myte\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 59, \"hp_after\": 59, \"won\": true, \"deck_size\": 26, \"played_cards\": [[\"Noxious Fumes+\", \"Defend\", \"Backstab\", \"Neutralize+\", \"Dagger Throw\", \"Flick-Flack+\"], [\"Escape Plan\", \"Backflip+\", \"Backflip+\", \"Calculated Gamble+\", \"Footwork+\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Defend\", \"Defend\", \"Strike\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Flick-Flack+\", \"Strike\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"]]}"
+  },
+  {
+    "id": "0d9eb0b39741",
+    "kind": "combat",
+    "key": "multi:Nibbit+Nibbit",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Nibbit+Nibbit\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 37, \"hp_after\": 23, \"won\": true, \"deck_size\": 19, \"played_cards\": [[\"Leg Sweep\", \"Dagger Spray\"], [\"Defend\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Poisoned Stab\"], [\"Strike\", \"Echoing Slash\", \"Defend\"], [\"Neutralize+\", \"Poisoned Stab\", \"Echoing Slash\"]]}"
+  },
+  {
+    "id": "453844ddc434",
+    "kind": "combat",
+    "key": "multi:Nibbit+Nibbit",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Nibbit+Nibbit\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 22, \"hp_after\": 12, \"won\": true, \"deck_size\": 22, \"played_cards\": [[\"Backstab\", \"Acrobatics\", \"Flick-Flack\", \"Phantom Blades\", \"Survivor\"], [\"Dagger Throw\", \"Flick-Flack\", \"Defend\", \"Defend\"], [\"Neutralize+\", \"Strike\", \"Storm of Steel\", \"Shiv\", \"Shiv\"], [\"Neutralize+\", \"Acrobatics\", \"Dagger Throw\", \"Flick-Flack\", \"Strike\"]]}"
+  },
+  {
+    "id": "2640c555e420",
+    "kind": "combat",
+    "key": "multi:Ovicopter+Tough Egg+Tough Egg",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Ovicopter+Tough Egg+Tough Egg\", \"act\": 2, \"combat_type\": \"monster\", \"hp_before\": 36, \"hp_after\": 37, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Alchemize+\", \"Expose\"], [\"Deadly Poison\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Survivor\"], [\"Neutralize+\", \"Backflip+\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Peck+\"], [\"Leading Strike\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "d0cb41c1fc2a",
+    "kind": "combat",
+    "key": "multi:Parafright+The Obscura",
+    "act": 2,
+    "text": "{\"enemy_key\": \"multi:Parafright+The Obscura\", \"act\": 2, \"combat_type\": \"elite\", \"hp_before\": 31, \"hp_after\": 14, \"won\": true, \"deck_size\": 23, \"played_cards\": [[\"Afterimage\", \"Outbreak\", \"Survivor\"], [\"Defend\", \"Defend\", \"Blade Dance\", \"Neutralize+\", \"Bouncing Flask+\"], [\"Untouchable\", \"Backflip\", \"Defend\"], [\"Slice\", \"Survivor\", \"Deadly Poison\"]]}"
+  },
+  {
+    "id": "b1108df4fb42",
+    "kind": "combat",
+    "key": "multi:Phantasmal Gardener+Phantasmal Gardener+Phantasmal Gardener+Phantasmal Gardener",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Phantasmal Gardener+Phantasmal Gardener+Phantasmal Gardener+Phantasmal Gardener\", \"act\": 1, \"combat_type\": \"elite\", \"hp_before\": 53, \"hp_after\": 51, \"won\": false, \"deck_size\": 17, \"played_cards\": [[\"Backflip\", \"Survivor\", \"Flick-Flack\", \"Defend\"], [\"Defend\", \"Defend\", \"Defend\"], []]}"
+  },
+  {
+    "id": "6e797fec8988",
+    "kind": "combat",
+    "key": "multi:Phantasmal Gardener+Phantasmal Gardener+Phantasmal Gardener+Phantasmal Gardener",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Phantasmal Gardener+Phantasmal Gardener+Phantasmal Gardener+Phantasmal Gardener\", \"act\": 1, \"combat_type\": \"elite\", \"hp_before\": 22, \"hp_after\": 22, \"won\": true, \"deck_size\": 21, \"played_cards\": [[\"Piercing Wail\", \"Up My Sleeve\", \"Backstab\", \"Neutralize\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Accuracy\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Defend\"], [\"Strike\", \"Defend\", \"Survivor\"], [\"Strike\", \"Fan of Knives\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "b1906a1abbda",
+    "kind": "combat",
+    "key": "multi:Punch Construct+Punch Construct",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Punch Construct+Punch Construct\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 51, \"hp_after\": 35, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Phantom Blades\", \"Cloak and Dagger\", \"Defend\", \"Neutralize\", \"Shiv\"], [\"Defend\", \"Defend\", \"Blade Dance\", \"Shiv\"], [\"Defend\", \"Survivor\", \"Ricochet\", \"Dagger Throw\"], [\"Blade of Ink\", \"Neutralize\", \"Shiv\", \"Shiv\", \"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "4a3c2b0d0df2",
+    "kind": "combat",
+    "key": "multi:Punch Construct+Punch Construct",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Punch Construct+Punch Construct\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 67, \"hp_after\": 29, \"won\": true, \"deck_size\": 14, \"played_cards\": [[\"Neutralize\", \"Strike\", \"Survivor+\", \"Defend\"], [\"Calculated Gamble\", \"Strike\", \"Neutralize\", \"Ricochet\"], [\"Strike\", \"Survivor+\", \"Defend\"], [\"Blade Dance+\", \"Strike\", \"Strike\"]]}"
+  },
+  {
+    "id": "58669b07bf39",
+    "kind": "combat",
+    "key": "multi:Queen+Torch Head Amalgam",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Queen+Torch Head Amalgam\", \"act\": 3, \"combat_type\": \"boss\", \"hp_before\": 38, \"hp_after\": 0, \"won\": false, \"deck_size\": 35, \"played_cards\": [[\"Well-Laid Plans+\", \"Cloak and Dagger+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Accuracy+\", \"Defend\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Apparition+\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Finisher\"], [\"Neutralize\", \"Deflect\", \"Dodge and Roll+\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Secret Technique\", \"Expose\", \"Defend+\"]]}"
+  },
+  {
+    "id": "7f30452a45dd",
+    "kind": "combat",
+    "key": "multi:Queen+Torch Head Amalgam",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Queen+Torch Head Amalgam\", \"act\": 3, \"combat_type\": \"boss\", \"hp_before\": 70, \"hp_after\": 4, \"won\": true, \"deck_size\": 39, \"played_cards\": [[\"Noxious Fumes+\", \"Backstab+\", \"Backflip+\", \"Phantom Blades+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Neutralize+\", \"Flick-Flack\", \"Strike\", \"Finisher\"], [\"Footwork+\", \"Strike+\", \"Storm of Steel\", \"Shiv\", \"Shiv\"], [\"Master of Strategy\", \"Up My Sleeve\", \"Shiv\", \"Shiv\", \"Shiv\", \"Flick-Flack+\"]]}"
+  },
+  {
+    "id": "54437494ca57",
+    "kind": "combat",
+    "key": "multi:Scroll of Biting+Scroll of Biting+Scroll of Biting",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Scroll of Biting+Scroll of Biting+Scroll of Biting\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 58, \"hp_after\": 58, \"won\": true, \"deck_size\": 32, \"played_cards\": [[\"Footwork+\", \"Escape Plan+\", \"Backflip+\", \"Cloak and Dagger\", \"Shiv\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Hidden Daggers+\", \"Shiv+\", \"Shiv+\"], [\"Accuracy+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\"], [\"Dagger Spray\"]]}"
+  },
+  {
+    "id": "7fd01f9afde4",
+    "kind": "combat",
+    "key": "multi:Scroll of Biting+Scroll of Biting+Scroll of Biting",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Scroll of Biting+Scroll of Biting+Scroll of Biting\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 55, \"hp_after\": 29, \"won\": true, \"deck_size\": 26, \"played_cards\": [[\"Anticipate\", \"Backstab\", \"Flick-Flack\", \"Ricochet\"], [\"Afterimage\", \"Neutralize+\", \"Piercing Wail\", \"Survivor\"], [\"Strangle\", \"Dodge and Roll+\", \"Leading Strike\", \"Shiv\", \"Shiv\"], [\"Fan of Knives\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Exterminate\"]]}"
+  },
+  {
+    "id": "87b1c702ed4d",
+    "kind": "combat",
+    "key": "multi:Scroll of Biting+Scroll of Biting+Scroll of Biting+Scroll of Biting",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Scroll of Biting+Scroll of Biting+Scroll of Biting+Scroll of Biting\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 42, \"hp_after\": 36, \"won\": true, \"deck_size\": 36, \"played_cards\": [[\"Afterimage+\", \"Alchemize+\", \"Survivor+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Alchemize+\"], [\"Defend+\", \"Cloak and Dagger+\", \"Defend\", \"Shiv\", \"Shiv\", \"Pinpoint\"], [\"Prepared\", \"Flick-Flack\", \"Expose\", \"Accuracy\", \"Leading Strike+\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Blade of Ink\", \"Shiv\"]]}"
+  },
+  {
+    "id": "4ddb43c5be38",
+    "kind": "combat",
+    "key": "multi:Scroll of Biting+Scroll of Biting+Scroll of Biting+Scroll of Biting",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:Scroll of Biting+Scroll of Biting+Scroll of Biting+Scroll of Biting\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 33, \"hp_after\": 15, \"won\": true, \"deck_size\": 37, \"played_cards\": [[\"Defend\", \"Up My Sleeve\", \"Slice\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Backflip\", \"Calculated Gamble+\", \"Backflip+\", \"Cloak and Dagger\", \"Shiv\"], [\"Production\", \"Backflip\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Strike+\", \"Malaise\"], [\"Leg Sweep\", \"Deadly Poison+\"]]}"
+  },
+  {
+    "id": "629fd57eae9d",
+    "kind": "combat",
+    "key": "multi:Slithering Strangler+Snapping Jaxfruit",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Slithering Strangler+Snapping Jaxfruit\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 38, \"hp_after\": 28, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Well-Laid Plans\", \"Neutralize+\", \"Defend\", \"Strike\"], [\"Survivor\", \"Ricochet\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Defend\"], [\"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Ricochet\"], [\"Neutralize+\", \"Survivor\", \"Strike\", \"Defend\"]]}"
+  },
+  {
+    "id": "e92527a30fc3",
+    "kind": "combat",
+    "key": "multi:Slithering Strangler+Snapping Jaxfruit",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Slithering Strangler+Snapping Jaxfruit\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 60, \"hp_after\": 56, \"won\": true, \"deck_size\": 18, \"played_cards\": [[\"Neutralize\", \"Flechettes+\", \"Strike\", \"Strike\"], [\"Cloak and Dagger+\", \"Acrobatics\", \"Shiv\", \"Shiv\", \"Pinpoint+\"], [\"Flechettes+\", \"Survivor\", \"Flick-Flack\", \"Strike\"], [\"Neutralize\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "d8a335ae2945",
+    "kind": "combat",
+    "key": "multi:Slithering Strangler+Twig Slime (M)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Slithering Strangler+Twig Slime (M)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 36, \"hp_after\": 36, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Strike\", \"Strike\", \"Strike\"], [\"Neutralize+\", \"Leg Sweep\", \"Survivor\"], [\"Dagger Spray\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Finisher\"]]}"
+  },
+  {
+    "id": "cbd3cae616b6",
+    "kind": "combat",
+    "key": "multi:Slithering Strangler+Twig Slime (M)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Slithering Strangler+Twig Slime (M)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 47, \"hp_after\": 41, \"won\": true, \"deck_size\": 20, \"played_cards\": [[\"Footwork\", \"Storm of Steel\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Defend\", \"Dagger Throw\", \"Flick-Flack\", \"Strike\"], [\"Strike\", \"Strike\", \"Neutralize\", \"Acrobatics\"], [\"Neutralize\", \"Dagger Throw\", \"Strike\"]]}"
+  },
+  {
+    "id": "8ac70e3e0c97",
+    "kind": "combat",
+    "key": "multi:Slithering Strangler+Twig Slime (S)+Twig Slime (S)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Slithering Strangler+Twig Slime (S)+Twig Slime (S)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 28, \"hp_after\": 23, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Defend\", \"Dagger Spray\", \"Neutralize+\", \"Storm of Steel\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Backflip\", \"Defend\", \"Noxious Fumes+\"], [\"Strike\", \"Strike\", \"Strike\", \"Defend\"], [\"Strangle+\", \"Neutralize+\", \"Backflip\"]]}"
+  },
+  {
+    "id": "8d33d474bc7b",
+    "kind": "combat",
+    "key": "multi:Slithering Strangler+Twig Slime (S)+Twig Slime (S)",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Slithering Strangler+Twig Slime (S)+Twig Slime (S)\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 57, \"hp_after\": 50, \"won\": true, \"deck_size\": 15, \"played_cards\": [[\"Defend\", \"Defend\", \"Expertise\", \"Pinpoint\"], [\"Footwork\", \"Neutralize\", \"Survivor\", \"Defend\"], [\"Strike\", \"Strike\", \"Defend\"], [\"Neutralize\", \"Defend\", \"Defend\", \"Pinpoint\"]]}"
+  },
+  {
+    "id": "0fbb3c492a57",
+    "kind": "combat",
+    "key": "multi:The Forgotten+The Lost",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:The Forgotten+The Lost\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 53, \"hp_after\": 52, \"won\": true, \"deck_size\": 35, \"played_cards\": [[\"Footwork+\", \"Neutralize+\", \"Defend+\", \"Blur+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Pinpoint+\"], [\"Hidden Daggers+\", \"Shiv+\", \"Shiv+\", \"Footwork+\", \"Blade Dance+\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Finisher\"], [\"Mad Science\", \"Accuracy+\", \"Slice\", \"Dagger Spray\", \"Calculated Gamble+\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Strike\"], [\"Master of Strategy+\", \"Piercing Wail\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Backflip\", \"Escape Plan\", \"Purity\", \"Adrenaline+\", \"Blade Dance\", \"Shiv\", \"Shiv\", \"Shiv\", \"Blade Dance+\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "32291d3a457a",
+    "kind": "combat",
+    "key": "multi:The Forgotten+The Lost",
+    "act": 3,
+    "text": "{\"enemy_key\": \"multi:The Forgotten+The Lost\", \"act\": 3, \"combat_type\": \"monster\", \"hp_before\": 36, \"hp_after\": 37, \"won\": true, \"deck_size\": 36, \"played_cards\": [[\"Accuracy+\", \"Fan of Knives+\", \"Shiv\", \"Shiv\", \"Shiv\"], [\"Expose\", \"Expose\", \"Blade Dance\", \"Leading Strike\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Shiv\", \"Backflip\", \"Volley\"], [\"Neutralize+\", \"Leading Strike\"]]}"
+  },
+  {
+    "id": "9cf257b40f32",
+    "kind": "combat",
+    "key": "multi:Toadpole+Toadpole",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Toadpole+Toadpole\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 70, \"hp_after\": 69, \"won\": true, \"deck_size\": 12, \"played_cards\": [[\"Neutralize\", \"Defend\", \"Strike\", \"Strike\"], [\"Strike\", \"Defend\", \"Survivor\"], [\"Defend\", \"Defend\", \"Defend\"], [\"Strike\", \"Strike\", \"Neutralize\", \"Strike\"]]}"
+  },
+  {
+    "id": "edb6578ea3ab",
+    "kind": "combat",
+    "key": "multi:Toadpole+Toadpole",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Toadpole+Toadpole\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 70, \"hp_after\": 66, \"won\": true, \"deck_size\": 12, \"played_cards\": [[\"Defend\", \"Defend\", \"Strike\"], [\"Strike\", \"Neutralize\", \"Defend\", \"Survivor\"], [\"Defend\", \"Defend\", \"Neutralize\", \"Strike\"], [\"Strike\", \"Strike\", \"Survivor\"]]}"
+  },
+  {
+    "id": "c6999f965a09",
+    "kind": "combat",
+    "key": "multi:Two-Tailed Rat+Two-Tailed Rat+Two-Tailed Rat",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Two-Tailed Rat+Two-Tailed Rat+Two-Tailed Rat\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 58, \"hp_after\": 53, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Neutralize+\", \"Strike\", \"Defend\", \"Survivor\"], [\"Backflip\", \"Hidden Daggers\", \"Ricochet\", \"Strike\", \"Deadly Poison\", \"Shiv\", \"Shiv\"], [\"Backflip\", \"Defend\", \"Defend\"], [\"Neutralize+\", \"Strike\", \"Deadly Poison\", \"Defend\"]]}"
+  },
+  {
+    "id": "015863a23abb",
+    "kind": "combat",
+    "key": "multi:Two-Tailed Rat+Two-Tailed Rat+Two-Tailed Rat",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Two-Tailed Rat+Two-Tailed Rat+Two-Tailed Rat\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 52, \"hp_after\": 52, \"won\": true, \"deck_size\": 15, \"played_cards\": [[\"Hidden Daggers+\", \"Shiv+\", \"Shiv+\", \"Strike\", \"Survivor\", \"Defend\"], [\"Flick-Flack+\", \"Strike\", \"Strike\"], [\"Neutralize\", \"Cloak and Dagger+\", \"Shiv\", \"Shiv\"]]}"
+  },
+  {
+    "id": "62c521509ea4",
+    "kind": "combat",
+    "key": "multi:Wriggler+Wriggler+Wriggler+Wriggler",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Wriggler+Wriggler+Wriggler+Wriggler\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 70, \"hp_after\": 67, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Blade Dance\", \"Defend\", \"Defend\", \"Pinpoint\", \"Shiv\", \"Neutralize+\", \"Shiv\", \"Shiv\"], [\"Strike\", \"Survivor\", \"Defend\"], [\"Strike\", \"Pounce\", \"Expertise\"], [\"Footwork\", \"Defend\", \"Defend\"]]}"
+  },
+  {
+    "id": "461103bd57c1",
+    "kind": "combat",
+    "key": "multi:Wriggler+Wriggler+Wriggler+Wriggler",
+    "act": 1,
+    "text": "{\"enemy_key\": \"multi:Wriggler+Wriggler+Wriggler+Wriggler\", \"act\": 1, \"combat_type\": \"monster\", \"hp_before\": 63, \"hp_after\": 57, \"won\": true, \"deck_size\": 16, \"played_cards\": [[\"Strike\", \"Neutralize\", \"Survivor\", \"Memento Mori\"], [\"Strike\", \"Defend\", \"Defend\"], [\"Noxious Fumes\", \"Ricochet\"], [\"Survivor\", \"Defend\", \"Memento Mori\"]]}"
+  },
+  {
+    "id": "082a668ca39e",
+    "kind": "event",
+    "key": "ABYSSAL_BATHS",
+    "act": 1,
+    "text": "{\"event_title\": \"Abyssal Baths\", \"chosen_option_text\": \"Abstain\", \"hp_before\": 47, \"hp_after\": 41, \"gold_before\": 117, \"gold_after\": 117, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "fa90c0e014bd",
+    "kind": "event",
+    "key": "ABYSSAL_BATHS",
+    "act": 1,
+    "text": "{\"event_title\": \"Abyssal Baths\", \"chosen_option_text\": \"Abstain\", \"hp_before\": 29, \"hp_after\": 39, \"gold_before\": 47, \"gold_after\": 47, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "ac16f8a827cb",
+    "kind": "event",
+    "key": "AMALGAMATOR",
+    "act": 2,
+    "text": "{\"event_title\": \"Amalgamator\", \"chosen_option_text\": \"Combine Strikes\", \"hp_before\": 58, \"hp_after\": 58, \"gold_before\": 71, \"gold_after\": 71, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "e374ba1d0e74",
+    "kind": "event",
+    "key": "AMALGAMATOR",
+    "act": 2,
+    "text": "{\"event_title\": \"Amalgamator\", \"chosen_option_text\": \"Combine Strikes\", \"hp_before\": 64, \"hp_after\": 64, \"gold_before\": 227, \"gold_after\": 227, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "5cb189524267",
+    "kind": "event",
+    "key": "AROMA_OF_CHAOS",
+    "act": 1,
+    "text": "{\"event_title\": \"Aroma of Chaos\", \"chosen_option_text\": \"Maintain Control\", \"hp_before\": 56, \"hp_after\": 56, \"gold_before\": 31, \"gold_after\": 31, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "d16006f1320d",
+    "kind": "event",
+    "key": "AROMA_OF_CHAOS",
+    "act": 1,
+    "text": "{\"event_title\": \"Aroma of Chaos\", \"chosen_option_text\": \"Maintain Control\", \"hp_before\": 38, \"hp_after\": 38, \"gold_before\": 109, \"gold_after\": 109, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "f6cdab1ca7ee",
+    "kind": "event",
+    "key": "BATTLEWORN_DUMMY",
+    "act": 3,
+    "text": "{\"event_title\": \"Battleworn Dummy\", \"chosen_option_text\": \"Setting 3\", \"hp_before\": 70, \"hp_after\": 70, \"gold_before\": 202, \"gold_after\": 202, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "942fe6ce7f74",
+    "kind": "event",
+    "key": "BATTLEWORN_DUMMY",
+    "act": 3,
+    "text": "{\"event_title\": \"Battleworn Dummy\", \"chosen_option_text\": \"Setting 3\", \"hp_before\": 78, \"hp_after\": 78, \"gold_before\": 15, \"gold_after\": 15, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "5c18a32ddb61",
+    "kind": "event",
+    "key": "BRAIN_LEECH",
+    "act": 1,
+    "text": "{\"event_title\": \"Brain Leech\", \"chosen_option_text\": \"Share Knowledge\", \"hp_before\": 23, \"hp_after\": 23, \"gold_before\": 123, \"gold_after\": 123, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "e69c7eef3b5a",
+    "kind": "event",
+    "key": "BRAIN_LEECH",
+    "act": 1,
+    "text": "{\"event_title\": \"Brain Leech\", \"chosen_option_text\": \"Rip the Leech Off\", \"hp_before\": 56, \"hp_after\": 51, \"gold_before\": 28, \"gold_after\": 28, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "f4726c544c5f",
+    "kind": "event",
+    "key": "BUGSLAYER",
+    "act": 2,
+    "text": "{\"event_title\": \"Bugslayer\", \"chosen_option_text\": \"Learn Extermination Technique\", \"hp_before\": 52, \"hp_after\": 52, \"gold_before\": 135, \"gold_after\": 135, \"cards_gained\": [\"Exterminate\"], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "28490434ad2b",
+    "kind": "event",
+    "key": "BUGSLAYER",
+    "act": 2,
+    "text": "{\"event_title\": \"Bugslayer\", \"chosen_option_text\": \"Learn Extermination Technique\", \"hp_before\": 24, \"hp_after\": 24, \"gold_before\": 75, \"gold_after\": 75, \"cards_gained\": [\"Exterminate\"], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "efb3c5610cf9",
+    "kind": "event",
+    "key": "BYRDONIS_NEST",
+    "act": 1,
+    "text": "{\"event_title\": \"Byrdonis Nest\", \"chosen_option_text\": \"Take the Egg\", \"hp_before\": 26, \"hp_after\": 26, \"gold_before\": 401, \"gold_after\": 401, \"cards_gained\": [\"Byrdonis Egg\"], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "fc4858f78dbc",
+    "kind": "event",
+    "key": "BYRDONIS_NEST",
+    "act": 1,
+    "text": "{\"event_title\": \"Byrdonis Nest\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 52, \"hp_after\": 52, \"gold_before\": 110, \"gold_after\": 110, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "06fc52e49dd7",
+    "kind": "event",
+    "key": "COLORFUL_PHILOSOPHERS",
+    "act": 2,
+    "text": "{\"event_title\": \"Colorful Philosophers\", \"chosen_option_text\": \"Blue\", \"hp_before\": 77, \"hp_after\": 77, \"gold_before\": 404, \"gold_after\": 404, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "abea7ac98a94",
+    "kind": "event",
+    "key": "COLORFUL_PHILOSOPHERS",
+    "act": 2,
+    "text": "{\"event_title\": \"Colorful Philosophers\", \"chosen_option_text\": \"Red\", \"hp_before\": 10, \"hp_after\": 10, \"gold_before\": 117, \"gold_after\": 117, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "be7d9efe346a",
+    "kind": "event",
+    "key": "COLOSSAL_FLOWER",
+    "act": 2,
+    "text": "{\"event_title\": \"Colossal Flower\", \"chosen_option_text\": \"Reach Deeper\", \"hp_before\": 53, \"hp_after\": 35, \"gold_before\": 113, \"gold_after\": 113, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Pollinous Core\"]}"
+  },
+  {
+    "id": "21d9445cfcfc",
+    "kind": "event",
+    "key": "COLOSSAL_FLOWER",
+    "act": 2,
+    "text": "{\"event_title\": \"Colossal Flower\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 37, \"hp_after\": 37, \"gold_before\": 68, \"gold_after\": 68, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "5212ffb46093",
+    "kind": "event",
+    "key": "CRYSTAL_SPHERE",
+    "act": 2,
+    "text": "{\"event_title\": \"Crystal Sphere\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 49, \"hp_after\": 49, \"gold_before\": 40, \"gold_after\": 40, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "cfd19c7cf92a",
+    "kind": "event",
+    "key": "CRYSTAL_SPHERE",
+    "act": 2,
+    "text": "{\"event_title\": \"Crystal Sphere\", \"chosen_option_text\": \"\", \"hp_before\": 49, \"hp_after\": 49, \"gold_before\": 100, \"gold_after\": 40, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "57c764491f90",
+    "kind": "event",
+    "key": "DARV",
+    "act": 2,
+    "text": "{\"event_title\": \"Darv\", \"chosen_option_text\": \"Astrolabe\", \"hp_before\": 58, \"hp_after\": 58, \"gold_before\": 271, \"gold_after\": 271, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Astrolabe\"]}"
+  },
+  {
+    "id": "9e74da5e5e46",
+    "kind": "event",
+    "key": "DARV",
+    "act": 2,
+    "text": "{\"event_title\": \"Darv\", \"chosen_option_text\": \"Calling Bell\", \"hp_before\": 63, \"hp_after\": 63, \"gold_before\": 311, \"gold_after\": 311, \"cards_gained\": [\"Curse of the Bell\"], \"cards_lost\": [], \"relics_gained\": [\"Calling Bell\"]}"
+  },
+  {
+    "id": "bcbe672e7803",
+    "kind": "event",
+    "key": "DENSE_VEGETATION",
+    "act": 1,
+    "text": "{\"event_title\": \"Dense Vegetation\", \"chosen_option_text\": \"Trudge On\", \"hp_before\": 58, \"hp_after\": 50, \"gold_before\": 28, \"gold_after\": 106, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "be42cc5a9169",
+    "kind": "event",
+    "key": "DENSE_VEGETATION",
+    "act": 1,
+    "text": "{\"event_title\": \"Dense Vegetation\", \"chosen_option_text\": \"Trudge On\", \"hp_before\": 56, \"hp_after\": 48, \"gold_before\": 106, \"gold_after\": 193, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "70ad64903cce",
+    "kind": "event",
+    "key": "DOLL_ROOM",
+    "act": 2,
+    "text": "{\"event_title\": \"Doll Room\", \"chosen_option_text\": \"Take Some Time\", \"hp_before\": 49, \"hp_after\": 44, \"gold_before\": 165, \"gold_after\": 165, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Mr. Struggles\"]}"
+  },
+  {
+    "id": "38af3fee9272",
+    "kind": "event",
+    "key": "DOLL_ROOM",
+    "act": 2,
+    "text": "{\"event_title\": \"Doll Room\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 56, \"hp_after\": 56, \"gold_before\": 273, \"gold_after\": 273, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "bda64451f525",
+    "kind": "event",
+    "key": "DOORS_OF_LIGHT_AND_DARK",
+    "act": 1,
+    "text": "{\"event_title\": \"Doors of Light and Dark\", \"chosen_option_text\": \"Dark Door\", \"hp_before\": 46, \"hp_after\": 46, \"gold_before\": 114, \"gold_after\": 114, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "f06ceebbbe5a",
+    "kind": "event",
+    "key": "DOORS_OF_LIGHT_AND_DARK",
+    "act": 1,
+    "text": "{\"event_title\": \"Doors of Light and Dark\", \"chosen_option_text\": \"Dark Door\", \"hp_before\": 65, \"hp_after\": 65, \"gold_before\": 136, \"gold_after\": 136, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "44008903b7fd",
+    "kind": "event",
+    "key": "DROWNING_BEACON",
+    "act": 1,
+    "text": "{\"event_title\": \"Drowning Beacon\", \"chosen_option_text\": \"Climb\", \"hp_before\": 56, \"hp_after\": 56, \"gold_before\": 110, \"gold_after\": 110, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Fresnel Lens\"]}"
+  },
+  {
+    "id": "8cd3cc6b5769",
+    "kind": "event",
+    "key": "DROWNING_BEACON",
+    "act": 1,
+    "text": "{\"event_title\": \"Drowning Beacon\", \"chosen_option_text\": \"Bottle\", \"hp_before\": 62, \"hp_after\": 62, \"gold_before\": 116, \"gold_after\": 116, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "b8b4b4ef9a4b",
+    "kind": "event",
+    "key": "ENDLESS_CONVEYOR",
+    "act": 1,
+    "text": "{\"event_title\": \"Endless Conveyor\", \"chosen_option_text\": \"Observe the Chef\", \"hp_before\": 36, \"hp_after\": 36, \"gold_before\": 131, \"gold_after\": 131, \"cards_gained\": [\"Defend+\"], \"cards_lost\": [\"Defend\"], \"relics_gained\": []}"
+  },
+  {
+    "id": "7974012aa620",
+    "kind": "event",
+    "key": "ENDLESS_CONVEYOR",
+    "act": 1,
+    "text": "{\"event_title\": \"Endless Conveyor\", \"chosen_option_text\": \"Observe the Chef\", \"hp_before\": 42, \"hp_after\": 42, \"gold_before\": 109, \"gold_after\": 109, \"cards_gained\": [\"Strike+\"], \"cards_lost\": [\"Strike\"], \"relics_gained\": []}"
+  },
+  {
+    "id": "aae508e19600",
+    "kind": "event",
+    "key": "FAKE_MERCHANT",
+    "act": 2,
+    "text": "{\"event_title\": \"The Merchant???\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 69, \"hp_after\": 69, \"gold_before\": 189, \"gold_after\": 189, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "926988bf673d",
+    "kind": "event",
+    "key": "FAKE_MERCHANT",
+    "act": 3,
+    "text": "{\"event_title\": \"The Merchant???\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 60, \"hp_after\": 60, \"gold_before\": 1097, \"gold_after\": 1097, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "c7ea272f7d73",
+    "kind": "event",
+    "key": "FIELD_OF_MAN_SIZED_HOLES",
+    "act": 2,
+    "text": "{\"event_title\": \"Field of Man-Sized Holes\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 65, \"hp_after\": 65, \"gold_before\": 444, \"gold_after\": 444, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "9dca8428557a",
+    "kind": "event",
+    "key": "FIELD_OF_MAN_SIZED_HOLES",
+    "act": 2,
+    "text": "{\"event_title\": \"Field of Man-Sized Holes\", \"chosen_option_text\": \"Enter Your Hole\", \"hp_before\": 58, \"hp_after\": 58, \"gold_before\": 22, \"gold_after\": 22, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "85835e36cac0",
+    "kind": "event",
+    "key": "GRAVE_OF_THE_FORGOTTEN",
+    "act": 3,
+    "text": "{\"event_title\": \"Grave of the Forgotten\", \"chosen_option_text\": \"Accept the {Relic}\", \"hp_before\": 59, \"hp_after\": 59, \"gold_before\": 49, \"gold_after\": 49, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Forgotten Soul\"]}"
+  },
+  {
+    "id": "f555e5bb5410",
+    "kind": "event",
+    "key": "GRAVE_OF_THE_FORGOTTEN",
+    "act": 3,
+    "text": "{\"event_title\": \"Grave of the Forgotten\", \"chosen_option_text\": \"Accept the {Relic}\", \"hp_before\": 82, \"hp_after\": 82, \"gold_before\": 2, \"gold_after\": 2, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Forgotten Soul\"]}"
+  },
+  {
+    "id": "99fbc5f32a1c",
+    "kind": "event",
+    "key": "HUNGRY_FOR_MUSHROOMS",
+    "act": 3,
+    "text": "{\"event_title\": \"Hungry for Mushrooms\", \"chosen_option_text\": \"Fragrant Mushroom\", \"hp_before\": 66, \"hp_after\": 51, \"gold_before\": 148, \"gold_after\": 148, \"cards_gained\": [\"Defend+\", \"Strike+\"], \"cards_lost\": [\"Defend\", \"Strike\"], \"relics_gained\": [\"Fragrant Mushroom\"]}"
+  },
+  {
+    "id": "b882055c6dbe",
+    "kind": "event",
+    "key": "HUNGRY_FOR_MUSHROOMS",
+    "act": 3,
+    "text": "{\"event_title\": \"Hungry for Mushrooms\", \"chosen_option_text\": \"Fragrant Mushroom\", \"hp_before\": 29, \"hp_after\": 14, \"gold_before\": 95, \"gold_after\": 95, \"cards_gained\": [\"Dagger Spray+\", \"Storm of Steel+\"], \"cards_lost\": [\"Dagger Spray\", \"Storm of Steel\"], \"relics_gained\": [\"Fragrant Mushroom\"]}"
+  },
+  {
+    "id": "6459643af7eb",
+    "kind": "event",
+    "key": "INFESTED_AUTOMATON",
+    "act": 2,
+    "text": "{\"event_title\": \"Infested Automaton\", \"chosen_option_text\": \"Study\", \"hp_before\": 59, \"hp_after\": 59, \"gold_before\": 63, \"gold_after\": 63, \"cards_gained\": [\"Footwork\"], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "360867eea683",
+    "kind": "event",
+    "key": "INFESTED_AUTOMATON",
+    "act": 2,
+    "text": "{\"event_title\": \"Infested Automaton\", \"chosen_option_text\": \"Study\", \"hp_before\": 70, \"hp_after\": 70, \"gold_before\": 159, \"gold_after\": 159, \"cards_gained\": [\"Infinite Blades\"], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "4cfdfe2dbbac",
+    "kind": "event",
+    "key": "JUNGLE_MAZE_ADVENTURE",
+    "act": 1,
+    "text": "{\"event_title\": \"Jungle Maze Adventure\", \"chosen_option_text\": \"Solo Quest\", \"hp_before\": 44, \"hp_after\": 26, \"gold_before\": 190, \"gold_after\": 334, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "4d87966adc5a",
+    "kind": "event",
+    "key": "JUNGLE_MAZE_ADVENTURE",
+    "act": 1,
+    "text": "{\"event_title\": \"Jungle Maze Adventure\", \"chosen_option_text\": \"Solo Quest\", \"hp_before\": 69, \"hp_after\": 51, \"gold_before\": 84, \"gold_after\": 225, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "51b411133dd0",
+    "kind": "event",
+    "key": "LOST_WISP",
+    "act": 2,
+    "text": "{\"event_title\": \"The Lost Wisp\", \"chosen_option_text\": \"Search the Nearby Area\", \"hp_before\": 63, \"hp_after\": 63, \"gold_before\": 11, \"gold_after\": 57, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "dc77724e449b",
+    "kind": "event",
+    "key": "LOST_WISP",
+    "act": 2,
+    "text": "{\"event_title\": \"The Lost Wisp\", \"chosen_option_text\": \"Search the Nearby Area\", \"hp_before\": 43, \"hp_after\": 43, \"gold_before\": 69, \"gold_after\": 124, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "d1d1dfb23194",
+    "kind": "event",
+    "key": "LUMINOUS_CHOIR",
+    "act": 1,
+    "text": "{\"event_title\": \"Luminous Choir\", \"chosen_option_text\": \"Reach into the Flesh\", \"hp_before\": 13, \"hp_after\": 13, \"gold_before\": 182, \"gold_after\": 182, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "963992203012",
+    "kind": "event",
+    "key": "MORPHIC_GROVE",
+    "act": 1,
+    "text": "{\"event_title\": \"Morphic Grove\", \"chosen_option_text\": \"Loner\", \"hp_before\": 38, \"hp_after\": 43, \"gold_before\": 130, \"gold_after\": 130, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "a081ab0ae407",
+    "kind": "event",
+    "key": "MORPHIC_GROVE",
+    "act": 1,
+    "text": "{\"event_title\": \"Morphic Grove\", \"chosen_option_text\": \"Loner\", \"hp_before\": 25, \"hp_after\": 30, \"gold_before\": 214, \"gold_after\": 214, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "197ceb860f97",
+    "kind": "event",
+    "key": "NEOW",
+    "act": 1,
+    "text": "{\"event_title\": \"Neow\", \"chosen_option_text\": \"Silver Crucible\", \"hp_before\": 70, \"hp_after\": 70, \"gold_before\": 99, \"gold_after\": 99, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Silver Crucible\"]}"
+  },
+  {
+    "id": "098aed269d75",
+    "kind": "event",
+    "key": "NEOW",
+    "act": 1,
+    "text": "{\"event_title\": \"Neow\", \"chosen_option_text\": \"Winged Boots\", \"hp_before\": 70, \"hp_after\": 70, \"gold_before\": 99, \"gold_after\": 99, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Winged Boots\"]}"
+  },
+  {
+    "id": "6bf59f24710b",
+    "kind": "event",
+    "key": "NONUPEIPE",
+    "act": 2,
+    "text": "{\"event_title\": \"Nonupeipe\", \"chosen_option_text\": \"Delicate Frond\", \"hp_before\": 66, \"hp_after\": 66, \"gold_before\": 153, \"gold_after\": 153, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Delicate Frond\"]}"
+  },
+  {
+    "id": "f45089264091",
+    "kind": "event",
+    "key": "NONUPEIPE",
+    "act": 2,
+    "text": "{\"event_title\": \"Nonupeipe\", \"chosen_option_text\": \"Fur Coat\", \"hp_before\": 75, \"hp_after\": 75, \"gold_before\": 155, \"gold_after\": 155, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Fur Coat\"]}"
+  },
+  {
+    "id": "fbb97b501afa",
+    "kind": "event",
+    "key": "OROBAS",
+    "act": 2,
+    "text": "{\"event_title\": \"Orobas\", \"chosen_option_text\": \"Archaic Tooth\", \"hp_before\": 75, \"hp_after\": 75, \"gold_before\": 320, \"gold_after\": 320, \"cards_gained\": [\"Suppress+\"], \"cards_lost\": [\"Neutralize+\"], \"relics_gained\": [\"Archaic Tooth\"]}"
+  },
+  {
+    "id": "edc972d44cda",
+    "kind": "event",
+    "key": "OROBAS",
+    "act": 2,
+    "text": "{\"event_title\": \"Orobas\", \"chosen_option_text\": \"Archaic Tooth\", \"hp_before\": 61, \"hp_after\": 61, \"gold_before\": 181, \"gold_after\": 181, \"cards_gained\": [\"Suppress+\"], \"cards_lost\": [\"Neutralize+\"], \"relics_gained\": [\"Archaic Tooth\"]}"
+  },
+  {
+    "id": "2403a47f56fa",
+    "kind": "event",
+    "key": "PAEL",
+    "act": 2,
+    "text": "{\"event_title\": \"Pael\", \"chosen_option_text\": \"Pael's Legion\", \"hp_before\": 71, \"hp_after\": 71, \"gold_before\": 116, \"gold_after\": 116, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Pael's Legion\"]}"
+  },
+  {
+    "id": "6904f5e332b0",
+    "kind": "event",
+    "key": "PAEL",
+    "act": 2,
+    "text": "{\"event_title\": \"Pael\", \"chosen_option_text\": \"Pael's Flesh\", \"hp_before\": 54, \"hp_after\": 54, \"gold_before\": 269, \"gold_after\": 269, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Pael's Flesh\"]}"
+  },
+  {
+    "id": "a07175a92c30",
+    "kind": "event",
+    "key": "POTION_COURIER",
+    "act": 3,
+    "text": "{\"event_title\": \"Potion Courier\", \"chosen_option_text\": \"Grab Potions\", \"hp_before\": 55, \"hp_after\": 55, \"gold_before\": 213, \"gold_after\": 213, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "8dc3ce40c0b9",
+    "kind": "event",
+    "key": "POTION_COURIER",
+    "act": 2,
+    "text": "{\"event_title\": \"Potion Courier\", \"chosen_option_text\": \"Grab Potions\", \"hp_before\": 56, \"hp_after\": 56, \"gold_before\": 243, \"gold_after\": 243, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "efcd3fa0ccb0",
+    "kind": "event",
+    "key": "PUNCH_OFF",
+    "act": 1,
+    "text": "{\"event_title\": \"Punch Off\", \"chosen_option_text\": \"Nab\", \"hp_before\": 35, \"hp_after\": 35, \"gold_before\": 261, \"gold_after\": 261, \"cards_gained\": [\"Injury\"], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "b3b8509ac4f8",
+    "kind": "event",
+    "key": "PUNCH_OFF",
+    "act": 1,
+    "text": "{\"event_title\": \"Punch Off\", \"chosen_option_text\": \"Nab\", \"hp_before\": 38, \"hp_after\": 38, \"gold_before\": 39, \"gold_after\": 39, \"cards_gained\": [\"Injury\"], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "d8bf8d8a151d",
+    "kind": "event",
+    "key": "RANWID_THE_ELDER",
+    "act": 3,
+    "text": "{\"event_title\": \"Ranwid the Elder\", \"chosen_option_text\": \"Give {Relic}\", \"hp_before\": 52, \"hp_after\": 52, \"gold_before\": 910, \"gold_after\": 910, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Lasting Candy\", \"Tingsha\"]}"
+  },
+  {
+    "id": "a2c78ba99357",
+    "kind": "event",
+    "key": "RANWID_THE_ELDER",
+    "act": 3,
+    "text": "{\"event_title\": \"Ranwid the Elder\", \"chosen_option_text\": \"Give {Potion}\", \"hp_before\": 75, \"hp_after\": 75, \"gold_before\": 182, \"gold_after\": 182, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Tingsha\"]}"
+  },
+  {
+    "id": "316e95184539",
+    "kind": "event",
+    "key": "REFLECTIONS",
+    "act": 3,
+    "text": "{\"event_title\": \"Reflections snoitcelfeR\", \"chosen_option_text\": \"Touch a Mirror\", \"hp_before\": 70, \"hp_after\": 70, \"gold_before\": 6, \"gold_after\": 6, \"cards_gained\": [\"Blade Dance\", \"Dash\", \"Defend+\", \"Flick-Flack+\", \"Flick-Flack+\", \"Strike+\"], \"cards_lost\": [\"Blade Dance+\", \"Dash+\", \"Defend\", \"Flick-Flack\", \"Flick-Flack\", \"Strike\"], \"relics_gained\": []}"
+  },
+  {
+    "id": "35116d5a512b",
+    "kind": "event",
+    "key": "REFLECTIONS",
+    "act": 3,
+    "text": "{\"event_title\": \"Reflections snoitcelfeR\", \"chosen_option_text\": \"Touch a Mirror\", \"hp_before\": 47, \"hp_after\": 47, \"gold_before\": 40, \"gold_after\": 40, \"cards_gained\": [\"Blade Dance\", \"Blur+\", \"Cloak and Dagger+\", \"Dagger Throw+\", \"Strangle\", \"Survivor+\"], \"cards_lost\": [\"Blade Dance+\", \"Blur\", \"Cloak and Dagger\", \"Dagger Throw\", \"Strangle+\", \"Survivor\"], \"relics_gained\": []}"
+  },
+  {
+    "id": "0cb8d1d68cec",
+    "kind": "event",
+    "key": "RELIC_TRADER",
+    "act": 3,
+    "text": "{\"event_title\": \"Relic Trader\", \"chosen_option_text\": \"Take the Middle One\", \"hp_before\": 78, \"hp_after\": 78, \"gold_before\": 78, \"gold_after\": 78, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Rainbow Ring\"]}"
+  },
+  {
+    "id": "eac3a7d85198",
+    "kind": "event",
+    "key": "RELIC_TRADER",
+    "act": 3,
+    "text": "{\"event_title\": \"Relic Trader\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 58, \"hp_after\": 58, \"gold_before\": 137, \"gold_after\": 137, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "6e69d15da733",
+    "kind": "event",
+    "key": "ROOM_FULL_OF_CHEESE",
+    "act": 1,
+    "text": "{\"event_title\": \"Room Full of Cheese\", \"chosen_option_text\": \"Search\", \"hp_before\": 55, \"hp_after\": 41, \"gold_before\": 118, \"gold_after\": 118, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"The Chosen Cheese\"]}"
+  },
+  {
+    "id": "c54ca7fe294d",
+    "kind": "event",
+    "key": "ROOM_FULL_OF_CHEESE",
+    "act": 1,
+    "text": "{\"event_title\": \"Room Full of Cheese\", \"chosen_option_text\": \"Search\", \"hp_before\": 55, \"hp_after\": 41, \"gold_before\": 7, \"gold_after\": 7, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"The Chosen Cheese\"]}"
+  },
+  {
+    "id": "77a9f7e3e770",
+    "kind": "event",
+    "key": "ROUND_TEA_PARTY",
+    "act": 3,
+    "text": "{\"event_title\": \"The Round Tea Party\", \"chosen_option_text\": \"Enjoy Your Tea\", \"hp_before\": 84, \"hp_after\": 73, \"gold_before\": 406, \"gold_after\": 406, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Pendulum\"]}"
+  },
+  {
+    "id": "c91d4b8e16e1",
+    "kind": "event",
+    "key": "ROUND_TEA_PARTY",
+    "act": 3,
+    "text": "{\"event_title\": \"The Round Tea Party\", \"chosen_option_text\": \"Enjoy Your Tea\", \"hp_before\": 48, \"hp_after\": 37, \"gold_before\": 50, \"gold_after\": 50, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Centennial Puzzle\"]}"
+  },
+  {
+    "id": "86ce988d8cb8",
+    "kind": "event",
+    "key": "SAPPHIRE_SEED",
+    "act": 1,
+    "text": "{\"event_title\": \"Sapphire Seed\", \"chosen_option_text\": \"Consume\", \"hp_before\": 45, \"hp_after\": 54, \"gold_before\": 115, \"gold_after\": 115, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "47771c7ba15e",
+    "kind": "event",
+    "key": "SAPPHIRE_SEED",
+    "act": 1,
+    "text": "{\"event_title\": \"Sapphire Seed\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 70, \"hp_after\": 70, \"gold_before\": 17, \"gold_after\": 17, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "c40d67613678",
+    "kind": "event",
+    "key": "SELF_HELP_BOOK",
+    "act": 1,
+    "text": "{\"event_title\": \"Self-Help Book\", \"chosen_option_text\": \"Read the Entire Book\", \"hp_before\": 34, \"hp_after\": 34, \"gold_before\": 28, \"gold_after\": 28, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "6796d89b3e71",
+    "kind": "event",
+    "key": "SELF_HELP_BOOK",
+    "act": 1,
+    "text": "{\"event_title\": \"Self-Help Book\", \"chosen_option_text\": \"Read the Back\", \"hp_before\": 41, \"hp_after\": 41, \"gold_before\": 93, \"gold_after\": 93, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "f4006fdb0ce9",
+    "kind": "event",
+    "key": "SLIPPERY_BRIDGE",
+    "act": 2,
+    "text": "{\"event_title\": \"Slippery Bridge\", \"chosen_option_text\": \"Overcome\", \"hp_before\": 51, \"hp_after\": 48, \"gold_before\": 176, \"gold_after\": 176, \"cards_gained\": [], \"cards_lost\": [\"Strike+\"], \"relics_gained\": []}"
+  },
+  {
+    "id": "ffe47b0e3556",
+    "kind": "event",
+    "key": "SLIPPERY_BRIDGE",
+    "act": 3,
+    "text": "{\"event_title\": \"Slippery Bridge\", \"chosen_option_text\": \"Overcome\", \"hp_before\": 59, \"hp_after\": 52, \"gold_before\": 175, \"gold_after\": 175, \"cards_gained\": [], \"cards_lost\": [\"Untouchable\"], \"relics_gained\": []}"
+  },
+  {
+    "id": "67a0b22a0a37",
+    "kind": "event",
+    "key": "SPIRALING_WHIRLPOOL",
+    "act": 1,
+    "text": "{\"event_title\": \"Spiraling Whirlpool\", \"chosen_option_text\": \"Observe\", \"hp_before\": 49, \"hp_after\": 49, \"gold_before\": 150, \"gold_after\": 150, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "fd117e760767",
+    "kind": "event",
+    "key": "SPIRALING_WHIRLPOOL",
+    "act": 1,
+    "text": "{\"event_title\": \"Spiraling Whirlpool\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 66, \"hp_after\": 66, \"gold_before\": 59, \"gold_after\": 59, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "144d8382115e",
+    "kind": "event",
+    "key": "SPIRIT_GRAFTER",
+    "act": 2,
+    "text": "{\"event_title\": \"Spirit Grafter\", \"chosen_option_text\": \"Rejection\", \"hp_before\": 67, \"hp_after\": 67, \"gold_before\": 455, \"gold_after\": 455, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "92dbd3245a0c",
+    "kind": "event",
+    "key": "SPIRIT_GRAFTER",
+    "act": 2,
+    "text": "{\"event_title\": \"Spirit Grafter\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 69, \"hp_after\": 69, \"gold_before\": 140, \"gold_after\": 140, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "28407c21f666",
+    "kind": "event",
+    "key": "STONE_OF_ALL_TIME",
+    "act": 2,
+    "text": "{\"event_title\": \"Stone of All Time\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 58, \"hp_after\": 58, \"gold_before\": 80, \"gold_after\": 80, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "0497918eaef9",
+    "kind": "event",
+    "key": "STONE_OF_ALL_TIME",
+    "act": 2,
+    "text": "{\"event_title\": \"Stone of All Time\", \"chosen_option_text\": \"Push\", \"hp_before\": 64, \"hp_after\": 58, \"gold_before\": 80, \"gold_after\": 80, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "19aac2b87f50",
+    "kind": "event",
+    "key": "SUNKEN_STATUE",
+    "act": 1,
+    "text": "{\"event_title\": \"The Sunken Statue\", \"chosen_option_text\": \"Dive into the Water\", \"hp_before\": 22, \"hp_after\": 15, \"gold_before\": 245, \"gold_after\": 348, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "87dc2b495c91",
+    "kind": "event",
+    "key": "SUNKEN_STATUE",
+    "act": 1,
+    "text": "{\"event_title\": \"The Sunken Statue\", \"chosen_option_text\": \"Dive into the Water\", \"hp_before\": 32, \"hp_after\": 25, \"gold_before\": 42, \"gold_after\": 155, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "9b132611e48a",
+    "kind": "event",
+    "key": "SUNKEN_TREASURY",
+    "act": 1,
+    "text": "{\"event_title\": \"Sunken Treasury\", \"chosen_option_text\": \"First Chest\", \"hp_before\": 38, \"hp_after\": 38, \"gold_before\": 39, \"gold_after\": 92, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "8d6b337f3e7c",
+    "kind": "event",
+    "key": "SUNKEN_TREASURY",
+    "act": 1,
+    "text": "{\"event_title\": \"Sunken Treasury\", \"chosen_option_text\": \"First Chest\", \"hp_before\": 56, \"hp_after\": 56, \"gold_before\": 122, \"gold_after\": 178, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "12f24a564439",
+    "kind": "event",
+    "key": "SYMBIOTE",
+    "act": 2,
+    "text": "{\"event_title\": \"Symbiote\", \"chosen_option_text\": \"Kill with Fire\", \"hp_before\": 36, \"hp_after\": 36, \"gold_before\": 57, \"gold_after\": 57, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "01ad58d8f02b",
+    "kind": "event",
+    "key": "SYMBIOTE",
+    "act": 2,
+    "text": "{\"event_title\": \"Symbiote\", \"chosen_option_text\": \"Kill with Fire\", \"hp_before\": 70, \"hp_after\": 70, \"gold_before\": 7, \"gold_after\": 7, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "94fbed1bab0e",
+    "kind": "event",
+    "key": "TABLET_OF_TRUTH",
+    "act": 1,
+    "text": "{\"event_title\": \"Tablet of Truth\", \"chosen_option_text\": \"Smash\", \"hp_before\": 56, \"hp_after\": 70, \"gold_before\": 7, \"gold_after\": 7, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "66c582013939",
+    "kind": "event",
+    "key": "TABLET_OF_TRUTH",
+    "act": 1,
+    "text": "{\"event_title\": \"Tablet of Truth\", \"chosen_option_text\": \"Smash\", \"hp_before\": 47, \"hp_after\": 67, \"gold_before\": 90, \"gold_after\": 90, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "7fa802b98212",
+    "kind": "event",
+    "key": "TANX",
+    "act": 2,
+    "text": "{\"event_title\": \"Tanx\", \"chosen_option_text\": \"Spiked Gauntlets\", \"hp_before\": 60, \"hp_after\": 60, \"gold_before\": 312, \"gold_after\": 312, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Spiked Gauntlets\"]}"
+  },
+  {
+    "id": "8dd5b83a7138",
+    "kind": "event",
+    "key": "TANX",
+    "act": 2,
+    "text": "{\"event_title\": \"Tanx\", \"chosen_option_text\": \"Throwing Axe\", \"hp_before\": 70, \"hp_after\": 70, \"gold_before\": 271, \"gold_after\": 271, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Throwing Axe\"]}"
+  },
+  {
+    "id": "d5ecd6af3ef2",
+    "kind": "event",
+    "key": "TEA_MASTER",
+    "act": 1,
+    "text": "{\"event_title\": \"Tea Master\", \"chosen_option_text\": \"Tea of Discourtesy\", \"hp_before\": 40, \"hp_after\": 40, \"gold_before\": 150, \"gold_after\": 150, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Tea of Discourtesy\"]}"
+  },
+  {
+    "id": "aad2180a0ef4",
+    "kind": "event",
+    "key": "TEA_MASTER",
+    "act": 2,
+    "text": "{\"event_title\": \"Tea Master\", \"chosen_option_text\": \"Tea of Discourtesy\", \"hp_before\": 57, \"hp_after\": 57, \"gold_before\": 172, \"gold_after\": 172, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Tea of Discourtesy\"]}"
+  },
+  {
+    "id": "f57f5b1bb601",
+    "kind": "event",
+    "key": "TEZCATARA",
+    "act": 2,
+    "text": "{\"event_title\": \"Tezcatara\", \"chosen_option_text\": \"Pumpkin Candle\", \"hp_before\": 62, \"hp_after\": 62, \"gold_before\": 138, \"gold_after\": 138, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Pumpkin Candle\"]}"
+  },
+  {
+    "id": "ac5f1c5e1734",
+    "kind": "event",
+    "key": "TEZCATARA",
+    "act": 2,
+    "text": "{\"event_title\": \"Tezcatara\", \"chosen_option_text\": \"Yummy Cookie\", \"hp_before\": 60, \"hp_after\": 60, \"gold_before\": 128, \"gold_after\": 128, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Yummy Cookie\"]}"
+  },
+  {
+    "id": "804da51bd95a",
+    "kind": "event",
+    "key": "THE_ARCHITECT",
+    "act": 3,
+    "text": "{\"event_title\": \"The Architect\", \"chosen_option_text\": \"\", \"hp_before\": 4, \"hp_after\": 0, \"gold_before\": 24, \"gold_after\": 24, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "a6fca0cbe54e",
+    "kind": "event",
+    "key": "THE_ARCHITECT",
+    "act": 3,
+    "text": "{\"event_title\": \"The Architect\", \"chosen_option_text\": \"\", \"hp_before\": 19, \"hp_after\": 0, \"gold_before\": 213, \"gold_after\": 213, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "6e7066938627",
+    "kind": "event",
+    "key": "THE_FUTURE_OF_POTIONS",
+    "act": 2,
+    "text": "{\"event_title\": \"The Future of Potions?\", \"chosen_option_text\": \"Insert Token Potion\", \"hp_before\": 59, \"hp_after\": 59, \"gold_before\": 810, \"gold_after\": 810, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "ec06f4a50c85",
+    "kind": "event",
+    "key": "THE_FUTURE_OF_POTIONS",
+    "act": 1,
+    "text": "{\"event_title\": \"The Future of Potions?\", \"chosen_option_text\": \"Insert Common Potion\", \"hp_before\": 59, \"hp_after\": 59, \"gold_before\": 29, \"gold_after\": 29, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "dd53450c9aa3",
+    "kind": "event",
+    "key": "THE_LANTERN_KEY",
+    "act": 2,
+    "text": "{\"event_title\": \"The Lantern Key\", \"chosen_option_text\": \"Return the Key\", \"hp_before\": 66, \"hp_after\": 66, \"gold_before\": 116, \"gold_after\": 216, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "73c3b6907508",
+    "kind": "event",
+    "key": "THE_LANTERN_KEY",
+    "act": 2,
+    "text": "{\"event_title\": \"The Lantern Key\", \"chosen_option_text\": \"Return the Key\", \"hp_before\": 57, \"hp_after\": 57, \"gold_before\": 37, \"gold_after\": 137, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "a5416c2cab49",
+    "kind": "event",
+    "key": "THE_LEGENDS_WERE_TRUE",
+    "act": 1,
+    "text": "{\"event_title\": \"The Legends Were True\", \"chosen_option_text\": \"Nab the Map\", \"hp_before\": 38, \"hp_after\": 38, \"gold_before\": 47, \"gold_after\": 47, \"cards_gained\": [\"Spoils Map\"], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "be29dc755105",
+    "kind": "event",
+    "key": "THE_LEGENDS_WERE_TRUE",
+    "act": 1,
+    "text": "{\"event_title\": \"The Legends Were True\", \"chosen_option_text\": \"Nab the Map\", \"hp_before\": 42, \"hp_after\": 42, \"gold_before\": 236, \"gold_after\": 236, \"cards_gained\": [\"Spoils Map\"], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "eeb1945ced9c",
+    "kind": "event",
+    "key": "THIS_OR_THAT",
+    "act": 1,
+    "text": "{\"event_title\": \"This or That?\", \"chosen_option_text\": \"This\", \"hp_before\": 66, \"hp_after\": 60, \"gold_before\": 112, \"gold_after\": 172, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "91a40daae747",
+    "kind": "event",
+    "key": "THIS_OR_THAT",
+    "act": 1,
+    "text": "{\"event_title\": \"This or That?\", \"chosen_option_text\": \"This\", \"hp_before\": 56, \"hp_after\": 50, \"gold_before\": 12, \"gold_after\": 71, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "8bb8b577869e",
+    "kind": "event",
+    "key": "TINKER_TIME",
+    "act": 3,
+    "text": "{\"event_title\": \"Tinker Time\", \"chosen_option_text\": \"\", \"hp_before\": 58, \"hp_after\": 58, \"gold_before\": 71, \"gold_after\": 71, \"cards_gained\": [\"Mad Science\"], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "f27e16e7739b",
+    "kind": "event",
+    "key": "TINKER_TIME",
+    "act": 3,
+    "text": "{\"event_title\": \"Tinker Time\", \"chosen_option_text\": \"Accept\", \"hp_before\": 14, \"hp_after\": 14, \"gold_before\": 95, \"gold_after\": 95, \"cards_gained\": [\"Mad Science\"], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "358c8b836dc2",
+    "kind": "event",
+    "key": "TRASH_HEAP",
+    "act": 1,
+    "text": "{\"event_title\": \"Trash Heap\", \"chosen_option_text\": \"Dive In\", \"hp_before\": 52, \"hp_after\": 44, \"gold_before\": 51, \"gold_after\": 51, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Dream Catcher\"]}"
+  },
+  {
+    "id": "8cca48d44644",
+    "kind": "event",
+    "key": "TRASH_HEAP",
+    "act": 1,
+    "text": "{\"event_title\": \"Trash Heap\", \"chosen_option_text\": \"Dive In\", \"hp_before\": 45, \"hp_after\": 37, \"gold_before\": 139, \"gold_after\": 139, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"The Boot\"]}"
+  },
+  {
+    "id": "e3ef601880e5",
+    "kind": "event",
+    "key": "TRIAL",
+    "act": 3,
+    "text": "{\"event_title\": \"The Trial\", \"chosen_option_text\": \"Accept\", \"hp_before\": 42, \"hp_after\": 42, \"gold_before\": 71, \"gold_after\": 71, \"cards_gained\": [\"Regret\"], \"cards_lost\": [], \"relics_gained\": [\"Regal Pillow\", \"Twisted Funnel\"]}"
+  },
+  {
+    "id": "67e042e1b5b4",
+    "kind": "event",
+    "key": "TRIAL",
+    "act": 3,
+    "text": "{\"event_title\": \"The Trial\", \"chosen_option_text\": \"Reject\", \"hp_before\": 52, \"hp_after\": 52, \"gold_before\": 129, \"gold_after\": 129, \"cards_gained\": [\"Doubt\"], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "7c47287deab1",
+    "kind": "event",
+    "key": "UNREST_SITE",
+    "act": 1,
+    "text": "{\"event_title\": \"Unrest Site\", \"chosen_option_text\": \"Kill the Trees\", \"hp_before\": 32, \"hp_after\": 32, \"gold_before\": 121, \"gold_after\": 121, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Sturdy Clamp\"]}"
+  },
+  {
+    "id": "613a95752609",
+    "kind": "event",
+    "key": "UNREST_SITE",
+    "act": 1,
+    "text": "{\"event_title\": \"Unrest Site\", \"chosen_option_text\": \"Kill the Trees\", \"hp_before\": 48, \"hp_after\": 48, \"gold_before\": 152, \"gold_after\": 152, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "ef24cb629b8f",
+    "kind": "event",
+    "key": "VAKUU",
+    "act": 2,
+    "text": "{\"event_title\": \"Vakuu\", \"chosen_option_text\": \"Distinguished Cape\", \"hp_before\": 80, \"hp_after\": 74, \"gold_before\": 141, \"gold_after\": 141, \"cards_gained\": [\"Apparition\", \"Apparition\", \"Apparition\"], \"cards_lost\": [], \"relics_gained\": [\"Distinguished Cape\"]}"
+  },
+  {
+    "id": "e2b63428f0a3",
+    "kind": "event",
+    "key": "VAKUU",
+    "act": 2,
+    "text": "{\"event_title\": \"Vakuu\", \"chosen_option_text\": \"Jeweled Mask\", \"hp_before\": 60, \"hp_after\": 60, \"gold_before\": 885, \"gold_after\": 885, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Jeweled Mask\"]}"
+  },
+  {
+    "id": "471589025ac2",
+    "kind": "event",
+    "key": "WAR_HISTORIAN_REPY",
+    "act": 3,
+    "text": "{\"event_title\": \"War Historian, Repy\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 80, \"hp_after\": 80, \"gold_before\": 161, \"gold_after\": 161, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "f76f4028b313",
+    "kind": "event",
+    "key": "WAR_HISTORIAN_REPY",
+    "act": 3,
+    "text": "{\"event_title\": \"War Historian, Repy\", \"chosen_option_text\": \"Unlock the Cage\", \"hp_before\": 80, \"hp_after\": 80, \"gold_before\": 161, \"gold_after\": 161, \"cards_gained\": [], \"cards_lost\": [\"Lantern Key\"], \"relics_gained\": [\"History Course\"]}"
+  },
+  {
+    "id": "ca65bda363a8",
+    "kind": "event",
+    "key": "WATERLOGGED_SCRIPTORIUM",
+    "act": 1,
+    "text": "{\"event_title\": \"Waterlogged Scriptorium\", \"chosen_option_text\": \"Bloody Ink\", \"hp_before\": 70, \"hp_after\": 76, \"gold_before\": 128, \"gold_after\": 128, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "68b3b2c7cdee",
+    "kind": "event",
+    "key": "WATERLOGGED_SCRIPTORIUM",
+    "act": 1,
+    "text": "{\"event_title\": \"Waterlogged Scriptorium\", \"chosen_option_text\": \"Bloody Ink\", \"hp_before\": 70, \"hp_after\": 76, \"gold_before\": 146, \"gold_after\": 146, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "b95cf3aba5d2",
+    "kind": "event",
+    "key": "WELCOME_TO_WONGOS",
+    "act": 2,
+    "text": "{\"event_title\": \"Welcome to Wongo's\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 45, \"hp_after\": 45, \"gold_before\": 444, \"gold_after\": 444, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "b83ca8f97597",
+    "kind": "event",
+    "key": "WELCOME_TO_WONGOS",
+    "act": 2,
+    "text": "{\"event_title\": \"Welcome to Wongo's\", \"chosen_option_text\": \"Wongo's Featured Item\", \"hp_before\": 45, \"hp_after\": 45, \"gold_before\": 644, \"gold_after\": 444, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": [\"Paper Krane\"]}"
+  },
+  {
+    "id": "86a1582d7081",
+    "kind": "event",
+    "key": "WELLSPRING",
+    "act": 1,
+    "text": "{\"event_title\": \"Wellspring\", \"chosen_option_text\": \"Bottle\", \"hp_before\": 41, \"hp_after\": 41, \"gold_before\": 18, \"gold_after\": 18, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "c3e158b14690",
+    "kind": "event",
+    "key": "WELLSPRING",
+    "act": 1,
+    "text": "{\"event_title\": \"Wellspring\", \"chosen_option_text\": \"Bathe\", \"hp_before\": 68, \"hp_after\": 68, \"gold_before\": 246, \"gold_after\": 246, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "0ecff55ae2e6",
+    "kind": "event",
+    "key": "WHISPERING_HOLLOW",
+    "act": 1,
+    "text": "{\"event_title\": \"Whispering Hollow\", \"chosen_option_text\": \"Hug the Tree\", \"hp_before\": 50, \"hp_after\": 50, \"gold_before\": 85, \"gold_after\": 85, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "139560e31dcf",
+    "kind": "event",
+    "key": "WHISPERING_HOLLOW",
+    "act": 1,
+    "text": "{\"event_title\": \"Whispering Hollow\", \"chosen_option_text\": \"Hug the Tree\", \"hp_before\": 68, \"hp_after\": 68, \"gold_before\": 126, \"gold_after\": 126, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "c1d5f0868958",
+    "kind": "event",
+    "key": "WOOD_CARVINGS",
+    "act": 1,
+    "text": "{\"event_title\": \"Wood Carvings\", \"chosen_option_text\": \"Proceed\", \"hp_before\": 52, \"hp_after\": 52, \"gold_before\": 110, \"gold_after\": 110, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "90fc22493548",
+    "kind": "event",
+    "key": "WOOD_CARVINGS",
+    "act": 1,
+    "text": "{\"event_title\": \"Wood Carvings\", \"chosen_option_text\": \"Snake\", \"hp_before\": 45, \"hp_after\": 45, \"gold_before\": 173, \"gold_after\": 173, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "ca49dfe8cf4b",
+    "kind": "event",
+    "key": "ZEN_WEAVER",
+    "act": 2,
+    "text": "{\"event_title\": \"Zen Weaver\", \"chosen_option_text\": \"Emotional Awareness\", \"hp_before\": 60, \"hp_after\": 60, \"gold_before\": 153, \"gold_after\": 153, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "ed6930b4e230",
+    "kind": "event",
+    "key": "ZEN_WEAVER",
+    "act": 2,
+    "text": "{\"event_title\": \"Zen Weaver\", \"chosen_option_text\": \"Arachnid Acupuncture\", \"hp_before\": 75, \"hp_after\": 75, \"gold_before\": 380, \"gold_after\": 380, \"cards_gained\": [], \"cards_lost\": [], \"relics_gained\": []}"
+  },
+  {
+    "id": "a5ced794980c",
+    "kind": "map",
+    "key": "1",
+    "act": 1,
+    "text": "{\"act\": 1, \"hp_start\": 70, \"hp_end\": 69, \"gold_start\": 99, \"gold_end\": 109, \"boss_result\": \"not_reached\", \"victory_run\": false, \"route_summaries\": [\"monster | HP-1 | Gold-99\", \"monster\"]}"
+  },
+  {
+    "id": "11581e5ced65",
+    "kind": "map",
+    "key": "1",
+    "act": 1,
+    "text": "{\"act\": 1, \"hp_start\": 53, \"hp_end\": 0, \"gold_start\": 89, \"gold_end\": 105, \"boss_result\": \"lost\", \"victory_run\": false, \"route_summaries\": [\"monster | HP+1 | Gold-89\", \"rest_site | HP-54 | Gold-105\", \"boss | HP-72\"]}"
+  },
+  {
+    "id": "a3ae3467750a",
+    "kind": "map",
+    "key": "2",
+    "act": 2,
+    "text": "{\"act\": 2, \"hp_start\": 45, \"hp_end\": 0, \"gold_start\": 220, \"gold_end\": 0, \"boss_result\": \"not_reached\", \"victory_run\": false, \"route_summaries\": [\"event\", \"event | HP+10\", \"shop | HP-13 | Gold-188\", \"rest_site\", \"event\", \"treasure | HP-38 | Gold+81\", \"rest_site | HP+3 | Gold+40 | +Deadly Poison+,Corrosive Wave,Haze+\", \"rest_site | HP-7 | Gold-153\"]}"
+  },
+  {
+    "id": "01edcf83d5db",
+    "kind": "map",
+    "key": "2",
+    "act": 2,
+    "text": "{\"act\": 2, \"hp_start\": 70, \"hp_end\": 0, \"gold_start\": 236, \"gold_end\": 0, \"boss_result\": \"not_reached\", \"victory_run\": false, \"route_summaries\": [\"event | HP-17 | Gold+21 | +Backflip+\", \"shop | HP-32 | Gold-172 | +Afterimage\", \"rest_site | HP+3 | Gold+17\", \"treasure | HP-9 | Gold+65\", \"rest_site | HP+16 | Gold+15 | +Tactician+\", \"event | HP-25 | Gold+15 | +Serpent Form\", \"rest_site | HP-6 | Gold-197\"]}"
+  },
+  {
+    "id": "bfe00339e84d",
+    "kind": "map",
+    "key": "3",
+    "act": 3,
+    "text": "{\"act\": 3, \"hp_start\": 34, \"hp_end\": 0, \"gold_start\": 375, \"gold_end\": 0, \"boss_result\": \"not_reached\", \"victory_run\": false, \"route_summaries\": [\"event | HP-34 | Gold-375\"]}"
+  },
+  {
+    "id": "153aef9d05b2",
+    "kind": "map",
+    "key": "3",
+    "act": 3,
+    "text": "{\"act\": 3, \"hp_start\": 77, \"hp_end\": 0, \"gold_start\": 654, \"gold_end\": 0, \"boss_result\": \"not_reached\", \"victory_run\": false, \"route_summaries\": [\"event | HP-36 | Gold+13\", \"event | HP-7 | Gold+66\", \"shop | HP-34 | Gold-733\"]}"
+  }
+]

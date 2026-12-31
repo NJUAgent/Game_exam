@@ -41,7 +41,7 @@ def load_registry(path: Path = REGISTRY, *, check_files=True) -> dict[str, Bench
     for name, fields in data["benchmarks"].items():
         if (not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name)
                 or not isinstance(fields, dict) or not {"label", "schema", "contract"} <= fields.keys()
-                or fields.keys() - {"label", "schema", "contract", "prefix", "task_dir", "cutoff_notes"}
+                or fields.keys() - {"label", "schema", "contract", "prefix", "task_dir", "cutoff_notes", "parent"}
                 or any(not isinstance(v, str) or not v or v.strip() != v or not v.isprintable()
                        for k, v in fields.items() if k != "cutoff_notes")):
             raise ValueError(f"{name}: invalid game registration")
@@ -67,8 +67,6 @@ def load_registry(path: Path = REGISTRY, *, check_files=True) -> dict[str, Bench
                 or not (shared or contract == schema.with_name("contract.py"))):
             raise ValueError(f"{name}: invalid trusted contract {relative}")
         for other in result.values():
-            if prefix.startswith(other.prefix) or other.prefix.startswith(prefix):
-                raise ValueError(f"{name}: ambiguous task prefix {prefix!r} conflicts with {other.id}")
             if schema == other.schema:
                 raise ValueError(f"{name}: schema already registered by {other.id}")
         notes = fields.get("cutoff_notes", {})
@@ -80,6 +78,15 @@ def load_registry(path: Path = REGISTRY, *, check_files=True) -> dict[str, Bench
         if check_files:
             result[name].checked_schema()
             result[name].checked_contract()
+    for name, benchmark in result.items():
+        prefix = benchmark.prefix
+        declared = data["benchmarks"][name].get("parent")
+        parents = [other for other in result.values()
+                   if other.id != name and prefix.startswith(other.prefix)]
+        if parents and (len(parents) != 1 or declared != parents[0].id or prefix == parents[0].prefix):
+            raise ValueError(f"{name}: ambiguous task prefix {prefix!r}")
+        if declared is not None and not parents:
+            raise ValueError(f"{name}: parent must declare the broader prefix")
     return result
 
 

@@ -1,0 +1,37 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "llm4cardgame-match-doudizhu-farmer-i01-standard"
+source_task = "LLM4CardGame-doudizhu-farmer-500"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-match-doudizhu-landlord-i01-standard"
+source_task = "LLM4CardGame-doudizhu-landlord-500"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-match-gin-rummy-i01-standard"
+source_task = "LLM4CardGame-gin-rummy-100"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-match-leduc-holdem-i01-standard"
+source_task = "LLM4CardGame-leduc-holdem-1000"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-match-limit-holdem-i01-standard"
+source_task = "LLM4CardGame-limit-holdem-1000"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-match-no-limit-holdem-i01-standard"
+source_task = "LLM4CardGame-no-limit-holdem-1000"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-match-uno-i01-standard"
+source_task = "LLM4CardGame-uno-500"
+protocol = "game-standard/2.2"

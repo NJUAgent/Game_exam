@@ -1,0 +1,10 @@
+[protocols]
+realtime = ["game-realtime/external-1.0"]
+
+[[tasks]]
+name = "lolplay-caitlyn-i01-realtime"
+source_task = "task_001"
+
+[[tasks]]
+name = "lolplay-sion-i01-realtime"
+source_task = "task_004"

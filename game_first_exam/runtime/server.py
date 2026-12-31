@@ -7,13 +7,14 @@ import math
 import os
 import pickle
 import re
+import secrets
 import signal
 import time
 import zlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-from config_schema import PROTOCOL, positive, validate_instance, validate_spec
+from config_schema import PROTOCOL, instance_schema, positive, private_seed_fields, validate_instance, validate_spec
 from contracts import Transition
 from recording import Recorder
 
@@ -59,10 +60,13 @@ class Game:
         self.steps, self.reward = 0, 0.0
         self.invalid_actions = 0
         self.terminated = self.truncated = False
-        self.started = self.final = None
+        self.started = self.final = self.initialization = None
         self.adapter = self.initial_hash = None
         self.requests, self._spec = {}, {}
         self._observation = None
+        self.record_public_observations = getattr(
+            instance_schema(instance["benchmark"]), "RECORD_PUBLIC_OBSERVATIONS", False
+        )
         self.recorder = Recorder(output)
         self.recorder.event({"event": "start", "instance_sha256": digest(instance)})
 
@@ -71,23 +75,37 @@ class Game:
         # Bad configuration is rejected before constructing an engine. A broken engine still leaves evidence.
         validate_instance(instance)
         positive(wall_clock, "wall_clock")
+        execution = copy.deepcopy(instance)
+        fields = private_seed_fields(instance)
+        initialization = None
+        if fields:
+            seeds = {field: secrets.randbits(63) for field in sorted(fields)}
+            execution.update(seeds)
+            initialization = {'policy': 'private-seed-v1', 'seeds': seeds}
         try:
-            adapter = factory(instance, assets)
+            adapter = factory(execution, assets)
         except Exception as exc:  # noqa: BLE001 - explicit environment fault boundary
             game = cls.__new__(cls)
             game._setup(instance, output, wall_clock)
+            game.initialization = copy.deepcopy(initialization)
             game.fault(exc, "construction")
             return game
-        return cls(adapter, instance, output, wall_clock)
+        return cls(adapter, instance, output, wall_clock, initialization=initialization)
 
-    def __init__(self, adapter, instance, output, wall_clock=600):
+    def __init__(self, adapter, instance, output, wall_clock=600, *, initialization=None):
         self._setup(instance, output, wall_clock)
         self.adapter = adapter
+        self.initialization = copy.deepcopy(initialization)
         try:
+            if private_seed_fields(instance) and initialization is None:
+                raise ValueError('private episodes must be initialized through Game.open')
             self._spec = copy.deepcopy(validate_spec(adapter.spec(), instance))
             self.initial_hash = adapter.fingerprint()
-            if self.initial_hash != instance["initial_state_sha256"]:
+            if not private_seed_fields(instance) and self.initial_hash != instance["initial_state_sha256"]:
                 raise ValueError("frozen initial state mismatch")
+            if self.initialization is not None:
+                self.recorder.event({'event': 'private_initialization',
+                    'initial_state_sha256': self.initial_hash, **copy.deepcopy(self.initialization)})
             self.record_frame()
             self.capture_observation()
         except Exception as exc:  # noqa: BLE001 - explicit environment fault boundary
@@ -96,6 +114,9 @@ class Game:
     def start(self):
         if self.started is None and self.final is None:
             self.started = time.monotonic()
+
+    def elapsed_seconds(self):
+        return 0.0 if self.started is None else time.monotonic() - self.started
 
     def check_time(self):
         if self.started is not None and time.monotonic() - self.started >= self.wall_clock:
@@ -120,6 +141,10 @@ class Game:
             raise TypeError("observation must be an object")
         json.dumps(observation, allow_nan=False)
         self._observation = snapshot_observation(observation)
+        if self.record_public_observations:
+            self.recorder.event({"event": "observation", "step": self.steps,
+                                 "elapsed_seconds": self.elapsed_seconds(),
+                                 "observation": self._observation})
 
     def record_frame(self):
         frame = self.adapter.frame()
@@ -155,10 +180,28 @@ class Game:
             self.reject_action("unknown action")
         if "pattern" in schema and re.fullmatch(schema["pattern"], action) is None:
             self.reject_action("action outside the declared command grammar")
+        validator = getattr(self.adapter, 'validate_action', None)
+        if validator is not None:
+            invalid = False
+            try:
+                before = self.adapter.fingerprint()
+                try:
+                    validator(action)
+                except ValueError:
+                    invalid = True
+                if self.adapter.fingerprint() != before:
+                    raise RuntimeError('action validation changed state or RNG')
+            except Exception as exc:
+                self.fault(exc, 'action_validation')
+                raise EnvironmentFault('environment action validation failed') from exc
+            if invalid:
+                self.reject_action('action is not legal in the current observation')
         self.start()
         self.steps += 1
         try:
+            simulation_started = time.monotonic()
             transition = self.adapter.step(action)
+            simulation_seconds = time.monotonic() - simulation_started
             if not isinstance(transition, Transition) or type(transition.reward) not in (int, float) or not math.isfinite(transition.reward):
                 raise TypeError("step must return Transition with a finite reward increment")
             if type(transition.terminated) is not bool or type(transition.truncated) is not bool:
@@ -170,9 +213,12 @@ class Game:
                 raise ValueError("invalid or undeclared evaluation stop")
             self.reward += float(transition.reward)
             self.terminated, self.truncated = transition.terminated, transition.truncated
-            self.recorder.event({"event": "step", "step": self.steps, "action": action,
-                                 "request_id": rid, "reward": transition.reward,
-                                 "state_sha256": self.adapter.fingerprint()})
+            event = {"event": "step", "step": self.steps, "action": action,
+                     "request_id": rid, "reward": transition.reward,
+                     "state_sha256": self.adapter.fingerprint()}
+            if self.record_public_observations:
+                event.update(elapsed_seconds=self.elapsed_seconds(), adapter_step_seconds=simulation_seconds)
+            self.recorder.event(event)
             self.record_frame()
             self.capture_observation()
             if self.terminated:
@@ -224,6 +270,8 @@ class Game:
                  "error": error, "sim_error": int(error is not None),
                  "elapsed_seconds": 0.0 if self.started is None else time.monotonic() - self.started,
                  "metrics": metrics, "video_source": "live"}
+        if self.initialization is not None:
+            final["initialization"] = copy.deepcopy(self.initialization)
         temporary = self.output / "final.json.tmp"
         temporary.write_text(json.dumps(final, indent=2, allow_nan=False) + "\n")
         temporary.replace(self.output / "final.json")

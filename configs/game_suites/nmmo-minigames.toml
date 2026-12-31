@@ -1,0 +1,55 @@
+schema_version = "game-suite/2.1"
+version = "0.1.3"
+tier = "smoke"
+name = "games-nmmo-minigames-v0.1.3"
+files_images = ["connection-files", "game-files", "nmmo-minigames-files"]
+
+[[tasks]]
+name = "nmmo-minigames-team-battle-i01-standard"
+benchmark = "nmmo_minigames"
+family = "team-battle"
+
+[[tasks]]
+name = "nmmo-minigames-team-battle-i02-standard"
+benchmark = "nmmo_minigames"
+family = "team-battle"
+
+[[tasks]]
+name = "nmmo-minigames-protect-the-king-i01-standard"
+benchmark = "nmmo_minigames"
+family = "protect-the-king"
+
+[[tasks]]
+name = "nmmo-minigames-protect-the-king-i02-standard"
+benchmark = "nmmo_minigames"
+family = "protect-the-king"
+
+[[tasks]]
+name = "nmmo-minigames-race-to-center-i01-standard"
+benchmark = "nmmo_minigames"
+family = "race-to-center"
+
+[[tasks]]
+name = "nmmo-minigames-race-to-center-i02-standard"
+benchmark = "nmmo_minigames"
+family = "race-to-center"
+
+[[tasks]]
+name = "nmmo-minigames-king-of-the-hill-i01-standard"
+benchmark = "nmmo_minigames"
+family = "king-of-the-hill"
+
+[[tasks]]
+name = "nmmo-minigames-king-of-the-hill-i02-standard"
+benchmark = "nmmo_minigames"
+family = "king-of-the-hill"
+
+[[tasks]]
+name = "nmmo-minigames-sandwich-i01-standard"
+benchmark = "nmmo_minigames"
+family = "sandwich"
+
+[[tasks]]
+name = "nmmo-minigames-sandwich-i02-standard"
+benchmark = "nmmo_minigames"
+family = "sandwich"

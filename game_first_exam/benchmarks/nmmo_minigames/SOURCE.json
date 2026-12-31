@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/NeuralMMO/environment",
+  "commit": "98b6bbdaa4aaa0c2b7d999738844807e7d73bd7c",
+  "version": "2.1.2",
+  "archive": "https://codeload.github.com/NeuralMMO/environment/tar.gz/98b6bbdaa4aaa0c2b7d999738844807e7d73bd7c",
+  "local_archive": "nmmo-2.1.2.tar.gz",
+  "sha256": "ffebca688e69e497eff514e3b67b5b15aeb2f0f19e3a30058a9caec16ca18a5a",
+  "license": "MIT"
+}

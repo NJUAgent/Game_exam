@@ -1,0 +1,35 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "nmmo_minigames",
+  "env_id": "NeuralMMO-2.1-Minigames",
+  "family": "sandwich",
+  "seed": 45,
+  "max_steps": 1024,
+  "initial_state_sha256": "bd69bbcabea6602c1ad4bc0dad254fc9ffada8fd059a386908e0b714f58eb45e",
+  "observation_profile": "native-team-v1",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "engine_versions": {
+    "nmmo": "2.1.2",
+    "numpy": "1.23.3",
+    "scipy": "1.10.0",
+    "gymnasium": "0.29.1",
+    "pettingzoo": "1.24.1"
+  },
+  "upstream_commit": "98b6bbdaa4aaa0c2b7d999738844807e7d73bd7c",
+  "world_profile": "mini-64-v1",
+  "opponent": "upstream-random-v1",
+  "metric_spec": {
+    "primary": "task_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_game_win"
+  },
+  "control_profile": "whole-team-v1"
+}

@@ -1,0 +1,55 @@
+schema_version = "game-suite/2.1"
+version = "0.2.2"
+tier = "development"
+name = "games-agenticsts-mode-b-frozen-v0.2.0"
+files_images = ["agenticsts-files", "connection-files", "game-files"]
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i01-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i02-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i03-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i04-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i05-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i06-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i07-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i08-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i09-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i10-standard"
+benchmark = "agenticsts"
+family = "silent-a0"

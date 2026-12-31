@@ -1,0 +1,12 @@
+{
+  "source": "game_first_exam/benchmarks/lolplay",
+  "files": {
+    "instance_schema.py": "9e93e39ea00206a7b8dc3e30e935361f92914daa4e847cac80d387d11eeae51e",
+    "metric_rules.py": "cd779f88ef4bac2e3c6bb38c5e26275529374e26ac4354c7f53aeeca54c8ce02",
+    "adapter.py": "fd3ee26c90afed0d772b1c6f2344e63f9c38aa47ec191d40b3e254e1aa6654f5",
+    "host.py": "a083ef3c3dc357be74c6362ed8df177ab628b38e95b4a786c32277b873132227",
+    "windows_backend.py": "22b0902adb51b58ef44a9b6b7893dca7e36c1b0909300c97011dc2a36a674bbd",
+    "SOURCE.json": "42a515f7c99991760dcee25b50510ea06a893ecd1c30ea80f351ac35a858e58a"
+  },
+  "image": "ghcr.io/mll-lab-nu/efe:lolplay-files-0.1.2@sha256:6ef2a71ae713df13280c0bb0b7e25eba868f4118a3af3e527c72051c7290844b"
+}

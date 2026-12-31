@@ -400,6 +400,37 @@ class AgentNetworkTests(unittest.TestCase):
                     game_network.validate(copy, config)
 
 
+    def test_native_socket_is_simulator_only_and_read_only(self):
+        import os
+        import socket
+        import game_native_socket as native
+        import game_network
+        import task_conventions as tc
+
+        source = tc.task_dir("lolplay-caitlyn-i01-realtime")
+        with tempfile.TemporaryDirectory() as tmp:
+            task = game_network.stage(source, Path(tmp) / "staging", "restricted")
+            compose = (task / "environment/docker-compose.yaml").read_text()
+            game_network.validate_compose(compose, "lolplay")
+            with self.assertRaises(ValueError):
+                game_network.validate_compose(compose, "agenticsts")
+            endpoint = Path(tmp) / "game.sock"
+            with socket.socket(socket.AF_UNIX) as relay:
+                relay.bind(str(endpoint))
+                endpoint.chmod(0o600)
+                with patch.dict(os.environ, {"RCB_GAME_SOCKET": str(endpoint)}):
+                    mount = native.resolved_mount("lolplay")
+                    self.assertEqual(mount, (str(endpoint), "/run/game/game.sock"))
+                    bind = dict(type="bind", source=mount[0], target=mount[1], read_only=True)
+                    native.validate_rendered({"services": {"sim": {"volumes": [bind]}}}, mount)
+                    for role, options in (("main", bind), ("sim", {**bind, "read_only": False})):
+                        with self.assertRaises(ValueError):
+                            native.validate_rendered({"services": {role: {"volumes": [options]}}}, mount)
+                    endpoint.chmod(0o666)
+                    with self.assertRaises(ValueError):
+                        native.resolved_mount("lolplay")
+
+
 class GameSelection(unittest.TestCase):
     @patch.dict(os.environ, {"DEEPSEEK_API_KEY": "test-only-no-network"})
     def test_builtin_deepseek_uses_native_agent(self):

@@ -1,0 +1,55 @@
+schema_version = "game-suite/2.1"
+version = "0.1.6"
+tier = "smoke"
+name = "games-llm4cardgame-rlcard-smoke-v0.1.6"
+files_images = ["connection-files", "game-files", "llm4cardgame-files"]
+
+[[tasks]]
+name = "llm4cardgame-leduc-holdem-i01-standard"
+benchmark = "llm4cardgame"
+family = "leduc-holdem"
+
+[[tasks]]
+name = "llm4cardgame-leduc-holdem-i02-standard"
+benchmark = "llm4cardgame"
+family = "leduc-holdem"
+
+[[tasks]]
+name = "llm4cardgame-limit-holdem-i01-standard"
+benchmark = "llm4cardgame"
+family = "limit-holdem"
+
+[[tasks]]
+name = "llm4cardgame-limit-holdem-i02-standard"
+benchmark = "llm4cardgame"
+family = "limit-holdem"
+
+[[tasks]]
+name = "llm4cardgame-no-limit-holdem-i01-standard"
+benchmark = "llm4cardgame"
+family = "no-limit-holdem"
+
+[[tasks]]
+name = "llm4cardgame-no-limit-holdem-i02-standard"
+benchmark = "llm4cardgame"
+family = "no-limit-holdem"
+
+[[tasks]]
+name = "llm4cardgame-uno-i01-standard"
+benchmark = "llm4cardgame"
+family = "uno"
+
+[[tasks]]
+name = "llm4cardgame-uno-i02-standard"
+benchmark = "llm4cardgame"
+family = "uno"
+
+[[tasks]]
+name = "llm4cardgame-gin-rummy-i01-standard"
+benchmark = "llm4cardgame"
+family = "gin-rummy"
+
+[[tasks]]
+name = "llm4cardgame-gin-rummy-i02-standard"
+benchmark = "llm4cardgame"
+family = "gin-rummy"

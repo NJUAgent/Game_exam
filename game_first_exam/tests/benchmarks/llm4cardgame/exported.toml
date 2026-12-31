@@ -1,0 +1,52 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "llm4cardgame-leduc-holdem-i01-standard"
+source_task = "RLCard-1.2.0-leduc-holdem"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-leduc-holdem-i02-standard"
+source_task = "RLCard-1.2.0-leduc-holdem"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-limit-holdem-i01-standard"
+source_task = "RLCard-1.2.0-limit-holdem"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-limit-holdem-i02-standard"
+source_task = "RLCard-1.2.0-limit-holdem"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-no-limit-holdem-i01-standard"
+source_task = "RLCard-1.2.0-no-limit-holdem"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-no-limit-holdem-i02-standard"
+source_task = "RLCard-1.2.0-no-limit-holdem"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-uno-i01-standard"
+source_task = "RLCard-1.2.0-uno"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-uno-i02-standard"
+source_task = "RLCard-1.2.0-uno"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-gin-rummy-i01-standard"
+source_task = "RLCard-1.2.0-gin-rummy"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "llm4cardgame-gin-rummy-i02-standard"
+source_task = "RLCard-1.2.0-gin-rummy"
+protocol = "game-standard/2.2"

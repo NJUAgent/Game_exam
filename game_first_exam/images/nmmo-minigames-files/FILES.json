@@ -1,0 +1,14 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:nmmo-minigames-files-0.1.2@sha256:fa34c71f6bad21386f6124aa4cf5aeea5ad04f4a7e709ad981dc421b64df025f",
+  "source": "game_first_exam/benchmarks/nmmo_minigames",
+  "files": {
+    "LICENSE.upstream.txt": "9f05c5260b5eae146e7800703804868f2de044e2eecfd26a5289da131f226ac3",
+    "SOURCE.json": "10f204d22a8f727c14dc7a435146be7559bc6ac8527aa7faae5b0ac58fc893e8",
+    "adapter.py": "11c365b1710ffc840eec5663df612da4f9bee1387a4bf80327b7cec797693ece",
+    "install_native.py": "c39342cd6a12047c4263de4a286a2151197e575fd2f4284d53828decb765d75b",
+    "instance_schema.py": "2fb38c5d3b7509f4c45d033fc44ba2546d9facf0e74a5035c4c883f1359709ae",
+    "metric_rules.py": "fed331ae9fa6d84faf1783887b0e18a7f1964715b52c350474138b2b8bdfbc83",
+    "nmmo-2.1.2.tar.gz": "ffebca688e69e497eff514e3b67b5b15aeb2f0f19e3a30058a9caec16ca18a5a",
+    "requirements.txt": "19adad12dffde319b264ab45f910e7d1c589f323b63ec11d88a93bddaf81a37f"
+  }
+}

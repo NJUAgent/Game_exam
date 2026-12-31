@@ -110,7 +110,15 @@ class GameDockerEnvironment(DockerEnvironment):
                 merged = await super()._run_docker_compose_command(["config", "--format", "json"])
                 # Harbor merges stderr into stdout. Ignore warning lines before the JSON.
                 data = merged.stdout or ""
-                validate_rendered(json.loads(data[data.index("{"):]), self._offline_images, self._model_route)
+                compose = json.loads(data[data.index("{"):])
+                validate_rendered(compose, self._offline_images, self._model_route)
+                from game_native_socket import resolved_mount, validate_rendered as validate_socket_mounts
+                expected = None
+                if self._game_role == "agent":
+                    import tomllib
+                    config = tomllib.loads((self.environment_dir.parent / "task.toml").read_text())
+                    expected = resolved_mount(config.get("metadata", {}).get("simulator"))
+                validate_socket_mounts(compose, expected, self._mounts)
                 command = [*command, "--pull", "never", "--no-build"]
         return await super()._run_docker_compose_command(command, *args, **kwargs)
 

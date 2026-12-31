@@ -1,0 +1,9 @@
+{
+  "source": "game_first_exam/runtime/external",
+  "files": {
+    "external_client.py": "4c236b04dcfe05f00ead0f5d8fea5b5d11aba11d1b0286d8d45d65bcbc831a5e",
+    "external_grade.py": "8894cf9178c507e7f8b6bdaf41b22394e1d7021bdacda4374e2ca65461010e7b",
+    "external_server.py": "ebd75b43c4a6769a8564d2e773f4bc09acd123f973a133041693a20371a8d89c"
+  },
+  "image": "ghcr.io/mll-lab-nu/efe:external-realtime-files-0.1.1@sha256:756c4d98b827efba1d004b83c617cffd3f00749052849eadd76a5b02251b66b6"
+}

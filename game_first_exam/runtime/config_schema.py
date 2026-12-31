@@ -53,6 +53,17 @@ def instance_schema(benchmark):
     return _SCHEMAS[benchmark]
 
 
+def private_seed_fields(value):
+    """Only a trusted registered schema may opt into runtime-secret initialization."""
+    fields = getattr(instance_schema(value['benchmark']), 'PRIVATE_SEED_FIELDS', frozenset())
+    if value.get('seed_policy') != 'private-seed-v1':
+        return frozenset()
+    if not isinstance(fields, (set, frozenset)) or not fields or any(
+            not isinstance(field, str) or field not in value for field in fields):
+        raise ValueError('private initialization is not registered by the trusted schema')
+    return fields
+
+
 def validate_engine_versions(actual, expected):
     if actual != expected:
         raise ValueError("engine versions disagree with the supported frozen profile")
@@ -105,9 +116,12 @@ def validate_instance(value):
         raise ValueError("unsupported instance schema or protocol version")
     if value["adapter_version"] != ADAPTER_VERSION:
         raise ValueError("unsupported adapter contract version")
-    for key in ("env_id", "family", "initial_state_sha256"):
+    for key in ("env_id", "family"):
         text(value[key], key)
-    if not HASH.fullmatch(value["initial_state_sha256"]):
+    private = private_seed_fields(value)
+    if private and value['initial_state_sha256'] is not None:
+        raise ValueError('private initialization must not freeze a public initial state')
+    if not private and (not isinstance(value['initial_state_sha256'], str) or not HASH.fullmatch(value["initial_state_sha256"])):
         raise ValueError("initial_state_sha256 must be a SHA256 digest")
     if type(value["seed"]) is not int or not 0 <= value["seed"] < 2**31:
         raise ValueError("seed must be an integer in [0, 2**31)")

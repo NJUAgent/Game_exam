@@ -1,0 +1,22 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "nmmo-survival-i01-standard"
+source_task = "NeuralMMO-2.0-Small"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "nmmo-survival-i02-standard"
+source_task = "NeuralMMO-2.0-Small"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "nmmo-exploration-i01-standard"
+source_task = "NeuralMMO-2.0-Small"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "nmmo-exploration-i02-standard"
+source_task = "NeuralMMO-2.0-Small"
+protocol = "game-standard/2.2"

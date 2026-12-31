@@ -1,0 +1,25 @@
+schema_version = "game-suite/2.1"
+version = "0.1.3"
+tier = "smoke"
+name = "games-nmmo-2.0-small-v0.1.3"
+files_images = ["connection-files", "game-files", "nmmo-files"]
+
+[[tasks]]
+name = "nmmo-survival-i01-standard"
+benchmark = "nmmo"
+family = "survival"
+
+[[tasks]]
+name = "nmmo-survival-i02-standard"
+benchmark = "nmmo"
+family = "survival"
+
+[[tasks]]
+name = "nmmo-exploration-i01-standard"
+benchmark = "nmmo"
+family = "exploration"
+
+[[tasks]]
+name = "nmmo-exploration-i02-standard"
+benchmark = "nmmo"
+family = "exploration"

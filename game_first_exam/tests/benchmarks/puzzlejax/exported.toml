@@ -1,0 +1,32 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "puzzlejax-notsnake-l00-i01-standard"
+source_task = "puzzlejax-notsnake-l00-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "puzzlejax-sokoban-basic-l00-i01-standard"
+source_task = "puzzlejax-sokoban-basic-l00-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "puzzlejax-sokoban-match3-l00-i01-standard"
+source_task = "puzzlejax-sokoban-match3-l00-i01-standard"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "puzzlejax-zen-puzzle-garden-l00-i01-standard"
+
+[[tasks]]
+name = "puzzlejax-limerick-l00-i01-standard"
+
+[[tasks]]
+name = "puzzlejax-take-heart-lass-l00-i01-standard"
+
+[[tasks]]
+name = "puzzlejax-atlas-shrank-l00-i01-standard"
+
+[[tasks]]
+name = "puzzlejax-multi-word-dictionary-game-l00-i01-standard"

@@ -5,7 +5,7 @@ import json
 import math
 from pathlib import Path
 
-from config_schema import PROTOCOL, validate_instance
+from config_schema import HASH, PROTOCOL, private_seed_fields, validate_instance
 
 
 def grade(final, instance, validate_metrics):
@@ -47,7 +47,19 @@ def grade(final, instance, validate_metrics):
                 "native_metrics": {}, "graded_by_live": 1}
     if not final["result_valid"] or final.get("error_category") is not None or final.get("error") is not None or final.get("sim_error") != 0:
         raise ValueError("inconsistent valid result")
-    if final.get("initial_state_sha256") != instance["initial_state_sha256"]:
+    fields = private_seed_fields(instance)
+    if fields:
+        initial = final.get('initialization')
+        if not isinstance(initial, dict) or set(initial) != {'policy', 'seeds'} or initial['policy'] != 'private-seed-v1':
+            raise ValueError('missing trusted private initialization')
+        seeds = initial['seeds']
+        if not isinstance(seeds, dict) or set(seeds) != fields or any(
+                type(seed) is not int or not 0 <= seed < 2**63 for seed in seeds.values()):
+            raise ValueError('invalid trusted seed record')
+        actual = final.get('initial_state_sha256')
+        if not isinstance(actual, str) or not HASH.fullmatch(actual):
+            raise ValueError('missing actual initial state hash')
+    elif final.get("initial_state_sha256") != instance["initial_state_sha256"] or 'initialization' in final:
         raise ValueError("initial state mismatch")
     if type(final.get("success")) is not bool:
         raise ValueError("invalid success flag")

@@ -1,0 +1,40 @@
+schema_version = "game-suite/2.1"
+version = "2.0.3"
+tier = "evaluation"
+name = "games-llm4cardgame-paper-native-v2.0.3"
+files_images = ["connection-files", "game-files", "llm4cardgame-files", "llm4cardgame-match-files"]
+
+[[tasks]]
+name = "llm4cardgame-match-doudizhu-farmer-i01-standard"
+benchmark = "llm4cardgame_match"
+family = "doudizhu-farmer"
+
+[[tasks]]
+name = "llm4cardgame-match-doudizhu-landlord-i01-standard"
+benchmark = "llm4cardgame_match"
+family = "doudizhu-landlord"
+
+[[tasks]]
+name = "llm4cardgame-match-gin-rummy-i01-standard"
+benchmark = "llm4cardgame_match"
+family = "gin-rummy"
+
+[[tasks]]
+name = "llm4cardgame-match-leduc-holdem-i01-standard"
+benchmark = "llm4cardgame_match"
+family = "leduc-holdem"
+
+[[tasks]]
+name = "llm4cardgame-match-limit-holdem-i01-standard"
+benchmark = "llm4cardgame_match"
+family = "limit-holdem"
+
+[[tasks]]
+name = "llm4cardgame-match-no-limit-holdem-i01-standard"
+benchmark = "llm4cardgame_match"
+family = "no-limit-holdem"
+
+[[tasks]]
+name = "llm4cardgame-match-uno-i01-standard"
+benchmark = "llm4cardgame_match"
+family = "uno"

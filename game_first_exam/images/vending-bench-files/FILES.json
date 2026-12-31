@@ -1,0 +1,23 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:vending-bench-files-0.1.4@sha256:34da49d54616c7f6177311f2a3ef02ea9fcf9e1544946e5f9e7b79dfa2aed3fc",
+  "source": "game_first_exam/benchmarks/vending_bench",
+  "files": {
+    "instance_schema.py": "f648f9a9189d63ec1c2a46fa7c099dfd8cd599c3a2ad701fc7b76d5c176c75c3",
+    "adapter.py": "bb1d9a7304099e1806868e734fe8969de7b05a120ac1ff6747b4c2db0b048cc7",
+    "requirements.txt": "36ef383a91ee36b24c445f367b7e2b476755614e0cfa9a1758151e80a511e682",
+    "metric_rules.py": "5960c4c231fee24bfd43aedccb1ae3edb3e87c0b18125db60cc6d32ca60df611",
+    "vendor/LICENSE": "675f689e17db830db3bc20a51eacb924d15a7a358c38b724df8873e447739e5a",
+    "vendor/tools.json": "1998fd7226a32462e4088eda02b8e852f1821a29d897167770ab932c000ae3c5",
+    "vendor/briefing.txt": "013cfad2e05da1ebb802e7b5dd5467856e2cf49d8f912918a8e09384bacdbc47",
+    "vendor/SOURCE.json": "41afc33d36b46165991d6c0d8e4f44a80bb2752b4a070c3bddd82b0ba95947a4",
+    "vendor/vending/__main__.py": "6cbcdb90e53f225049f6fc0eaf5991e027cc3d8704e9bbbacf1e6adf1265551e",
+    "vendor/vending/mailroom.py": "8bb6e17f764479b32ab6b45f68eba7f93d6a0fc33fb2f5530a5cbb0ae438ad3f",
+    "vendor/vending/demand.py": "df08e5d30a948bd40c7f900ad4d9c2d23626881ca0992b248280847b9fe38e53",
+    "vendor/vending/catalog.py": "620e963de33617762993d74419d0b5a4a19630a925cd5a101c4e6faceb08e952",
+    "vendor/vending/config.py": "9a64d41f7233d4489cbbb35c2cd3cbb475308f35662d047f8e16283ef248c86c",
+    "vendor/vending/config.toml": "1a362a952f178de81480d413578af207092ff27be44ec97cac2b48c7227d9aeb",
+    "vendor/vending/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vendor/vending/engine.py": "ceca8bd32334431beb3d989e88389f1e7711bd310d31465ceca14853e99ff53d",
+    "vendor/NOTICE": "d66e96322f5ffbae6c3c7b2cd7cce761f46c49d86c2efdeb38cdcc9ee38fc60e"
+  }
+}

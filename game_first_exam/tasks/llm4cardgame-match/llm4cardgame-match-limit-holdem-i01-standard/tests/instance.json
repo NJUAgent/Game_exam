@@ -1,0 +1,33 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "llm4cardgame_match",
+  "env_id": "limit-holdem",
+  "family": "limit-holdem",
+  "seed": 0,
+  "opponent_seed": 0,
+  "seed_policy": "private-seed-v1",
+  "initial_state_sha256": null,
+  "max_steps": 250000,
+  "hands": 1000,
+  "controlled_role": "0",
+  "engine_commit": "718a5c920bf3361e34178a38f3b80458e176b351",
+  "engine_versions": {
+    "rlcard": "1.2.0",
+    "numpy": "1.26.4"
+  },
+  "observation_profile": "seat-information-match-v1",
+  "metric_spec": {
+    "primary": "native_score",
+    "reducer": "llm4cardgame_match",
+    "reducer_version": "1.1.0",
+    "success_label": "completed_required_hands"
+  }
+}

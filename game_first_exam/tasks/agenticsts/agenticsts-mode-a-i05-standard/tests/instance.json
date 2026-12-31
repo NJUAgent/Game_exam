@@ -1,0 +1,39 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "agenticsts",
+  "env_id": "SlayTheSpire2",
+  "family": "silent-a0",
+  "seed": 0,
+  "max_steps": 10000,
+  "initial_state_sha256": "3c7be13c27af4a42e0fbbc6ad61a23b56e20e52abd9492f00a987c7367cc461c",
+  "observation_profile": "native-structured-v1",
+  "metric_spec": {
+    "primary": "win_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_victory"
+  },
+  "upstream_commit": "e93a7b166b0c4b8721bd802d1e9d6731eecbffcf",
+  "game_version": "v0.111.1",
+  "mod_version": "0.5.5-gameexam.3",
+  "native_protocol": "2026-04-06-v1",
+  "state_version": 10,
+  "character": "SILENT",
+  "ascension": 0,
+  "native_run_id_sha256": "d6b53dd401fb62e300bcba9d60751f62104b41e9670e843f96d1082522bc625f",
+  "initialization": "preinitialized-native-run",
+  "experiment_condition": "mode-a",
+  "context_sha256": {
+    "skills-filled.json": "bc1ed8d6f8de9f0e78146e5b41418657fa04ccbc09d1c65db0e4b38ec90c939f",
+    "memory-frozen.json": "fc6f1e32a82a62d43c479beb082f2a73fdde5b80170225d6b57ed9934e62f86a",
+    "skills-hand.json": "7ace95bf5a8a0512a8f92e0ff41343d59ed598094e27b5c54a74d09a146e40e3"
+  }
+}

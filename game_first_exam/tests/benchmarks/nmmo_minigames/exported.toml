@@ -1,0 +1,52 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "nmmo-minigames-team-battle-i01-standard"
+source_task = "NeuralMMO-2.1-Minigames"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "nmmo-minigames-team-battle-i02-standard"
+source_task = "NeuralMMO-2.1-Minigames"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "nmmo-minigames-protect-the-king-i01-standard"
+source_task = "NeuralMMO-2.1-Minigames"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "nmmo-minigames-protect-the-king-i02-standard"
+source_task = "NeuralMMO-2.1-Minigames"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "nmmo-minigames-race-to-center-i01-standard"
+source_task = "NeuralMMO-2.1-Minigames"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "nmmo-minigames-race-to-center-i02-standard"
+source_task = "NeuralMMO-2.1-Minigames"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "nmmo-minigames-king-of-the-hill-i01-standard"
+source_task = "NeuralMMO-2.1-Minigames"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "nmmo-minigames-king-of-the-hill-i02-standard"
+source_task = "NeuralMMO-2.1-Minigames"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "nmmo-minigames-sandwich-i01-standard"
+source_task = "NeuralMMO-2.1-Minigames"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "nmmo-minigames-sandwich-i02-standard"
+source_task = "NeuralMMO-2.1-Minigames"
+protocol = "game-standard/2.2"

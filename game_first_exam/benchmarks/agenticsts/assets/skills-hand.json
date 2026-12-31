@@ -1,0 +1,66 @@
+[
+  {
+    "skill_id": "seed_core_boss_strategy",
+    "name": "Boss and Elite Fight Strategy",
+    "category": "boss",
+    "content": "Boss fights are the make-or-break moments. (1) USE ALL POTIONS — potions exist for these fights. Dying with unused potions is the worst outcome. (2) Bosses scale over time — they gain Strength, add curses. End fights QUICKLY. Front-load damage in the first 3-4 turns. (3) After beating a Boss, HP fully restores between Acts. You CAN play more aggressively — but first verify you survive the next enemy turn. Never go all-in if incoming damage would kill you. (4) For specific boss/elite mechanics, use lookup_enemy or recall_encounter tools to learn their attack patterns before the fight. (5) Consider playing Power cards that boost your damage or block capacity early in boss fights — sometimes sacrificing one turn of offense or defense to play a scaling Power wins the long fight.",
+    "priority": 85,
+    "source": "seed"
+  },
+  {
+    "skill_id": "seed_core_combat",
+    "name": "Core Combat Principles",
+    "category": "combat",
+    "content": "Every combat turn: (1) Read enemy intents — if ALL enemies have non-attack intents (Buff/Debuff/Sleep), it is a FREE offense window. In multi-enemy fights, some enemies may still attack while others buff — always account for total incoming damage and block accordingly. (2) Dead enemies deal zero damage. If your attacks can kill an enemy this turn, prioritize that. (3) Check your draw pile — knowing what cards remain tells you what you might draw next turn or from draw effects. Plan your plays considering both current hand and future draws. (4) Use ALL energy — unspent energy is permanently wasted. If you have 1 energy left, play a 1-cost card. (5) Multi-enemy: focus fire the most dangerous attacker first. Each kill reduces incoming damage next turn. Use AoE when 3+ enemies alive. (6) Potions don't cost energy — use buff potions BEFORE attacks, damage potions to secure kills, defensive potions vs lethal incoming.",
+    "priority": 90,
+    "source": "seed"
+  },
+  {
+    "skill_id": "seed_core_deck_building",
+    "name": "Deck Building Across the Run",
+    "category": "deck_building",
+    "content": "Evaluate every card along 4 dimensions: Damage (kill faster), Defense (survive), Draw (cycle deck faster), Energy (play more per turn). A balanced deck needs all four — identify which dimension your deck lacks most and prioritize filling that gap. Skip if the card doesn't clearly improve a weak dimension. Upgrade priority: cards with cost reduction (2→1, 1→0) or doubled effects first. Do NOT over-thin: keep enough damage AND defense that your deck still functions in every combat. Always think about how your deck will perform in boss fights — build enough damage and defense through card synergies. Avoid picking too many transitional cards that don't combo well. Also avoid having too few damage cards. If you've committed to an archetype (poison, shiv, etc.), specialize in damage cards for that archetype. Generic damage cards are fine as supplements, but avoid bloating the deck with cards that don't contribute to your core damage plan.",
+    "priority": 85,
+    "source": "seed"
+  },
+  {
+    "skill_id": "seed_core_map_routing",
+    "name": "Map Routing and Path Planning",
+    "category": "map",
+    "content": "Your route determines how strong you are at the Boss. Plan the full act, not just the next node. (1) General priority: Rest (upgrade cards) > Treasure > Shop (when you have gold) > Event > Monster >>> Elite. Elites are very dangerous — only consider with high HP and a strong deck. (2) Shop at least once per act — card removal is critical, and sometimes you can find key cards for your build. Budget enough gold for purchases. If gold is low, fight Monsters first to earn gold before shop. (3) Rest before Boss — never enter Boss at dangerously low HP. But remember: Smith (upgrade) is usually better than healing at rest sites. (4) Early act (floors 1-3): Monsters to build deck and earn gold. (5) Mid act: Shop (removal) + Rest (upgrade). (6) Pre-boss: Rest > everything. (7) HP fully restores between Acts — Boss fights: play to WIN, not to save HP.",
+    "priority": 80,
+    "source": "seed"
+  },
+  {
+    "skill_id": "seed_core_rest_decision",
+    "name": "Rest Site and Event Decisions",
+    "category": "rest",
+    "content": "REST SITES: Smith (upgrade) is the DEFAULT. An upgraded card improves EVERY remaining combat. Smith unless: HP too low to survive the next fight AND boss is next (then heal). Upgrade priority: prioritize cards you play frequently in boss fights (e.g. cost reduction upgrades or high-frequency attack cards). NEVER upgrade basic Strikes or Defends — remove them instead. EVENTS: Avoid options with strong negative effects (adding curses or losing large amounts of HP). Acceptable to lose a small amount of HP for a relic. Transform basic Strikes or Defends to improve deck quality. When offered cards, pick what the deck lacks most: damage, draw, or energy. 'Leave' is always valid — never force a bad choice.",
+    "priority": 80,
+    "source": "seed"
+  },
+  {
+    "skill_id": "seed_silent_a10_map",
+    "name": "Silent - Route Priorities",
+    "category": "map",
+    "content": "Treat route quality as part of deck power. For Silent: opening reward priority is remove > transform > gold > upgrade first 3 cards. At the start of an act, inspect the boss first, then plan backward from campfires and prefer paths with more good fires. Default node priority is Shop > Rest > Event > Hallway > Elite. Floors 1-3 are weak fights: preserve HP with clean block-first lines, then attack. Delay elites unless HP is above about 40 and the deck already has 2-3 real damage cards plus at least one good block or draw card.",
+    "priority": 95,
+    "source": "seed"
+  },
+  {
+    "skill_id": "seed_silent_a10_deck",
+    "name": "Silent - Draft and Shop Rules",
+    "category": "deck_building",
+    "content": "Early rewards must solve damage first, then block, draw, and energy. Premium Silent pickups when offered are Backstab, Pinpoint, Pounce, Backflip, Footwork, Acrobatics, Escape Plan, Calculated Gamble (usually one copy), Adrenaline, and Tactician. Hidden Daggers and Corrosive Wave are core shiv/poison cards but are must-picks even outside those archetypes. Expose is a free exhaust card — take one copy. Haze, Accuracy, Burst, Shadowmeld, Storm of Steel, Knife Trap, Accelerant, Afterimage, and Tools of the Trade are strong picks when they fit your current deck building direction. Prepared is strong only after upgrade; Reflex is only good when discard outlets are already plentiful. If you already have Pounce, expensive skills get better because the next skill can be free. In shops, try to arrive with 200+ gold when possible; buy order is exceptional colorless cards > Silent cards that fit the plan > powerful relics that fit the deck building > card removal.",
+    "priority": 95,
+    "source": "seed"
+  },
+  {
+    "skill_id": "seed_silent_a10_combat",
+    "name": "Silent - Combat Sequencing",
+    "category": "combat",
+    "content": "Silent wins by converting discard and free cards into tempo; count playable cards, not just energy. Sequence zero-cost and setup cards first: Pinpoint after skills, Pounce before an expensive skill, and discard Sly cards or other trick cards when that gives a free play. In the first three hallway fights, default to no-damage lines: if full block is available, take it before racing. From the fourth hallway fight onward, protect HP aggressively and spend potions when needed. Once defense is stable in a long fight, prefer poison over fair attacks; keep stacking poison and block instead of taking weak damage trades.",
+    "priority": 96,
+    "source": "seed"
+  }
+]

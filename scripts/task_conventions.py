@@ -71,7 +71,7 @@ TEXT_REPLACEMENTS = [  # (old, new), applied to task text files in order (a task
        ("rcb/PROTOCOL", "README.md"), ("rcb/STANDARD_MODE_2_2", "standard_mode.md"))),   # (rcb/: RoboARC's released texts)
 ]
 # Keep the existing discovery API and declaration order. All three fields come from the trusted registry.
-BENCHMARK_TABLE = [(b.prefix, b.label, b.task_dir) for b in list_benchmarks()]
+BENCHMARK_TABLE = [(b.prefix, b.label, b.task_dir) for b in sorted(list_benchmarks(), key=lambda item: -len(item.prefix))]
 BENCHMARK_IDS = {b.label: b.id for b in list_benchmarks()}
 BENCHMARKS = [(p, label) for p, label, _ in BENCHMARK_TABLE]   # (directory prefix, label): the first matching prefix wins
 # Modes (PROTOCOL §3): a benchmark ships any subset of the modes. A standard or realtime

@@ -1,0 +1,252 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "agenticsts-baseline-strict-i01-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-baseline-strict-i02-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-baseline-strict-i03-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-baseline-strict-i04-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-baseline-strict-i05-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-baseline-strict-i06-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-baseline-strict-i07-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-baseline-strict-i08-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-baseline-strict-i09-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-baseline-strict-i10-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-full-frozen-i01-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-full-frozen-i02-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-full-frozen-i03-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-full-frozen-i04-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-full-frozen-i05-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-full-frozen-i06-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-full-frozen-i07-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-full-frozen-i08-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-full-frozen-i09-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-full-frozen-i10-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-a-i01-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-a-i02-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-a-i03-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-a-i04-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-a-i05-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-a-i06-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-a-i07-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-a-i08-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-a-i09-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-a-i10-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i01-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i02-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i03-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i04-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i05-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i06-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i07-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i08-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i09-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-mode-b-frozen-i10-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-prompt-only-i01-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-prompt-only-i02-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-prompt-only-i03-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-prompt-only-i04-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-prompt-only-i05-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-prompt-only-i06-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-prompt-only-i07-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-prompt-only-i08-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-prompt-only-i09-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "agenticsts-prompt-only-i10-standard"
+source_task = "SlayTheSpire2-Silent-A0"
+protocol = "game-standard/2.2"

@@ -1,0 +1,7 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "vending-bench-30-days-i01-standard"
+source_task = "prosus-vending-3.0.0-30days"
+protocol = "game-standard/2.2"

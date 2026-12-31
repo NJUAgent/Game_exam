@@ -1,0 +1,55 @@
+schema_version = "game-suite/2.1"
+version = "0.2.2"
+tier = "development"
+name = "games-agenticsts-mode-a-v0.2.0"
+files_images = ["agenticsts-files", "connection-files", "game-files"]
+
+[[tasks]]
+name = "agenticsts-mode-a-i01-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-a-i02-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-a-i03-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-a-i04-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-a-i05-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-a-i06-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-a-i07-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-a-i08-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-a-i09-standard"
+benchmark = "agenticsts"
+family = "silent-a0"
+
+[[tasks]]
+name = "agenticsts-mode-a-i10-standard"
+benchmark = "agenticsts"
+family = "silent-a0"

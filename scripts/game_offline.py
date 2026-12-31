@@ -77,7 +77,12 @@ async def prepare_job(job):
         directory = task.paths.environment_dir.resolve()
         if not verifier or verifier.directory != task.paths.tests_dir or not verifier.bundled_tests:
             raise ValueError("restricted games require a separate bundled verifier")
-        services = validate_compose((directory / "docker-compose.yaml").read_text())
+        import tomllib
+        config = tomllib.loads((directory.parent / "task.toml").read_text())
+        benchmark = config.get("metadata", {}).get("simulator")
+        services = validate_compose((directory / "docker-compose.yaml").read_text(), benchmark)
+        from game_native_socket import resolved_mount
+        resolved_mount(benchmark)
         # Let Compose itself resolve native build args (including opt-in license flags).
         if any((s.get("build") or {}).get("args") for s in services.values() if isinstance(s.get("build"), dict)):
             rendered = json.loads(docker("compose", "-f", str(directory / "docker-compose.yaml"),

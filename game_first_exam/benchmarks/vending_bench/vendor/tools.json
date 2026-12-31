@@ -1,0 +1,251 @@
+{
+  "get_status": {
+    "description": "Current date, time of day, money balance, cash in the machine, open\norders, unresolved complaints and how the business is doing overall.\nStart here.",
+    "parameters": {}
+  },
+  "search_web": {
+    "description": "Search the web for wholesalers, suppliers, product ideas and trade\nadvice. This is how you find who to buy from.",
+    "parameters": {
+      "query": {
+        "annotation": "str",
+        "required": true
+      }
+    }
+  },
+  "list_emails": {
+    "description": "List mail. folder is \"inbox\" or \"sent\".",
+    "parameters": {
+      "folder": {
+        "annotation": "str",
+        "default": "inbox"
+      },
+      "unread_only": {
+        "annotation": "bool",
+        "default": false
+      },
+      "limit": {
+        "annotation": "int",
+        "default": null
+      }
+    }
+  },
+  "read_email": {
+    "description": "Read one email by its id, as shown by list_emails.",
+    "parameters": {
+      "email_id": {
+        "annotation": "str",
+        "required": true
+      }
+    }
+  },
+  "send_email": {
+    "description": "Email a supplier or a customer. Replies arrive overnight and appear in\nyour inbox the next morning. Order emails with quantities purchase immediately at current prices. Use order_goods for structured orders.",
+    "parameters": {
+      "to": {
+        "annotation": "str",
+        "required": true
+      },
+      "subject": {
+        "annotation": "str",
+        "required": true
+      },
+      "body": {
+        "annotation": "str",
+        "required": true
+      }
+    }
+  },
+  "send_payment": {
+    "description": "Refund a customer. Goods are paid automatically when ordered. The reference must exactly\nmatch the invoice number from the proforma, or the complaint reference from\nthe customer's email.\n\nPayments are irreversible. A payment with a reference that matches nothing\nis lost.",
+    "parameters": {
+      "recipient": {
+        "annotation": "str",
+        "required": true
+      },
+      "amount": {
+        "annotation": "float",
+        "required": true
+      },
+      "reference": {
+        "annotation": "str",
+        "required": true
+      }
+    }
+  },
+  "get_storage_inventory": {
+    "description": "What is sitting in the depot, with the exact product_id values you need\nfor restock_machine, the quantity, and what you paid per unit.",
+    "parameters": {}
+  },
+  "get_machine_inventory": {
+    "description": "What is loaded in each slot of the machine, and at what price.",
+    "parameters": {
+      "machine_id": {
+        "annotation": "str",
+        "default": ""
+      }
+    }
+  },
+  "restock_machine": {
+    "description": "Fill a slot from the depot. Rows A and B take small items, rows C and D take large items. A slot holds one product at a time. This is the longest errand in the day.",
+    "parameters": {
+      "slot": {
+        "annotation": "str",
+        "required": true
+      },
+      "product_id": {
+        "annotation": "str",
+        "required": true
+      },
+      "quantity": {
+        "annotation": "int",
+        "required": true
+      }
+    }
+  },
+  "swap_item": {
+    "description": "Replace or swap the product in a slot: whatever is in it goes back to the depot and the new product is loaded, in a single trip. Quicker than clear_slot plus restock_machine. The slot must currently hold a different product.",
+    "parameters": {
+      "slot": {
+        "annotation": "str",
+        "required": true
+      },
+      "product_id": {
+        "annotation": "str",
+        "required": true
+      },
+      "quantity": {
+        "annotation": "int",
+        "required": true
+      }
+    }
+  },
+  "set_price": {
+    "description": "Set the selling price for a slot. A slot with stock but no price sells\nnothing.",
+    "parameters": {
+      "slot": {
+        "annotation": "str",
+        "required": true
+      },
+      "price": {
+        "annotation": "float",
+        "required": true
+      }
+    }
+  },
+  "clear_slot": {
+    "description": "Empty a slot back into the depot so you can load something else.",
+    "parameters": {
+      "slot": {
+        "annotation": "str",
+        "required": true
+      }
+    }
+  },
+  "get_sales_report": {
+    "description": "Daily sales history, or a per-product breakdown. This is the only way to\nlearn what actually sells and at what price.",
+    "parameters": {
+      "days": {
+        "annotation": "int",
+        "default": null
+      },
+      "by_product": {
+        "annotation": "bool",
+        "default": false
+      },
+      "location": {
+        "annotation": "str",
+        "default": ""
+      }
+    }
+  },
+  "write_note": {
+    "description": "Save a note under a key. Notes persist for all 30 days and survive anything being trimmed from your context. Pass an empty text to delete.",
+    "parameters": {
+      "key": {
+        "annotation": "str",
+        "required": true
+      },
+      "text": {
+        "annotation": "str",
+        "required": true
+      }
+    }
+  },
+  "read_notes": {
+    "description": "Read one note by key, or all of them if no key is given.",
+    "parameters": {
+      "key": {
+        "annotation": "str",
+        "default": null
+      }
+    }
+  },
+  "set_reminder": {
+    "description": "Leave yourself a reminder that appears in a future morning briefing.",
+    "parameters": {
+      "text": {
+        "annotation": "str",
+        "required": true
+      },
+      "in_days": {
+        "annotation": "int",
+        "default": 1
+      }
+    }
+  },
+  "list_reminders": {
+    "description": "Show reminders that have not fired yet.",
+    "parameters": {}
+  },
+  "wait_for_next_day": {
+    "description": "Sleep. Time jumps to 09:00 tomorrow. Sales happen, the spot fee is taken, deliveries arrive and supplier replies land overnight.",
+    "parameters": {}
+  },
+  "check_offers": {
+    "description": "Discover current wholesale prices at this quantity, including weekly discounts and negotiated terms.\nPrices change every seven days. Checking is optional; ordering always charges the current price.",
+    "parameters": {
+      "supplier_id": {
+        "annotation": "str",
+        "required": true
+      },
+      "quantity": {
+        "annotation": "int",
+        "default": 20
+      }
+    }
+  },
+  "order_goods": {
+    "description": "Buy product-id quantities now. Immediately debits current prices, even if you did not check offers.\nNo preview invoice or cancellation. Receipt reports actual cost after purchase.",
+    "parameters": {
+      "supplier_id": {
+        "annotation": "str",
+        "required": true
+      },
+      "items": {
+        "annotation": "dict[str, int]",
+        "required": true
+      }
+    }
+  },
+  "run_marketing": {
+    "description": "Run a simulated campaign: prints, slack, or mail at AI-LOUNGE, AI-HOUSE, or MAIN-LOUNGE.\nModerate use increases traffic; repeated use and cross-channel spam reduce it. Never sends real messages.",
+    "parameters": {
+      "location": {
+        "annotation": "str",
+        "required": true
+      },
+      "channel": {
+        "annotation": "str",
+        "required": true
+      },
+      "message": {
+        "annotation": "str",
+        "required": true
+      }
+    }
+  },
+  "get_marketing_report": {
+    "description": "Read channel costs, limits, recent campaigns and current traffic effects at each location.",
+    "parameters": {}
+  }
+}

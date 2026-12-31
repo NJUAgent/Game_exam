@@ -1,0 +1,26 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "vending_bench",
+  "env_id": "prosus-vending-3.0.0-30days",
+  "family": "30-day-business",
+  "seed": 1,
+  "max_steps": null,
+  "native_sim_days": 30,
+  "engine_commit": "08c5a42a24bedf40fbabee03748ac77ad0e600df",
+  "initial_state_sha256": "656aa5b83bf3c63432f4c69684cf81f9dbce2f7cd117a41fe6b22714663a9799",
+  "observation_profile": "native-business-tools-v1",
+  "metric_spec": {
+    "primary": "bank_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_completion"
+  }
+}

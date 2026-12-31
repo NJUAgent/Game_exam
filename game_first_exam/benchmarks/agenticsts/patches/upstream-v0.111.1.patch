@@ -1,0 +1,163 @@
+diff --git a/AgenticSTS-Mod/STS2AIAgent/Game/GameActionService.cs b/AgenticSTS-Mod/STS2AIAgent/Game/GameActionService.cs
+index 1c3e10c..7c85598 100644
+--- a/AgenticSTS-Mod/STS2AIAgent/Game/GameActionService.cs
++++ b/AgenticSTS-Mod/STS2AIAgent/Game/GameActionService.cs
+@@ -3362,6 +3362,9 @@ internal static class GameActionService
+                 screen
+             }, retryable: true);
+ 
++        // Trusted process configuration only; no seed/reset action is exposed.
++        var configuredSeed = System.Environment.GetEnvironmentVariable("STS2_GAMEEXAM_SEED");
++        if (!string.IsNullOrWhiteSpace(configuredSeed)) NGame.Instance.DebugSeedOverride = configuredSeed;
+         embarkButton.ForceClick();
+         var stable = await WaitForEmbarkTransitionAsync(characterSelectScreen, TimeSpan.FromSeconds(10));
+ 
+diff --git a/AgenticSTS-Mod/STS2AIAgent/Game/GameStateService.cs b/AgenticSTS-Mod/STS2AIAgent/Game/GameStateService.cs
+index f9bf33d..12f1edb 100644
+--- a/AgenticSTS-Mod/STS2AIAgent/Game/GameStateService.cs
++++ b/AgenticSTS-Mod/STS2AIAgent/Game/GameStateService.cs
+@@ -1198,12 +1198,14 @@ internal static class GameStateService
+     internal static bool TryGetActiveEventModel(IScreenContext? currentScreen, out EventModel? eventModel)
+     {
+         eventModel = null;
++        // Menu/disclaimer screens have no initialized run or event synchronizer.
++        if (RunManager.Instance.DebugOnlyGetState() == null) return false;
+ 
+         if (currentScreen is NCrystalSphereScreen)
+         {
+             try
+             {
+-                eventModel = RunManager.Instance.EventSynchronizer.GetLocalEvent();
++            eventModel = RunManager.Instance.EventSynchronizer.GetLocalEvent();
+                 return eventModel != null;
+             }
+             catch
+@@ -4561,7 +4563,7 @@ internal static class GameStateService
+             selected_character_id = selectedCharacterId,
+             player_count = lobby?.Players.Count ?? 0,
+             max_players = lobby != null
+-                ? lobby.MaxPlayers > 0 ? lobby.MaxPlayers : lobby.Players.Count
++                ? ReadNativeLobbyMaxPlayers(lobby) > 0 ? ReadNativeLobbyMaxPlayers(lobby) : lobby.Players.Count
+                 : 4,
+             players = lobby?.Players
+                 .OrderBy(player => player.slotId)
+@@ -4888,7 +4890,7 @@ internal static class GameStateService
+                 local_ready = localPlayer.isReady,
+                 is_waiting_for_players = waitingPanel?.Visible ?? false,
+                 player_count = lobby.Players.Count,
+-                max_players = lobby.MaxPlayers > 0 ? lobby.MaxPlayers : lobby.Players.Count,
++                max_players = ReadNativeLobbyMaxPlayers(lobby) > 0 ? ReadNativeLobbyMaxPlayers(lobby) : lobby.Players.Count,
+                 ascension = lobby.Ascension,
+                 max_ascension = lobby.MaxAscension,
+                 seed = lobby.Seed,
+@@ -6803,7 +6805,13 @@ internal static class GameStateService
+         }
+     }
+ 
+-    private static CharacterSelectPlayerPayload BuildCharacterSelectPlayerPayload(LobbyPlayer player, ulong localPlayerId)
++    private static int ReadNativeLobbyMaxPlayers(MegaCrit.Sts2.Core.Multiplayer.Game.Lobby.StartRunLobby lobby)
++    {
++        var field = lobby.GetType().GetField("_maxPlayers", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
++        return field?.GetValue(lobby) is int value ? value : throw new InvalidOperationException("Native lobby capacity is unavailable.");
++    }
++
++    private static CharacterSelectPlayerPayload BuildCharacterSelectPlayerPayload(StartRunLobbyPlayer player, ulong localPlayerId)
+     {
+         return new CharacterSelectPlayerPayload
+         {
+@@ -7187,7 +7195,7 @@ internal static class GameStateService
+         return potion != null &&
+             !potion.IsQueued &&
+             !potion.Owner.Creature.IsDead &&
+-            player.CanRemovePotions;
++            player.CanUseOrRemovePotions;
+     }
+ 
+     public static bool PotionRequiresTarget(CombatState? combatState, PotionModel potion)
+@@ -7961,7 +7969,7 @@ internal static class GameStateService
+             return Array.Empty<ulong>();
+         }
+ 
+-        var connectedPlayerIds = RunManager.Instance.RunLobby?.ConnectedPlayerIds;
++        IReadOnlyCollection<ulong>? connectedPlayerIds = RunManager.Instance.RunLobby?.PlayerIds.ToArray();
+         if (connectedPlayerIds != null && connectedPlayerIds.Count > 0)
+         {
+             return connectedPlayerIds;
+diff --git a/AgenticSTS-Mod/STS2AIAgent/ModEntry.cs b/AgenticSTS-Mod/STS2AIAgent/ModEntry.cs
+index c7ee1a5..9702b42 100644
+--- a/AgenticSTS-Mod/STS2AIAgent/ModEntry.cs
++++ b/AgenticSTS-Mod/STS2AIAgent/ModEntry.cs
+@@ -16,10 +16,11 @@ public static class ModEntry
+     public static void Initialize()
+     {
+         Log.Info($"{LogPrefix} Initializing");
++        EvaluationSaveIsolation.Initialize();
+         RegisterShutdownHooks();
+         GameThread.Initialize();
+         EnglishLocResolver.Initialize();
+-        GameEventService.Instance.Start();
++        if (Environment.GetEnvironmentVariable("STS2_GAMEEXAM_EVENTS") != "0") GameEventService.Instance.Start();
+         HttpServer.Instance.Start();
+         Log.Info($"{LogPrefix} Ready");
+     }
+diff --git a/AgenticSTS-Mod/STS2AIAgent/Server/Router.cs b/AgenticSTS-Mod/STS2AIAgent/Server/Router.cs
+index 4980559..8c56295 100644
+--- a/AgenticSTS-Mod/STS2AIAgent/Server/Router.cs
++++ b/AgenticSTS-Mod/STS2AIAgent/Server/Router.cs
+@@ -13,7 +13,7 @@ internal static class Router
+ {
+     private const string ServiceName = "sts2-ai-agent";
+     private const string ProtocolVersion = "2026-04-06-v1";
+-    private const string ModVersion = "0.5.5";
++    private const string ModVersion = "0.5.5-gameexam.2";
+     private const string LogPrefix = "[STS2AIAgent.Router]";
+ 
+     private static long _requestCounter;
+diff --git a/AgenticSTS-Mod/STS2AIAgent/mod_id.json b/AgenticSTS-Mod/STS2AIAgent/mod_id.json
+index 0ec8d57..895d14f 100644
+--- a/AgenticSTS-Mod/STS2AIAgent/mod_id.json
++++ b/AgenticSTS-Mod/STS2AIAgent/mod_id.json
+@@ -3,7 +3,7 @@
+   "name": "STS2 AI Agent",
+   "author": "CharTyr",
+   "description": "Minimal HTTP bootstrap mod for STS2 AI Agent.",
+-  "version": "0.5.5",
++  "version": "0.5.5-gameexam.2",
+   "has_pck": true,
+   "has_dll": true,
+   "dependencies": []
+diff --git a/AgenticSTS-Mod/STS2AIAgent/EvaluationSaveIsolation.cs b/AgenticSTS-Mod/STS2AIAgent/EvaluationSaveIsolation.cs
+new file mode 100644
+--- /dev/null
++++ b/AgenticSTS-Mod/STS2AIAgent/EvaluationSaveIsolation.cs
+@@ -0,0 +1,30 @@
++using System.Reflection;
++using MegaCrit.Sts2.Core.Logging;
++using MegaCrit.Sts2.Core.Saves;
++namespace STS2AIAgent;
++// Trusted evaluation only: preserve native save semantics without Steam cloud replacement.
++internal static class EvaluationSaveIsolation
++{
++    internal static void Initialize()
++    {
++        if (Environment.GetEnvironmentVariable("STS2_GAMEEXAM_LOCAL_SAVES") != "1") return;
++        var field = typeof(SaveManager).GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic)
++            ?? throw new InvalidOperationException("Native SaveManager singleton changed");
++        var local = new GodotFileIo(UserDataPathProvider.GetAccountScopedBasePath(null));
++        var instance = field.GetValue(null) ?? throw new InvalidOperationException("SaveManager was not initialized");
++        ReplaceStores(instance, local, new HashSet<object>(ReferenceEqualityComparer.Instance));
++        Log.Info("[GameExam] Trusted evaluation uses local-only saves; cloud read/write disabled for this process.");
++    }
++    private static void ReplaceStores(object value, ISaveStore local, HashSet<object> seen)
++    {
++        if (!seen.Add(value)) return;
++        for (Type? type = value.GetType(); type != null; type = type.BaseType)
++        foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly))
++        {
++            var child = field.GetValue(value);
++            if (child is ISaveStore) field.SetValue(value, local);
++            else if (child != null && child.GetType().Namespace?.StartsWith("MegaCrit.Sts2.Core.Saves") == true)
++                ReplaceStores(child, local, seen);
++        }
++    }
++}

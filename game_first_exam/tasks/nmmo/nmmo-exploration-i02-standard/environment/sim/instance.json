@@ -1,0 +1,36 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "nmmo",
+  "env_id": "NeuralMMO-2.0-Small",
+  "family": "exploration",
+  "seed": 45,
+  "max_steps": 128,
+  "initial_state_sha256": "4414f854806063b5eae5a19362ad82da8df78e83ce315261b71ed989dc3988ac",
+  "observation_profile": "native-seat-v1",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "engine_versions": {
+    "nmmo": "2.0.2",
+    "numpy": "1.23.3",
+    "scipy": "1.10.0",
+    "gym": "0.23.0",
+    "pettingzoo": "1.24.3",
+    "vec-noise": "1.1.4"
+  },
+  "upstream_commit": "685ea09d1cf24cbfd086b94c1041d7d071c10172",
+  "world_profile": "small-all-systems-v1",
+  "opponent": "upstream-melee-v1",
+  "target_distance": 16,
+  "metric_spec": {
+    "primary": "task_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "native_task_goal"
+  }
+}

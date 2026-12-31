@@ -1,0 +1,56 @@
+# LLM4CardGame · uno · 500-hand match
+
+You control seat 0 against a uniform-random legal opponent in 500 scheduled two-player UNO hands. A hand ends when one player empties their hand.
+
+## Rules
+- Write a control program using GameClient; it may process multiple actions and hands in one execution. Keep its main script at `/app/output/gen.py`.
+- There is no reset, undo, reseed or choice of deal. The next scheduled hand starts automatically after a hand ends. Stop when the outer `done` is true.
+- Only use the acting seat information returned by the client. Observations reach your program, not your context automatically; print or inspect what you need.
+- At most 250,000 accepted controlled decisions are available for the entire match. Both sides wait between requests. See the separate wall-clock limit below.
+
+## Game and scoring
+Each player starts with seven cards. Match the current target color or trait, play a legal wild card choosing its color, or draw when allowed. Skip, reverse and draw effects follow the native environment. A native draw can immediately play the drawn card; inspect the returned target rather than assuming drawing always ends the turn.
+
+The primary score is the mean native reward over 500 hands: +1 for a win and -1 for a loss. This is not the binary win fraction. A match is complete only after all 500 hands finish; outer `done` can also indicate a budget or time cutoff. Unfinished matches retain completed hand results but do not supply a completed paper-protocol score.
+
+## Client (`/app/game_client.py`)
+```python
+from game_client import GameClient
+game = GameClient()
+obs = game.observe()                         # read without advancing the match
+print(obs["step"], obs["done"])
+if not obs["done"]:
+    match = obs["observation"]
+    data = match["game"]
+    print(match["hands_completed"], match["total_hands"], match["last_result"])
+    print(data)                              # your current seat's information
+    print(data["legal_actions"])
+    # Syntax example only: replace this choice with your policy.
+    action = data["legal_actions"][0]
+    obs = game.step(action, expected_step=obs["step"])
+```
+
+## Observations
+`hand_index` identifies the active scheduled hand; `hands_completed` counts finished hands and `total_hands` is 500. `last_result` is null initially, then reports the most recently completed hand's native payoff, score and win flag. `game` is the acting seat's observation.
+
+`player_id` is your seat. `state.hand` contains your cards; `state.target` is the current target; `state.played_cards` is the native public discard history; `state.num_cards` gives hand sizes. Colors r/g/b/y mean red/green/blue/yellow. Opponent hand contents and stock order are unavailable.
+
+When a hand ends before the match ends, the next response contains the next hand and an updated last_result. At final termination, the last hand's state is retained and legal_actions is empty. Incomplete matches are not automatically resumed or replayed.
+
+## Actions and feedback
+An opponent can rarely finish a hand before your first turn. Then the only outer action is `continue`, which acknowledges and scores that genuine outcome before the next scheduled hand. It is not a native game move or permission to discard a hand.
+
+Submit an exact string from `legal_actions`, such as `"r-3"`, `"b-wild"`, `"g-wild_draw_4"` or `"draw"`, only when that string is currently listed. Wild actions include the chosen color.
+
+Each accepted step executes one controlled decision and all intervening rule/random opponent actions. It returns one new snapshot. The outer step counter counts controlled decisions across the match, not native moves or hands. An illegal current action is rejected without advancing the game or random generators; observe again before retrying. If a response is lost, observe before choosing another action. Keep using the returned step number. The server reports done, steps_remaining and time_left_s in seconds. No score file is required; grading uses the live match.
+
+## External material
+The network is open. You may install packages and consult public game rules or programming references. Do not obtain the running server's private seed, hidden hands or reference policy from its files or processes.
+
+## Resources
+Your container: **2 CPUs**, **2 GiB of memory**, **256 processes and threads** and **4 GiB** of disk (new files under `/app`, `/tmp` and `/root`). Your container has no GPU. The simulator runs in its own container and does not count against these. CPU only slows you down; a process that goes over any other cap can be killed. Usage and caps: `/run/rcb-limits/usage.json`.
+
+## Time limit
+You have 14400 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.
+
+The wall-clock budget includes service startup, planning, waiting and tool execution. At the cutoff, the live episode is sealed and graded as it stands. The client's `time_left_s` reports seconds left, capped by the session monitor's conservative deadline in `/run/rcb-limits/usage.json`. Harbor enforces the cutoff even if you have not called the client yet. Waiting counts too: a tool call that sends input to a process that keeps running (an interactive interpreter, a simulator loop, a server) can wait for the whole wait or yield time you give it even when the answer is printed at once, so give such calls a short wait and poll again if the output is not complete, or run one-shot scripts that exit when they are done. Installing packages is not cheating (`## External material` above).

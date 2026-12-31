@@ -21,3 +21,51 @@ match = "^minihack-.*-standard$"
 main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
 sim = { cpus = 1, memory_gb = 1, pids = 128 }
 measured = "Initial CPU-only integration caps; measure during validation"
+
+[[cap]]
+match = "^nmmo-.*-standard$"
+main = { cpus = 2, memory_gb = 2, pids = 256, disk_gb = 4 }
+sim = { cpus = 2, memory_gb = 4, pids = 256 }
+measured = "CPU-only Neural MMO 2.0 Small world; measure container usage on evaluation host"
+
+[[cap]]
+match = "^nmmo-minigames-.*-standard$"
+main = { cpus = 2, memory_gb = 2, pids = 256, disk_gb = 4 }
+sim = { cpus = 2, memory_gb = 4, pids = 256 }
+measured = "CPU-only Neural MMO 2.1 minigames, 64 players; measure on evaluation host"
+
+[[cap]]
+match = "^llm4cardgame-match-.*-standard$"
+main = { cpus = 2, memory_gb = 2, pids = 256, disk_gb = 4 }
+sim = { cpus = 2, memory_gb = 4, pids = 128 }
+measured = "CPU-only native multi-hand matches; measure on the evaluation host"
+
+[[cap]]
+match = "^llm4cardgame-(?!match-).*-standard$"
+main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
+sim = { cpus = 1, memory_gb = 1, pids = 128 }
+measured = "Initial CPU-only card integration; container caps pending Harbor measurement"
+
+[[cap]]
+match = "^agenticsts-.*-standard$"
+main = { cpus = 2, memory_gb = 2, pids = 256, disk_gb = 4 }
+sim = { cpus = 1, memory_gb = 1, pids = 128 }
+measured = "Agent/HTTP cgroups only; native game runs on trusted host outside these cgroups, serial deployment"
+
+[[cap]]
+match = "^vending-bench-.*-standard$"
+main = { cpus = 2, memory_gb = 4, pids = 256, disk_gb = 4 }
+sim = { cpus = 1, memory_gb = 1, pids = 128 }
+measured = "Native CPU economy integration; measure during Harbor validation"
+
+[[cap]]
+match = "^puzzlejax-.*-standard$"
+main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
+sim = { cpus = 2, memory_gb = 4, pids = 512 }
+measured = "Native CPU JAX compilation and sprite recording; resource audit retained with Harbor validation"
+
+[[cap]]
+match = "^lolplay-.*-realtime$"
+main = { cpus = 1, memory_gb = 1, pids = 256, disk_gb = 2 }
+sim = { cpus = 1, memory_gb = 1, pids = 128 }
+measured = "Initial sidecar limits. Native rendering runs on the external Windows host."

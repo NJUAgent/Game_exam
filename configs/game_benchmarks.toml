@@ -26,3 +26,46 @@ cutoff_notes = { minihack-room-i01-standard = "session" }
 label = "MiniHack"
 schema = "game_first_exam/benchmarks/minihack/instance_schema.py"
 contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.llm4cardgame]
+label = "LLM4CardGame"
+schema = "game_first_exam/benchmarks/llm4cardgame/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.llm4cardgame_match]
+parent = "llm4cardgame"
+label = "LLM4CardGame Match"
+schema = "game_first_exam/benchmarks/llm4cardgame_match/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.nmmo]
+label = "Neural MMO 2.0"
+schema = "game_first_exam/benchmarks/nmmo/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.nmmo_minigames]
+parent = "nmmo"
+label = "Neural MMO Minigames"
+schema = "game_first_exam/benchmarks/nmmo_minigames/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.agenticsts]
+label = "AgenticSTS"
+schema = "game_first_exam/benchmarks/agenticsts/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.vending_bench]
+label = "Vending-Bench"
+schema = "game_first_exam/benchmarks/vending_bench/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.puzzlejax]
+label = "PuzzleJAX"
+schema = "game_first_exam/benchmarks/puzzlejax/instance_schema.py"
+contract = "scripts/benchmark_tools/client_exam.py"
+
+[benchmarks.lolplay]
+label = "LOLPlay"
+schema = "game_first_exam/benchmarks/lolplay/instance_schema.py"
+contract = "game_first_exam/benchmarks/lolplay/contract.py"
+cutoff_notes = { realtime = "external_realtime" }

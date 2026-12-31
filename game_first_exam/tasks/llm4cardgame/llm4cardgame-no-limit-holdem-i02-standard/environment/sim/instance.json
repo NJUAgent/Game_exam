@@ -1,0 +1,32 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "llm4cardgame",
+  "env_id": "no-limit-holdem",
+  "family": "no-limit-holdem",
+  "seed": 45,
+  "max_steps": 512,
+  "engine_versions": {
+    "rlcard": "1.2.0",
+    "numpy": "1.26.4"
+  },
+  "upstream_commit": "34c278506b857466291bbd5bb31ca12e8cffd16d",
+  "controlled_player": 1,
+  "opponent": "uniform-legal-v1",
+  "opponent_seed": 125,
+  "observation_profile": "player-information-v1",
+  "metric_spec": {
+    "primary": "win_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "positive_native_payoff"
+  },
+  "initial_state_sha256": "3830ba6d5fd5473f776bcedc6b87657541a2e4f52e0226778eccf39b097b6061"
+}

@@ -1,0 +1,20 @@
+schema_version = "game-suite/2.1"
+version = "0.1.4"
+tier = "smoke"
+name = "games-puzzlejax-native-ascii-v0.1.4"
+files_images = ["connection-files", "game-files", "puzzlejax-files"]
+
+[[tasks]]
+name = "puzzlejax-sokoban-basic-l00-i01-standard"
+benchmark = "puzzlejax"
+family = "sokoban_basic"
+
+[[tasks]]
+name = "puzzlejax-notsnake-l00-i01-standard"
+benchmark = "puzzlejax"
+family = "notsnake"
+
+[[tasks]]
+name = "puzzlejax-sokoban-match3-l00-i01-standard"
+benchmark = "puzzlejax"
+family = "sokoban_match3"

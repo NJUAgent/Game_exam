@@ -1,0 +1,48 @@
+{
+  "benchmark": "AgenticSTS",
+  "repository": "https://github.com/AlayaLab/AgenticSTS",
+  "commit": "e93a7b166b0c4b8721bd802d1e9d6731eecbffcf",
+  "paper": "https://arxiv.org/abs/2607.02255",
+  "reference_paths": [
+    "AgenticSTS-Mod/STS2AIAgent/Server/Router.cs",
+    "AgenticSTS-Mod/STS2AIAgent/Server/HttpServer.cs",
+    "AgenticSTS-Mod/STS2AIAgent/Game/GameStateService.cs",
+    "AgenticSTS-Mod/STS2AIAgent/Game/GameActionService.cs",
+    "AgenticSTS/src/mcp_client/actions.py"
+  ],
+  "native_contract": {
+    "game": "Slay the Spire 2",
+    "game_version": "v0.111.1",
+    "mod_version": "0.5.5-gameexam.2",
+    "protocol_version": "2026-04-06-v1",
+    "state_version": 10
+  },
+  "licenses": {
+    "upstream_agent": "Apache-2.0",
+    "upstream_mod": "AGPL-3.0",
+    "upstream_data": "CC-BY-4.0",
+    "game": "Commercial game; separately purchased and supplied by its owner"
+  },
+  "vendored_source": true,
+  "redistributed_game_assets": false,
+  "status": "Native interaction, ten paired initial states, 50 frozen tasks, all static/common/Harbor regressions and actual Harbor oracle collection/grading passed. Native Codex API/model smoke in progress; main experiment not yet completed.",
+  "compatibility_patch": "patches/upstream-v0.111.1.patch",
+  "compatibility": {
+    "upstream_commit": "e93a7b166b0c4b8721bd802d1e9d6731eecbffcf",
+    "game_version": "v0.111.1",
+    "mod_version": "0.5.5-gameexam.2",
+    "dll_sha256": "3d562d238c9aab86dc858cb653e6b024b55eda2ffbc99c471b76f76ac583a965",
+    "patch_sha256": "b4817a63752a375f2c0def5353dbed676888497131e6426bdf7c85b30aac6c46",
+    "native_checks": [
+      "Silent/A0 startup",
+      "readonly initial fingerprint",
+      "first-map combat transition",
+      "card damage",
+      "end-turn wait",
+      "native losing GameOver",
+      "10 initial seed snapshots",
+      "first-seed repeated fingerprint equality"
+    ],
+    "formal_model_trials_completed": 0
+  }
+}

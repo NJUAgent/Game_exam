@@ -1,0 +1,26 @@
+{
+  "source": "game_first_exam/benchmarks/llm4cardgame_match",
+  "files": {
+    "adapter.py": "84215b415a8838d523ec4ed628c496a887565ea1a030e09f710a12a70e663ee0",
+    "instance_schema.py": "17fbb82bc6ca9d7f7d1f32c40594864627b72ae62a134e809cafc581b2ebab8d",
+    "metric_rules.py": "b2fa786c0d98a9115824043235a0f11f54d983d6ff2d6890e993c07181b115ea",
+    "requirements.txt": "911cdf26ac4fbdc90b57eb6313439d72e47cd55686e047a58600d3fb4b5506a1",
+    "vendor/LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "vendor/SOURCE.json": "53fc0401c43c3f612d214c7417445d7c950083f27e2acfc208a4302afab37a76",
+    "vendor/douzero/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vendor/douzero/env/env.py": "43012a3b7672e054b81212dc5b2456b7648ad1d46ebb1217363d897f74233330",
+    "vendor/douzero/env/game.py": "09e76db9d90eb8dffbb747325fdd5ac86d7fc00873e6c862e3dd3dbadd4d0e96",
+    "vendor/douzero/env/move_detector.py": "d1a264e4084138b870c5dbb31ce723347164047653b872737bd511eb10cc4cfe",
+    "vendor/douzero/env/move_generator.py": "157cb79cccc89110b6b6c49700e4860bf09b287b5356811ea7a1f81552649685",
+    "vendor/douzero/env/move_selector.py": "40aa53c9284617a606d89168cc70fc9581ce66f6ced131dcfba3f4cf1df16c38",
+    "vendor/douzero/env/utils.py": "c4dab1343fa9e189c0f66a24363c5fa80f5bc3f1517dc0e45ef419367be5d48c",
+    "vendor/douzero/env/__init__.py": "c26c0a9c028dcbe0a14dfe3c5c0ddd1bd93caadc3ea46f470fd203b542c33589",
+    "vendor/douzero/evaluation/rlcard_agent.py": "8c8a7326f568cd360572541b4b7e2cb17a784cc96b41e212866178d9b1062dd4",
+    "vendor/douzero/evaluation/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "card_renderer.py": "2f3c8db549a2135c7ef98cafa8dfa426ed5b3584044a3cc37159d1bfb6608e28",
+    "assets/DejaVuSans.ttf": "3fdf69cabf06049ea70a00b5919340e2ce1e6d02b0cc3c4b44fb6801bd1e0d22",
+    "assets/LICENSE_DEJAVU": "d75938dec098f06f0ac3c00853065d94f020be1c3c62ef1dc2975ba15b4d9b0e",
+    "assets/SOURCE.json": "b06f33bcac4ba5bcd00882eeecb5b8973d08a4188c20afd7b2cc3a50ee58b5cb"
+  },
+  "image": "ghcr.io/mll-lab-nu/efe:llm4cardgame-match-files-0.2.2@sha256:277e8d189255352439367f63df4271297a4aeeedc8606411d04feff52335b2d9"
+}

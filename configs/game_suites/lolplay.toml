@@ -1,0 +1,15 @@
+schema_version = "game-suite/2.1"
+version = "0.1.2"
+tier = "development"
+name = "games-lolplay-v0.1.2"
+files_images = ["connection-files", "external-realtime-files", "game-files", "lolplay-files"]
+
+[[tasks]]
+name = "lolplay-caitlyn-i01-realtime"
+benchmark = "lolplay"
+family = "caitlyn"
+
+[[tasks]]
+name = "lolplay-sion-i01-realtime"
+benchmark = "lolplay"
+family = "sion"

@@ -1,0 +1,18 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:agenticsts-files-0.1.7@sha256:3d4c6eda576f9e5934a22d34693ee44fd16241e4dffff847d9fd5ee32ce21beb",
+  "source": "game_first_exam/benchmarks/agenticsts",
+  "files": {
+    "adapter.py": "aad39aae156a101795c8905933c5b1c8124f7ab58a1707ce914ab1fa182d2c48",
+    "instance_schema.py": "1de177e5fe7845a6cfe5431bee664a46a7f9f62e21c86b41763dcab00a6a839b",
+    "metric_rules.py": "bd75aee96250280120359fabc672e60a2f8ef93c311623c27cd9f4ea6624b4c2",
+    "requirements.txt": "9023158cc69a928efa0c9caf37793f93cdd17b502ded860bbfe3294839e537c3",
+    "sts_context.py": "c4b79ba0491683863560c1419ddd8ee7323bcd5f1ba0d9295cf502200119e498",
+    "assets/LICENSE.agent.Apache-2.0.txt": "23e50a01d556b91c640e4ef87e6d2bf7206bdf67427c0f39f018b6efc2f64077",
+    "assets/LICENSE.data.CC-BY-4.0.txt": "d2d8b4f4c401ab90c861f2ad9d602e6dad8150ea7c57464c972be4443467b2af",
+    "assets/SOURCE.json": "97c2e4d6b1fab1ec71a105da3c0edf7fc5fa3080d239248562c146c4aaf17b48",
+    "assets/memory-frozen.json": "fc6f1e32a82a62d43c479beb082f2a73fdde5b80170225d6b57ed9934e62f86a",
+    "assets/skills-filled.json": "bc1ed8d6f8de9f0e78146e5b41418657fa04ccbc09d1c65db0e4b38ec90c939f",
+    "assets/skills-hand.json": "7ace95bf5a8a0512a8f92e0ff41343d59ed598094e27b5c54a74d09a146e40e3",
+    "native_transport.py": "659c9f487707d644fd40e823929032a665d2d85d33c25208bdfadbd00690a576"
+  }
+}

@@ -1,0 +1,10 @@
+schema_version = "game-suite/2.1"
+version = "0.1.4"
+tier = "smoke"
+name = "games-vending-bench-native-30days-v0.1.4"
+files_images = ["connection-files", "game-files", "vending-bench-files"]
+
+[[tasks]]
+name = "vending-bench-30-days-i01-standard"
+benchmark = "vending_bench"
+family = "30-day-business"

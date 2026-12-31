@@ -1,0 +1,13 @@
+{
+  "upstream_commit": "e93a7b166b0c4b8721bd802d1e9d6731eecbffcf",
+  "hand_sources": "AgenticSTS/src/skills/seeds/core_*.json and silent_a10_guide.json",
+  "filled_source": "AgenticSTS-Data/experiments/mode-b-fixed-2026-05-04/gemini-self-evolve/skills/skills.json; five stub_filled records frozen, including original templates later superseded",
+  "memory_source": "AgenticSTS-Data/memory/v2/{combat_episodes,event_memories,route_memories}.jsonl",
+  "memory_selection": "Silent only, most recent two records per kind/key; compact historical facts; at most two retrieved per decision",
+  "counts": {
+    "hand": 8,
+    "filled": 5,
+    "memory": 373
+  },
+  "warning": "Harbor migration using released historical material, not exact paper runtime or historical snapshot. Content predates game v0.111.1; native observations take precedence."
+}

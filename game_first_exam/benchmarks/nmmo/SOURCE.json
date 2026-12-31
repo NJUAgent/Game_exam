@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/NeuralMMO/environment",
+  "branch": "2.0",
+  "commit": "685ea09d1cf24cbfd086b94c1041d7d071c10172",
+  "version": "2.0.2",
+  "license": "MIT",
+  "archive": "https://codeload.github.com/NeuralMMO/environment/tar.gz/685ea09d1cf24cbfd086b94c1041d7d071c10172",
+  "local_archive": "nmmo-2.0.2.tar.gz",
+  "sha256": "65eb34d31f8e22dee04569090c08b346de27f8ef31a398ef675dabba629e1102",
+  "vec_noise": {
+    "archive": "https://files.pythonhosted.org/packages/65/0f/11ca3df43ace7f9cdb1aeed855879331a53203c643f90da1cf711e6ab296/vec_noise-1.1.4.zip",
+    "sha256": "3f86a7fb1dc7fb2b489066f9b9e5902da7bb727f727460d524eca16e8a6c844e",
+    "license": "MIT",
+    "build": "Unmodified C sources; run setup.py with module-valued __builtins__ to support its legacy build_ext."
+  }
+}

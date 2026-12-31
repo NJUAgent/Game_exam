@@ -1,0 +1,19 @@
+{
+  "repository": "https://github.com/ProsusAI/vending-bench",
+  "commit": "08c5a42a24bedf40fbabee03748ac77ad0e600df",
+  "license": "Apache-2.0",
+  "files": {
+    "LICENSE": "675f689e17db830db3bc20a51eacb924d15a7a358c38b724df8873e447739e5a",
+    "NOTICE": "d66e96322f5ffbae6c3c7b2cd7cce761f46c49d86c2efdeb38cdcc9ee38fc60e",
+    "tools.json": "1998fd7226a32462e4088eda02b8e852f1821a29d897167770ab932c000ae3c5",
+    "briefing.txt": "013cfad2e05da1ebb802e7b5dd5467856e2cf49d8f912918a8e09384bacdbc47",
+    "vending/__main__.py": "6cbcdb90e53f225049f6fc0eaf5991e027cc3d8704e9bbbacf1e6adf1265551e",
+    "vending/mailroom.py": "8bb6e17f764479b32ab6b45f68eba7f93d6a0fc33fb2f5530a5cbb0ae438ad3f",
+    "vending/demand.py": "df08e5d30a948bd40c7f900ad4d9c2d23626881ca0992b248280847b9fe38e53",
+    "vending/catalog.py": "620e963de33617762993d74419d0b5a4a19630a925cd5a101c4e6faceb08e952",
+    "vending/config.py": "9a64d41f7233d4489cbbb35c2cd3cbb475308f35662d047f8e16283ef248c86c",
+    "vending/config.toml": "1a362a952f178de81480d413578af207092ff27be44ec97cac2b48c7227d9aeb",
+    "vending/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vending/engine.py": "ceca8bd32334431beb3d989e88389f1e7711bd310d31465ceca14853e99ff53d"
+  }
+}

@@ -1,0 +1,315 @@
+{
+  "repository": "https://github.com/answers111/LOLPlay",
+  "commit": "0b5a8f5916938b93a88d5320712cf3f09903ea8a",
+  "native_tasks": [
+    {
+      "module": "task.task_001",
+      "classes": [
+        "Task001"
+      ],
+      "sha256": "a7e819ec7bb6473a5c34c75506799bd9b03639fff3a257a8a7f994266b2db6fe"
+    },
+    {
+      "module": "task.task_002",
+      "classes": [
+        "Task002"
+      ],
+      "sha256": "30d61c9e45f452fdbdd8141670be972e0c7c2aa0dc0b75a8532a12f7c9d64cff"
+    },
+    {
+      "module": "task.task_003",
+      "classes": [
+        "Task003"
+      ],
+      "sha256": "9d9d600d724f8bf27bd140eda3b11bf46258638e4bdc65e92a7181a11f0c61d5"
+    },
+    {
+      "module": "task.task_004",
+      "classes": [
+        "Task004"
+      ],
+      "sha256": "686a2061af53eda1f5d6f0f111e5c1378e017c358f67a2cc92d05c3486e764a9"
+    },
+    {
+      "module": "task.task_005",
+      "classes": [
+        "Task005"
+      ],
+      "sha256": "f3d185a3b010ae13174aa12a4920257ae22d259a1f06918d354b06e4d7559674"
+    },
+    {
+      "module": "task.task_006",
+      "classes": [
+        "Task006"
+      ],
+      "sha256": "35f8aff416faa3901fa0094e03864d62debb07ef318dc271fba022267fab00f6"
+    },
+    {
+      "module": "task.task_007",
+      "classes": [
+        "Task007"
+      ],
+      "sha256": "c328e865a341972aa19f19e668125a11dd5a13f97cfafffc6f3988cfe5f998a2"
+    },
+    {
+      "module": "task.task_008",
+      "classes": [
+        "Task008"
+      ],
+      "sha256": "4dd7978f5718dc9aa2aeeac5c9c7b4125e9b974a616e5aaa426667ee1fde129c"
+    },
+    {
+      "module": "task.task_009",
+      "classes": [
+        "Task009"
+      ],
+      "sha256": "b8538141d4745e4d33fce5670dd2fa2d832e7586fa99874a3264041f71d1ad40"
+    },
+    {
+      "module": "task.task_010",
+      "classes": [
+        "Task010"
+      ],
+      "sha256": "f3dfa355a0f769ea90b281e6e5dd320b655f74ac2d3c33fa6d677624a93a70b8"
+    },
+    {
+      "module": "task.task_011",
+      "classes": [
+        "Task011"
+      ],
+      "sha256": "b4666cac0981409f7a186a504b64ffb98a28489d38415e4040823ac55e48aaba"
+    },
+    {
+      "module": "task.task_012",
+      "classes": [
+        "Task012"
+      ],
+      "sha256": "b73420cbefdc94df49da4e07a213f02b5b6ed7eacced3971c4921bd3c70cfe79"
+    },
+    {
+      "module": "task.task_013",
+      "classes": [
+        "Task013"
+      ],
+      "sha256": "51c3fbdf65b3ea530e96bb5010a22992acdb52f9e1699895bd9da38204c7ede8"
+    },
+    {
+      "module": "task.task_014",
+      "classes": [
+        "Task014"
+      ],
+      "sha256": "7b057dfaa53c0a84950e21b21fb878067ff4e2ddeb078b329be0b4b3ab92a36b"
+    },
+    {
+      "module": "task.task_015",
+      "classes": [
+        "Task015"
+      ],
+      "sha256": "42b4fe4620ebaee69e83cae60fbbf8f9ca903a957bd38b3f7e5b8fdb255504aa"
+    },
+    {
+      "module": "task.task_016",
+      "classes": [
+        "Task016"
+      ],
+      "sha256": "b4d099d51fb7f406fe399432882eaa297f9d3e4ebc78172c014ea4d34d9694d3"
+    },
+    {
+      "module": "task.task_017",
+      "classes": [
+        "Task017"
+      ],
+      "sha256": "9db6775f5aa140b3c78e86e742de2e20a6b9279caad940415f931c5fdb1e80ec"
+    },
+    {
+      "module": "task.task_018",
+      "classes": [
+        "Task018"
+      ],
+      "sha256": "f0afa276c7240f2eb05a4aed0f294ef1fcce6c443ee4208a1dd96dc7f2f0930e"
+    },
+    {
+      "module": "task.task_019",
+      "classes": [
+        "Task019"
+      ],
+      "sha256": "02bce487ac39605c3034fb2217d9266b7b7e97afcaac442c710d271149f45fe3"
+    },
+    {
+      "module": "task.task_020",
+      "classes": [
+        "Task020"
+      ],
+      "sha256": "bd3942f6a89d83062e686104ea7f901934329d45060fb5c8860e025b95023d62"
+    },
+    {
+      "module": "task.task_021",
+      "classes": [
+        "Task021"
+      ],
+      "sha256": "27e9ff5b6d41e77fddfdec26087f90bfcba542bd28dbc1dde11711265d74b51d"
+    },
+    {
+      "module": "task.task_022",
+      "classes": [
+        "Task022"
+      ],
+      "sha256": "db3da2ebbea40dde93edbe1ea307267d3c36e88fb94fcf21196222692d163658"
+    },
+    {
+      "module": "task.task_023",
+      "classes": [
+        "Task023"
+      ],
+      "sha256": "3f147e947c82c17e2799c5561e19f2421c57f9cac7531bbb2d0fc78e71f2f196"
+    },
+    {
+      "module": "task.task_024",
+      "classes": [
+        "Task024"
+      ],
+      "sha256": "755a3ffa6bc9240b8bde28ab1500bca9a945ed07a1e8b494a3fb5ef1e0053880"
+    },
+    {
+      "module": "task.task_025",
+      "classes": [
+        "Task025"
+      ],
+      "sha256": "5bd13d787121223109103aa1f7f5c2fe792eb66313ca8112568403a2d66e6a7e"
+    },
+    {
+      "module": "task.task_026",
+      "classes": [
+        "Task026"
+      ],
+      "sha256": "70e7a978dd671979e31844b8d8183ffa3a67c42eadbb6fb44e62e67a73be90af"
+    },
+    {
+      "module": "task.task_027",
+      "classes": [
+        "Task027"
+      ],
+      "sha256": "821245667610800a2c93af4f80e3a6b9251eabe4d90bd7213ef4abb32acfdbfb"
+    },
+    {
+      "module": "task.task_028",
+      "classes": [
+        "Task028"
+      ],
+      "sha256": "afb56d8c0a8c22ec9b1327266a7a7024b1dd94880203e50d590231fb42cf2544"
+    },
+    {
+      "module": "task.task_029",
+      "classes": [
+        "Task029"
+      ],
+      "sha256": "91658f26e78e0053b8569511f6427b98fe3e25539e75ee3b58c24cd935cf56b0"
+    },
+    {
+      "module": "task.task_030",
+      "classes": [
+        "Task030"
+      ],
+      "sha256": "83923a40881eef2633bf551e828dec7dc355c9deee2fcfd47f4db0cf2e0af5b0"
+    },
+    {
+      "module": "task.task_031",
+      "classes": [
+        "Task031"
+      ],
+      "sha256": "aaf51de54ced2c9f5e92825e58e5ae9e10d8ebf76f0720b370f48abfc943fd5f"
+    },
+    {
+      "module": "task.task_032",
+      "classes": [
+        "Task032"
+      ],
+      "sha256": "6f4ff6d01535831d0320fe24d865e635793a3bdbdd61ce75f6c5dbaba6a906da"
+    },
+    {
+      "module": "task.task_033",
+      "classes": [
+        "Task033"
+      ],
+      "sha256": "2b707ef08740f726d94f4037b17fb9ef3493fdf5bf765e4bb5b3fc61e6556751"
+    },
+    {
+      "module": "task.task_034",
+      "classes": [
+        "Task034"
+      ],
+      "sha256": "74182af100a6c6ad8415ac9ccee7c13bebbca79b21bcab03ea6343d3b9f6f4c4"
+    },
+    {
+      "module": "task.task_035",
+      "classes": [
+        "Task035"
+      ],
+      "sha256": "e9b6a9374cbb688e2038ea34173b6819d0a0b3b882f9a5c769ad9e1f915fa98d"
+    },
+    {
+      "module": "task.task_036",
+      "classes": [
+        "Task036"
+      ],
+      "sha256": "db81488826e55f2c311cd094b9cb28cae55184301c7d7afc4c10bf5f85787773"
+    }
+  ],
+  "native_code_vendored": false,
+  "runtime_sha256": {
+    "agents/prompt_agent/computer_13.py": "95cabe62f81f18516b5b1c86043affe3f7b298abcb9ee9253deebf358e625fd0",
+    "desktop_env/__init__.py": "c775ffb9ce50846097cf34465c6644398356930c37971e67f719b0bba0b5e433",
+    "desktop_env/desktop_env.py": "f0681458b1db6b29e896c207f6bed41d5c54fb61c2116c16e26dc48914ad7422",
+    "lolworld_env/__init__.py": "c01291c605984c2eb570b442595cbbbdf15d1e25ac4dd2fc36938c9e95ea1689",
+    "lolworld_env/champion_select.py": "12b5f8499a7c6df7f6e0457f5f0e4ccb760204068fa84b1bde6dd1068d2107dc",
+    "lolworld_env/client.py": "fae8edb51d869a51eb6fd5e2607ca7700ccab5a7355cad536f2367996727b665",
+    "lolworld_env/evaluation_state.py": "61cea3804f9a49dc6922b5eab52e8e13021e2d96ea913fc35cdb32648bd7cc9c",
+    "lolworld_env/gameflow.py": "6a1b2f7776ffecbbc8140917cba38dc713c00a57d657a8ca72cad21f92fc5506",
+    "lolworld_env/input_settings.py": "964757e13810690937dc30c6439aed7c527f47f67fd759db6998c7e224479f4e",
+    "lolworld_env/live_data.py": "feec08a5a2303f6a1ce6d7fcb3f363e2651bd8853be5864f99da1f9c2baf6af3",
+    "lolworld_env/live_events.py": "17c9c45f1a5c3f9252c3e0a8bb5a95da12d9c1ca1ea0dab1fa522b05b92cbb59",
+    "lolworld_env/lobby.py": "4ffce477364deff76c38d79c13798555f7b042232973d59f03dfc4ba793523c0",
+    "lolworld_env/names.py": "cbc4d806b1d7687a7aea366fb021c0c9976985cd4608e6f76f54efbaa1fb6f4c",
+    "lolworld_env/runes.py": "65f9faa71343a899a95fcc7b95d8920b8aaa6c75d1fc2cbbb85d347925d4042b",
+    "lolworld_env/validation.py": "6e32576a4d0565ecb246e61a4c9e659648aeb9ff6688dbd97142f1f2a2b4c51e",
+    "task/__init__.py": "ba4acdeefe155edf6ff9756e3a0c21aafb53973ea17bc3e4e511d4b0c062e33f",
+    "task/base_task.py": "bbaa30509ad527923f796b0bd703ae7977d41f449e67179b521515569b038f4e",
+    "task/subgoals.py": "c6c934c38a44f0887bf3d46862adf382e971ee261f31f87d31756d88ae6cbc27",
+    "task/task_001.py": "a7e819ec7bb6473a5c34c75506799bd9b03639fff3a257a8a7f994266b2db6fe",
+    "task/task_002.py": "30d61c9e45f452fdbdd8141670be972e0c7c2aa0dc0b75a8532a12f7c9d64cff",
+    "task/task_003.py": "9d9d600d724f8bf27bd140eda3b11bf46258638e4bdc65e92a7181a11f0c61d5",
+    "task/task_004.py": "686a2061af53eda1f5d6f0f111e5c1378e017c358f67a2cc92d05c3486e764a9",
+    "task/task_005.py": "f3d185a3b010ae13174aa12a4920257ae22d259a1f06918d354b06e4d7559674",
+    "task/task_006.py": "35f8aff416faa3901fa0094e03864d62debb07ef318dc271fba022267fab00f6",
+    "task/task_007.py": "c328e865a341972aa19f19e668125a11dd5a13f97cfafffc6f3988cfe5f998a2",
+    "task/task_008.py": "4dd7978f5718dc9aa2aeeac5c9c7b4125e9b974a616e5aaa426667ee1fde129c",
+    "task/task_009.py": "b8538141d4745e4d33fce5670dd2fa2d832e7586fa99874a3264041f71d1ad40",
+    "task/task_010.py": "f3dfa355a0f769ea90b281e6e5dd320b655f74ac2d3c33fa6d677624a93a70b8",
+    "task/task_011.py": "b4666cac0981409f7a186a504b64ffb98a28489d38415e4040823ac55e48aaba",
+    "task/task_012.py": "b73420cbefdc94df49da4e07a213f02b5b6ed7eacced3971c4921bd3c70cfe79",
+    "task/task_013.py": "51c3fbdf65b3ea530e96bb5010a22992acdb52f9e1699895bd9da38204c7ede8",
+    "task/task_014.py": "7b057dfaa53c0a84950e21b21fb878067ff4e2ddeb078b329be0b4b3ab92a36b",
+    "task/task_015.py": "42b4fe4620ebaee69e83cae60fbbf8f9ca903a957bd38b3f7e5b8fdb255504aa",
+    "task/task_016.py": "b4d099d51fb7f406fe399432882eaa297f9d3e4ebc78172c014ea4d34d9694d3",
+    "task/task_017.py": "9db6775f5aa140b3c78e86e742de2e20a6b9279caad940415f931c5fdb1e80ec",
+    "task/task_018.py": "f0afa276c7240f2eb05a4aed0f294ef1fcce6c443ee4208a1dd96dc7f2f0930e",
+    "task/task_019.py": "02bce487ac39605c3034fb2217d9266b7b7e97afcaac442c710d271149f45fe3",
+    "task/task_020.py": "bd3942f6a89d83062e686104ea7f901934329d45060fb5c8860e025b95023d62",
+    "task/task_021.py": "27e9ff5b6d41e77fddfdec26087f90bfcba542bd28dbc1dde11711265d74b51d",
+    "task/task_022.py": "db3da2ebbea40dde93edbe1ea307267d3c36e88fb94fcf21196222692d163658",
+    "task/task_023.py": "3f147e947c82c17e2799c5561e19f2421c57f9cac7531bbb2d0fc78e71f2f196",
+    "task/task_024.py": "755a3ffa6bc9240b8bde28ab1500bca9a945ed07a1e8b494a3fb5ef1e0053880",
+    "task/task_025.py": "5bd13d787121223109103aa1f7f5c2fe792eb66313ca8112568403a2d66e6a7e",
+    "task/task_026.py": "70e7a978dd671979e31844b8d8183ffa3a67c42eadbb6fb44e62e67a73be90af",
+    "task/task_027.py": "821245667610800a2c93af4f80e3a6b9251eabe4d90bd7213ef4abb32acfdbfb",
+    "task/task_028.py": "afb56d8c0a8c22ec9b1327266a7a7024b1dd94880203e50d590231fb42cf2544",
+    "task/task_029.py": "91658f26e78e0053b8569511f6427b98fe3e25539e75ee3b58c24cd935cf56b0",
+    "task/task_030.py": "83923a40881eef2633bf551e828dec7dc355c9deee2fcfd47f4db0cf2e0af5b0",
+    "task/task_031.py": "aaf51de54ced2c9f5e92825e58e5ae9e10d8ebf76f0720b370f48abfc943fd5f",
+    "task/task_032.py": "6f4ff6d01535831d0320fe24d865e635793a3bdbdd61ce75f6c5dbaba6a906da",
+    "task/task_033.py": "2b707ef08740f726d94f4037b17fb9ef3493fdf5bf765e4bb5b3fc61e6556751",
+    "task/task_034.py": "74182af100a6c6ad8415ac9ccee7c13bebbca79b21bcab03ea6343d3b9f6f4c4",
+    "task/task_035.py": "e9b6a9374cbb688e2038ea34173b6819d0a0b3b882f9a5c769ad9e1f915fa98d",
+    "task/task_036.py": "db81488826e55f2c311cd094b9cb28cae55184301c7d7afc4c10bf5f85787773"
+  }
+}

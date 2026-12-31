@@ -57,7 +57,7 @@ PRIVATE = {"internal": True, "driver_opts": {_GATEWAY: "isolated"}}
 OFFLINE = {"network_mode": "no-network", "allowed_hosts": None}
 
 
-def validate_compose(compose):
+def validate_compose(compose, benchmark=None):
     """Check actual YAML, including flow syntax and merged keys, before any build."""
     import yaml
 
@@ -67,7 +67,14 @@ def validate_compose(compose):
         raise ValueError("malformed restricted Compose configuration") from None
     if not isinstance(doc, dict) or not isinstance(doc.get("services"), dict):
         raise ValueError("missing restricted Compose services")
+    from game_native_socket import declared
+    native_mount = declared(benchmark)
     services = doc["services"]
+    if native_mount:
+        simulator = services.get("sim")
+        mounts = simulator.get("volumes", []) if isinstance(simulator, dict) else []
+        if not isinstance(mounts, list) or mounts.count(native_mount) != 1:
+            raise ValueError("missing simulator native socket mount")
     backend = services.keys() - {"main", "sim", "rcb_monitor"}
     networks = {"default": PRIVATE, **({"backend": PRIVATE} if backend else {})}
     if (doc.keys() - {"services", "networks", "volumes"} or doc.get("networks") != networks
@@ -98,6 +105,8 @@ def validate_compose(compose):
                 or name == "main" and not {"ALL", "NET_RAW"}.intersection(spec.get("cap_drop", []))):
             raise ValueError(f"{name}: invalid restricted service network or privileges")
         for mount in spec.get("volumes", []):
+            if name == "sim" and native_mount and mount == native_mount:
+                continue
             if monitor and mount == "./rcb_monitor/limits.json:/opt/rcb_monitor/limits.json:ro":
                 continue
             if not isinstance(mount, str) or mount.split(":")[0] not in doc["volumes"]:
@@ -114,7 +123,8 @@ def validate(task, config):
         raise ValueError(f"{task.name}: restricted setup and separate verifier must be offline")
     if (task / "tests/docker-compose.yaml").exists():
         raise ValueError("restricted verifier requires a single offline image")
-    return validate_compose((task / "environment/docker-compose.yaml").read_text())
+    return validate_compose((task / "environment/docker-compose.yaml").read_text(),
+                            config.get("metadata", {}).get("simulator"))
 
 
 def check_agent_hosts(hosts):

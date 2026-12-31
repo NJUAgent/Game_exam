@@ -5,6 +5,8 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 case "${1:-common}" in
   common)
+    python3 game_first_exam/tests/test_agenticsts_contract.py
+    python3 game_first_exam/tests/test_vending_bench.py
     for module in test_game_registry test_game_exams test_game_startup_readiness test_game_submissions; do
       python3 -m unittest discover -s game_first_exam/tests -p "$module.py"
     done
@@ -15,6 +17,17 @@ case "${1:-common}" in
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_runtime.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_connection.py'
     python3 -m unittest discover -s game_first_exam/tests -p 'test_game_modes.py'
+    ;;
+  llm4cardgame)
+    python3 game_first_exam/tests/test_llm4cardgame.py
+    python3 game_first_exam/tests/test_llm4cardgame_match.py
+    ;;
+  nmmo|nmmo_minigames|lolplay)
+    python3 "game_first_exam/tests/test_$1.py"
+    ;;
+  puzzlejax)
+    export PYTHONHASHSEED=0 JAX_PLATFORMS=cpu OMP_NUM_THREADS=2
+    python3 game_first_exam/tests/test_puzzlejax.py
     ;;
   minihack)
     export GAME_TEST_BENCHMARK=minihack

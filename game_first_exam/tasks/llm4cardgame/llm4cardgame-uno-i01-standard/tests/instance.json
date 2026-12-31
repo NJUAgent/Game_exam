@@ -1,0 +1,32 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "benchmark": "llm4cardgame",
+  "env_id": "uno",
+  "family": "uno",
+  "seed": 44,
+  "max_steps": 512,
+  "engine_versions": {
+    "rlcard": "1.2.0",
+    "numpy": "1.26.4"
+  },
+  "upstream_commit": "34c278506b857466291bbd5bb31ca12e8cffd16d",
+  "controlled_player": 0,
+  "opponent": "uniform-legal-v1",
+  "opponent_seed": 124,
+  "observation_profile": "player-information-v1",
+  "metric_spec": {
+    "primary": "win_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "positive_native_payoff"
+  },
+  "initial_state_sha256": "7d2d4906af0f6691490445f54d0e1c4ef268586aaccbd857eacff3e3919d3ee0"
+}

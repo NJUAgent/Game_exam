@@ -1,0 +1,11 @@
+{
+  "benchmark": "https://github.com/THUDM/LLM4CardGame",
+  "commit": "34c278506b857466291bbd5bb31ca12e8cffd16d",
+  "references": ["README.md", "util/rlcard_util/gen_data.py", "util/prompt_util.py", "eval_conf/game_info.conf"],
+  "engine": "rlcard",
+  "version": "1.2.0",
+  "archive_url": "https://files.pythonhosted.org/packages/d4/d2/6bb5b8d6743c7846a03187cf7d5d7cb73cee94aa129a57f449310bdf33be/rlcard-1.2.0.tar.gz",
+  "archive_sha256": "d8e74211cecb44e9b1ee37c18a9014fa5c5549af5f4fc25cd643eb591e15520b",
+  "engine_license": "MIT",
+  "upstream_code_copied": false
+}

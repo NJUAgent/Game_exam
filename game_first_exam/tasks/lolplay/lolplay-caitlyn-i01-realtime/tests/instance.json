@@ -1,0 +1,27 @@
+{
+  "schema_version": "external-instance/1.0",
+  "benchmark": "lolplay",
+  "protocol": "game-realtime/external-1.0",
+  "adapter_version": "1.0.0",
+  "task_id": 1,
+  "env_id": "task_001",
+  "family": "caitlyn",
+  "seed": 0,
+  "observation_profile": "fullscreen-png-v1",
+  "upstream_commit": "0b5a8f5916938b93a88d5320712cf3f09903ea8a",
+  "duration_s": 600,
+  "capture_at_deadline": false,
+  "max_steps": 100,
+  "host_sha256": "41d1d5da4686139756d00b518b76eba97c165228005aa90cf441cb199fe943e1",
+  "capabilities": {
+    "images": true,
+    "timing": "external-realtime",
+    "action_mode": "computer_13"
+  },
+  "metric_spec": {
+    "primary": "native_score",
+    "success_label": "native_success",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0"
+  }
+}
