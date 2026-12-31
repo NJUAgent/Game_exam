@@ -13,6 +13,7 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime"), str(HERE)]
 import task_conventions as tc
 from benchmark_tools.exam_binding import consistent_jobs, exam_digest
+from benchmark_tools.exam_audit import audit_complete
 from instance_schema import GROUPS, MATCHES, PER_GROUP, WEIGHTS_PCT
 from metric_rules import COUNTS, SUMMARY, check_summary, grade_rows, number
 from write_task_results import classify
@@ -99,6 +100,9 @@ def score(jobs):
         if (status == "not_a_result" or not rewards or rewards.get("infra_error")
                 or rewards.get("grader_error") or rewards.get("result_valid") == 0):
             void.append({"job": job.name, "trial_id": trial_id, "reason": reason or "invalid verifier result"})
+            continue
+        if not audit_complete(trial):
+            void.append({"job": job.name, "trial_id": trial_id, "reason": "incomplete trial evidence"})
             continue
         if len(attempts) == ATTEMPTS:
             raise ValueError("More than three graded submissions")
