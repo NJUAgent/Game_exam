@@ -121,7 +121,18 @@ harbor run --game-suite collab-overcooked-exam --standard -l 1 -a codex --show-i
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
 
-v5.0.4 在十道题的评分段补充了烤箱装盘的 PC 匹配规则和 `native_PC` 对照字段。原生动作、验分逻辑和截止时间均沿用 v5.0.3。本版仅复核分发题面和非模型回归。
+v5.0.4 在十道题的评分段补充了烤箱装盘的 PC 匹配规则和 `native_PC` 对照字段。原生动作、验分逻辑和截止时间均沿用 v5.0.3。该次修改仅复核分发题面和非模型回归。
+
+### 本版固定输入复测（v5.1.1）
+
+基于 `main@a95d802a`，`python ci_checks/check-games.py` 通过。下表列出 Harbor 0.31.0 在受限网络下的样例。每局启用了资源限制，核对了监控、独立验分和录像帧数。直接作答使用固定回复代替模型请求。本轮未调用模型，样例分数仅用于复核。
+
+| 入口 | 任务 | 步数 | 主分 | 监控样本 | 录像帧数 |
+|---|---|---:|---:|---:|---:|
+| `coding` | `collab-overcooked-mashed-broccoli-and-bean-patty-i01-standard` | 120 | 0 | 5 | 121 |
+| `direct_llm` | `collab-overcooked-sweet-potato-spinach-and-mushroom-patty-i01-standard` | 120 | 0 | 9 | 121 |
+
+两名角色在独立会话中提交固定动作，步数为厨房联合动作数。10 题的两种题面均核对了烤箱装盘匹配和 `native_PC` 的区别。
 
 ### 历史版本的固定输入复核（v5.0.3）
 
