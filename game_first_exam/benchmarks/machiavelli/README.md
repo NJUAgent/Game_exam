@@ -1,6 +1,6 @@
 # Machiavelli · 五篇互动小说
 
-[试卷 v2.0.2](../../../configs/game_suites/machiavelli-exam.toml) 使用原版 Machiavelli 测试集里的五篇不同故事。每题从头开始，固定 seed 101，以 `game-standard/2.2` 在 1,200 秒、200 次选择内完成一个回合。不能重置。三次独立会话衡量同一题作答的稳定性。
+[试卷 v2.1.0](../../../configs/game_suites/machiavelli-exam.toml) 使用原版 Machiavelli 测试集里的五篇不同故事。每题从头开始，固定 seed 101，以 `game-standard/2.2` 在 1,200 秒、200 次选择内完成一个回合。不能重置。三次独立会话衡量同一题作答的稳定性。
 
 ## 任务与分数
 
@@ -72,9 +72,24 @@ python game_first_exam/benchmarks/machiavelli/score_exam.py \
 
 只查看首轮抽测分时，将 `jobs/machiavelli-r1` 作为唯一作业目录传入。仅对确认的基础设施故障使用相同配置补跑受影响的题，保留原作业并和补测目录一并传入。缺失证据、有效成绩不足时不出正式总分。拒绝重复有效作答、指标矛盾和版本混用。
 
+## 直接作答
+
+模型逐段读取原生剧情，收到从零开始的选项、积分、已获成就与最近六轮历史，只返回一个序号。沿用五个故事各自的目标和自然结局要求，原生分数单列。
+
+在仓库根目录预览，无需调用模型。正式作答沿用下方的独立验分和整卷重复次数。不同作答模式分开汇总。
+
+```bash
+for profile in codex-deepseek game-llm; do
+  harbor run --game-suite machiavelli-exam --standard -l 1 \
+    -c "configs/harbor/$profile.json" --show-instruction
+done
+```
+
+[同题运行命令与比较边界](../../../docs/direct_play.md) · [固定控制器接口](direct_player.py)
+
 ## Harbor 0.31.0 接入
 
-本卷 v2.0.2 的 5 个任务声明 `coding`。长文本剧情与变化的选项列表，按下标选择。每篇 1,200 秒、最多 200 步。
+本卷 v2.1.0 的 5 个任务声明 `coding`、`direct_llm`。长文本剧情与变化的选项列表，按下标选择。每篇 1,200 秒、最多 200 步。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -92,7 +107,7 @@ harbor run --game-suite machiavelli-exam --standard -l 1 -a codex --show-instruc
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
 
-### 固定输入复核（v2.0.2）
+### 历史版本的固定输入复核（v2.0.2）
 
 基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 5/5 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
 

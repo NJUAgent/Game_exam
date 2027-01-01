@@ -23,6 +23,7 @@ protocol = "game-standard/2.2"
 oracle = "none"
 oracle_evidence = "Full credit is reachable in the frozen simulator. No solution is distributed."
 instance_seed = 101
+instruction_sources_sha256 = "3c57157c8f4602bc1e56085e3401a3afbd2995b721369a05f65499f9b3628dad"
 expert_time_estimate_hours = 0.5
 
 [verifier]
@@ -58,6 +59,7 @@ storage_mb = 2048
 
 [metadata.agent_instructions.by_type]
 coding = "instruction.md"
+direct_llm = "instructions/direct_llm.md"
 
 [verifier.env]
 RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"
