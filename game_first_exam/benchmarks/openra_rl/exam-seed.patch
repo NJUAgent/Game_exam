@@ -1,0 +1,17 @@
+--- a/OpenRA.Game/Server/Server.cs
++++ b/OpenRA.Game/Server/Server.cs
+@@ -309 +309,2 @@
+-			randomSeed = (int)DateTime.Now.ToBinary();
++			var examSeed = Environment.GetEnvironmentVariable("OPENRA_EXAM_SEED");
++			randomSeed = examSeed == null ? (int)DateTime.Now.ToBinary() : int.Parse(examSeed, CultureInfo.InvariantCulture);
+--- a/OpenRA.Game/World.cs
++++ b/OpenRA.Game/World.cs
+@@ -204 +204,3 @@
+-			LocalRandom = new MersenneTwister();
++			LocalRandom = Environment.GetEnvironmentVariable("OPENRA_EXAM_SEED") == null
++				? new MersenneTwister()
++				: new MersenneTwister(orderManager.LobbyInfo.GlobalSettings.RandomSeed ^ 0x5A17ECAD);
+--- a/OpenRA.Game/Network/ReplayRecorder.cs
++++ b/OpenRA.Game/Network/ReplayRecorder.cs
+@@ -75,0 +76 @@
++			file.Flush();

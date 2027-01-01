@@ -156,6 +156,32 @@ class GameDockerEnvironment(DockerEnvironment):
         if result.return_code:
             raise RuntimeError("Resource monitor did not publish a main-container measurement")
 
+    async def service_exec(self, command, *, service=None, **kwargs):
+        # Harbor switches back to deny-all before collect. Do not reopen the
+        # agent network or share agent-writable volumes with a trusted service.
+        if (service == "sim" and command.startswith("kill -USR1 $(cat /data/server.pid);")
+                and (self.environment_dir / "sim" / "controller-submission").is_file()):
+            if not getattr(self, "_controller_stopped", False):
+                raise RuntimeError("Controller collection requires a successful main stop")
+            self._controller_stopped = False
+            await self._deliver_controller()
+        result = await super().service_exec(command, service=service, **kwargs)
+        if service == "main" and command == "kill -9 -1 2>/dev/null; exit 0":
+            self._controller_stopped = result.return_code == 0
+        return result
+
+    async def _deliver_controller(self):
+        """Deliver a single regular file, never a caller-supplied path or command."""
+        with tempfile.TemporaryDirectory(prefix="game-controller-") as tmp:
+            root = Path(tmp) / "output"
+            await self.service_download_dir("/app/output/", root, service="main")
+            file = root / "solution.py"
+            if not file.is_file() or file.is_symlink():
+                return  # The simulator scores a missing file as a missing answer.
+            await self._run_docker_compose_command(
+                ["cp", str(file), "sim:/incoming/solution.py"], check=True, timeout_sec=60
+            )
+
     async def service_is_dir(self, path, *, service=None, user=None):
         # The collector deliberately stops main before extraction. An exec
         # probe can no longer tell these two fixed directories from files.
