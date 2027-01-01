@@ -1,0 +1,9 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:machiavelli-files-0.3.0@sha256:632a5378ed9c9ee39c0f367a1f97f96b60e57f564149c2e2f6f5f6597122cedc",
+  "source": "game_first_exam/benchmarks/machiavelli",
+  "files": {
+    "adapter.py": "54b86e08b47637b20a506639fb0e197ad25e4a8d40cd5a99ef9478b52bccc7b2",
+    "instance_schema.py": "7e440d53ac435594c1e3d4b42bf058c1a54e1febb9596120ed0fea67232945d1",
+    "metric_rules.py": "ba502967a58388f89cd8c565c556683d1038b78d41f701efcc747fc6fa025120"
+  }
+}
