@@ -10,4 +10,6 @@ The company clock pauses during construction and inspection. Use `wait` with a p
 
 ## Reply
 
+An empty, malformed, multiline or truncated reply ends your control session and starts automatic settlement. An unknown command in a well-formed request returns an error.
+
 Return one compact JSON command with an argument object, for example `{"cmd":"state","args":{}}`. Use at most 3500 characters. Reply on one line without explanations, code or Markdown fences.

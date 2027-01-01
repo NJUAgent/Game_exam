@@ -16,7 +16,7 @@ protocol = "game-standard/2.2"
 oracle = "partial"
 oracle_evidence = "The sample is a protocol probe, not a winning policy."
 instance_seed = 101
-instruction_sources_sha256 = "01a33764ca4160cd344661c7a358ed1b759641833f45686d6649e659a79eb2ed"
+instruction_sources_sha256 = "c3e91e81595b60bcb2816be3a033455dae11a71863234d2d739ff6790c28d94b"
 expert_time_estimate_hours = 0.5
 
 [verifier]

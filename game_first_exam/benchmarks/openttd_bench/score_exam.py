@@ -18,6 +18,7 @@ from game_schemas import load_schema
 from grade import grade
 from game_first_exam.benchmarks.openttd_bench.metric_rules import checked_snapshot, check_seal
 from write_task_results import classify
+from benchmark_tools.exam_audit import audit_complete
 
 SUITE = "openttd-exam"
 PLAN = tomllib.loads((ROOT / "configs/game_suites/openttd-exam.toml").read_text(encoding="utf-8"))
@@ -70,10 +71,7 @@ def check_identity(trial, result, entry, job_id):
             or any(cfg["agent"].get(k) != v for k, v in agent.items())
             or cfg.get("extra_instruction_paths") or cfg.get("extra_instructions")
             or cfg.get("install_only") or cfg.get("source_trial")
-            or (actual is not None and not (
-                model_matches(agent, result["agent_info"]["model_info"])
-                if agent.get("import_path") == "agents.direct.agent:DirectModelAgent"
-                else actual == agent.get("model_name")))):
+            or (actual is not None and not model_matches(agent, result["agent_info"]["model_info"]))):
         raise ValueError("Trial identity or profile differs from lock")
     return actual
 
@@ -152,6 +150,8 @@ def trial_row(trial, result, entry, job_id, instance):
     status, why, over = classify(trial, result, rewards)
     if status == "not_a_result" or rewards.get("result_valid") == 0:
         return {"void": why or "invalid simulation"}
+    if not audit_complete(trial):
+        return {"void": "incomplete trial evidence"}
     if not reward_path.exists() or not actual or not (result.get("verifier") or {}).get("finished_at"):
         raise ValueError("Missing model or verifier evidence")
     final, parts = checked_result(trial, instance, rewards)

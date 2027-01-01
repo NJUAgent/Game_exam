@@ -1,6 +1,6 @@
 """Delegate to the shared client contract while retaining the actual collection policy."""
 
-CUTOFF_NOTES = {"collection": "Harbor times your company control session, including thinking, tools and waits. Installation and automatic settlement are separate. Run `ottd-time` in a Codex or Claude tool shell for an estimate since the agent process started. Allow for launch overhead. A null estimate means the clock is unavailable. The resource monitor starts during environment setup. Ignore its time_left_s and deadline_utc for this task."}
+CUTOFF_NOTES = {"collection": "Harbor times your company control session, including thinking, tools and waits. Installation and automatic settlement are separate. During direct play, use time_left_s in each observation. During coding, use ottd-time in the tool shell. Both are estimates. Allow for launch overhead. The monitor starts during setup and is not the company control clock."}
 
 
 def validate_instance(value, schema):

@@ -1,6 +1,8 @@
 FROM game-exam-openttd:866ac7696a138ee242891e9659b4bb49318902a2 AS source
 FROM docker.io/library/python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
-RUN apt-get update && apt-get install -y --no-install-recommends bash curl git nodejs npm ca-certificates \
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::Retries=4 update \
+    && apt-get -o Acquire::Retries=4 install -y --no-install-recommends bash curl git nodejs npm ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 RUN npm install -g @openai/codex@0.167.1 && npm cache clean --force
 COPY --from=source /opt/openttd/client /opt/openttd/client
