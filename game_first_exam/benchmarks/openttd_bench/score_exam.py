@@ -12,7 +12,8 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime"), str(ROOT)]
 import task_conventions as tc
-from benchmark_tools.exam_binding import consistent_jobs, exam_digest, sample_count
+from benchmark_tools.exam_binding import sample_count
+from benchmark_tools.direct_binding import consistent_jobs, exam_digest, model_matches
 from game_schemas import load_schema
 from grade import grade
 from game_first_exam.benchmarks.openttd_bench.metric_rules import checked_snapshot, check_seal
@@ -69,7 +70,10 @@ def check_identity(trial, result, entry, job_id):
             or any(cfg["agent"].get(k) != v for k, v in agent.items())
             or cfg.get("extra_instruction_paths") or cfg.get("extra_instructions")
             or cfg.get("install_only") or cfg.get("source_trial")
-            or (actual is not None and actual != agent.get("model_name"))):
+            or (actual is not None and not (
+                model_matches(agent, result["agent_info"]["model_info"])
+                if agent.get("import_path") == "agents.direct.agent:DirectModelAgent"
+                else actual == agent.get("model_name")))):
         raise ValueError("Trial identity or profile differs from lock")
     return actual
 

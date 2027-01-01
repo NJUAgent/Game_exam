@@ -1,6 +1,6 @@
 # OpenTTD-Bench
 
-`openttd-exam` v2.0.3 有 13 个题位。O1 的三次试验使用相同的客运地图（seed 101），启动时核对固定的城镇指纹。O2 和 O3 按原来 100 张校准地图的距离分位数各选五张，题单中保存了原勘测结果，启动时逐张核对勘测得到的指纹。`server.py` 负责正式对局与终局快照，下方 CLI 用于上游连通性验收。
+`openttd-exam` v2.1.0 有 13 个题位。O1 的三次试验使用相同的客运地图（seed 101），启动时核对固定的城镇指纹。O2 和 O3 按原来 100 张校准地图的距离分位数各选五张，题单中保存了原勘测结果，启动时逐张核对勘测得到的指纹。`server.py` 负责正式对局与终局快照，下方 CLI 用于上游连通性验收。
 
 接入的是 [Sophia Xu 的多席 OpenTTD-Bench `866ac76`](https://github.com/thesophiaxu/openttd-bench/tree/866ac7696a138ee242891e9659b4bb49318902a2)。上游代码使用 CC0，OpenTTD、音画资产和内置 AI 各有独立许可。原版 `image/fetch_content.py` 校验 OpenTTD 15.3、OpenGFX、OpenSFX 与 RailwAI 下载的 SHA256。
 
@@ -123,9 +123,24 @@ python game_first_exam/benchmarks/openttd_bench/score_exam.py jobs/rail-r1 jobs/
 
 在种子 1001–1100 上，对每张图取所有城镇最近邻曼哈顿距离的中位数，再按 100 张图的上下四分位数划分近城和远城。从 2001 起依次取两组各前五张。O2 和 O3 表示城镇间距分组，未假设远城货运更难。题单固定种子和城镇指纹，启动时逐局核对。运行 `python game_first_exam/benchmarks/openttd_bench/check_survey.py` 可复核筛选结果，首次复核需多次启动本地引擎。正常列题和考试使用已冻结的地图。
 
+## 直接作答
+
+新增受限工具对照，保留本席公司权限、暂停时钟、原生地图与结算。模型按公开命令定义提交一个 `cmd` 和 `args`，仅可检查、建设铁路、操作车辆和订单、等待或结束。不开放管理员命令。上游 CLI 还允许编程，报告中应标明工具范围。
+
+在仓库根目录预览，无需调用模型。正式作答沿用下方的独立验分和整卷重复次数。不同作答模式分开汇总。
+
+```bash
+for profile in codex-deepseek game-llm; do
+  harbor run --game-suite openttd-exam --standard -l 1 \
+    -c "configs/harbor/$profile.json" --show-instruction
+done
+```
+
+[同题运行命令与比较边界](../../../docs/direct_play.md) · [固定控制器接口](direct_player.py)
+
 ## Harbor 0.31.0 接入
 
-本卷 v2.0.3 的 13 个任务声明 `coding`。通过 ottd 公司 API 操作，公开调用和内部 settle 分离。操作时限 1,200 或 2,400 秒，之后自动运行至结算。
+本卷 v2.1.0 的 13 个任务声明 `coding`、`direct_llm`。通过 ottd 公司 API 操作，公开调用和内部 settle 分离。操作时限 1,200 或 2,400 秒，之后自动运行至结算。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -143,7 +158,7 @@ harbor run --game-suite openttd-exam --standard -l 1 -a codex --show-instruction
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
 
-### 固定输入复核（v2.0.3）
+### 历史版本的固定输入复核（v2.0.3）
 
 基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 13/13 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
 

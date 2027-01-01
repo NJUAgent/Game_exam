@@ -16,6 +16,7 @@ protocol = "game-standard/2.2"
 oracle = "partial"
 oracle_evidence = "The sample is a protocol probe, not a winning policy."
 instance_seed = 2008
+instruction_sources_sha256 = "92b020f9f102703d8f088c032eecb5e1a42fc4b0649fb2c8d405146c50cdefd6"
 expert_time_estimate_hours = 0.5
 
 [verifier]
@@ -50,6 +51,7 @@ timeout_sec = 2700
 
 [metadata.agent_instructions.by_type]
 coding = "instruction.md"
+direct_llm = "instructions/direct_llm.md"
 
 [verifier.env]
 RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"
