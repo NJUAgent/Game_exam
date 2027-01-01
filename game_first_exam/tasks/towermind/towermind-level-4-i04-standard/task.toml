@@ -16,7 +16,7 @@ protocol = "game-standard/2.2"
 oracle = "partial"
 oracle_evidence = "The fixed wait policy verifies the native terminal result and records the unattended baseline."
 instance_seed = 409
-instruction_sources_sha256 = "e21e95ccde40efd0ffd4044e1838b1ef15eb569c57d2f5bdef0391b137c09d70"
+instruction_sources_sha256 = "f58b2b8630f390a0645bfc04f11463b36e9c23dec43acf38b1ebf1c23875ea16"
 expert_time_estimate_hours = 0.5
 
 [verifier]

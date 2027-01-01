@@ -46,7 +46,7 @@ def action_for(player, reply, spec, step, request_id):
 
 def play(game, player, cfg, logs, *, decide=predict):
     mode = cfg["input_mode"]
-    if mode not in player.MODES or cfg["profile"] != player.PROFILE:
+    if mode not in player.MODES or cfg.get("source_profile", cfg["profile"]) != player.PROFILE:
         raise ValueError("Incompatible direct player")
     spec = game.spec()
     if not hasattr(player, "client") and (
@@ -130,10 +130,16 @@ def play(game, player, cfg, logs, *, decide=predict):
                 return
             if hasattr(player, "remember"):
                 player.remember(action, memory)
+            callback = {k: state[k] for k in ("match", "turn") if k in state}
             state = game.step(action, expected_step=step, request_id=request_id)
+            if state.get("reply_accepted") is False:
+                if state["step"] != step:
+                    raise RuntimeError("Rejected decision advanced the counter")
+                event("rejected", step=step, request_id=request_id, reason="late_or_stale", **callback)
+                continue
             if state["step"] != step + 1:
                 raise RuntimeError("Inconsistent decision counter")
-            event("accepted", step=step + 1, request_id=request_id, done=state["done"])
+            event("accepted", step=step + 1, request_id=request_id, done=state["done"], **callback)
             # Never log or retain model credentials, private engine state or extra tools.
             if hasattr(player, "history_message"):
                 past = message(encode(player.history_message(fields)), None)

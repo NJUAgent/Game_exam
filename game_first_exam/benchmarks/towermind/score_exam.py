@@ -19,7 +19,7 @@ from benchmark_tools.exam_audit import audit_complete
 from write_task_results import classify
 
 SUITE = "towermind-exam"
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 ATTEMPTS = 1
 
 

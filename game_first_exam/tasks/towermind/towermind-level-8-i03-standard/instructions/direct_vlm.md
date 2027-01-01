@@ -19,4 +19,6 @@ Submit `x y action_type` using coordinates in [-3, 3] relative to the map center
 
 ## Reply
 
+An empty, malformed, multiline or truncated reply ends your control session. Automatic waits then continue to game over.
+
 Return exactly three space-separated numbers `x y action_type`, including coordinates for a wait. Use a whole number for the action type. Reply on one line without explanations, code or Markdown fences.
