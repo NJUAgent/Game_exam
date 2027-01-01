@@ -16,6 +16,7 @@ protocol = "game-standard/2.2"
 oracle = "none"
 oracle_evidence = "No oracle is bundled. The two roles are controlled by separate agent sessions."
 instance_seed = 0
+instruction_sources_sha256 = "6000b95386d60406431ec7499778b914ffed92fd36d9ffcf652e0a4ec11386eb"
 expert_time_estimate_hours = 0.5
 
 [verifier]
@@ -52,6 +53,7 @@ timeout_sec = 120
 
 [metadata.agent_instructions.by_type]
 coding = "instruction.md"
+direct_llm = "instructions/direct_llm.md"
 
 [verifier.env]
 RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"

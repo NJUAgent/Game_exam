@@ -109,6 +109,46 @@ class ExamTest(unittest.TestCase):
         self.assertEqual({call.args[-2] for call in run.call_args_list}, {"chef-image", "assistant-image"})
         self.assertEqual(job.agents[0].import_path, "collab_codex:PairedCodex")
 
+    def test_paired_direct_has_two_private_installations(self):
+        import asyncio
+        import os
+        from unittest.mock import AsyncMock, Mock, patch
+        from harbor.environments.docker.docker import DockerEnvironment
+        from harbor.models.job.config import JobConfig
+        from harbor.models.agent.context import AgentContext
+        from collab_direct import PairedDirect
+        from contract import check_clients
+        from game_network import stage
+        from game_instructions import target
+        from run_pair import pair
+        config = json.loads((ROOT / "configs/harbor/game-llm.json").read_bytes())
+        job = JobConfig(**pair(config))
+        agent = job.agents[0]
+        check_clients(job, {})
+        who = target(agent.import_path, kwargs=agent.kwargs)
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+                "OPENAI_API_KEY": "mock-key", "COLLAB_API_KEY": "mock-embedding"}, clear=True):
+            root = Path(tmp)
+            task = stage(TASK, root / "tasks", "restricted", instruction_target=who)
+            env = Mock(spec=DockerEnvironment, environment_dir=task / "environment")
+            env.service_exec = AsyncMock(return_value=Mock(return_code=0, stdout="", stderr=""))
+            env.service_download_dir = AsyncMock()
+            env.stop_service = AsyncMock()
+            env._run_docker_compose_command = AsyncMock()
+            controller = PairedDirect(logs_dir=root / "logs", model_name=agent.model_name, **agent.kwargs)
+            asyncio.run(controller.setup(env))
+            self.assertEqual(set(controller.roles), {"chef", "assistant"})
+            installs = [c.args[0][4] for c in env._run_docker_compose_command.call_args_list
+                        if c.args[0][-1] == "/app/output/game_player.py"]
+            self.assertCountEqual(installs, ["chef", "assistant"])
+            asyncio.run(controller.run((task / "instruction.md").read_text(), env, AgentContext()))
+            calls = [c for c in env.service_exec.call_args_list if "/app/output/gen.py" in c.args[0]]
+            self.assertCountEqual([c.kwargs["service"] for c in calls], ["chef", "assistant"])
+            for c in calls:
+                self.assertEqual(c.kwargs["env"]["OPENAI_API_KEY"], "mock-key")
+                self.assertNotIn("COLLAB_API_KEY", c.kwargs["env"])
+                self.assertEqual(c.kwargs["env"]["PYTHONPATH"], "/opt/game")
+
     def test_inclusive_delivery_deadline(self):
         from verify import evidence_for
         cfg = INSTANCE["native"]

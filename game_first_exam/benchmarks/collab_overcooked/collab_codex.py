@@ -46,6 +46,23 @@ class RoleEnvironment:
         )
 
 
+async def setup_kitchen(environment):
+    if not isinstance(environment, DockerEnvironment):
+        raise ValueError("Collab-Overcooked needs Harbor's Linux Docker environment")
+    isolation = await environment.service_exec("test ! -e /status && test ! -e /role && test ! -e /evidence",
+                                               service="main")
+    if isolation.return_code:
+        raise ValueError("Kitchen data exposed to the coordinator")
+    key = os.environ.get("COLLAB_API_KEY", "").strip()
+    if not key:
+        raise ValueError("Set COLLAB_API_KEY for the similarity service")
+    await environment._run_docker_compose_command(
+        ["exec", "-T", "--user", "65534", "similarity", "sh", "-c",
+         "until test -p /dev/shm/embedding.pipe; do sleep 0.1; done; cat > /dev/shm/embedding.pipe"],
+        stdin_data=key.encode(), timeout_sec=60,
+    )
+
+
 class PairedCodex(Codex):
     def __init__(self, logs_dir, **kwargs):
         super().__init__(logs_dir=logs_dir, **kwargs)
@@ -56,59 +73,50 @@ class PairedCodex(Codex):
             self.roles[role] = Codex(logs_dir=role_dir, **kwargs)
 
     async def setup(self, environment):
-        if not isinstance(environment, DockerEnvironment):
-            raise ValueError("Collab-Overcooked needs Harbor's Linux Docker environment")
-        isolation = await environment.service_exec("test ! -e /status && test ! -e /role && test ! -e /evidence",
-                                                   service="main")
-        if isolation.return_code:
-            raise ValueError("Kitchen data exposed to the coordinator")
-        key = os.environ.get("COLLAB_API_KEY", "").strip()
-        if not key:
-            raise ValueError("Set COLLAB_API_KEY for the similarity service")
-        await environment._run_docker_compose_command(
-            ["exec", "-T", "--user", "65534", "similarity", "sh", "-c",
-             "until test -p /dev/shm/embedding.pipe; do sleep 0.1; done; cat > /dev/shm/embedding.pipe"],
-            stdin_data=key.encode(), timeout_sec=60,
-        )
+        await setup_kitchen(environment)
         async with asyncio.TaskGroup() as tasks:
             for role, agent in self.roles.items():
                 tasks.create_task(agent.setup(RoleEnvironment(environment, role, agent.extra_env)))
 
     async def run(self, instruction, environment, context):
-        instruction = role_instruction(instruction)
-        result = await environment.service_exec("touch /status/start", service="sim")
-        if result.return_code:
-            raise RuntimeError("Cannot start the kitchen simulator")
-
-        async def play(role, agent):
-            scoped = RoleEnvironment(environment, role, agent.extra_env)
-            role_context = AgentContext()
-            try:
-                await agent.run(f"Your role is {role.title()}.\n\n{instruction}", scoped, role_context)
-            finally:
-                await environment.service_exec(f"touch /status/{role}-finished", service="sim")
-                agent.logs_dir.mkdir(parents=True, exist_ok=True)
-                try:
-                    await environment.service_download_dir("/logs/agent", agent.logs_dir, service=role)
-                    await environment.service_download_dir("/app/output", agent.logs_dir / "output", service=role)
-                finally:
-                    await environment.stop_service(role)
-            agent.populate_context_post_run(role_context)
-            return role_context
-
-        async with asyncio.TaskGroup() as tasks:
-            runs = [tasks.create_task(play(role, agent)) for role, agent in self.roles.items()]
-        for name in ("n_input_tokens", "n_output_tokens", "n_cache_tokens", "cost_usd"):
-            values = [getattr(run.result(), name) for run in runs]
-            if all(value is not None for value in values):
-                setattr(context, name, sum(values))
-        result = await environment.service_exec(
-            "while [ ! -s /status/state ]; do sleep 0.2; done; test \"$(cat /status/state)\" = complete",
-            service="sim", timeout_sec=30,
-        )
-        if result.return_code:
-            raise RuntimeError("The kitchen simulator did not complete")
+        return await run_seats(instruction, environment, context, self.roles, RoleEnvironment)
 
     def populate_context_post_run(self, context):
         # The two native trajectories have already been processed in their own directories.
         return None
+
+
+async def run_seats(instruction, environment, context, roles, environment_cls):
+    instruction = role_instruction(instruction)
+    result = await environment.service_exec("touch /status/start", service="sim")
+    if result.return_code:
+        raise RuntimeError("Cannot start the kitchen simulator")
+
+    async def play(role, agent):
+        scoped = environment_cls(environment, role, agent.extra_env)
+        role_context = AgentContext()
+        try:
+            await agent.run(f"Your role is {role.title()}.\n\n{instruction}", scoped, role_context)
+        finally:
+            await environment.service_exec(f"touch /status/{role}-finished", service="sim")
+            agent.logs_dir.mkdir(parents=True, exist_ok=True)
+            try:
+                await environment.service_download_dir("/logs/agent", agent.logs_dir, service=role)
+                await environment.service_download_dir("/app/output", agent.logs_dir / "output", service=role)
+            finally:
+                await environment.stop_service(role)
+        agent.populate_context_post_run(role_context)
+        return role_context
+
+    async with asyncio.TaskGroup() as tasks:
+        runs = [tasks.create_task(play(role, agent)) for role, agent in roles.items()]
+    for name in ("n_input_tokens", "n_output_tokens", "n_cache_tokens", "cost_usd"):
+        values = [getattr(run.result(), name) for run in runs]
+        if all(value is not None for value in values):
+            setattr(context, name, sum(values))
+    result = await environment.service_exec(
+        "while [ ! -s /status/state ]; do sleep 0.2; done; test \"$(cat /status/state)\" = complete",
+        service="sim", timeout_sec=30,
+    )
+    if result.return_code:
+        raise RuntimeError("The kitchen simulator did not complete")

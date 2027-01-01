@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime"), str(HERE)]
 import task_conventions as tc
-from benchmark_tools.exam_binding import consistent_jobs, exam_digest
+from benchmark_tools.direct_binding import consistent_jobs, exam_digest, model_matches
 from game_schemas import load_schema
 from native_grade import report_scores
 from verify import checked_result, evidence_for
@@ -77,7 +77,10 @@ def check_identity(job_id, entry, result, trial):
             or cfg.get("install_only") or cfg.get("source_trial")):
         raise ValueError("Trial identity or profile differs from its lock")
     model = ((result.get("agent_info") or {}).get("model_info") or {}).get("name")
-    if model is not None and model != agent["model_name"]:
+    if agent.get("import_path") == "collab_direct:PairedDirect":
+        if model is not None and not model_matches(agent, result["agent_info"]["model_info"]):
+            raise ValueError("Actual model differs from its lock")
+    elif model is not None and model != agent["model_name"]:
         raise ValueError("Actual model differs from its lock")
     return model
 
@@ -154,11 +157,11 @@ def score(jobs):
             check_budget(entry)
             if name in locked or name not in frozen or exam_digest(task) != frozen[name][0]:
                 raise ValueError("Duplicate, unknown or stale task in job lock")
-            if (agent.get("import_path") != "collab_codex:PairedCodex" or not agent.get("model_name")
+            if (agent.get("import_path") not in {"collab_codex:PairedCodex", "collab_direct:PairedDirect"} or not agent.get("model_name")
                     or any(config_agent.get(k) != agent.get(k) for k in ("import_path", "model_name"))
                     or config_agent.get("kwargs", {}) != agent.get("kwargs", {})
                     or any(config_agent.get(k, v) != v for k, v in agent.items())):
-                raise ValueError("Expected the locked paired Codex profile")
+                raise ValueError("Expected the locked paired profile")
             if profile is None:
                 profile = agent
             if profile != agent:

@@ -8,7 +8,9 @@
 | [deepseek-harness-native.json](deepseek-harness-native.json) | Harbor 内置的 DeepSeek Harness，使用 `DEEPSEEK_API_KEY` |
 | [codex-deepseek.json](codex-deepseek.json) 和 [claude-deepseek.json](claude-deepseek.json) | 两种编码 Agent 的配置示例，需分别核对所用 CLI 的认证与提供商设置 |
 | [direct-llm.json](direct-llm.json) | 固定控制程序将标准 Room 的公开文字观测交给模型，每次返回一个动作 |
-| [direct-vlm.json](direct-vlm.json)、[cua.json](cua.json) 和 [cua-viewer.json](cua-viewer.json) | 视觉、画布输入及外部窗口模板。当前任务没有声明这些专属题面 |
+| [game-llm.json](game-llm.json) 和 [game-vlm.json](game-vlm.json) | [支持多模式的试卷](../../docs/direct_play.md)的直接文本与视觉配置，使用 `OPENAI_API_KEY`。双席任务通过 `run_pair.py` 启动 |
+| [direct-vlm.json](direct-vlm.json) | 原有短枚举动作模板，实际图像评测请选用支持视觉的模型和适合游戏动作长度的输出上限 |
+| [cua.json](cua.json) 和 [cua-viewer.json](cua-viewer.json) | 画布输入和窗口操作模板 |
 
 ## 准备工具
 

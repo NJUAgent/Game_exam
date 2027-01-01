@@ -87,17 +87,17 @@ def estimate_flash_usd(usage: AgentContext) -> dict | None:
 
 
 def populate(logs_dir: Path, context: AgentContext, version: str, *,
-             agent_name: str, log_key: str, max_log: int = _MAX_LOG) -> None:
+             agent_name: str, log_key: str, max_log: int = _MAX_LOG, max_line: int = _MAX_LINE) -> None:
     """Only count confirmed submissions. A killed writer may leave an incomplete tail."""
     summary = None
     try:
         with open_regular_no_follow(logs_dir / f"{log_key}.jsonl") as log:
-            start = Start.model_validate_json(log.readline(_MAX_LINE), strict=True)
+            start = Start.model_validate_json(log.readline(max_line), strict=True)
             steps = [Step(step_id=1, source="system", message=start.instruction)]
             calls = {}
             summary = start.model_dump(exclude={"event", "instruction"}, exclude_none=True)
             summary.update(reason="interrupted", accepted_actions=0, trajectory_complete=False)
-            while (line := log.readline(_MAX_LINE)):
+            while (line := log.readline(max_line)):
                 if log.tell() > max_log:
                     summary["reason"] = "log_limit"
                     break

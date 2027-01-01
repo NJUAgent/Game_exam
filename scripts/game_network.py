@@ -242,6 +242,8 @@ def stage(source, root, mode=None, *, tamper=False, instruction_target=None):
     selection = None
     if routed or tamper or mode == "restricted":
         selection = install_instruction(task, config, instruction_target if routed else target(None))
+    if selection:
+        _stage_player_view(task, selection, tc)
     if tamper:
         shutil.copyfile(tc.REPO_ROOT / "game_first_exam/tests/fixtures/game_tamper.sh", task / "solution/solve.sh")
         tc.normalize(task)
@@ -257,6 +259,33 @@ def stage(source, root, mode=None, *, tamper=False, instruction_target=None):
     if tamper or mode == "restricted" or selection:
         stamp_mtimes.stamp_tree(str(task), full=True)
     return task
+
+
+def _stage_player_view(task, selection, tc):
+    """A trusted staged Compose file selects the view. Players cannot change it over HTTP."""
+    from game_instructions import simulator_view
+    kind = selection["agent_type"]
+    if kind not in ("direct_llm", "direct_vlm"):
+        return
+    benchmark = tc.BENCHMARK_IDS.get(tc.bench_of(task))
+    if not simulator_view(benchmark, selection):
+        return
+    if benchmark == "openra_rl":
+        # The coding clock ends *before* the nine games. Live control must span
+        # the same schedule (9 x 1200 s, plus 1200 s for starts and collection).
+        meta = task / "task.toml"
+        meta.write_text(tc.set_table_keys(meta.read_text(), "agent", {"timeout_sec": 12000.0}, task.name))
+        tc.normalize(task)
+    path = task / "environment/docker-compose.yaml"
+    text = path.read_text()
+    before, marker, after = text.partition("\n  sim:\n")
+    section = re.split(r"\n  \S", after, maxsplit=1)[0]
+    if not marker or "GAME_DIRECT_VIEW" in text:
+        raise ValueError("Missing or ambiguous simulator for direct play")
+    key = "    environment:\n"
+    if key not in section:
+        after = key + after
+    path.write_text(before + marker + after.replace(key, key + f"      GAME_DIRECT_VIEW: {kind}\n", 1))
 
 
 def _restrict(task, tc):

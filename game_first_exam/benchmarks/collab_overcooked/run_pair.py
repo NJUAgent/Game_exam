@@ -1,4 +1,4 @@
-"""Bind a Harbor Codex profile to both native seats of this suite only."""
+"""Bind one Harbor profile to both native seats of this suite only."""
 import argparse
 import json
 import sys
@@ -10,6 +10,14 @@ from tempfile import TemporaryDirectory
 
 def pair(config):
     agents = config.get("agents", [])
+    if len(agents) == 1 and agents[0].get("import_path") == "agents.direct.agent:DirectModelAgent":
+        from agents.common.model import provider
+        agent = dict(agents[0])
+        if agent.get("name") or agent.get("kwargs", {}).get("input_mode") != "text":
+            raise ValueError("Use one text-only direct profile")
+        host, _ = provider(agent["model_name"])
+        agent.update(import_path="collab_direct:PairedDirect", extra_allowed_hosts=[host])
+        return {**config, "agents": [agent]}
     if len(agents) != 1 or agents[0].get("name") != "codex" or "import_path" in agents[0]:
         raise ValueError("Supply one Harbor Codex profile")
     agent = dict(agents[0])
@@ -43,7 +51,7 @@ def main():
     home = Path(__file__).resolve().parent
     sys.path.insert(0, str(home.parents[2] / "scripts"))
     check_role_limits(home.parents[2])
-    env["PYTHONPATH"] = os.pathsep.join([str(home), env.get("PYTHONPATH", "")])
+    env["PYTHONPATH"] = os.pathsep.join([str(home), str(home.parents[2] / "scripts"), env.get("PYTHONPATH", "")])
     with TemporaryDirectory() as tmp:
         output = Path(tmp) / "profile.json"
         profile = pair(json.loads(args.profile.read_bytes()))

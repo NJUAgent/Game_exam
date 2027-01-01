@@ -1,6 +1,6 @@
 # Collab-Overcooked
 
-[正式试卷 v5.0.4](../../../configs/game_suites/collab-overcooked-exam.toml) · [冻结任务](../../tasks/collab-overcooked/) · [固定版本的原生厨房](https://github.com/YusaeMeow/Collab-Overcooked/tree/d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4)
+[正式试卷 v5.1.0](../../../configs/game_suites/collab-overcooked-exam.toml) · [冻结任务](../../tasks/collab-overcooked/) · [固定版本的原生厨房](https://github.com/YusaeMeow/Collab-Overcooked/tree/d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4)
 
 两席分别控制主厨和助手，协作完成一道菜。只有主厨拿到完整菜谱。每道菜两局均从同一初始布局开始。
 
@@ -88,9 +88,22 @@ python game_first_exam/benchmarks/collab_overcooked/score_exam.py jobs/kitchen-0
 
 补跑时用 `run_pair.py` 的 `-i` 只选择作废题，使用相同配置和新作业名。将补跑作业目录追加到原 2 轮之后。额外的有效局按同一题的作废顺序填补名额，`replacements` 记录对应的单局 ID。超过每题 2 局有效作答会报错。
 
+## 直接作答
+
+将 `configs/harbor/game-llm.json` 交给 `run_pair.py`。两席分别运行固定控制器，只读取自己的角色指令、当前消息和最近三次对话，返回计划和可选发言。两席均能看到 v5.0.4 补充的烤箱装盘计分规则。共享时钟、相似度服务、动作提交和独立验分与 Codex 共用。角色模型凭据和 `COLLAB_API_KEY` 分开提供。
+
+在仓库根目录预览，无需调用模型。正式作答沿用下方的独立验分和整卷重复次数。不同作答模式分开汇总。
+
+```bash
+python game_first_exam/benchmarks/collab_overcooked/run_pair.py \
+  configs/harbor/game-llm.json --job-name kitchen-text-preview --list
+```
+
+[同题运行命令与比较边界](../../../docs/direct_play.md) · [固定控制器接口](direct_player.py)
+
 ## Harbor 0.31.0 接入
 
-本卷 v5.0.4 的 10 个任务声明 `coding`。脚本驱动两名角色的独立观测、同步动作和对话。需要专用双角色入口，普通单会话预览不能替代。每局最多 120 个联合动作，墙钟 2,260 或 2,540 秒。 通过 run_pair.py 启动双席，普通单席客户端无法代替两名协作者。
+本卷 v5.1.0 的 10 个任务声明 `coding`、`direct_llm`。脚本驱动两名角色的独立观测、同步动作和对话。需要专用双角色入口，普通单会话预览不能替代。每局最多 120 个联合动作，墙钟 2,260 或 2,540 秒。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -110,7 +123,7 @@ harbor run --game-suite collab-overcooked-exam --standard -l 1 -a codex --show-i
 
 v5.0.4 在十道题的评分段补充了烤箱装盘的 PC 匹配规则和 `native_PC` 对照字段。原生动作、验分逻辑和截止时间均沿用 v5.0.3。本版仅复核分发题面和非模型回归。
 
-### 固定输入复核（v5.0.3）
+### 历史版本的固定输入复核（v5.0.3）
 
 基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 10/10 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
 

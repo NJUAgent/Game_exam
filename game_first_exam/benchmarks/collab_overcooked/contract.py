@@ -28,11 +28,18 @@ def check_clients(config, images):
     from game_agent_config import effective_agent_id
     from game_offline import check_tools
 
-    if len(config.agents) != 1 or effective_agent_id(config.agents[0]) != "collab_codex:PairedCodex":
+    if len(config.agents) != 1 or effective_agent_id(config.agents[0]) not in {
+        "collab_codex:PairedCodex", "collab_direct:PairedDirect"
+    }:
         raise ValueError("Use run_pair.py for this two-seat task")
     agent = config.agents[0]
     if len(agent.extra_allowed_hosts or []) != 1:
         raise ValueError("The kitchen needs a single approved inference endpoint")
+    if effective_agent_id(agent) == "collab_direct:PairedDirect":
+        from agents.common.model import provider
+        if agent.kwargs.get("input_mode") != "text" or agent.extra_allowed_hosts != [provider(agent.model_name)[0]]:
+            raise ValueError("Expected the official endpoint for the paired text model")
+        return
     # Only the CLI probe needs the native tool name. Leave the real job and lock intact.
     native = agent.model_copy(update={"name": "codex", "import_path": None})
     check_tools(config.model_copy(update={"agents": [native]}), {images["chef"], images["assistant"]})
