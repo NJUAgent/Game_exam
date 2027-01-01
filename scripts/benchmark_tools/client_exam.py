@@ -60,6 +60,21 @@ def validate_layout(exam, schema, *, images, schema_file):
     }
     paths['environment/sim/Dockerfile']['/srv/adapter.py'] = schema_file.with_name('adapter.py')
     paths['tests/Dockerfile']['/tests/metric_rules.py'] = schema_file.with_name('metric_rules.py')
+    from benchmark_tools.collection import SEAL_COMMAND
+    verifier = (task / 'tests/test.sh').read_text()
+    sealed = any(h.get('service') == 'sim' and h.get('command', '').endswith(SEAL_COMMAND)
+                 for h in config['verifier']['collect'])
+    if sealed or 'episode_evidence.py' in verifier:
+        collected = {a['source'].rstrip('/') for a in config['artifacts']
+                     if isinstance(a, dict) and a.get('service') == 'sim'}
+        required = {'/data/episode.seal.json', '/data/episode.jsonl', '/data/final.json'}
+        if not sealed or 'python3 /tests/episode_evidence.py verify || exit $?' not in verifier.splitlines():
+            raise ValueError(f'{task.name}: episode collection and verification must be paired')
+        if '/data' not in collected and not required <= collected:
+            raise ValueError(f'{task.name}: missing episode evidence artifact')
+        source = ROOT / 'game_first_exam/runtime/episode_evidence.py'
+        paths['environment/sim/Dockerfile']['/srv/episode_evidence.py'] = source
+        paths['tests/Dockerfile']['/tests/episode_evidence.py'] = source
     for file, prefix in [('environment/sim/Dockerfile', '/srv'), ('tests/Dockerfile', '/tests')]:
         paths[file][prefix + '/instance_schema.py'] = schema_file
     if mode != 'standard':

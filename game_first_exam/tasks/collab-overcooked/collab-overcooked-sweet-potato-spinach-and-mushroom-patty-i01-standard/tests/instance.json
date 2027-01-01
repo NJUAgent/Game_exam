@@ -1,0 +1,37 @@
+{
+  "benchmark": "collab_overcooked",
+  "env_id": "sweet_potato_spinach_and_mushroom_patty",
+  "family": "level_6",
+  "seed": 0,
+  "max_steps": 120,
+  "protocol": "game-standard/2.2",
+  "schema_version": "game-instance/2.2",
+  "adapter_version": "1.0.0",
+  "native": {
+    "benchmark": "collab_overcooked",
+    "protocol": "collab-overcooked/native",
+    "family": "level_6",
+    "seed": 0,
+    "order": "sweet_potato_spinach_and_mushroom_patty",
+    "source_commit": "d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4",
+    "layout": "new_env",
+    "horizon": 120,
+    "repeats": 1,
+    "policy": "codex-pair",
+    "delivery_step": 97
+  },
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "metric_spec": {
+    "primary": "exam_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "order_delivered_on_time"
+  },
+  "observation_profile": "native-role-dialogue",
+  "initial_state_sha256": "ceeb0f550d9be2e7da0ac55c43fd5deced5bdb2e95f3ba3518c41d91f0361fb3"
+}

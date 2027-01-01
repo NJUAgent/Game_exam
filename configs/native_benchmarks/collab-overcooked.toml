@@ -1,0 +1,24 @@
+source = "https://github.com/YusaeMeow/Collab-Overcooked.git"
+revision = "d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4"
+repetitions = 2
+
+exam = [
+    "mashed_broccoli_and_bean_patty",
+    "mashed_carrot_and_chickpea_patty",
+    "mashed_cauliflower_and_lentil_patty",
+    "mashed_potato_and_pea_patty",
+    "mashed_sweet_potato_and_bean_patty",
+    "potato_carrot_and_onion_patty",
+    "romaine_lettuce_pea_and_tomato_patty",
+    "sweet_potato_spinach_and_mushroom_patty",
+    "taro_bean_and_bell_pepper_patty",
+    "zucchini_green_pea_and_onion_patty",
+]
+
+[level_weights_percent]
+level_5 = 40
+level_6 = 60
+
+[levels]
+level_5 = ["mashed_broccoli_and_bean_patty", "mashed_carrot_and_chickpea_patty", "mashed_cauliflower_and_lentil_patty", "mashed_potato_and_pea_patty", "mashed_sweet_potato_and_bean_patty"]
+level_6 = ["potato_carrot_and_onion_patty", "romaine_lettuce_pea_and_tomato_patty", "sweet_potato_spinach_and_mushroom_patty", "taro_bean_and_bell_pepper_patty", "zucchini_green_pea_and_onion_patty"]

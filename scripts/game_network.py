@@ -57,7 +57,20 @@ PRIVATE = {"internal": True, "driver_opts": {_GATEWAY: "isolated"}}
 OFFLINE = {"network_mode": "no-network", "allowed_hosts": None}
 
 
-def validate_compose(compose):
+def controlled_roles(task):
+    """Only a trusted host contract may opt clients into Harbor's egress namespace."""
+    import task_conventions as tc
+    from game_schemas import load_contract
+
+    benchmark = tc.BENCHMARK_IDS.get(tc.bench_of(task))
+    roles = getattr(load_contract(benchmark), "HARBOR_ROLES", frozenset()) if benchmark else frozenset()
+    if (not isinstance(roles, frozenset) or roles & {"main", "sim", "rcb_monitor"}
+            or any(not isinstance(role, str) or not re.fullmatch("[a-z][a-z0-9_]*", role) for role in roles)):
+        raise ValueError("invalid trusted inference service names")
+    return roles
+
+
+def validate_compose(compose, roles=frozenset()):
     """Check actual YAML, including flow syntax and merged keys, before any build."""
     import yaml
 
@@ -68,7 +81,9 @@ def validate_compose(compose):
     if not isinstance(doc, dict) or not isinstance(doc.get("services"), dict):
         raise ValueError("missing restricted Compose services")
     services = doc["services"]
-    backend = services.keys() - {"main", "sim", "rcb_monitor"}
+    if not roles <= services.keys() or (roles and "sim" not in services):
+        raise ValueError("missing registered inference services")
+    backend = services.keys() - {"main", "sim", "rcb_monitor"} - roles
     networks = {"default": PRIVATE, **({"backend": PRIVATE} if backend else {})}
     if (doc.keys() - {"services", "networks", "volumes"} or doc.get("networks") != networks
             or any((doc.get("volumes") or {}).values()) or (backend and "sim" not in services)):
@@ -82,7 +97,7 @@ def validate_compose(compose):
                 or name == "harbor-docker-egress-control-sidecar"):
             raise ValueError("invalid or reserved game service")
         monitor = name == "rcb_monitor"
-        expected = None if monitor or name == "main" else (
+        expected = None if monitor or name == "main" or name in roles else (
             ["default", "backend"] if name == "sim" and backend else
             ["default"] if name == "sim" else ["backend"])
         forbidden = {"privileged", "ports", "extends", "external_links", "links", "extra_hosts",
@@ -95,7 +110,7 @@ def validate_compose(compose):
             raise ValueError("use a pinned generated resource monitor")
         if (forbidden.intersection(spec) or spec.get("networks") != expected
                 or spec.get("network_mode") != ("none" if monitor else None)
-                or name == "main" and not {"ALL", "NET_RAW"}.intersection(spec.get("cap_drop", []))):
+                or (name == "main" or name in roles) and not {"ALL", "NET_RAW"}.intersection(spec.get("cap_drop", []))):
             raise ValueError(f"{name}: invalid restricted service network or privileges")
         for mount in spec.get("volumes", []):
             if monitor and mount == "./rcb_monitor/limits.json:/opt/rcb_monitor/limits.json:ro":
@@ -114,7 +129,7 @@ def validate(task, config):
         raise ValueError(f"{task.name}: restricted setup and separate verifier must be offline")
     if (task / "tests/docker-compose.yaml").exists():
         raise ValueError("restricted verifier requires a single offline image")
-    return validate_compose((task / "environment/docker-compose.yaml").read_text())
+    return validate_compose((task / "environment/docker-compose.yaml").read_text(), controlled_roles(task))
 
 
 def check_agent_hosts(hosts):
@@ -227,6 +242,8 @@ def stage(source, root, mode=None, *, tamper=False, instruction_target=None):
     selection = None
     if routed or tamper or mode == "restricted":
         selection = install_instruction(task, config, instruction_target if routed else target(None))
+    if selection:
+        _stage_player_view(task, selection, tc)
     if tamper:
         shutil.copyfile(tc.REPO_ROOT / "game_first_exam/tests/fixtures/game_tamper.sh", task / "solution/solve.sh")
         tc.normalize(task)
@@ -244,6 +261,33 @@ def stage(source, root, mode=None, *, tamper=False, instruction_target=None):
     return task
 
 
+def _stage_player_view(task, selection, tc):
+    """A trusted staged Compose file selects the view. Players cannot change it over HTTP."""
+    from game_instructions import simulator_view
+    kind = selection["agent_type"]
+    if kind not in ("direct_llm", "direct_vlm"):
+        return
+    benchmark = tc.BENCHMARK_IDS.get(tc.bench_of(task))
+    if not simulator_view(benchmark, selection):
+        return
+    if benchmark == "openra_rl":
+        # The coding clock ends *before* the nine games. Live control must span
+        # the same schedule (9 x 1200 s, plus 1200 s for starts and collection).
+        meta = task / "task.toml"
+        meta.write_text(tc.set_table_keys(meta.read_text(), "agent", {"timeout_sec": 12000.0}, task.name))
+        tc.normalize(task)
+    path = task / "environment/docker-compose.yaml"
+    text = path.read_text()
+    before, marker, after = text.partition("\n  sim:\n")
+    section = re.split(r"\n  \S", after, maxsplit=1)[0]
+    if not marker or "GAME_DIRECT_VIEW" in text:
+        raise ValueError("Missing or ambiguous simulator for direct play")
+    key = "    environment:\n"
+    if key not in section:
+        after = key + after
+    path.write_text(before + marker + after.replace(key, key + f"      GAME_DIRECT_VIEW: {kind}\n", 1))
+
+
 def _restrict(task, tc):
     path = task / "task.toml"
     data = tc.set_table_keys(path.read_text(), "agent", policy(task), task.name)
@@ -252,12 +296,14 @@ def _restrict(task, tc):
     compose = path.read_text()
     if tc.rcb_monitor_inject.is_generated(compose):
         compose = "services:\n  main:\n"
-    if "    cap_drop: [NET_RAW]" not in compose:
+    # An existing drop of ALL is stricter. Never emit a duplicate YAML key.
+    main_block = re.split(r"\n  \S", compose.partition("  main:\n")[2], maxsplit=1)[0]
+    if "    cap_drop:" not in main_block:
         compose = compose.replace("  main:\n", "  main:\n    cap_drop: [NET_RAW]\n", 1)
     # Keep private loopback listeners out of the agent namespace. Extra
     # services (e.g. a game executor and server) see only an internal backend.
     services = re.findall(r"^  ([\w-]+): *$", compose.split("\nvolumes:", 1)[0], re.M)
-    backend = set(services) - {"main", "sim", "rcb_monitor"}
+    backend = set(services) - {"main", "sim", "rcb_monitor"} - controlled_roles(task)
     compose += "\nnetworks:\n"
     for network in (["default", "backend"] if backend else ["default"]):
         compose += f"  {network}:\n    internal: true\n    driver_opts:\n      {_GATEWAY}: isolated\n"

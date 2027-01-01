@@ -10,7 +10,7 @@ from harbor.environments.docker.utils import default_docker_platform, ensure_doc
 from harbor.models.task.task import Task
 from harbor.models.task.verifier_mode import resolve_verifier_environment_definition
 
-from game_network import validate_compose, _GATEWAY
+from game_network import controlled_roles, validate_compose, _GATEWAY
 
 # Never obtain this plan from a task or from mutable, agent-produced files.
 prepared = ContextVar("game_prepared_images", default=None)
@@ -77,7 +77,7 @@ async def prepare_job(job):
         directory = task.paths.environment_dir.resolve()
         if not verifier or verifier.directory != task.paths.tests_dir or not verifier.bundled_tests:
             raise ValueError("restricted games require a separate bundled verifier")
-        services = validate_compose((directory / "docker-compose.yaml").read_text())
+        services = validate_compose((directory / "docker-compose.yaml").read_text(), controlled_roles(directory.parent))
         # Let Compose itself resolve native build args (including opt-in license flags).
         if any((s.get("build") or {}).get("args") for s in services.values() if isinstance(s.get("build"), dict)):
             rendered = json.loads(docker("compose", "-f", str(directory / "docker-compose.yaml"),
@@ -92,24 +92,38 @@ async def prepare_job(job):
         images[directory] = row
         tests = verifier.directory.resolve()
         images[tests] = {SIDECAR: sidecar, "main": await build(tests, platform, "verifier", timeout=timeout)}
-    check_tools(job.config, {row["main"] for folder, row in images.items() if folder.name == "environment"})
+    # Multi-seat clients install tools in the player containers, not the coordinator.
+    main_images = set()
+    for folder, row in images.items():
+        if folder.name != "environment":
+            continue
+        if controlled_roles(folder.parent):
+            import task_conventions as tc
+            from game_schemas import load_contract
+            contract = load_contract(tc.BENCHMARK_IDS[tc.bench_of(folder.parent)])
+            contract.check_clients(job.config, row)
+        else:
+            main_images.add(row["main"])
+    if main_images:
+        check_tools(job.config, main_images)
     return images
 
 
-def topology(names, model):
-    backend = set(names) - {"main", "sim", SIDECAR, "rcb_monitor"}
+def topology(names, model, roles=frozenset()):
+    backend = set(names) - {"main", "sim", SIDECAR, "rcb_monitor"} - roles
     expected = {"main": ["harbor"], SIDECAR: ["default"] + (["model"] if model else [])}
     if "sim" in names:
         expected["sim"] = ["default"] + (["backend"] if backend else [])
     if "rcb_monitor" in names:
         expected["rcb_monitor"] = []
     expected.update({name: ["backend"] for name in backend})
+    expected.update({name: ["harbor"] for name in roles})
     return expected
 
 
-def validate_rendered(compose, images, model):
+def validate_rendered(compose, images, model, roles=frozenset()):
     """Check the final Compose merge before creating any task service."""
-    plan = topology(images, model)
+    plan = topology(images, model, roles)
     networks = compose["networks"]
     if set(networks) != set().union(*plan.values()) - {"harbor"} or compose["services"].keys() != images.keys():
         raise ValueError("unexpected service or network after Compose merge")
@@ -123,8 +137,8 @@ def validate_rendered(compose, images, model):
                 or spec.get("privileged") or spec.get("ports")):
             raise ValueError(f"{name}: unprepared image or host access")
         mode = spec.get("network_mode")
-        if name == "main":
-            valid = mode == f"service:{SIDECAR}" and "NET_RAW" in spec.get("cap_drop", [])
+        if name == "main" or name in roles:
+            valid = mode == f"service:{SIDECAR}" and bool({"ALL", "NET_RAW"}.intersection(spec.get("cap_drop", [])))
         elif name == "rcb_monitor":
             valid = mode == "none"
         else:
@@ -143,7 +157,7 @@ def verify_isolation(task, evidence, policy):
     model = bool(set(policy["allowed_hosts"]) - {"sim"})
     denied = {"network_mode": "no-network", "allowed_hosts": []}
     seen = set()
-    for role, expected in (("agent", topology(services, model)), ("verifier", topology([], False))):
+    for role, expected in (("agent", topology(services, model, controlled_roles(task))), ("verifier", topology([], False))):
         record = evidence[role]
         if not isinstance(record, dict) or record.get("baseline") != "no-network":
             return False
@@ -167,7 +181,7 @@ def verify_isolation(task, evidence, policy):
     return True
 
 
-def audit(project, images, model):
+def audit(project, images, model, roles=frozenset()):
     """Inspect only this project's topology and image IDs, never credentials or container commands."""
     ids = docker("ps", "-q", "--filter", f"label=com.docker.compose.project={project}").split()
     if not ids:
@@ -183,7 +197,7 @@ def audit(project, images, model):
         rows[service] = (cid, mode, networks or {})
     if rows.keys() != images.keys():
         raise RuntimeError("incomplete restricted service set")
-    expected = topology(images, model)
+    expected = topology(images, model, roles)
     required = set().union(*expected.values()) - {"harbor"}
     names = {f"{project}_{key}": key for key in sorted(required)}
     fmt = '[{{json .Name}},{{json .Id}},{{json .Internal}},{{json .Options}},{{json .EnableIPv6}}]'
@@ -197,9 +211,9 @@ def audit(project, images, model):
     services = {}
     for name, (cid, mode, networks) in rows.items():
         links = expected[name]
-        if name == "main":
+        if name == "main" or name in roles:
             if mode != f"container:{rows[SIDECAR][0]}":
-                raise RuntimeError("main is not controlled by Harbor")
+                raise RuntimeError(f"{name} is not controlled by Harbor")
         elif name == "rcb_monitor":
             if mode != "none":
                 raise RuntimeError("monitor has network access")

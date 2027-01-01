@@ -10,7 +10,7 @@ from harbor.utils.path_safety import copy_tree_no_follow
 from harbor.environments.docker.docker import DockerEnvironment
 from harbor.models.task.config import NetworkMode
 
-from game_network import PRIVATE, check_agent_hosts, phase_records
+from game_network import controlled_roles, PRIVATE, check_agent_hosts, phase_records
 from game_offline import SIDECAR, audit, prepared, validate_rendered
 
 
@@ -40,6 +40,7 @@ class GameDockerEnvironment(DockerEnvironment):
         if agent_env and not phases and self.network_policy.network_mode == NetworkMode.NO_NETWORK:
             self._game_phase = self.network_policy
 
+        self._inference_roles = frozenset()
         self._offline_images = None
         self._isolation = None
 
@@ -87,8 +88,8 @@ class GameDockerEnvironment(DockerEnvironment):
         path = super()._write_egress_control_services_compose_file()
         if not self._offline_images:
             return path
-        if not path or self._egress_controlled_service_names() != ["main"]:
-            raise ValueError("expected only main to share Harbor's egress namespace")
+        if not path or set(self._egress_controlled_service_names()) != {"main", *self._inference_roles}:
+            raise ValueError("only registered clients may share Harbor's egress namespace")
         data = json.loads(path.read_text())
         services = data["services"]
         for name, image in self._offline_images.items():
@@ -110,7 +111,7 @@ class GameDockerEnvironment(DockerEnvironment):
                 merged = await super()._run_docker_compose_command(["config", "--format", "json"])
                 # Harbor merges stderr into stdout. Ignore warning lines before the JSON.
                 data = merged.stdout or ""
-                validate_rendered(json.loads(data[data.index("{"):]), self._offline_images, self._model_route)
+                validate_rendered(json.loads(data[data.index("{"):]), self._offline_images, self._model_route, self._inference_roles)
                 command = [*command, "--pull", "never", "--no-build"]
         return await super()._run_docker_compose_command(command, *args, **kwargs)
 
@@ -122,6 +123,8 @@ class GameDockerEnvironment(DockerEnvironment):
                     or not self._game_phase or self._game_phase.network_mode == NetworkMode.PUBLIC
                     or self._game_role == "verifier" and self._game_phase.network_mode != NetworkMode.NO_NETWORK):
                 raise ValueError("restricted game requires offline setup and the game_network:AgentNetwork plugin")
+            if self._game_role == "agent":
+                self._inference_roles = controlled_roles(self.environment_dir.parent)
             self._offline_images = images[self.environment_dir.resolve()]
             self.validate_network_policy_support(self._game_phase)
             self._model_route = bool(set(self._game_phase.allowed_hosts) - {"sim"})
@@ -132,7 +135,7 @@ class GameDockerEnvironment(DockerEnvironment):
             force_build = False
         await super().start(force_build=force_build)
         if self._offline_images:
-            evidence = await asyncio.to_thread(audit, self.session_id.lower(), self._offline_images, self._model_route)
+            evidence = await asyncio.to_thread(audit, self.session_id.lower(), self._offline_images, self._model_route, self._inference_roles)
             self._isolation = evidence
             evidence["policy_sequence"] = []
             sink = phase_records.get()

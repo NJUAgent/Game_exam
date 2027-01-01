@@ -103,7 +103,7 @@ def output_collected(trial):
         return False
 
 
-def grading_issue(rewards, metrics, final, primary, verifier, mode=None):
+def grading_issue(rewards, metrics, final, primary, verifier, mode=None, *, benchmark=None):
     """Game validity is separate from both the score and Harbor execution policy."""
     category = metrics.get("error_category") or final.get("error_category")
     if category or any(rewards.get(k) for k in ("infra_error", "grader_error", "environment_error", "sim_error")):
@@ -139,6 +139,14 @@ def grading_issue(rewards, metrics, final, primary, verifier, mode=None):
         return "evidence", "Final counters differ from verifier rewards"
     if not rejected and (final.get("metrics") != native
                          or ("success" in final and final["success"] != rewards.get("success"))):
+        if benchmark:
+            from game_schemas import load_contract
+            try:
+                check = getattr(load_contract(benchmark), "report_verdict", None)
+                if check and check(final, metrics, rewards):
+                    return None
+            except (KeyError, ValueError, TypeError, OverflowError, AttributeError):
+                pass
         return "evidence", "Final state differs from verifier metrics"
     return None
 
@@ -178,7 +186,8 @@ def summarize_trial(path, *, require_output=False, planned=None, record=None, en
     primary = record["metric_spec"]["primary"] if record else None
     verifier = load_json(path.parent / "verifier/reward.json") if record else None
     mode = record.get("conditions", {}).get("mode") if record else None
-    issue = issue or grading_issue(rewards, metrics, final, primary, verifier, mode)
+    issue = issue or grading_issue(rewards, metrics, final, primary, verifier, mode,
+                                   benchmark=record.get("benchmark") if record else None)
     if not issue and record and "instance_sha256" in record and final.get("instance_sha256") != record["instance_sha256"]:
         issue = ("evidence", "Final state belongs to a different or unidentified frozen instance")
     if not issue:
@@ -219,6 +228,14 @@ def summarize_trial(path, *, require_output=False, planned=None, record=None, en
     if success_available is False and status != "not_a_result":
         status = "scored"
     attribution = _viewer_attribution(result, gaps)
+    if record and record.get("benchmark"):
+        from benchmark_tools.direct_evidence import inspect_trial, recording_status
+        direct = inspect_trial(path.parent, result, record["benchmark"])
+        if direct.get("direct_execution") == "invalid_evidence":
+            gaps.append("direct_evidence_missing_or_inconsistent")
+        if direct:
+            attribution.update(direct, recording=recording_status(path.parent),
+                               model_attribution_allowed=direct["direct_execution"] == "verified")
     return {
         **attribution,
         **_agent_termination(result, gaps),
@@ -431,6 +448,9 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
         and all(row["evidence_complete"] for row in trials)
     )
     summary["score_complete"] = summary["complete"]  # Historical coverage flag.
+    if any("direct_execution" in row for row in trials):
+        summary["model_attribution_allowed"] = (summary["evidence_complete"] and
+            all(row.get("direct_execution") == "verified" for row in trials))
     summary["report_status"] = (
         "score_incomplete" if not summary["score_complete"] else
         "audit_incomplete" if not summary["evidence_complete"] else "complete"
@@ -546,7 +566,7 @@ def write_harbor_report(job):
     from game_evidence import PROVENANCE_SCHEMA, agent_identity, delivery_record, finished_job, read_job
     from game_instances import validate_instance
     from task_conventions import mode_of, task_toml
-    from game_instructions import instruction_record
+    from game_instructions import instruction_record, simulator_view
 
     job = Path(job).resolve()
     provenance = json.loads((job / "game-provenance.json").read_text())
@@ -574,7 +594,22 @@ def write_harbor_report(job):
             delivery_record(task.path, task_config, config) if current else
             instruction_record(task.path, task_config, agent_identity(plan.agent))
         )
-        records[task.name]["instance_sha256"] = frozen_instance_metadata(instance)["instance_sha256"]
+        record = records[task.name]
+        selection = record["instruction"]
+        if selection.get("agent_type") in ("direct_llm", "direct_vlm"):
+            record["conditions"]["agent_type"] = selection["agent_type"]
+            profile = simulator_view(instance["benchmark"], selection)
+            if profile:
+                record["source_observation_profile"] = record["observation_profile"]
+                record["observation_profile"] = profile
+                record["interface"].update(observation_profile=profile, images=selection["agent_type"] == "direct_vlm")
+            if instance["benchmark"] in ("openra_rl", "openttd_bench"):
+                # Keep outer match/settlement steps separate from the player's protocol.
+                record["schedule_interface"] = report_record(instance, mode_of(task.path), task.digest)["interface"]
+                live = instance["benchmark"] == "openra_rl"
+                record["interface"].update(action_mode="text", action_method="callback" if live else "company_command",
+                                           timing="native-wall-clock" if live else "action-stepped")
+        record["instance_sha256"] = frozen_instance_metadata(instance)["instance_sha256"]
     if (current or "instructions" in provenance) and provenance.get("instructions") != {
         name: record["instruction"] for name, record in records.items()
     }:

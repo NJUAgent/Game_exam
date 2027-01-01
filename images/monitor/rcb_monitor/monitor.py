@@ -140,8 +140,22 @@ SESSION_LOG_TAIL = 4096         # bytes of the copied tail compared at every tic
 
 
 # --------------------------------------------------------------------------------------------------- small helpers
+# Sample intervals, CPU deltas and remaining time must share a monotonic
+# timeline. Keep epoch units for the existing record format and deadline.
+_EPOCH = time.time() - time.monotonic()
+
+
 def now():
-    return time.time()
+    return _EPOCH + time.monotonic()
+
+
+def resume_clock(name):
+    """A sidecar restart in this job uses the original host monotonic epoch."""
+    global _EPOCH
+    prior = rcb_limits.read_json(os.path.join(REC, name)) or {}
+    offset = prior.get("monotonic_epoch")
+    if isinstance(offset, (int, float)) and 0 < offset < 1e11:
+        _EPOCH = offset
 
 
 def rl(p):
@@ -2187,7 +2201,7 @@ class Monitor:
         self.caps["nofile"] = raise_nofile()
         os.makedirs(REC, exist_ok=True)
         restarted = os.path.exists(os.path.join(REC, "meta.json"))
-        meta = {"format": rcb_limits.FORMAT, "started": round(self.t0, 2), "enforce": self.enforce, "tolerance": self.tol,
+        meta = {"monotonic_epoch": _EPOCH, "format": rcb_limits.FORMAT, "started": round(self.t0, 2), "enforce": self.enforce, "tolerance": self.tol,
                 "limits": self.lim,
                 "capabilities": self.caps, "beacons": {k: bool(v) for k, v in self.beacon.items()}}
         if self.switch_error:
@@ -2294,7 +2308,7 @@ class Monitor:
                 event("gpu_unmeasured", processes=unknown,
                       why="NVML does not tell the GPU memory of processes in scope (MIG / vGPU?): counted as 0")
         obs = [m for m in ms if m["kind"] == "observe"]
-        append("samples.jsonl", {"t": round(t, 2), "scope": vals,
+        append("samples.jsonl", {"t": round(t, 2), "wall_t": round(time.time(), 2), "scope": vals,
                                  "observe": {"gpu_memory_gb": round(sum(m["gpu_memory_gb"] for m in obs), 3),
                                              "memory_gb": round(sum(m["memory_gb"] for m in obs), 3),
                                              "processes": sum(m["processes"] for m in obs)},
@@ -2415,7 +2429,7 @@ def beacon(rounds=None):
         if isinstance(st.get("started"), (int, float)):
             start = float(st["started"])
         else:
-            write_json(os.path.join(REC, "beacon.json"), {"started": round(start, 2)})
+            write_json(os.path.join(REC, "beacon.json"), {"started": round(start, 2), "monotonic_epoch": _EPOCH})
     except OSError:
         pass
     n = 0
@@ -2435,6 +2449,7 @@ def beacon(rounds=None):
 
 
 def main(argv):
+    resume_clock("beacon.json" if argv[:1] == ["beacon"] else "meta.json")
     if argv[:1] == ["beacon"]:
         return beacon()
     if argv[:1] == ["seal"]:
