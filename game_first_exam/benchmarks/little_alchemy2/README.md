@@ -91,6 +91,19 @@ harbor run --game-suite little-alchemy2-exam --standard -l 1 -a codex --show-ins
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
 
+### 本版固定输入复测（v3.1.1）
+
+基于 `main@a95d802a`，`python ci_checks/check-games.py` 通过。下表列出 Harbor 0.31.0 在受限网络下的样例。每局启用了资源限制，核对了监控、独立验分和录像帧数。直接作答使用固定回复代替模型请求。本轮未调用模型，样例分数仅用于复核。
+
+| 入口 | 任务 | 步数 | 主分 | 监控样本 | 录像帧数 |
+|---|---|---:|---:|---:|---:|
+| `coding` | `little-alchemy2-exploration-i01-standard` | 100 | 100 | 3 | 101 |
+| `coding` | `little-alchemy2-farm-to-table-i01-standard` | 100 | 10 | 4 | 101 |
+| `coding` | `little-alchemy2-moon-mission-i01-standard` | 100 | 0 | 3 | 101 |
+| `direct_llm` | `little-alchemy2-exploration-i01-standard` | 6 | 5 | 3 | 7 |
+
+三道 100 步的编程样例使用相同的固定组合序列。每一题的动作、状态指纹和奖励逐步核对，末步库存均为 100，未额外解锁 `time`。这是同条件边界回归，未取得审查方的原始动作文件。
+
 ### 历史版本的固定输入复核（v3.0.1）
 
 基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 5/5 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
