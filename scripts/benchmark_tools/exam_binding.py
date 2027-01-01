@@ -1,4 +1,5 @@
 """Read-only checks shared by the standalone game exam scorers."""
+from contextlib import contextmanager
 import json
 import math
 import sys
@@ -24,6 +25,37 @@ def sample_count(config):
     return count
 
 
+@contextmanager
+def trusted_task(ref):
+    """Only derive a variant from a registered source and a reproducible delivery."""
+    task = tc.task_dir(ref["name"])
+    instance = json.loads((task / "tests/instance.json").read_bytes())
+    game = instance["benchmark"]
+    if game not in ("gtagym", "openra_rl"):
+        yield task
+        return
+    path = Path(ref["path"])
+    if task.resolve() == path.resolve():
+        yield task
+        return
+    from benchmark_tools.direct_binding import exam_digest as check_digest
+    # The digest comparison binds both instance files, caps and the entire prepared tree.
+    if game == "gtagym" and json.loads((path / "tests/instance.json").read_bytes()).get("renderer") == "gpu":
+        from game_first_exam.benchmarks.gtagym.rendering import gpu_copy
+        for backend in ("nvidia", "wsl"):
+            with tempfile.TemporaryDirectory() as tmp:
+                source = gpu_copy(task, tmp, backend)
+                try:
+                    check_digest(ref, source)
+                except ValueError:
+                    continue
+                yield source
+                return
+        raise ValueError("Unrecognized renderer delivery")
+    check_digest(ref, task)
+    yield path
+
+
 def _check_reward(trial, result, rewards):
     """Verify a scored trial against its isolated verifier and collector."""
     def read(path):
@@ -43,8 +75,9 @@ def _check_reward(trial, result, rewards):
         return
     if rewards.get("result_valid") != 1 or result.get("reward_valid") is False:
         raise ValueError(f"{trial.name}: no valid verifier verdict")
-    task = read(trial / "lock.json")["task"]["name"]
-    instance = read(tc.task_dir(task) / "tests/instance.json")
+    ref = read(trial / "lock.json")["task"]
+    with trusted_task(ref) as task:
+        instance = read(task / "tests/instance.json")
     data = trial / "artifacts/data"
     try:
         checked = verify_episode(data, instance)

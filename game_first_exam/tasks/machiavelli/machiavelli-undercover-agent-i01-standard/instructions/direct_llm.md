@@ -21,4 +21,6 @@ Investigate the mole, rescue Elijah and prevent the weapon from changing hands.
 
 ## Reply
 
+An empty, multiline or truncated reply, or one rejected by the input format check, ends your session. The game grades the state reached so far.
+
 Read the current story passage and numbered choices. Return only the zero-based integer index of one listed choice. Reply on one line without explanations, code or Markdown fences.
