@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "3.1.0"
+version = "3.1.1"
 tier = "evaluation"
-name = "games-openra-rl-exam-v3.1.0"
+name = "games-openra-rl-exam-v3.1.1"
 files_images = ["connection-files", "episode-evidence-files", "game-files", "openra-rl-files"]
 
 [[tasks]]

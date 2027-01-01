@@ -15,4 +15,6 @@ Each opponent contributes one third of your score. All three matches per opponen
 
 ## Reply
 
+A late reply is rejected and never applied to another turn. An empty, malformed, multiline or truncated reply forfeits this match. The remaining schedule continues.
+
 Return a compact JSON array of native command objects conforming to the commands schema. Use `[]` to wait. Reply on one line without explanations, code or Markdown fences.

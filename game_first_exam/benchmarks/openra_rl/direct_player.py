@@ -31,7 +31,7 @@ class Live:
             value = self.game.request("/live")
             if value.get("done"):
                 return {"step": self.step_id, "done": True}
-            if value.get("turn"):
+            if value.get("turn", 0) > self.turn:
                 self.turn = value["turn"]
                 fresh = self.match != value["match"]
                 self.match = value["match"]
@@ -49,9 +49,18 @@ class Live:
         except (ValueError, RecursionError):
             commands = None
         # A late reply must never be applied to the next match.
-        self.game.request("/act", {"turn": self.turn, "commands": commands})
-        self.step_id += 1
-        return self.observe()
+        packet = {"turn": self.turn, "commands": commands}
+        try:
+            receipt = self.game.request("/act", packet)
+        except OSError:
+            # Turn IDs are unique across the entire schedule. Retry only this turn.
+            receipt = self.game.request("/act", packet)
+        if type(receipt.get("accepted")) is not bool:
+            raise ValueError("Missing OpenRA receipt")
+        accepted = receipt["accepted"]
+        if accepted:
+            self.step_id += 1
+        return dict(self.observe(), reply_accepted=accepted)
 
 
 def client():

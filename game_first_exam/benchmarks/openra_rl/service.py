@@ -74,10 +74,15 @@ class LiveReceiver(Receiver):
         with live.changed:
             valid = (live.pending is not None and packet["turn"] == live.turn
                      and time.monotonic() < live.until)
+            # A lost receipt may be requested again, even after the match changes.
+            # Never apply the retry to the new pending decision.
             if valid:
+                live.last_packet = packet
                 live.commands = packet["commands"]
                 live.pending = None
                 live.changed.notify_all()
+            elif packet == live.last_packet:
+                valid = True
         self.reply(200, {"accepted": valid})
 
 
@@ -94,7 +99,7 @@ class Callbacks:
         self.changed = Condition()
         self.match = self.turn = 0
         self.started = self.done = False
-        self.pending = None
+        self.pending = self.last_packet = None
 
     @contextmanager
     def connect(self):

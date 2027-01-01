@@ -2,7 +2,7 @@ FROM game-exam-openra-rl:0fa2239e9bb41711adb1094eaf9c97ba72ee7cb6-exam-v3
 ENTRYPOINT []
 USER root
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /grade.py /config_schema.py /reducers.py /tests/
-COPY --from=ghcr.io/mll-lab-nu/efe:openra-rl-files-0.5.0@sha256:c6f9a977285fb81333999c918b1ea004fc278c8a2a46bbc91aa100229571ce72 /instance_schema.py /metric_rules.py /match_evidence.py /verify.py /program.py /render_video.py /tests/
+COPY --from=ghcr.io/mll-lab-nu/efe:openra-rl-files-0.5.1@sha256:46f13091d9bbd972ef381236d10bc3c62741d001c105fe74d0a61ade4dabbaa6 /instance_schema.py /metric_rules.py /match_evidence.py /verify.py /program.py /render_video.py /tests/
 COPY instance.json /tests/instance.json
 RUN python -m pip install --no-cache-dir imageio-ffmpeg==0.6.0 pillow==11.3.0
 COPY test.sh /tests/test.sh

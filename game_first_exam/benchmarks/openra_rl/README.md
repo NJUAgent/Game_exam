@@ -1,4 +1,4 @@
-# OpenRA-RL v3.1.0
+# OpenRA-RL v3.1.1
 
 [试卷](../../../configs/game_suites/openra-rl-exam.toml) · [冻结任务](../../tasks/openra-rl/openra-rl-program-i01-standard/) · [题面](../../tasks/openra-rl/openra-rl-program-i01-standard/instruction.md)
 
@@ -89,7 +89,7 @@ done
 
 ## Harbor 0.31.0 接入
 
-本卷 v3.1.0 的 1 个任务声明 `coding`、`direct_llm`。编码模式用 1,800 秒写 Python 回调。每份交卷后打 9 局，控制器读原生流。对局时钟为 25 tick/s，最多 30,000 tick 或 1,200 秒，另有故障保护。 使用独立程序执行器。截止后主容器停止，GameDockerEnvironment 通过公共封存目录检查取出单个常规文件。模拟器计算文件摘要，执行器只读封存副本。开发容器与模拟器不共享可写目录，收卷无需外网。
+本卷 v3.1.1 的 1 个任务声明 `coding`、`direct_llm`。编码模式用 1,800 秒写 Python 回调。每份交卷后打 9 局，控制器读原生流。对局时钟为 25 tick/s，最多 30,000 tick 或 1,200 秒，另有故障保护。 使用独立程序执行器。截止后主容器停止，GameDockerEnvironment 通过公共封存目录检查取出单个常规文件。模拟器计算文件摘要，执行器只读封存副本。开发容器与模拟器不共享可写目录，收卷无需外网。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
