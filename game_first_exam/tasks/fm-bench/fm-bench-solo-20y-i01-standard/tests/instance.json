@@ -1,0 +1,31 @@
+{
+  "env_id": "FM-Bench-Solo",
+  "family": "solo-20y",
+  "seed": 1,
+  "years": 20,
+  "club": "mid",
+  "opponents": "555",
+  "draft": true,
+  "sealed_bids": true,
+  "revival": true,
+  "source_commit": "47eb43922af60eebf080336ec60b029164c79e17",
+  "max_steps": 20000,
+  "benchmark": "fm_bench",
+  "observation_profile": "solo-tools-v1",
+  "metric_spec": {
+    "primary": "s_final",
+    "reducer": "family_macro",
+    "success_label": "completed_horizon",
+    "reducer_version": "1.0.0"
+  },
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "initial_state_sha256": "7b4d269b2895beea805d4e4d6adcb2a668933572f88d428534fc0b5b888cb2b4"
+}

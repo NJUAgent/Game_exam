@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "fm-bench-solo-20y-i01-standard"
+source_task = "FM-Bench-Solo"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fm-bench-elite-league-i02-standard"
+source_task = "FM-Bench-Solo"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fm-bench-limited-intel-i03-standard"
+source_task = "FM-Bench-Solo"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fm-bench-survival-i04-standard"
+source_task = "FM-Bench-Solo"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "fm-bench-ultimate-i05-standard"
+source_task = "FM-Bench-Solo"
+protocol = "game-standard/2.2"

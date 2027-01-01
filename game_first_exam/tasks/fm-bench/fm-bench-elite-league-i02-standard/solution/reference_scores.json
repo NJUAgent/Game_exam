@@ -1,0 +1,51 @@
+{
+  "actions": 5977,
+  "actions_sha256": "096376b46f3d115663e3099f39ee91b9985ecc3b26fc7ca9c24c9250a2def741",
+  "config": {
+    "draft": {
+      "enabled": true
+    },
+    "market_ai": {
+      "sealed_bids": true
+    },
+    "opponents": {
+      "tier_mix": "555",
+      "tier_order": [
+        "hard",
+        "hard",
+        "hard",
+        "hard",
+        "hard",
+        "hard",
+        "hard",
+        "hard",
+        "hard",
+        "hard",
+        "hard",
+        "hard",
+        "hard",
+        "hard",
+        "hard"
+      ]
+    },
+    "revival": {
+      "enabled": true
+    }
+  },
+  "engine_hash": "1ec7ad508f7ff65ef65497bdc585496494b9297ae4aef013f3c4cb960bc4b508",
+  "exact": {
+    "1024": 98.6065
+  },
+  "family": "elite-league",
+  "final_state_hash": {
+    "1024": "c7c7e0ddfae10f3fc6c33617b0ebb661"
+  },
+  "oracle": "harbor_adapter/oracle_v4.py (default configuration)",
+  "reference": {
+    "1024": 98.6
+  },
+  "seed": 1024,
+  "source_commit": "47eb43922af60eebf080336ec60b029164c79e17",
+  "stops": 408,
+  "track_years": 20
+}

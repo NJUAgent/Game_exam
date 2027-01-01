@@ -1,0 +1,45 @@
+{
+  "actions": 5214,
+  "actions_sha256": "5afc5e360c4ffc5b5d19b6a568244ccecd58ac03e406fcf06f80c65109744cc9",
+  "config": {
+    "board": {
+      "finance_penalty": -5,
+      "fire_below": 15,
+      "fire_vote_below": 25,
+      "patience_max": 2,
+      "patience_min": 2,
+      "target_cushion": 0
+    },
+    "draft": {
+      "enabled": true
+    },
+    "economy": {
+      "admin_settle_prob": 1.0
+    },
+    "market_ai": {
+      "sealed_bids": true
+    },
+    "opponents": {
+      "tier_mix": "555"
+    },
+    "revival": {
+      "enabled": false
+    }
+  },
+  "engine_hash": "1ec7ad508f7ff65ef65497bdc585496494b9297ae4aef013f3c4cb960bc4b508",
+  "exact": {
+    "7": 105.0938
+  },
+  "family": "survival",
+  "final_state_hash": {
+    "7": "bff37c51a16a9d85eac00b52cc06845c"
+  },
+  "oracle": "harbor_adapter/oracle_v4.py (default configuration)",
+  "reference": {
+    "7": 105.09
+  },
+  "seed": 7,
+  "source_commit": "47eb43922af60eebf080336ec60b029164c79e17",
+  "stops": 399,
+  "track_years": 20
+}

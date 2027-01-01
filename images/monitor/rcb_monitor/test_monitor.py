@@ -982,6 +982,8 @@ def _verify(samples=None, events=(), summary=None, env=None, limits=None, reward
                 for e in events:
                     fh.write(json.dumps(e) + "\n")
             if summary is not None:
+                if isinstance(summary, dict):
+                    summary = {"n_samples": len(samples), **summary}
                 json.dump(summary, open(os.path.join(rec, "summary.json"), "w"))
         json.dump(reward if reward is not None else {"success": 1, "infra_error": 0}, open(os.path.join(logs, "reward.json"), "w"))
         open(os.path.join(logs, "reward.txt"), "w").write(txt + "\n")
@@ -1161,12 +1163,20 @@ def test_oom_watch():
         f.cgroup("docker-main.scope", max_gb=29.0, oom=2, oom_kill=5)
         m.oomw.scan()
         monitor.OOM_CAP_WINDOW_SEC = keep
-        m.oomw.start()
-        f.cgroup("docker-main.scope", oom=3, oom_kill=6)
-        end = time.time() + 5
-        while time.time() < end and len(f.events("oom")) == n:
+        # A real cgroup supplies a single counter snapshot. The fixture rewrites a regular file
+        # in place, so protect that write and the event read against a simultaneous scan.
+        with m.oomw.lock:
+            m.oomw.start()
+            f.cgroup("docker-main.scope", oom=3, oom_kill=6)
+        end = time.monotonic() + 5
+        while True:
+            with m.oomw.lock:
+                observed = f.events("oom")
+            if len(observed) != n or time.monotonic() >= end:
+                break
             time.sleep(0.01)
-        check(len(f.events("oom")) == n + 1 and f.events("oom")[-1]["cause"] == "cap", "the thread records a kill by itself")
+        check(len(observed) == n + 1 and observed[-1]["cause"] == "cap",
+              f"the thread records a kill by itself: {observed[n:]}")
         # the seal closes the record: the counters are read once more, then the thread ends (what happens to a sidecar
         # in the collect hooks after it is the grader's to judge)
         f.cgroup("docker-main.scope", oom=4, oom_kill=7)
@@ -1325,6 +1335,8 @@ def _step_in_process(reward_json, reward_txt, record, switch):
                 for x in events:
                     fh.write((x if isinstance(x, str) else json.dumps(x)) + "\n")
             if summary is not None:
+                if isinstance(summary, dict):
+                    summary = {"n_samples": len(samples), **summary}
                 json.dump(summary, open(os.path.join(rec, "summary.json"), "w"))
         keep = {k: os.environ.get(k) for k in ("RCB_MONITOR_RECORD", "RCB_VERIFIER_LOGS", "RCB_LIMITS_ENFORCE")}
         os.environ.update(RCB_MONITOR_RECORD=rec, RCB_VERIFIER_LOGS=logs)
@@ -2140,8 +2152,39 @@ def test_real_pidfd():
         shutil.rmtree(rec, ignore_errors=True)
 
 
+def test_record_integrity():
+    ok = dict(format=rcb_limits.FORMAT, sealed=True, scope_seen=True, n_samples=2)
+    clean = [{"t": 3, "scope": {}}, {"t": 8, "scope": {}}]
+    for mode in (0, 1):
+        out, _, _ = _verify(clean, summary=dict(ok, enforce=mode))
+        check(not out["resource_monitor_missing"] and out["success"], "normal record")
+        for record, data in [(dict(ok, sealed=False), clean), (ok, clean[:1]),
+                             (dict(ok, n_samples=False), clean)] + [
+                                 (ok, [clean[0], {"t": t, "scope": {}}])
+                                 for t in (True, None, 1, "3", float("inf"), float("nan"))]:
+            out, _, _ = _verify(data, summary=dict(record, enforce=mode))
+            check(out["resource_monitor_missing"] == 1 and out["success"] == 1 - mode
+                  and out.get("infra_error", 0) == mode, "monitor record integrity")
+
+
+def test_monotonic_epoch():
+    from unittest.mock import patch
+    epoch = 1700000000.0
+    with patch.object(monitor, "_EPOCH", epoch), patch.object(monitor.time, "time", return_value=epoch - 99), \
+            patch.object(monitor.time, "monotonic", side_effect=[2, 7, 12]):
+        before = monitor.now()
+        with patch.object(monitor.rcb_limits, "read_json", return_value={"monotonic_epoch": epoch}):
+            monitor._EPOCH -= 100
+            monitor.resume_clock("meta.json")
+        check(monitor.now() - before == 5, "elapsed time survives wall-clock step and restart")
+        check(monitor.clock(monitor.now(), before, 10)["time_left_s"] == 0, "no extra time")
+    why = monitor.rcb_limits.record_problems({"format": monitor.rcb_limits.FORMAT, "scope_seen": True, "sealed": True, "n_samples": 2},
+                                            [{"t": 3}, {"t": 2}], [], {"format": monitor.rcb_limits.LIMITS_FORMAT})
+    check("monitor timestamps moved backwards" in why, "reject backwards samples")
+
+
 def main():
-    for t in (test_classify_race, test_dead_leader_and_zombies, test_disk_walk, test_disk_baseline, test_backstop_memory,
+    for t in (test_record_integrity, test_monotonic_epoch, test_classify_race, test_dead_leader_and_zombies, test_disk_walk, test_disk_baseline, test_backstop_memory,
               test_backstop_pids, test_backstop_cpu, test_backstop_gpu, test_backstop_disk, test_runtime_first,
               test_throttle_signals, test_cgroup_container, test_runtime_while_starting, test_bad_tolerance, test_selftest_fixtures, test_backstop_services,
               test_backstop_record, test_switch, test_verify_edges, test_oom_watch, test_oom_verdicts, test_sanitize, test_default_is_neutral,

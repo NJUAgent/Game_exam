@@ -1,0 +1,9 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:fm-bench-files-0.2.1@sha256:1cba51e888a7c135d83aad372cdba32074785c1946cb5f2021f9e999408ebf22",
+  "source": "game_first_exam/benchmarks/fm_bench",
+  "files": {
+    "adapter.py": "7e1e8baaef0e5d8f9dd01797785dd1eff7e49d98b0d8793af96dfff875242693",
+    "instance_schema.py": "a70eb5394ba45900302bcf641380aed7d93d5068ca9e311ed34e926511c5f40e",
+    "metric_rules.py": "21331779fa7093e5f088fd0b5973bb9541e6839ccb3f16b8cf4f7e1d3fd65bf4"
+  }
+}
