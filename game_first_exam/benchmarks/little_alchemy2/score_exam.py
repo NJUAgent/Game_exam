@@ -15,7 +15,8 @@ from metric_rules import validate_metrics
 from prepare_games import load_suite
 from game_agent_config import effective_agent_id
 from harbor.models.trial.config import AgentConfig
-from benchmark_tools.exam_binding import consistent_jobs, exam_digest, sample_count
+from benchmark_tools.exam_binding import sample_count
+from benchmark_tools.direct_binding import consistent_jobs, exam_digest, executed_as
 from benchmark_tools.exam_audit import audit_complete
 from write_task_results import classify
 
@@ -34,7 +35,7 @@ def read(path):
 def frozen():
     plan, tasks = load_suite(ROOT / "configs/game_suites" / (SUITE + ".toml"))
     expected = {f"little-alchemy2-{key}-i01-standard": key for key in CHALLENGES}
-    if (plan["version"] != "3.0.1" or plan["tier"] != "evaluation" or list(tasks) != list(expected)
+    if (plan["version"] != "3.1.0" or plan["tier"] != "evaluation" or list(tasks) != list(expected)
             or any(x["benchmark"] != "little_alchemy2" or x["challenge"] != expected[n]
                    or cfg["agent"]["timeout_sec"] != 600 for n, (_, cfg, x) in tasks.items())):
         raise ValueError("unexpected exam version, task binding or time limit")
@@ -135,6 +136,10 @@ def check_execution(trial, entry, result):
     info = result["agent_info"]
     actual = info.get("model_info") or {}
     expected = cfg["agent"].get("model_name")
+    if cfg["agent"].get("import_path") == "agents.direct.agent:DirectModelAgent":
+        if not executed_as(cfg["agent"], info):
+            raise ValueError(f"{trial.name}: executed player differs from configuration")
+        return
     if (not isinstance(info.get("name"), str) or not info["name"].strip()
             or (cfg["agent"].get("name") and info["name"] != cfg["agent"]["name"])
             or (expected and actual.get("name") != expected.split("/", 1)[-1])):
