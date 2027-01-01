@@ -1,6 +1,6 @@
 # Little Alchemy 2
 
-[标准试卷 v3.1.0](../../../configs/game_suites/little-alchemy2-exam.toml) 使用 [LLMs-Exploration 固定源码](https://github.com/Louanna1208/LLMs-Exploration/tree/d6a685c8219ef5cbe01fe83939fcfba05f064397) 的 `Game` 规则和作者发布的 [OSF 数据](https://osf.io/9swmp/)。原实验的自由探索任务保留在 L1。L2、L3 是本项目设计的定向任务，不能与原研究成绩直接比较。
+[标准试卷 v3.1.1](../../../configs/game_suites/little-alchemy2-exam.toml) 使用 [LLMs-Exploration 固定源码](https://github.com/Louanna1208/LLMs-Exploration/tree/d6a685c8219ef5cbe01fe83939fcfba05f064397) 的 `Game` 规则和作者发布的 [OSF 数据](https://osf.io/9swmp/)。原实验的自由探索任务保留在 L1。L2、L3 是本项目设计的定向任务，不能与原研究成绩直接比较。
 
 ## 任务和计分
 
@@ -73,7 +73,7 @@ done
 
 ## Harbor 0.31.0 接入
 
-本卷 v3.1.0 的 5 个任务声明 `coding`、`direct_llm`。按库存名组合两个元素，文本反馈。每题 600 秒，上限 60 或 100 步。定向任务达标提前结束。
+本卷 v3.1.1 的 5 个任务声明 `coding`、`direct_llm`。按库存名组合两个元素，文本反馈。每题 600 秒，上限 60 或 100 步。定向任务达标提前结束。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 

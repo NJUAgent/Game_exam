@@ -23,7 +23,7 @@ protocol = "game-standard/2.2"
 oracle = "none"
 oracle_evidence = "Full credit is reachable in the frozen simulator. No solution is distributed."
 instance_seed = 0
-instruction_sources_sha256 = "6fc3fab58664d06288239c4f0e103410eaea230ab2091cff4cb1ea4722324f25"
+instruction_sources_sha256 = "e314822176c065143e895a3ca050228a941a58b4623dadaf424a0b44225aa2a1"
 expert_time_estimate_hours = 0.5
 
 [verifier]

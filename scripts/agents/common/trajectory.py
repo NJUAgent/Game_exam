@@ -15,6 +15,7 @@ class Start(BaseModel):
     model_name: str
     input_mode: Literal["text", "image"]
     profile: str
+    source_profile: str | None = None
     controller_sha256: str
     timeout: float | None = None
     max_tokens: int | None = None
@@ -51,13 +52,22 @@ class Accepted(BaseModel):
     done: bool
 
 
+class Rejected(BaseModel):
+    event: Literal["rejected"]
+    step: int
+    request_id: str
+    reason: str
+    match: int
+    turn: int
+
+
 class End(BaseModel):
     event: Literal["end"]
     reason: str
     step: int
 
 
-_EVENT = TypeAdapter(Annotated[Decision | Accepted | End, Field(discriminator="event")])
+_EVENT = TypeAdapter(Annotated[Decision | Accepted | Rejected | End, Field(discriminator="event")])
 _MAX_LOG = 16 * 1024 * 1024
 _MAX_LINE = 256 * 1024
 
@@ -107,6 +117,12 @@ def populate(logs_dir: Path, context: AgentContext, version: str, *,
                         raise ValueError
                     summary.update(reason=event.reason, step=event.step, trajectory_complete=True)
                     break
+                if isinstance(event, Rejected):
+                    call = calls.get(event.request_id)
+                    if not call or call.step != event.step or steps[-1].extra["request_id"] != event.request_id:
+                        raise ValueError
+                    steps[-1].extra.update(rejection=event.reason, match=event.match, turn=event.turn)
+                    continue
                 if isinstance(event, Accepted):
                     call = calls.get(event.request_id)
                     if not call or call.step + 1 != event.step or not call.action:
