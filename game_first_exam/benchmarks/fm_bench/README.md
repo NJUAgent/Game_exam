@@ -115,6 +115,17 @@ harbor run --game-suite fm-bench-exam --standard -l 1 -a codex --show-instructio
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
 
+### 本版固定输入复测（v2.2.1）
+
+基于 `main@a95d802a`，`python ci_checks/check-games.py` 通过。下表列出 Harbor 0.31.0 在受限网络下的样例。每局启用了资源限制，核对了监控、独立验分和录像帧数。直接作答使用固定回复代替模型请求。本轮未调用模型，样例分数仅用于复核。
+
+| 入口 | 任务 | 步数 | 主分 | 监控样本 | 录像帧数 |
+|---|---|---:|---:|---:|---:|
+| `coding` | `fm-bench-limited-intel-i03-standard` | 1 | 0 | 3 | 2 |
+| `direct_llm` | `fm-bench-solo-20y-i01-standard` | 2 | 0 | 3 | 3 |
+
+编程样例提交一次选秀指令，直接文本样例提交两次工具请求。两局均主动结束，只验证接口和收卷，不能据此评价完整 20 个赛季的策略。
+
 ### 历史版本的固定输入复核（v2.1.3）
 
 基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 5/5 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
