@@ -24,7 +24,7 @@ protocol = "game-standard/2.2"
 oracle = "full"
 oracle_evidence = "Fixed GUI actions checked by the upstream static replay engine at seed 1234."
 instance_seed = 1234
-instruction_sources_sha256 = "45cd9b2a5a974b4ed82da13af003c0595865b3028240277be31f3ff37e8607d1"
+instruction_sources_sha256 = "d02eec8d8cb04a9a07529843feb8cd9d5ea523ed2f7a9c5ac23f0ca9e42cec42"
 expert_time_estimate_hours = 0.25
 
 [verifier]

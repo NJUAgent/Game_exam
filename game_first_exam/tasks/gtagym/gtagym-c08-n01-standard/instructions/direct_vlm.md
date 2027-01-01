@@ -29,4 +29,6 @@ A rejected in-game action consumes a submission and keeps the same view.
 
 ## Reply
 
+An empty, multiline, truncated or non-object-shaped reply ends control. An in-game rejection of a submitted object still costs one submission.
+
 Return only a compact JSON object with one input. Reply on one line without explanations, code or Markdown fences.

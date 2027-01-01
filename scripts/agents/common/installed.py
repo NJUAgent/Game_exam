@@ -76,7 +76,14 @@ async def upload_controller(agent, environment, options, bundle):
     with tempfile.TemporaryDirectory() as tmp:
         digest = bundle(Path(tmp), exam.benchmark)
         await environment.upload_dir(Path(tmp), "/app/output")
-    return exam.instance["observation_profile"], digest
+    from game_instructions import simulator_view
+    source = exam.instance["observation_profile"]
+    if record.get("agent_type") in ("direct_llm", "direct_vlm"):
+        profile = simulator_view(exam.benchmark, record)
+        if profile:
+            agent.source_profile = source
+            return profile, digest
+    return source, digest
 
 
 async def run_controller(agent, environment, instruction, filename, **options):
@@ -86,6 +93,8 @@ async def run_controller(agent, environment, instruction, filename, **options):
     cfg = dict(instruction=instruction, model_name=agent.model_name, profile=agent.profile,
                controller_sha256=agent.controller_sha256, timeout=agent.options.request_timeout_sec,
                max_tokens=agent.options.max_tokens, **options)
+    if getattr(agent, "source_profile", None):
+        cfg["source_profile"] = agent.source_profile
     remote = f"/tmp/{filename}"
     await agent._upload_config_text(environment, content=json.dumps(cfg), remote_path=remote, filename=filename)
     cmd = "python3 -B /app/output/gen.py " + shlex.join([remote, str(agent.environment_logs_dir)])

@@ -57,7 +57,9 @@ def consistent_jobs(jobs):
             if not rewards.get("result_valid") or rewards.get("infra_error") or rewards.get("grader_error"):
                 continue
             agent = json.loads((file.parent / "lock.json").read_bytes())["agent"]
-            if not executed_as(agent, result.get("agent_info") or {}):
+            actual = (result.get("config") or {}).get("agent") or {}
+            if (actual.get("import_path") != agent.get("import_path")
+                    or not executed_as(agent, result.get("agent_info") or {})):
                 raise ValueError(f"{file.parent.name}: executed player or model differs from lock")
     return jobs
 

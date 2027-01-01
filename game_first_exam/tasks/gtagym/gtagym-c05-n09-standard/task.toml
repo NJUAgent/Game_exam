@@ -24,7 +24,7 @@ protocol = "game-standard/2.2"
 oracle = "none"
 oracle_evidence = "One public wait action checks connectivity. A completing trajectory has not been established."
 instance_seed = 1320
-instruction_sources_sha256 = "b1cb83c127956229fd978e7d438e02a93c0bdc84ca62a7bcc1a6ca7450e5fcf7"
+instruction_sources_sha256 = "5cbfb10bb5182ec4bac781ce5fbed76d30dea235f9573eb38643acbc46a32e4e"
 expert_time_estimate_hours = 1.0
 
 [verifier]

@@ -49,7 +49,6 @@ def gpu_copy(source, parent, backend):
     compose.write_text(text.replace("      RCB_WALL_CLOCK_S:", inserts + "      RCB_WALL_CLOCK_S:"))
     # Preserve the standard main-only enforcement scope. The sim is observed.
     caps = tc.rule_caps(task)
-    caps["sim"]["gpu_memory_gb"] = 8
     tc.rcb_monitor_inject.apply(task, caps)
     tc.write_if_changed(task / "README.md", tc.render_readme(task).replace("CPU rendering", "GPU rendering"))
     tc.write_if_changed(task / "DIGEST", tc.digest(task) + "\n")
