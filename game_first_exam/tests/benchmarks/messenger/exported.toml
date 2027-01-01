@@ -1,0 +1,5 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "messenger-program-i01-standard"

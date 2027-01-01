@@ -1,0 +1,10 @@
+{
+  "messenger": {
+    "url": "https://github.com/ahjwang/messenger-emma.git",
+    "commit": "8b1b767e01cc23cb7b2cb6c184cde2d8c6b7b49a"
+  },
+  "py-vgdl": {
+    "url": "https://github.com/ahjwang/py-vgdl.git",
+    "commit": "fd1198c93efd27cb465c7f0b05e07a6e9cda8cea"
+  }
+}
