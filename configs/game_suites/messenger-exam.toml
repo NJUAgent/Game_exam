@@ -1,7 +1,7 @@
 schema_version = "game-suite/2.1"
-version = "1.4.2"
+version = "1.4.3"
 tier = "evaluation"
-name = "games-messenger-exam-v1.4.2"
+name = "games-messenger-exam-v1.4.3"
 files_images = ["connection-files", "episode-evidence-files", "game-files", "messenger-files"]
 
 [[tasks]]

@@ -2,7 +2,7 @@
 
 [标准考试](../../../configs/game_suites/messenger-exam.toml) · [任务与预算](../../tasks/messenger/messenger-program-i01-standard/README.md) · [题面](../../tasks/messenger/messenger-program-i01-standard/instruction.md)
 
-`messenger-exam` v1.4.2 包含一道编程题。提交一个 Python 控制器，在 60 局原生 Stage Three 游戏中根据手册找出真信件并送到真正的收件人。
+`messenger-exam` v1.4.3 包含一道编程题。提交一个 Python 控制器，在 60 局原生 Stage Three 游戏中根据手册找出真信件并送到真正的收件人。
 
 环境绑定到 [MESSENGER `8b1b767`](https://github.com/ahjwang/messenger-emma/tree/8b1b767e01cc23cb7b2cb6c184cde2d8c6b7b49a) 和作者的 [PyVGDL fork `fd1198c`](https://github.com/ahjwang/py-vgdl/tree/fd1198c93efd27cb465c7f0b05e07a6e9cda8cea)，提交和 URL 见 [SOURCE.json](SOURCE.json)。前者使用 MIT，后者的许可见其 `LICENSE.txt`。测试环境从固定提交获取原版地图、手册、规则与渲染资产。[考试镜像](Dockerfile.runtime) 使用 Python 3.10、Gym 0.23.1、NumPy 1.23.5 和 Pygame 2.6.1。
 
@@ -76,7 +76,7 @@ python game_first_exam/benchmarks/messenger/score_exam.py \
 
 ## Harbor 0.31.0 接入
 
-本卷 v1.4.2 的 1 个任务声明 `coding`。1,500 秒写 Python 的 act(obs, manual)。模型交一次文件，回调读网格与手册。公共 60 步表示 60 场，每场最多 28 次决策。 使用独立程序执行器。截止后主容器停止，GameDockerEnvironment 通过公共封存目录检查取出单个常规文件。模拟器计算文件摘要，执行器只读封存副本。开发容器与模拟器不共享可写目录，收卷无需外网。
+本卷 v1.4.3 的 1 个任务声明 `coding`。1,500 秒写 Python 的 act(obs, manual)。模型交一次文件，回调读网格与手册。公共 60 步表示 60 场，每场最多 28 次决策。 使用独立程序执行器。截止后主容器停止，GameDockerEnvironment 通过公共封存目录检查取出单个常规文件。模拟器计算文件摘要，执行器只读封存副本。开发容器与模拟器不共享可写目录，收卷无需外网。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -94,7 +94,9 @@ harbor run --game-suite messenger-exam --standard -l 1 -a codex --show-instructi
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
 
-### 固定输入复核（v1.4.2）
+v1.4.3 的客户端镜像从 HTTPS Debian 镜像源获取软件包，下载失败时最多重试 4 次。游戏引擎、题面、正式计分和赛程沿用 v1.4.2。
+
+### 历史固定输入复核（v1.4.2）
 
 基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 1/1 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
 
