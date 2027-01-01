@@ -1,8 +1,8 @@
 # Game source tree
 
 - `runtime/`: shared client/service, contracts, validation, grading, recording and reducers; `modes/` holds privileged and realtime execution.
-- `benchmarks/`: MiniGrid, Crafter, TextWorld, Baba Is AI and MiniHack adapters, schemas, metric rules and native dependencies.
-- `tasks/<game>/<task>/`: 44 frozen self-contained Harbor task directories.
+- `benchmarks/`: MiniGrid, Crafter, TextWorld, Baba Is AI MiniHack and [MazeBench](benchmarks/mazebench/README.md) adapters, schemas, metric rules and native dependencies.
+- `tasks/<game>/<task>/`: 45 frozen self-contained Harbor task directories.
 - `images/`: shared and benchmark-specific files-only image definitions, built from explicit source manifests.
 - `tests/`: shared and native regressions, fixtures and pinned dependency environments.
 

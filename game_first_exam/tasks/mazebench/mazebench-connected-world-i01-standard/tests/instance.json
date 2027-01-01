@@ -1,0 +1,27 @@
+{
+  "env_id": "MazeBench-v1",
+  "family": "connected-world",
+  "seed": 0,
+  "start_room": "HxI",
+  "native_action_limit": null,
+  "source_commit": "aad6806136751cd44843dd27245bc12d83842f20",
+  "max_steps": null,
+  "benchmark": "mazebench",
+  "observation_profile": "ascii-v1",
+  "metric_spec": {
+    "primary": "gems_collected",
+    "reducer": "family_macro",
+    "success_label": "all_gems",
+    "reducer_version": "1.0.0"
+  },
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "initial_state_sha256": "63cce1dce5edf84a9a960f7018ccace73110095b6b4d50677f99c39d54743bda"
+}

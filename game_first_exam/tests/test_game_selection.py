@@ -35,7 +35,7 @@ class SelectionTests(unittest.TestCase):
 
     def cli(self, args, expected=0):
         with (patch("efe.prepull") as pull, patch("efe.harbor") as launch,
-              patch("prepare_games.files_image.build") as build,
+              patch("prepare_games.monitor_image.ensure"), patch("prepare_games.files_image.build") as build,
               redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err):
             self.assertEqual(efe.run(args), expected, err.getvalue())
             launch.assert_not_called()
@@ -159,7 +159,7 @@ class SelectionTests(unittest.TestCase):
                     return 0
 
                 with (self.subTest(option=option, source=source), patch("efe.prepull") as pull,
-                      patch("prepare_games.files_image.build") as build, patch("prepare_games.prepare_shared_sims") as sims,
+                      patch("prepare_games.monitor_image.ensure"), patch("prepare_games.files_image.build") as build, patch("prepare_games.prepare_shared_sims") as sims,
                       patch("efe.harbor", side_effect=inspect) as native):
                     self.assertEqual(efe.run([*source, option, "-a", "oracle", "--plugin=" + status.PLUGIN]), 0)
                     native.assert_called_once()
