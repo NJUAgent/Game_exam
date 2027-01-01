@@ -1,6 +1,7 @@
 """Step the upstream MazeBench runtime once per accepted game command."""
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -38,6 +39,9 @@ class Adapter:
             raise RuntimeError("MazeBench engine exited without an observation")
         message = json.loads(line)
         self.view = message["observation"]
+        self.image = message.get("image")
+        if bool(self.image) != (os.environ.get("GAME_DIRECT_VIEW") == "direct_vlm"):
+            raise RuntimeError("MazeBench renderer/view mismatch")
         self.native_hash = message["hash"]
         if self.view["gems_total"] != GEMS:
             raise ValueError("unexpected native gem target")
@@ -45,9 +49,14 @@ class Adapter:
     def spec(self):
         return {"adapter_version": "1.0.0", "capabilities": dict(CAPABILITIES),
                 "action_schema": {"type": "string", "pattern": PATTERN, "max_length": 16},
-                "observation": "Current room ASCII, camera, player, visited rooms and gem counts"}
+                "observation": ("Current room 3D PNG, camera and progress" if self.image else
+                                "Current room ASCII, camera, player, visited rooms and gem counts")}
 
     def observe(self):
+        if self.image:
+            public = ("room", "camera", "game_status", "action_count", "gems_collected",
+                      "gems_total", "visited_rooms", "rooms_visited", "error", "last")
+            return {**{k: deepcopy(self.view[k]) for k in public}, "image_png_base64": self.image}
         return deepcopy(self.view)
 
     def step(self, action):

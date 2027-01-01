@@ -10,7 +10,10 @@ const options = { startRoom, actionLimit: null, incremental: true };
 await createRunIntegrity(root, directory, options);
 const game = await BenchmarkGameRuntime.create(root, directory, options);
 
-function send(obs, error = null) {
+const vision = process.env.GAME_DIRECT_VIEW === "direct_vlm";
+const renderer = vision ? new (await import("/opt/mazebench/benchmarking/vision/renderer.mjs")).VisionRenderer(root) : null;
+
+async function send(obs, error = null) {
   if (obs.action_limit !== null || obs.actions_remaining !== null) {
     throw new Error("MazeBench unexpectedly enabled an action limit");
   }
@@ -24,24 +27,32 @@ function send(obs, error = null) {
       action: last.action, moved: last.moved, blocked: last.blocked, died: last.died,
       roomBefore: last.roomBefore, roomAfter: last.roomAfter
     } : null };
-  console.log(JSON.stringify({ observation, hash: obs.state_hash }));
+  let image;
+  if (renderer) {
+    const projected = game.assets.engine.roomFromState(game.internal.state, game.room);
+    const {width, height, objects} = projected;
+    const frame = await renderer.render({room: {width, height, objects}, blocks: game.assets.blocks, camera});
+    image = frame.toString("base64");
+  }
+  console.log(JSON.stringify({ observation, hash: obs.state_hash, image }));
 }
 
 let current = await game.renderObservation();
-send(current);
+await send(current);
 for await (const action of createInterface({ input: process.stdin })) {
   if (current.game_status === "dead" && ["up", "down", "left", "right"].includes(action)) {
-    send(current, "No active player. Undo, reset or enter a visited room.");
+    await send(current, "No active player. Undo, reset or enter a visited room.");
     continue;
   }
   try {
     current = (await game.apply(action)).observation;
-    send(current);
+    await send(current);
   } catch (error) {
     // Native room rejects happen before any change. Storage/physics errors are fatal.
     if (!/^Room [A-P]x[A-P] (has not been visited|has no authored player start)\.$/.test(error.message)) {
       throw error;
     }
-    send(current, error.message);
+    await send(current, error.message);
   }
 }
+await renderer?.close();

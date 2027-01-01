@@ -18,6 +18,27 @@ PIN = "instruction_sources_sha256"
 SELECTION = "instruction_selection"
 
 
+# Names and capabilities in the frozen instance identify the original task.
+# The trusted staging path selects a particular public player view, never the
+# model or an HTTP query. A simulator may support multiple sensor projections.
+SIM_VIEWS = {
+    "towermind": {"direct_llm": "player-json-v1", "direct_vlm": "player-json-rgb-v1"},
+    "mazebench": {"direct_llm": "ascii-v1", "direct_vlm": "native-3d-v1"},
+    "gtagym": {"direct_vlm": "text-goal-rgb-v1"},
+    "openra_rl": {"direct_llm": "live-openenv-text-v1"},
+}
+
+
+def simulator_view(benchmark, selection):
+    kind = selection["agent_type"]
+    profiles = SIM_VIEWS.get(benchmark, {})
+    if kind not in profiles or selection["source"] == DEFAULT:
+        return None
+    if selection["agent_id"] != "agents.direct.agent:DirectModelAgent":
+        raise ValueError("This player view requires the registered direct controller")
+    return profiles[kind]
+
+
 def _sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -64,6 +85,11 @@ def _registry() -> _Registry:
             raise ValueError(f"invalid game agent entry: {key!r}")
         types = set()
         for option, variant in row["variants"].items():
+            # Each alternative is an exact input/action tuple on the same protocol.
+            # Do not take a cross product of profile, image and action lists.
+            alternatives = variant.pop("also", []) if isinstance(variant, dict) else []
+            if not isinstance(alternatives, list):
+                raise ValueError("invalid alternative interfaces")
             if (not option.strip() or not isinstance(variant, dict) or set(variant) - fields
                     or not isinstance(variant.get("images", False), bool)
                     or any(not isinstance(v, str) or not v.strip() for k, v in variant.items()
@@ -71,6 +97,18 @@ def _registry() -> _Registry:
                 raise ValueError(f"invalid instruction variant: {key!r}/{option!r}")
             if "observation_profile" in variant:
                 variant["observation_profile"] = _profiles(variant["observation_profile"])
+            if alternatives:
+                names = set(variant.get("observation_profile", ()))
+                for other in alternatives:
+                    if (not isinstance(other, dict) or set(other) != {"action_mode", "images", "observation_profile"}
+                            or type(other["images"]) is not bool or other["action_mode"] not in ("enum", "text")):
+                        raise ValueError("invalid alternative interface")
+                    profiles = _profiles(other["observation_profile"])
+                    if names.intersection(profiles):
+                        raise ValueError("ambiguous observation profile")
+                    names.update(profiles)
+                    other["observation_profile"] = profiles
+                variant["also"] = alternatives
             name = check_type(variant.get("type"))
             if name in types:
                 raise ValueError(f"ambiguous instruction type for {key!r}: {name}")
@@ -155,8 +193,12 @@ def validate_target(exam, who):
     if select_instruction(exam.config, who)[1] == DEFAULT:
         raise ValueError(f"{exam.name}: select an Exam with a dedicated {who.agent_type} instruction")
     actual = exam.interface
+    for other in variant.get("also", ()):
+        if actual.get("observation_profile") in other["observation_profile"]:
+            variant = {**variant, **other}
+            break
     for key, expected in variant.items():
-        if key == "type":
+        if key in ("type", "also"):
             continue
         value = actual.get(key)
         if key == "observation_profile":
@@ -301,7 +343,14 @@ def _validate_selection(task, config, data):
     who = Target(entry["agent_id"] or None, entry["agent_type"] or None, entry["explicit_type"])
     if who.binding:
         from game_exams import Exam
-        validate_target(Exam(task, config, json.loads((task / "tests/instance.json").read_bytes())), who)
+        exam = Exam(task, config, json.loads((task / "tests/instance.json").read_bytes()))
+        validate_target(exam, who)
+        if simulator_view(exam.benchmark, entry):
+            compose = (task / "environment/docker-compose.yaml").read_text()
+            sim = re.split(r"\n  \S", compose.partition("\n  sim:\n")[2], maxsplit=1)[0]
+            if (compose.count("GAME_DIRECT_VIEW") != 1
+                    or f"      GAME_DIRECT_VIEW: {who.agent_type}" not in sim.splitlines()):
+                raise ValueError(f"{task.name}: simulator and prepared player view disagree")
     elif who != target(who.agent_id, who.agent_type if who.explicit else None):
         raise ValueError(f"{task.name}: prepared agent type differs from registry")
     if select_instruction(config, who) != (entry["selected_by"], entry["source"]):

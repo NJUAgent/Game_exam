@@ -3,8 +3,8 @@ COPY test.sh instance.json /tests/
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /grade.py /tests/grade.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /reducers.py /tests/reducers.py
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /config_schema.py /tests/config_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:mazebench-files-0.2.0@sha256:234f7cbdc0f7a4a9c352df7e218078eac4aaf09837424c56a34327dc5f715b8c /instance_schema.py /tests/instance_schema.py
-COPY --from=ghcr.io/mll-lab-nu/efe:mazebench-files-0.2.0@sha256:234f7cbdc0f7a4a9c352df7e218078eac4aaf09837424c56a34327dc5f715b8c /metric_rules.py /tests/metric_rules.py
+COPY --from=ghcr.io/mll-lab-nu/efe:mazebench-files-0.3.0@sha256:cd3e850c95c66c64836b43bd981517ee484e24cc9b516678a3f125b70b7943cf /instance_schema.py /tests/instance_schema.py
+COPY --from=ghcr.io/mll-lab-nu/efe:mazebench-files-0.3.0@sha256:cd3e850c95c66c64836b43bd981517ee484e24cc9b516678a3f125b70b7943cf /metric_rules.py /tests/metric_rules.py
 RUN chmod +x /tests/test.sh
 COPY --from=ghcr.io/mll-lab-nu/efe:episode-evidence-files-0.1.0@sha256:7b16dc3a955483bb3c1ff513afe63a098510c361ec5972d6674b43a5a656a5c5 /episode_evidence.py /tests/episode_evidence.py
 # resources (PROTOCOL §6) # rcb-monitor
