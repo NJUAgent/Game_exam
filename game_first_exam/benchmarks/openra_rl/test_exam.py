@@ -30,6 +30,27 @@ class ExamTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_row(row, "normal", 9011, "a" * 64, 30000)
 
+    def test_native_terminal_during_callback(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        import program
+        game = Mock()
+        game.step.side_effect = ConnectionError("reader stopped")
+        frame = SimpleNamespace(tick=101, done=True, result="lose")
+        game._reward_fn.compute_all.return_value = (0.0, None)
+        native = Mock()
+        native.observation_to_dict.return_value = {"done": True, "tick": 101, "result": "lose"}
+        with patch.object(program.asyncio, "run_coroutine_threadsafe") as observe, \
+                patch.dict(sys.modules, {"openra_env.server.bridge_client": native}):
+            observe.return_value.result.return_value = frame
+            self.assertIs(program.step_or_terminal(game, [], 100), game._build_observation.return_value)
+            game._build_observation.assert_called_once_with(native.observation_to_dict.return_value, 0.0, None)
+            for tick, done, result in ((99, True, "lose"), (101, False, ""), (101, True, "unknown")):
+                frame.tick, frame.done, frame.result = tick, done, result
+                with self.assertRaises(ConnectionError):
+                    program.step_or_terminal(game, [], 100)
+            self.assertEqual(game._build_observation.call_count, 1)
+
     def test_regular_file_only(self):
         from collect import freeze
         with tempfile.TemporaryDirectory() as tmp:

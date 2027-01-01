@@ -1,6 +1,6 @@
 """Delegate to the shared client contract while retaining the actual collection policy."""
 
-CUTOFF_NOTES = {"collection": "The wall-clock budget covers development, local tests and saving /app/output/solution.py. Harbor stops your session at the deadline. The last regular file is evaluated in hidden offline matches after the session. Match limits are separate. Check /run/rcb-limits/usage.json for the remaining development time."}
+CUTOFF_NOTES = {"collection": "For a coding submission, the budget covers development, testing and saving /app/output/solution.py. Harbor evaluates the last regular file offline after the deadline. For direct live play, the budget covers all nine matches including startup and decisions. Unanswered matches receive zero. Each match has its own native limits."}
 
 
 def validate_instance(value, schema):

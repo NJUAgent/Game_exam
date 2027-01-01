@@ -98,6 +98,27 @@ def seeded_engine(seed):
             os.environ["OPENRA_EXAM_SEED"] = previous
 
 
+def step_or_terminal(game, action, previous_tick):
+    """A match can end while a controller is deciding in real time.
+
+    The pinned gRPC reader stops after caching the terminal frame. In this
+    case step() cannot wait for a *later* tick. Only recover the actual native
+    result, never a nonterminal snapshot or a guessed score. The original
+    deadline, tick limit and replay checks still apply in both modes.
+    """
+    try:
+        return game.step(action)
+    except ConnectionError:
+        frame = asyncio.run_coroutine_threadsafe(game._bridge.observe(), game._loop).result(timeout=5)
+        if (frame is None or not frame.done or frame.tick < previous_tick
+                or frame.result not in ("win", "lose", "draw")):
+            raise
+        from openra_env.server.bridge_client import observation_to_dict
+        raw = observation_to_dict(frame)
+        reward, vector = game._reward_fn.compute_all(raw)
+        return game._build_observation(raw, reward, vector)
+
+
 def play(game, obs, cfg, connect, started):
     from openra_env.models import OpenRAAction
     from openra_rl_util.rubrics import compute_game_metrics
@@ -118,7 +139,7 @@ def play(game, obs, cfg, connect, started):
                 return {"invalid": True, "ticks": obs.tick, "failure": "invalid_reply"}
             if time.monotonic() >= deadline:
                 break
-            next_obs = game.step(action)
+            next_obs = step_or_terminal(game, action, obs.tick)
             if next_obs.tick > cfg["max_ticks"] or time.monotonic() > deadline:
                 break
             obs = next_obs

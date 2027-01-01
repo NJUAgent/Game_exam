@@ -22,6 +22,14 @@ class ExamAdapter:
         self.path = Path(assets) / "results.jsonl"
         self._matches = program.run(instance["native"], connect, Path(assets))
 
+    def use_live(self, connect):
+        """Choose the callback transport once, before the first native match."""
+        import program
+        if self._rows:
+            raise ValueError("Cannot change players during an exam")
+        self._matches.close()
+        self._matches = program.run(self.instance["native"], connect, self.path.parent)
+
     def spec(self):
         return {"adapter_version": ADAPTER_VERSION, "capabilities": CAPABILITIES,
                 "action_schema": {"type": "string", "enum": ["evaluate"]}}

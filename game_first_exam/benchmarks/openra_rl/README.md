@@ -1,8 +1,8 @@
-# OpenRA-RL v3.0.2
+# OpenRA-RL v3.1.0
 
 [试卷](../../../configs/game_suites/openra-rl-exam.toml) · [冻结任务](../../tasks/openra-rl/openra-rl-program-i01-standard/) · [题面](../../tasks/openra-rl/openra-rl-program-i01-standard/instruction.md)
 
-模型在 1,800 秒内提交一份 Python 控制器。交卷后，每份程序在 Red Alert 的 Singles 地图上对战 Turtle、Normal、Rush 三种原生 AI，各用 9011、9029、9041 三个固定种子。三组按对手风格命名，等权计分。每次 Harbor 运行只收一份程序。正式成绩需要三次独立作答，共 27 场。旧版本成绩不能混用。
+编码模式下，模型在 1,800 秒内提交一份 Python 控制器。交卷后，每份程序在 Red Alert 的 Singles 地图上对战 Turtle、Normal、Rush 三种原生 AI，各用 9011、9029、9041 三个固定种子。三组按对手风格命名，等权计分。每次 Harbor 运行只收一份程序。正式成绩需要三次独立作答，共 27 场。旧版本成绩不能混用。
 
 ## 准备与验收
 
@@ -32,9 +32,9 @@ docker compose -f "$compose" down
 - 固定 [OpenRA-RL 0fa2239](https://github.com/yxc20089/OpenRA-RL/tree/0fa2239e9bb41711adb1094eaf9c97ba72ee7cb6)、[OpenRA de92f67](https://github.com/yxc20089/OpenRA/tree/de92f675141c8ceff6621417ce74f82497765698) 和 [评分库 7d806f1](https://github.com/yxc20089/OpenRA-RL-Util/tree/7d806f1bb0923333aadc769e945faae7575be058)。镜像使用上游构建依赖和资产下载流程，关闭排行榜上传。OpenRA-RL 和 OpenRA 按上游 GPL-3.0 许可使用。资产遵循各自的许可。
 - [构建脚本](engine.py)固定引擎子模块并应用[小型源码补丁](exam-seed.patch)。评测进程给引擎传入 `OPENRA_EXAM_SEED`。服务器以此设置对局随机种子，地图和双方阵营沿用原生生成流程。AI 使用独立的本地随机流，其初值为对局种子与 `0x5A17ECAD` 异或。未设置该变量时保留原生随机行为。补丁还会在开局时刷新回放头，供首次控制前校验。
 - 正式比赛在模拟器内通过原生 gRPC 驱动。默认 reset 只给占位观测。适配器发一次空动作启动流，确认地图与基地车，再把第一份真实观测交给程序。真实游戏时钟继续推进，主机调度和控制器速度仍会影响操作生效和截止 tick。固定开局不保证对局轨迹逐帧相同。
-- 每场比赛在首次回调前读取原生回放的最后一个开局快照，核对地图 UID、RandomSeed、Multi1 的 rl-agent 与 Multi0 的指定 AI。比赛结束后核对地图、两个实际玩家和原生胜负。独立判卷器再次核对每份原生回放、其摘要、逐局指标、程序摘要与赛程。引擎或回放错误按同一场次重试一次，再失败则该份答卷无效。
+- 每场比赛在首次回调前读取原生回放的最后一个开局快照，核对地图 UID、RandomSeed、Multi1 的 rl-agent 与 Multi0 的指定 AI。比赛结束后核对地图、两个实际玩家和原生胜负。独立判卷器再次核对每份原生回放、其摘要、逐局指标、程序摘要与赛程。若思考期间对局已结束，原生读取线程会保存终局并停止。此时两种模式都从原生缓存取回有明确结果的最后一帧，仍须通过时限、tick 与原生回放检查。没有可核验终局的引擎或回放错误按同一场次重试一次，再失败则该份答卷无效。
 
-## 交卷和时间
+## 编码模式的交卷和时间
 
 作答容器和离线执行容器保留原生 SDK、单位数据和科技树。构建这两个容器时，[清理脚本](prepare_sdk.py)清空上游在线助手附带的提示词、预写对手攻略和示例战绩，覆盖源码目录与安装包两份副本。模拟器和判卷器使用原生游戏逻辑。作答期间仍可查阅公开资料，具体规则见题面。
 
@@ -72,9 +72,24 @@ python game_first_exam/benchmarks/openra_rl/score_exam.py \
 
 保留原始作业和锁文件，可同时传入作废记录和对应补测。脚本检查任务版本、agent 配置、独立 trial 身份、胜率与分数的一致性。超出 token 预算而被判失格的答卷计零。环境故障保留在 `void`，不占三次名额。分组与整体的观察统计只含已验证且未失格的场次，报告胜负、平局、超时、非法回调数和胜率。
 
+## 直接作答
+
+直接文本模型在 12,000 秒的作答副本中在线打完同一九局赛程。只交付公开单位、经济、生产、地图和可见敌情，剔除 RL 空间张量。每次返回原生命令数组，超时或非法回复单局记零，换局清空历史。每局上限、回放核对和评分不变。在线对局时 `program_sha256` 记录可信回调桥的摘要，另存控制器摘要与模型锁。编码模式仍使用 1,800 秒开发和交卷后离线执行。
+
+在仓库根目录预览，无需调用模型。正式作答沿用下方的独立验分和整卷重复次数。不同作答模式分开汇总。
+
+```bash
+for profile in codex-deepseek game-llm; do
+  harbor run --game-suite openra-rl-exam --standard -l 1 \
+    -c "configs/harbor/$profile.json" --show-instruction
+done
+```
+
+[同题运行命令与比较边界](../../../docs/direct_play.md) · [固定控制器接口](direct_player.py)
+
 ## Harbor 0.31.0 接入
 
-本卷 v3.0.2 的 1 个任务声明 `coding`。1,800 秒写 Python 回调。每份交卷后打 9 局，控制器读原生流。对局时钟为 25 tick/s，最多 30,000 tick 或 1,200 秒，另有故障保护。 使用独立程序执行器。截止后主容器停止，GameDockerEnvironment 通过公共封存目录检查取出单个常规文件。模拟器计算文件摘要，执行器只读封存副本。开发容器与模拟器不共享可写目录，收卷无需外网。
+本卷 v3.1.0 的 1 个任务声明 `coding`、`direct_llm`。编码模式用 1,800 秒写 Python 回调。每份交卷后打 9 局，控制器读原生流。对局时钟为 25 tick/s，最多 30,000 tick 或 1,200 秒，另有故障保护。 使用独立程序执行器。截止后主容器停止，GameDockerEnvironment 通过公共封存目录检查取出单个常规文件。模拟器计算文件摘要，执行器只读封存副本。开发容器与模拟器不共享可写目录，收卷无需外网。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -92,7 +107,7 @@ harbor run --game-suite openra-rl-exam --standard -l 1 -a codex --show-instructi
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
 
-### 固定输入复核（v3.0.2）
+### 历史版本的固定输入复核（v3.0.2）
 
 基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 1/1 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
 
