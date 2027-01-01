@@ -23,6 +23,7 @@ protocol = "game-standard/2.2"
 oracle = "full"
 oracle_evidence = "Replay of oracle_v4 for limited-intel, seed 2026. Expected S_final 101.6787 and normalized reward 1.0."
 instance_seed = 2026
+instruction_sources_sha256 = "963fc57b7fd9c2cbb0c6fb95b0e324410d79d9121b71e1d6eda66d78d429abf7"
 expert_time_estimate_hours = 4.0
 
 [verifier]
@@ -58,6 +59,7 @@ storage_mb = 2048
 
 [metadata.agent_instructions.by_type]
 coding = "instruction.md"
+direct_llm = "instructions/direct_llm.md"
 
 [verifier.env]
 RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"

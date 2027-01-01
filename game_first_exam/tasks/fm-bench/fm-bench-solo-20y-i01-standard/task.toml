@@ -23,6 +23,7 @@ protocol = "game-standard/2.2"
 oracle = "full"
 oracle_evidence = "Upstream Harbor oracle_v4 action replay for seed 1. Expected S_final 108.5141 and normalized reward 1.0."
 instance_seed = 1
+instruction_sources_sha256 = "b523c8e9edbd94e43d1b9f4832a00a98b7025fbc972233d128ff120c061edd80"
 expert_time_estimate_hours = 4.0
 
 [verifier]
@@ -58,6 +59,7 @@ storage_mb = 2048
 
 [metadata.agent_instructions.by_type]
 coding = "instruction.md"
+direct_llm = "instructions/direct_llm.md"
 
 [verifier.env]
 RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"
