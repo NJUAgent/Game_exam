@@ -546,7 +546,7 @@ def write_harbor_report(job):
     from game_evidence import PROVENANCE_SCHEMA, agent_identity, delivery_record, finished_job, read_job
     from game_instances import validate_instance
     from task_conventions import mode_of, task_toml
-    from game_instructions import instruction_record
+    from game_instructions import instruction_record, simulator_view
 
     job = Path(job).resolve()
     provenance = json.loads((job / "game-provenance.json").read_text())
@@ -574,7 +574,16 @@ def write_harbor_report(job):
             delivery_record(task.path, task_config, config) if current else
             instruction_record(task.path, task_config, agent_identity(plan.agent))
         )
-        records[task.name]["instance_sha256"] = frozen_instance_metadata(instance)["instance_sha256"]
+        record = records[task.name]
+        selection = record["instruction"]
+        if selection.get("agent_type") in ("direct_llm", "direct_vlm"):
+            record["conditions"]["agent_type"] = selection["agent_type"]
+            profile = simulator_view(instance["benchmark"], selection)
+            if profile:
+                record["source_observation_profile"] = record["observation_profile"]
+                record["observation_profile"] = profile
+                record["interface"].update(observation_profile=profile, images=selection["agent_type"] == "direct_vlm")
+        record["instance_sha256"] = frozen_instance_metadata(instance)["instance_sha256"]
     if (current or "instructions" in provenance) and provenance.get("instructions") != {
         name: record["instruction"] for name, record in records.items()
     }:

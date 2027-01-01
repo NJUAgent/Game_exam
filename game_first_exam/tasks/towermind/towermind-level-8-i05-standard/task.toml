@@ -16,6 +16,7 @@ protocol = "game-standard/2.2"
 oracle = "partial"
 oracle_evidence = "The fixed wait policy verifies the native terminal result and records the unattended baseline."
 instance_seed = 503
+instruction_sources_sha256 = "e21e95ccde40efd0ffd4044e1838b1ef15eb569c57d2f5bdef0391b137c09d70"
 expert_time_estimate_hours = 0.5
 
 [verifier]
@@ -51,6 +52,8 @@ timeout_sec = 1810
 
 [metadata.agent_instructions.by_type]
 coding = "instruction.md"
+direct_llm = "instructions/direct_llm.md"
+direct_vlm = "instructions/direct_vlm.md"
 
 [verifier.env]
 RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"

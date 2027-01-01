@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV LIBGL_ALWAYS_SOFTWARE=1 HOME=/tmp
 ENV PYTHONUNBUFFERED=1
 WORKDIR /srv
-COPY --from=ghcr.io/mll-lab-nu/efe:towermind-files-0.2.0@sha256:9847a034db53df1f41ab67de2f451211bc8ac5ad295264202d516f74c1de33c0 /requirements.txt /native_assets.py /SOURCE.json /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:towermind-files-0.3.0@sha256:05acaf3136da4dc21a5dd268b2960704969b5dc82b11c343d85874116c338d2d /requirements.txt /native_assets.py /SOURCE.json /srv/
 RUN pip install --no-cache-dir --no-deps setuptools==84.2.1 wheel==0.45.1 \
     && pip install --no-cache-dir --no-deps --no-build-isolation -r requirements.txt \
     && pip check
@@ -23,7 +23,7 @@ RUN --mount=type=cache,id=towermind-assets-7ac5d5cb815c,sharing=locked,target=/v
         && mv "$pending" /var/cache/towermind/verified; \
     fi
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /server.py /reducers.py /config_schema.py /contracts.py /encoding.py /recording.py /srv/
-COPY --from=ghcr.io/mll-lab-nu/efe:towermind-files-0.2.0@sha256:9847a034db53df1f41ab67de2f451211bc8ac5ad295264202d516f74c1de33c0 /adapter.py /native.py /instance_schema.py /settlement.py /srv/
+COPY --from=ghcr.io/mll-lab-nu/efe:towermind-files-0.3.0@sha256:05acaf3136da4dc21a5dd268b2960704969b5dc82b11c343d85874116c338d2d /adapter.py /native.py /instance_schema.py /settlement.py /srv/
 RUN mkdir -p /data && chown 65534:65534 /data
 COPY instance.json /srv/instance.json
 USER 65534:65534

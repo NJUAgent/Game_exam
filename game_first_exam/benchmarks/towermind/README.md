@@ -1,10 +1,10 @@
 # TowerMind
 
-[试卷 v1.3.3](../../../configs/game_suites/towermind-exam.toml) 共五个原版关卡。每关用 101、203、307、409、503 五个固定种子，各独立运行一次，共 25 局。第 4、5 关每局允许决策 3,600 秒，第 6–8 关为 2,400 秒。每局不可重置，无额外动作步数上限。完整试卷的决策预算合计 20 小时，自动结算、容器准备和验证另计。
+[试卷 v1.4.0](../../../configs/game_suites/towermind-exam.toml) 共五个原版关卡。每关用 101、203、307、409、503 五个固定种子，各独立运行一次，共 25 局。第 4、5 关每局允许决策 3,600 秒，第 6–8 关为 2,400 秒。每局不可重置，无额外动作步数上限。完整试卷的决策预算合计 20 小时，自动结算、容器准备和验证另计。
 
 ## 任务与重复测量
 
-Agent 编程操作[原生玩家界面](../../tasks/towermind/towermind-level-4-i01-standard/instruction.md)。公开观测只有当前的 512 × 512 RGB 画面。每条合法指令给出两维坐标和一个 0–11 的动作类型。读取画面不会推进游戏。
+编码模式下，Agent 编程操作[原生玩家界面](../../tasks/towermind/towermind-level-4-i01-standard/instruction.md)。公开观测只有当前的 512 × 512 RGB 画面。每条合法指令给出两维坐标和一个 0–11 的动作类型。读取画面不会推进游戏。
 
 每关的五局用于观察独立会话的稳定性。种子写入原版配置，也参与实例指纹计算。对相同动作序列的本地跨种子回放中，同关的五局呈现相同的画面和生命变化。不同的指纹不能证明有不同的地图。汇总时请注明五关、每关五次。
 
@@ -15,7 +15,7 @@ Agent 编程操作[原生玩家界面](../../tasks/towermind/towermind-level-4-i
 - 原生累计奖励、到达的波次、游戏秒数、动作有效率、接管生命和自动等待步数仅供分析。原生动作统计排除等待。模拟器的 `control_end` 记录收到的停止信号，外层作业的 `harbor_timeout` 单独统计。二者可以不同。
 - [隔离验证器](exam_metrics.py)核对实例摘要、终局、决策反馈、动作顺序、状态指纹、奖励和接管前后的轨迹。汇总时还核对准备好的任务、作业锁、执行配置、模型和奖励文件。验证依赖容器隔离与可信收集流程，不在评分机上重跑 Unity。
 
-v1.3.3 在任务的 Compose 服务中指定模拟器运行于 `linux/amd64`。原关卡、种子、时限、初始指纹和按生命计分的规则均保留。请按任务摘要分别复核历史作业。
+从 v1.3.3 起，在任务的 Compose 服务中指定模拟器运行于 `linux/amd64`。原关卡、种子、时限、初始指纹和按生命计分的规则均保留。请按任务摘要分别复核历史作业。
 
 ## 运行环境
 
@@ -23,7 +23,7 @@ The adapter uses the upstream Unity Linux x86-64 player and both official TowerM
 
 Initialization resets through the TowerMind wrappers after the Gym bridge discovers its agent slots. The bridge uses the reported sensor names to route the player camera and JSON texture to the official observation wrapper. The first reset observation starts the public episode. The adapter records the first native terminal or interrupted transition and closes the episode.
 
-The public `player-rgb-v1` profile exposes one cached 512×512 RGB player frame as PNG. Actions carry two coordinates in `[-3, 3]` and a native integer action type from 0 through 11 as a string, for example `"-1.5 1.2 2"`. The official wrapper handles native action mapping. The JSON state, raw step metadata, configuration, seed and fingerprints stay inside the simulator. The fingerprint covers the cached RGB pixels, JSON observation, instance identity and step outcomes.
+The original coding profile `player-rgb-v1` exposes one cached 512×512 RGB player frame as PNG. Actions carry two coordinates in `[-3, 3]` and a native integer action type from 0 through 11 as a string, for example `"-1.5 1.2 2"`. The official wrapper handles native action mapping. For coding, the JSON state, raw step metadata, configuration, seed and fingerprints stay inside the simulator. The fingerprint covers the cached RGB pixels, JSON observation, instance identity and step outcomes.
 
 模拟器将 ML-Agents 的 gRPC 监听端口绑定到容器内部的 IPv4 回环地址。选手通过公共 HTTP 客户端获得观测并提交动作。
 
@@ -64,9 +64,24 @@ python game_first_exam/benchmarks/towermind/score_exam.py jobs/tower-full
 
 遇到确认的基础设施故障时，使用相同配置只补测受影响的任务，汇总时同时传入原作业与补测目录。有效的零分和超时结算均占用作答机会。重复有效成绩、混用版本或证据相互矛盾时拒绝汇总。缺失证据的作答列入 `unresolved`，不能靠补跑覆盖。
 
+## 直接作答
+
+直接文本模式读取官方玩家 JSON 传感器，视觉模式在同一份 JSON 上追加当前 RGB 帧。两者保留上三轮文字与动作，统一使用本卷严格的 `x y action_type` 语法。原编码模式仍只看 RGB。动作生效、战争迷雾、自动等待和生命值计分都交给同一游戏与验分器。
+
+在仓库根目录预览，无需调用模型。正式作答沿用下方的独立验分和整卷重复次数。不同作答模式分开汇总。
+
+```bash
+for profile in codex-deepseek game-llm game-vlm; do
+  harbor run --game-suite towermind-exam --standard -l 1 \
+    -c "configs/harbor/$profile.json" --show-instruction
+done
+```
+
+[同题运行命令与比较边界](../../../docs/direct_play.md) · [固定控制器接口](direct_player.py)
+
 ## Harbor 0.31.0 接入
 
-本卷 v1.3.3 的 25 个任务声明 `coding`。程序读取 512×512 RGB，提交两个坐标和动作类型。第 4、5 关各 3,600 秒，第 6–8 关各 2,400 秒。无额外固定步数。 画面由程序读取，动作是游戏专用文本指令，当前未绑定直接视觉或桌面控制入口。
+本卷 v1.4.0 的 25 个任务声明 `coding`、`direct_llm`、`direct_vlm`。程序读取 512×512 RGB，提交两个坐标和动作类型。第 4、5 关各 3,600 秒，第 6–8 关各 2,400 秒。无额外固定步数。直接视觉模式由固定控制器提交模型动作。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 
@@ -84,7 +99,7 @@ harbor run --game-suite towermind-exam --standard -l 1 -a codex --show-instructi
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
 
-### 固定输入复核（v1.3.3）
+### 历史版本的固定输入复核（v1.3.3）
 
 基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 25/25 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
 

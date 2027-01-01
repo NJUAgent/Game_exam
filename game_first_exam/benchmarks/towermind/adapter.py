@@ -1,7 +1,8 @@
-"""Expose one cached player RGB frame and one native decision per accepted action."""
+"""Expose the selected player sensors and one native decision per accepted action."""
 from hashlib import sha256
 from importlib.metadata import version
 import math
+import os
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
@@ -74,12 +75,23 @@ class Adapter:
             "adapter_version": "1.0.0",
             "capabilities": dict(CAPABILITIES),
             "action_schema": {"type": "string", "pattern": ACTION_PATTERN, "max_length": ACTION_LENGTH},
-            "observation": "Cached native 512x512 RGB player frame encoded as PNG.",
+            "observation": {"direct_llm": "Native player JSON.",
+                            "direct_vlm": "Native player JSON and current 512x512 RGB PNG."}.get(
+                                os.environ.get("GAME_DIRECT_VIEW"), "Cached native 512x512 RGB player frame encoded as PNG."),
             "actions": "Submit x y action_type. Coordinates are in [-3, 3], and action_type is 0–11.",
         }
 
     def observe(self):
-        return {"image_png_base64": self._public_png}
+        view = os.environ.get("GAME_DIRECT_VIEW")
+        if view not in (None, "direct_llm", "direct_vlm"):
+            raise ValueError("Unknown player view")
+        result = {}
+        if view is not None:
+            # Official player JSON texture only, never the engine vector or sealed metrics.
+            result["player"] = self._native_text
+        if view != "direct_llm":
+            result["image_png_base64"] = self._public_png
+        return result
 
     def step(self, action):
         if self._terminated or self._truncated:

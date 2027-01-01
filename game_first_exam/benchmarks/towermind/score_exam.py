@@ -13,12 +13,13 @@ from instance_schema import LEVEL_SECONDS, SEEDS
 from prepare_games import load_suite
 from game_agent_config import effective_agent_id
 from harbor.models.trial.config import AgentConfig
-from benchmark_tools.exam_binding import consistent_jobs, exam_digest, sample_count
+from benchmark_tools.exam_binding import sample_count
+from benchmark_tools.direct_binding import consistent_jobs, exam_digest, executed_as
 from benchmark_tools.exam_audit import audit_complete
 from write_task_results import classify
 
 SUITE = "towermind-exam"
-VERSION = "1.3.3"
+VERSION = "1.4.0"
 ATTEMPTS = 1
 
 
@@ -138,6 +139,10 @@ def check_execution(trial, entry, result, seconds):
     info = result["agent_info"]
     actual = info.get("model_info") or {}
     expected = cfg["agent"].get("model_name")
+    if cfg["agent"].get("import_path") == "agents.direct.agent:DirectModelAgent":
+        if not executed_as(cfg["agent"], info):
+            raise ValueError(f"{trial.name}: executed player differs from configuration")
+        return
     if (not isinstance(info.get("name"), str) or not info["name"].strip()
             or (cfg["agent"].get("name") and info["name"] != cfg["agent"]["name"])
             or (expected and actual.get("name") != expected.split("/", 1)[-1])):
