@@ -5,11 +5,13 @@ engine, verifier, task file, shell or model-generated program is loaded here.
 """
 import base64
 from collections import deque
+from http.client import IncompleteRead
 import json
 from pathlib import Path
 import re
 import sys
 import time
+from urllib.error import HTTPError, URLError
 import uuid
 
 from agents.common.model import ModelError, ModelTimeout, predict
@@ -49,12 +51,20 @@ def play(game, player, cfg, logs, *, decide=predict):
     if mode not in player.MODES or cfg.get("source_profile", cfg["profile"]) != player.PROFILE:
         raise ValueError("Incompatible direct player")
     spec = game.spec()
-    if not hasattr(player, "client") and (
-        spec["protocol"] != "game-standard/2.2" or spec["timing"] != "action-stepped"
-        or spec["observation_profile"] != player.PROFILE or spec["capabilities"]["action_mode"] != "text"
-        or spec["action_schema"]["type"] != "string"
-    ):
-        raise ValueError("Incompatible service")
+    startup_failed = False
+    if not hasattr(player, "client"):
+        if (not isinstance(spec, dict) or spec.get("protocol") != "game-standard/2.2"
+                or spec.get("timing") != "action-stepped" or spec.get("observation_profile") != player.PROFILE):
+            raise ValueError("Incompatible service")
+        # Game.open seals a construction failure before an adapter can supply a
+        # schema. Confirm the terminal state using only the public status endpoint.
+        startup_failed = ("capabilities" not in spec and "action_schema" not in spec
+                          and game.status() == {"step": 0, "done": True})
+        if not startup_failed and (
+            not isinstance(spec.get("capabilities"), dict) or spec["capabilities"].get("action_mode") != "text"
+            or not isinstance(spec.get("action_schema"), dict) or spec["action_schema"].get("type") != "string"
+        ):
+            raise ValueError("Incompatible service")
     logs.mkdir(parents=True, exist_ok=True)
     if mode == "image":
         (logs / "screens").mkdir(exist_ok=True)
@@ -62,6 +72,10 @@ def play(game, player, cfg, logs, *, decide=predict):
         def event(name, **fields):
             print(encode(dict(event=name, **fields)), file=stream)
 
+        if startup_failed:
+            event("start", **cfg)
+            event("end", reason="environment_error", step=0)
+            return
         instruction = cfg["instruction"]
         if hasattr(player, "context"):
             instruction += "\n\n" + encode(player.context(spec))
@@ -131,7 +145,19 @@ def play(game, player, cfg, logs, *, decide=predict):
             if hasattr(player, "remember"):
                 player.remember(action, memory)
             callback = {k: state[k] for k in ("match", "turn") if k in state}
-            state = game.step(action, expected_step=step, request_id=request_id)
+            # Only opt-in standard services cache /submit by request ID. Never
+            # generate a second decision or replay custom / real-time callbacks.
+            retry = not hasattr(player, "client") and getattr(player, "RETRY_SUBMIT", False)
+            attempts = 4 if retry else 1
+            for attempt in range(attempts):
+                try:
+                    state = game.step(action, expected_step=step, request_id=request_id)
+                    break
+                except HTTPError:
+                    raise
+                except (ConnectionError, TimeoutError, URLError, IncompleteRead):
+                    if attempt + 1 == attempts or time.monotonic() >= deadline:
+                        raise
             if state.get("reply_accepted") is False:
                 if state["step"] != step:
                     raise RuntimeError("Rejected decision advanced the counter")

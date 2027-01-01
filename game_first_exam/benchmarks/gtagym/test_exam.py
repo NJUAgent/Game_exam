@@ -15,6 +15,92 @@ INSTANCE = json.loads((TASK / "tests/instance.json").read_bytes())
 
 class ExamTest(unittest.TestCase):
 
+    def test_failed_startup_never_submits_or_calls_the_model(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import Mock
+        import direct_player
+        from agents.direct.gameplay import play
+
+        game, decide = Mock(), Mock()
+        cfg = dict(input_mode="image", profile=direct_player.PROFILE, instruction="play")
+        spec = dict(protocol="game-standard/2.2", timing="action-stepped", observation_profile=direct_player.PROFILE)
+        game.spec.return_value = spec
+        game.status.return_value = dict(step=0, done=True)
+        with TemporaryDirectory() as tmp:
+            play(game, direct_player, cfg, Path(tmp), decide=decide)
+            events = list(map(json.loads, (Path(tmp) / "direct.jsonl").read_text().splitlines()))
+        self.assertEqual([r["event"] for r in events], ["start", "end"])
+        self.assertEqual((events[1]["reason"], events[1]["step"]), ("environment_error", 0))
+        for status in [dict(step=1, done=True), dict(step=0, done=False)]:
+            game.status.return_value = status
+            with TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError, "Incompatible service"):
+                play(game, direct_player, cfg, Path(tmp), decide=decide)
+        game.status.return_value = dict(step=0, done=True)
+        game.spec.return_value = dict(spec, capabilities=None)
+        with TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError, "Incompatible service"):
+            play(game, direct_player, cfg, Path(tmp), decide=decide)
+        game.observe.assert_not_called()
+        game.step.assert_not_called()
+        decide.assert_not_called()
+
+    def test_visual_submission_recovers_receipt_once(self):
+        from http.client import IncompleteRead, RemoteDisconnected
+        from tempfile import TemporaryDirectory
+        from unittest.mock import Mock, patch
+        import direct_player
+        from agents.direct.gameplay import play
+
+        action = '{"keys":[],"wait_seconds":0.2}'
+        cfg = dict(input_mode="image", profile=direct_player.PROFILE, model_name="fixed",
+                   instruction="play", timeout=3, max_tokens=128)
+        game = Mock()
+        game.spec.return_value = dict(protocol="game-standard/2.2", timing="action-stepped",
+                                     observation_profile=direct_player.PROFILE, capabilities={"action_mode": "text"},
+                                     action_schema={"type": "string", "pattern": ".+", "max_length": 3500})
+        view = dict(accepted=None, outcome=None, image_png_base64="iVBORw0KGgo=")
+        game.observe.return_value = dict(step=0, steps_remaining=300, done=False, time_left_s=60, observation=view)
+        decide = Mock(return_value=dict(text=action, finish_reason="stop"))
+        applied = {}
+
+        def submit(payload, expected_step, request_id):
+            self.assertEqual((payload, expected_step), (action, 0))
+            if request_id not in applied:
+                self.assertFalse(applied, "new ID would apply the same action twice")
+                applied[request_id] = dict(step=1, done=True)
+                raise RemoteDisconnected("original response lost")
+            return applied[request_id]
+
+        game.step.side_effect = submit
+        with TemporaryDirectory() as tmp:
+            play(game, direct_player, cfg, Path(tmp), decide=decide)
+            rows = list(map(json.loads, (Path(tmp) / "direct.jsonl").read_text().splitlines()))
+        self.assertEqual([r["event"] for r in rows], ["start", "decision", "accepted", "end"])
+        self.assertEqual(rows[1]["request_id"], rows[2]["request_id"])
+        self.assertEqual(list(applied), [rows[1]["request_id"]])
+        self.assertEqual(game.step.call_count, 2)
+        decide.assert_called_once()
+
+        for error, expected in [(IncompleteRead(b""), 4), (ValueError("illegal action"), 1)]:
+            game.step.reset_mock()
+            game.step.side_effect = error
+            with TemporaryDirectory() as tmp, self.assertRaises(type(error)):
+                play(game, direct_player, cfg, Path(tmp), decide=decide)
+            self.assertEqual(game.step.call_count, expected)
+            self.assertEqual(game.step.call_args_list, [game.step.call_args] * expected)
+
+        now = [0.0]
+
+        def disconnect_at_deadline(*args, **kwargs):
+            now[0] = 60.0
+            raise RemoteDisconnected("expired")
+
+        game.step.reset_mock()
+        game.step.side_effect = disconnect_at_deadline
+        with patch("agents.direct.gameplay.time.monotonic", side_effect=lambda: now[0]), \
+                TemporaryDirectory() as tmp, self.assertRaises(RemoteDisconnected):
+            play(game, direct_player, cfg, Path(tmp), decide=decide)
+        game.step.assert_called_once()
+
     def test_reference_recovers_lost_reply_without_a_second_move(self):
         import contextlib
         import io

@@ -4,6 +4,7 @@ MODES = ("image",)
 STARTUP = 720
 REQUEST = 330
 KEEP_IMAGES = True
+RETRY_SUBMIT = True
 
 
 def window(state):
