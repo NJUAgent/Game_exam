@@ -16,4 +16,6 @@ Changing the camera changes the view and movement directions. Play one continuou
 
 ## Reply
 
+An empty, multiline or truncated reply, or one rejected by the input format check, ends your session. The game grades the state reached so far.
+
 Return one command exactly as written, with no quotes. Reply on one line without explanations, code or Markdown fences.

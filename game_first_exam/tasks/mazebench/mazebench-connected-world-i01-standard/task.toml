@@ -23,7 +23,7 @@ protocol = "game-standard/2.2"
 oracle = "partial"
 oracle_evidence = "The public-command reference collects one gem across two rooms. It is a partial control."
 instance_seed = 0
-instruction_sources_sha256 = "45f42030039115dd1e16f9c3cfc2034b836ea90ce8f4c90675a2ae071df7b245"
+instruction_sources_sha256 = "b35487999c0fa7fe9fae03a9425b56ae90bcabf37d84009fa72bb8b67544744e"
 expert_time_estimate_hours = 4.0
 
 [verifier]
