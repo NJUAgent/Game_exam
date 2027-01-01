@@ -159,6 +159,17 @@ harbor run --game-suite openttd-exam --standard -l 1 -a codex --show-instruction
 
 模拟器完成收卷后，用 episode_evidence.py 对 episode.jsonl 和 final.json 计算 SHA-256。独立验分器先核对这两份文件、冻结实例、请求编号、动作步序、累计奖励和自动结算边界，再按本游戏的规则计分。缺失或不一致的证据按基础设施错误处理。摘要用于检查可信模拟器交付过程中的完整性，无法认证被整体替换的模拟器。录像用于复查，编码失败不影响原生得分。
 
+### 本版固定输入复测（v2.1.2）
+
+基于 `main@a95d802a`，`python ci_checks/check-games.py` 通过。下表列出 Harbor 0.31.0 在受限网络下的样例。每局启用了资源限制，核对了监控、独立验分和录像帧数。直接作答使用固定回复代替模型请求。本轮未调用模型，样例分数仅用于复核。
+
+| 入口 | 任务 | 步数 | 主分 | 监控样本 | 录像帧数 |
+|---|---|---:|---:|---:|---:|
+| `coding` | `openttd-bench-o1-i01-standard` | 1 | 0 | 4 | 120 |
+| `direct_llm` | `openttd-bench-o1-i01-standard` | 1 | 0 | 3 | 120 |
+
+步数指独立结算次数。O1 样例在 1952 年初结束，已核对账目、`reward.json` 的 `return`、Harbor 保存值和公共报告。Oracle 没有模型身份，正式榜单拒绝将它作为模型试次。另对 13 题的历史结算逐一复验，均能生成终局地图录像。
+
 ### 历史版本的固定输入复核（v2.0.3）
 
 基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 13/13 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
