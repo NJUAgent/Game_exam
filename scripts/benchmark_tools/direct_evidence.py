@@ -139,7 +139,9 @@ def _check_seat(directory, meta, benchmark, expected, mode, profile, model, tria
                     native.append((event["request_id"], event["action"]))
         if native != accepted:
             raise ValueError("Controller actions differ from the sealed episode")
-    return fixture
+    # A valid service failure can close the episode before any model call.
+    # The trace remains auditable, but there is no response to attribute.
+    return fixture or not requests
 
 
 def inspect_trial(trial, result, benchmark):
