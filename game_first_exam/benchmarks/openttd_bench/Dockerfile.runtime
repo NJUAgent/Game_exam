@@ -1,0 +1,8 @@
+ARG ENGINE
+FROM ${ENGINE}
+COPY --from=upstream /openttd_bench /opt/openttd/openttd_bench
+# Import the pure TaskSpec and grading modules without the remote hosting plugin.
+RUN truncate -s0 /opt/openttd/openttd_bench/__init__.py && mkdir -p /run/openttd /evidence
+ENV PYTHONPATH=/opt/openttd:/opt/openttd/client
+COPY server.py /opt/openttd/adapter.py
+RUN python /opt/openttd/adapter.py client

@@ -1,0 +1,41 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "openttd-bench-o1-i01-standard"
+
+[[tasks]]
+name = "openttd-bench-o1-i02-standard"
+
+[[tasks]]
+name = "openttd-bench-o1-i03-standard"
+
+[[tasks]]
+name = "openttd-bench-o2-i01-standard"
+
+[[tasks]]
+name = "openttd-bench-o2-i02-standard"
+
+[[tasks]]
+name = "openttd-bench-o2-i03-standard"
+
+[[tasks]]
+name = "openttd-bench-o2-i04-standard"
+
+[[tasks]]
+name = "openttd-bench-o2-i05-standard"
+
+[[tasks]]
+name = "openttd-bench-o3-i01-standard"
+
+[[tasks]]
+name = "openttd-bench-o3-i02-standard"
+
+[[tasks]]
+name = "openttd-bench-o3-i03-standard"
+
+[[tasks]]
+name = "openttd-bench-o3-i04-standard"
+
+[[tasks]]
+name = "openttd-bench-o3-i05-standard"

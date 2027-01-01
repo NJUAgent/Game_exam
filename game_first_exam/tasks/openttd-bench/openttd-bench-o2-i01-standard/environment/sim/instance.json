@@ -1,0 +1,33 @@
+{
+  "schema_version": "game-instance/2.2",
+  "protocol": "game-standard/2.2",
+  "adapter_version": "1.0.0",
+  "benchmark": "openttd_bench",
+  "family": "O2",
+  "env_id": "versus_ai_rail",
+  "seed": 2002,
+  "max_steps": null,
+  "initial_state_sha256": "4d1ff0e3059c9d0b41c3bcc253f2bcbc87cdc25c1af9c0720c274837fdeef53f",
+  "capabilities": {
+    "images": false,
+    "action_mode": "enum",
+    "timing": "action-stepped",
+    "native_truncation": false
+  },
+  "observation_profile": "native-company-api",
+  "metric_spec": {
+    "primary": "exam_score",
+    "success_label": "full_credit",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0"
+  },
+  "native": {
+    "benchmark": "openttd_bench",
+    "protocol": "openttd-bench/company-api",
+    "family": "O2",
+    "source_commit": "866ac7696a138ee242891e9659b4bb49318902a2",
+    "slot": 1,
+    "seed": 2002,
+    "town_sha256": "4d1ff0e3059c9d0b41c3bcc253f2bcbc87cdc25c1af9c0720c274837fdeef53f"
+  }
+}
