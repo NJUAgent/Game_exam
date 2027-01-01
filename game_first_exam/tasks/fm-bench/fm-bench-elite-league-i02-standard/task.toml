@@ -23,7 +23,7 @@ protocol = "game-standard/2.2"
 oracle = "full"
 oracle_evidence = "Replay of oracle_v4 for elite-league, seed 1024. Expected S_final 98.6065 and normalized reward 1.0."
 instance_seed = 1024
-instruction_sources_sha256 = "a4a5d1006375ff142157aed095e2c5d389d7bf7bbf09978e3859770cbe2d4e5d"
+instruction_sources_sha256 = "d9e29f919ff80f513470e1c6e6568a8673a4ae3af5994e7641f293ef68ac7846"
 expert_time_estimate_hours = 4.0
 
 [verifier]

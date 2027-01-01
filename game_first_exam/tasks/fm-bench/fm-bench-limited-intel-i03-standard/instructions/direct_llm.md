@@ -18,4 +18,6 @@ The current decision packet and last reply are provided each turn. Your conversa
 
 ## Reply
 
+An empty, multiline or truncated reply, or one rejected by the input format check, ends your session. The game grades the state reached so far.
+
 Return exactly one compact JSON object of the form `{"tool":"name","args":{}}` with a listed tool and its arguments. Reply on one line without explanations, code or Markdown fences.

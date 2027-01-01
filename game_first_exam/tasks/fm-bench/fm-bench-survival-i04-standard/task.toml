@@ -23,7 +23,7 @@ protocol = "game-standard/2.2"
 oracle = "full"
 oracle_evidence = "Replay of oracle_v4 for survival, seed 7. Expected S_final 105.0938 and normalized reward 1.0."
 instance_seed = 7
-instruction_sources_sha256 = "db39108ffdd85e0d8b9b2f32dda8c4dcf8c355bb31c7e989ec74bad9a95e2362"
+instruction_sources_sha256 = "3bcdcb11c64d074859324bff8bb5ba5cea93d526c608730522e35f040822f15c"
 expert_time_estimate_hours = 4.0
 
 [verifier]

@@ -33,15 +33,16 @@ def audit_complete(trial):
     trial = Path(trial)
     try:
         ref = _read(trial / "lock.json")["task"]
-        task = tc.task_dir(ref["name"])
-        instance = _read(task / "tests/instance.json")
-        record = report_record(instance, tc.mode_of(task), ref["digest"])
+        from benchmark_tools.exam_binding import trusted_task
+        with trusted_task(ref) as task:
+            if not _monitor_matches(trial, task):
+                return False
+            instance = _read(task / "tests/instance.json")
+            record = report_record(instance, tc.mode_of(task), ref["digest"])
         record["instance_sha256"] = frozen_instance_metadata(instance)["instance_sha256"]
         metrics = _read(trial / "verifier/metrics.json")
         primary = metrics.get("primary_score")
         if type(primary) not in (float, int) or not math.isfinite(primary):
-            return False
-        if not _monitor_matches(trial, task):
             return False
 
         report = trial.parent / "game-report/summary.json"
@@ -60,6 +61,8 @@ def audit_complete(trial):
 
         path = trial / "result.json"
         row = summarize_trial(path, record=record, require_output="trial_uri" in _read(path))
+        if row.get("direct_execution") not in (None, "verified"):
+            return False
         return row["score_valid"] and row["evidence_complete"]
     except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
         return False
