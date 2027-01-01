@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "scripts"), str(ROOT / "game_first_exam/runtime")]
 import task_conventions as tc
-from benchmark_tools.exam_binding import consistent_jobs, exam_digest
+from benchmark_tools.direct_binding import consistent_jobs, exam_digest
 from benchmark_tools.exam_audit import audit_complete
 from game_schemas import load_schema
 from grade import grade

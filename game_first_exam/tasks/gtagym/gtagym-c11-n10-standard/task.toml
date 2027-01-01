@@ -24,6 +24,7 @@ protocol = "game-standard/2.2"
 oracle = "full"
 oracle_evidence = "Fixed GUI actions checked by the upstream static replay engine at seed 1234."
 instance_seed = 1234
+instruction_sources_sha256 = "4ab9690da164ff64d503e4170f9a2d12bbb12d0464dc4dbe5810e445ee1e6e40"
 expert_time_estimate_hours = 0.25
 
 [verifier]
@@ -59,6 +60,7 @@ storage_mb = 2048
 
 [metadata.agent_instructions.by_type]
 coding = "instruction.md"
+direct_vlm = "instructions/direct_vlm.md"
 
 [verifier.env]
 RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"

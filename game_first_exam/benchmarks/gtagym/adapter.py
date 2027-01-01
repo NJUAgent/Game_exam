@@ -93,7 +93,9 @@ class Adapter:
     def spec(self):
         return {"adapter_version": "1.0.0", "capabilities": dict(CAPABILITIES),
                 "action_schema": {"type": "string", "pattern": r"\{.*\}", "max_length": 3500},
-                "instructions": "Read the objective on the first frame. Send one gui-actions-v7 JSON object per step."}
+                "instructions": ("Read the text objective. " if os.environ.get("GAME_DIRECT_VIEW") == "direct_vlm"
+                                 else "Read the objective on the first frame. ")
+                                + "Send one gui-actions-v7 JSON object per step."}
 
     def observe(self):
         return {"image_png_base64": self._image, "accepted": self._accepted, "outcome": self._outcome}

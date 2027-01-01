@@ -6,6 +6,7 @@ import {createInterface} from 'node:readline';
 import {readFile} from 'node:fs/promises';
 import {createGameServer} from '/opt/gtagym/scripts/serve-game.mjs';
 import {GameError, GameSession} from '/opt/gtagym/scripts/game-mcp/session.mjs';
+import {runEpisode} from '/opt/gtagym/scripts/server-eval/episode.mjs';
 import {loadConfig} from '/opt/gtagym/scripts/game-mcp/config.mjs';
 import {actionSchema} from '/opt/gtagym/scripts/game-mcp/tools.mjs';
 import {selectFullTasks} from '/opt/gtagym/scripts/server-eval/full-selection.mjs';
@@ -79,7 +80,12 @@ try {
         '--renderer', renderer, '--quality', 'low', '--clock-mode', 'stepped', '--language', 'en',
         '--max-rounds', String(limit), '--max-action-seconds', '1', '--video-fps', '1',
         '--url', 'http://127.0.0.1:' + server.address().port + '/']);
-    session = new GameSession(config);
+    // JSON play receives the catalog goal as text. Do not overlay it a second time.
+    const options = process.env.GAME_DIRECT_VIEW === 'direct_vlm' ? {
+      episodeRunner: args => runEpisode({...args, observationTransform: null,
+        metadata: {...args.metadata, instructionMode: 'text', instructionPresentation: null}})
+    } : {};
+    session = new GameSession(config, options);
     let current = await session.observe();
     await publish(current);
     for await (const line of createInterface({input: process.stdin, crlfDelay: Infinity})) {

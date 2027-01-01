@@ -24,6 +24,7 @@ protocol = "game-standard/2.2"
 oracle = "none"
 oracle_evidence = "One public wait action checks connectivity. A completing trajectory has not been established."
 instance_seed = 1246
+instruction_sources_sha256 = "8304fcfa05ea6da2deac7f7fe3a9a6d61d403458f431c30304e6b2881d8b6778"
 expert_time_estimate_hours = 1.0
 
 [verifier]
@@ -59,6 +60,7 @@ storage_mb = 2048
 
 [metadata.agent_instructions.by_type]
 coding = "instruction.md"
+direct_vlm = "instructions/direct_vlm.md"
 
 [verifier.env]
 RCB_LIMITS_ENFORCE = "${RCB_LIMITS_ENFORCE:-0}"

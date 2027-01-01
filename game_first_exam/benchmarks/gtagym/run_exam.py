@@ -111,7 +111,10 @@ def main():
                 raise ValueError("expected a canonical CPU source task")
             if renderer == "gpu":
                 plans[name] = validate_task(row, gpu_copy(source, tmp, backend))
-        prepare(suite, plans, rows, output)
+        from game_agent_config import validate_game_sources
+        config = validate_game_sources(rest)
+        who = efe._instruction_target(config, {}, [plans[r["name"]] for r in rows]) if config else None
+        prepare(suite, plans, rows, output, instruction_target=who)
     output.with_suffix(".renderer.json").write_text(json.dumps(record, indent=2) + "\n")
     print(output, flush=True)
     if args.prepare_only:
