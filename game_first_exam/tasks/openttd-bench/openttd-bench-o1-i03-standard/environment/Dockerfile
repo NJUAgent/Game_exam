@@ -12,6 +12,6 @@ WORKDIR /app
 COPY --from=ghcr.io/mll-lab-nu/efe:game-files-0.7.3@sha256:cc2e815a7a251786b5bd01608ca446d7859a757567ce6713e1c96e147a5fd451 /game_client.py /app/game_client.py
 COPY --from=ghcr.io/mll-lab-nu/efe:connection-files-0.1.0@sha256:6d1002dea6ca507b4148d3196e233838e645b33bcfa9a27ae4a43027ae519999 /service_connection.py /app/service_connection.py
 ENV GAME_URL=http://sim:8001
-COPY --from=ghcr.io/mll-lab-nu/efe:openttd-bench-files-0.3.3@sha256:01f76bd344f8419343bd71e7212c8b4d0ac485615d7c782a49c3c873e97c9e72 /control_clock.py /usr/local/bin/ottd-time
+COPY --from=ghcr.io/mll-lab-nu/efe:openttd-bench-files-0.3.4@sha256:dcd41e936a5ff16e268018bebfe94fcfe3e431a2869a8c5cc80a74e1559c7e64 /control_clock.py /usr/local/bin/ottd-time
 RUN chmod +x /usr/local/bin/ottd-time && mkdir -p /app/output
 ENV OTTD_CONTROL_SECONDS=1200

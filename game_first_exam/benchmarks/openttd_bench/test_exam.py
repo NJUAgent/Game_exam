@@ -15,6 +15,17 @@ INSTANCE = json.loads((TASK / "tests/instance.json").read_bytes())
 
 class ExamTest(unittest.TestCase):
 
+    def test_partial_sdl_capture_is_never_decoded_or_published(self):
+        from tempfile import TemporaryDirectory
+        from replay import _complete_png
+
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "world.png"
+            # A mid-chunk read has raised a Pillow SyntaxError in O3 I03.
+            for tail in (b"", b"G'X", b"\x00\x00\x00\x00IEND", b"IEND\xaeB\x60"):
+                path.write_bytes(b"\x89PNG\r\n\x1a\n" + tail)
+                self.assertIsNone(_complete_png(path))
+
     def test_verifier_return_reaches_game_records(self):
         from game_reports import grading_issue
         from unittest.mock import patch

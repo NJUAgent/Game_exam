@@ -1,4 +1,5 @@
 """Display the game client's paused terminal map. No gameplay is inferred from a save."""
+from io import BytesIO
 import os
 from pathlib import Path
 import shutil
@@ -6,9 +7,23 @@ import subprocess
 import tempfile
 import time
 
-from PIL import Image, ImageDraw
-
 FPS = 15
+
+
+def _complete_png(path):
+    # SDL writes world.png in place. Never decode a growing file or reopen it
+    # after validation. IEND has fixed length and CRC in every complete PNG.
+    data = path.read_bytes()
+    if not data.endswith(b"\x00\x00\x00\x00IEND\xaeB\x60\x82"):
+        return None
+    from PIL import Image
+
+    with Image.open(BytesIO(data)) as image:
+        image.verify()
+    with Image.open(BytesIO(data)) as image:
+        if image.size != (3072, 1728):
+            raise ValueError("unexpected OpenTTD viewport")
+        return data, image.convert("RGB")
 
 
 def terminal_map(binary, save, output):
@@ -35,14 +50,13 @@ def terminal_map(binary, save, output):
             while client.poll() is None and time.monotonic() < deadline:
                 for path in home.rglob("world.png"):
                     try:
-                        with Image.open(path) as image:
-                            image.load()
-                            if image.size != (3072, 1728):
-                                raise ValueError("unexpected OpenTTD viewport")
-                            shutil.copyfile(path, output)
-                            return image.convert("RGB")
-                    except OSError:  # SDL may still be writing the screenshot.
-                        pass
+                        snapshot = _complete_png(path)
+                    except (OSError, SyntaxError):
+                        continue
+                    if snapshot is not None:
+                        data, image = snapshot
+                        output.write_bytes(data)
+                        return image
                 time.sleep(0.2)
             raise RuntimeError("OpenTTD did not export the terminal map")
         finally:
@@ -58,6 +72,8 @@ def frames(output):
 
 
 def tour(world):
+    from PIL import Image, ImageDraw
+
     # Only the camera moves. Label the view so it cannot be confused with a time series.
     width, height = world.size
     for i in range(8 * FPS):
