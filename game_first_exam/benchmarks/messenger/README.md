@@ -96,6 +96,16 @@ harbor run --game-suite messenger-exam --standard -l 1 -a codex --show-instructi
 
 v1.4.3 的客户端镜像从 HTTPS Debian 镜像源获取软件包，下载失败时最多重试 4 次。游戏引擎、题面、正式计分和赛程沿用 v1.4.2。
 
+### 本版固定输入复测（v1.4.3）
+
+基于 `main@a95d802a`，`python ci_checks/check-games.py` 通过。下表列出 Harbor 0.31.0 在受限网络下的样例。每局启用了资源限制，核对了监控、独立验分和录像帧数。本轮未调用模型，样例分数仅用于复核。
+
+| 入口 | 任务 | 步数 | 主分 | 监控样本 | 录像帧数 |
+|---|---|---:|---:|---:|---:|
+| `coding` | `messenger-program-i01-standard` | 60 | 2.77778 | 3 | 1205 |
+
+本次使用内置参考程序。60 场合成一次提交的主分，完整榜仍需要规定的重复次数。
+
 ### 历史固定输入复核（v1.4.2）
 
 基于 `main@a95d802a`，`python ci_checks/check-games.py` 与 Harbor 0.31.0 的 `coding` 入口检查均通过。用固定动作或程序运行 1/1 题，未调用模型 Agent。已完成的试次均核对了资源监控记录、独立验分和录像。
