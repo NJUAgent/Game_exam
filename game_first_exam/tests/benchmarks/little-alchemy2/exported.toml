@@ -1,0 +1,27 @@
+[protocols]
+standard = ["game-standard/2.2"]
+
+[[tasks]]
+name = "little-alchemy2-exploration-i01-standard"
+source_task = "LLMs-Exploration-base"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "little-alchemy2-glass-workshop-i01-standard"
+source_task = "LLMs-Exploration-base"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "little-alchemy2-town-development-i01-standard"
+source_task = "LLMs-Exploration-base"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "little-alchemy2-farm-to-table-i01-standard"
+source_task = "LLMs-Exploration-base"
+protocol = "game-standard/2.2"
+
+[[tasks]]
+name = "little-alchemy2-moon-mission-i01-standard"
+source_task = "LLMs-Exploration-base"
+protocol = "game-standard/2.2"

@@ -267,6 +267,10 @@ def record_problems(summary, samples, events, limits):
         why.append("no sealed record (/var/rcb-monitor/summary.json missing: the monitor did not run, crashed, or was not collected)")
     elif summary.get("format") != FORMAT:
         why.append(f"record format {summary.get('format')!r}, expected {FORMAT}")
+    elif summary.get("sealed") is not True:
+        why.append("the monitor record is not sealed")
+    if summary and (type(summary.get("n_samples")) is not int or summary["n_samples"] != len(samples)):
+        why.append("the sealed sample count does not match the record")
     if (limits or {}).get("format") != LIMITS_FORMAT:
         why.append(f"limits format {(limits or {}).get('format')!r}, expected {LIMITS_FORMAT}: the caps cannot be read")
     if not samples:
@@ -276,6 +280,9 @@ def record_problems(summary, samples, events, limits):
         why.append("monitor fatal: " + "; ".join(str(e.get("why")) for e in fatal)[:300])
     if samples and summary and not summary.get("scope_seen"):
         why.append("the monitor never found the containers it watches (no beacon seen)")
+    if any(not isinstance(s, dict) or not _num(s.get("t")) or abs(s["t"]) == float("inf")
+           or not isinstance(s.get("scope", {}), dict) for s in samples):
+        return why + ["invalid sample or non-finite monitor timestamp"]
     if float(limits.get("gpu_memory_gb") or 0) > 0 and samples:
         blind = sum(1 for s in samples if (s.get("scope") or {}).get("gpu_unmeasured"))
         if blind / len(samples) > MAX_GAP_FRACTION:
@@ -283,6 +290,8 @@ def record_problems(summary, samples, events, limits):
                        "(MIG / vGPU?): the GPU-memory cap was not measured")
     if len(samples) >= 2:
         tick = float(limits.get("tick_sec", 5))
+        if any(b["t"] < a["t"] for a, b in zip(samples, samples[1:])):
+            why.append("monitor timestamps moved backwards")
         span = samples[-1]["t"] - samples[0]["t"]
         gaps = sum(max(0.0, b["t"] - a["t"] - 3 * tick) for a, b in zip(samples, samples[1:]))
         if span > 0 and gaps / span > MAX_GAP_FRACTION:
