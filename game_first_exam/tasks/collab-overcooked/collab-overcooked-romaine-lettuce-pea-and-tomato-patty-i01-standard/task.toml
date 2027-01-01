@@ -16,7 +16,7 @@ protocol = "game-standard/2.2"
 oracle = "none"
 oracle_evidence = "No oracle is bundled. The two roles are controlled by separate agent sessions."
 instance_seed = 0
-instruction_sources_sha256 = "6000b95386d60406431ec7499778b914ffed92fd36d9ffcf652e0a4ec11386eb"
+instruction_sources_sha256 = "d270d188d51d01998cfcfb4496c5c0b3f5fcbc0c48e31d161e2ca226ec62efc6"
 expert_time_estimate_hours = 0.5
 
 [verifier]

@@ -228,6 +228,14 @@ def summarize_trial(path, *, require_output=False, planned=None, record=None, en
     if success_available is False and status != "not_a_result":
         status = "scored"
     attribution = _viewer_attribution(result, gaps)
+    if record and record.get("benchmark"):
+        from benchmark_tools.direct_evidence import inspect_trial, recording_status
+        direct = inspect_trial(path.parent, result, record["benchmark"])
+        if direct.get("direct_execution") == "invalid_evidence":
+            gaps.append("direct_evidence_missing_or_inconsistent")
+        if direct:
+            attribution.update(direct, recording=recording_status(path.parent),
+                               model_attribution_allowed=direct["direct_execution"] == "verified")
     return {
         **attribution,
         **_agent_termination(result, gaps),
@@ -440,6 +448,9 @@ def write_report(job, snapshot, output=None, configuration_link="suite-snapshot.
         and all(row["evidence_complete"] for row in trials)
     )
     summary["score_complete"] = summary["complete"]  # Historical coverage flag.
+    if any("direct_execution" in row for row in trials):
+        summary["model_attribution_allowed"] = (summary["evidence_complete"] and
+            all(row.get("direct_execution") == "verified" for row in trials))
     summary["report_status"] = (
         "score_incomplete" if not summary["score_complete"] else
         "audit_incomplete" if not summary["evidence_complete"] else "complete"
@@ -592,6 +603,12 @@ def write_harbor_report(job):
                 record["source_observation_profile"] = record["observation_profile"]
                 record["observation_profile"] = profile
                 record["interface"].update(observation_profile=profile, images=selection["agent_type"] == "direct_vlm")
+            if instance["benchmark"] in ("openra_rl", "openttd_bench"):
+                # Keep outer match/settlement steps separate from the player's protocol.
+                record["schedule_interface"] = report_record(instance, mode_of(task.path), task.digest)["interface"]
+                live = instance["benchmark"] == "openra_rl"
+                record["interface"].update(action_mode="text", action_method="callback" if live else "company_command",
+                                           timing="native-wall-clock" if live else "action-stepped")
         record["instance_sha256"] = frozen_instance_metadata(instance)["instance_sha256"]
     if (current or "instructions" in provenance) and provenance.get("instructions") != {
         name: record["instruction"] for name, record in records.items()

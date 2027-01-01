@@ -296,7 +296,9 @@ def _restrict(task, tc):
     compose = path.read_text()
     if tc.rcb_monitor_inject.is_generated(compose):
         compose = "services:\n  main:\n"
-    if "    cap_drop: [NET_RAW]" not in compose:
+    # An existing drop of ALL is stricter. Never emit a duplicate YAML key.
+    main_block = re.split(r"\n  \S", compose.partition("  main:\n")[2], maxsplit=1)[0]
+    if "    cap_drop:" not in main_block:
         compose = compose.replace("  main:\n", "  main:\n    cap_drop: [NET_RAW]\n", 1)
     # Keep private loopback listeners out of the agent namespace. Extra
     # services (e.g. a game executor and server) see only an internal backend.

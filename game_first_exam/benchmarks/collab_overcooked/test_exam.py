@@ -17,6 +17,20 @@ INSTANCE = json.loads((TASK / "tests/instance.json").read_bytes())
 
 class ExamTest(unittest.TestCase):
 
+    def test_version_comes_from_both_installed_seats(self):
+        from collab_codex import PairedCodex
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        roles = {role: Mock() for role in ("chef", "assistant")}
+        for seat in roles.values():
+            seat.version.return_value = "0.167.1"
+        coordinator = SimpleNamespace(roles=roles)
+        self.assertEqual(PairedCodex.version(coordinator), "0.167.1")
+        roles["chef"].version.return_value = "0.167.2"
+        self.assertIsNone(PairedCodex.version(coordinator))
+        roles.pop("chef")
+        self.assertIsNone(PairedCodex.version(coordinator))
+
     def test_kitchen_return_and_deadline_in_game_records(self):
         from game_reports import grading_issue
         from verify import checked_result

@@ -138,7 +138,7 @@ def validate_rendered(compose, images, model, roles=frozenset()):
             raise ValueError(f"{name}: unprepared image or host access")
         mode = spec.get("network_mode")
         if name == "main" or name in roles:
-            valid = mode == f"service:{SIDECAR}" and "NET_RAW" in spec.get("cap_drop", [])
+            valid = mode == f"service:{SIDECAR}" and bool({"ALL", "NET_RAW"}.intersection(spec.get("cap_drop", [])))
         elif name == "rcb_monitor":
             valid = mode == "none"
         else:

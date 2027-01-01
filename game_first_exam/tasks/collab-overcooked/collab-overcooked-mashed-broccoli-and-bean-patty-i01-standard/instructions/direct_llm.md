@@ -18,4 +18,6 @@ Read only your own role instructions, observation and public dialogue. A plan ca
 
 ## Reply
 
+An empty, malformed, multiline or truncated reply ends your role. The kitchen uses wait(1) and [NOTHING] for a finished role while play continues.
+
 Return one JSON object with a single-line `plan` and an optional single-line `message`. Each field is limited to 4096 characters. Example format `{"plan":"wait(1)","message":"[NOTHING]"}`. Reply on one line without explanations, code or Markdown fences.

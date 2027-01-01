@@ -16,6 +16,7 @@ from game_schemas import load_schema
 from native_grade import report_scores
 from verify import checked_result, evidence_for
 from write_task_results import classify
+from benchmark_tools.exam_audit import audit_complete
 
 SUITE = "collab-overcooked-exam"
 TASKS = ROOT / "game_first_exam/tasks"
@@ -77,10 +78,7 @@ def check_identity(job_id, entry, result, trial):
             or cfg.get("install_only") or cfg.get("source_trial")):
         raise ValueError("Trial identity or profile differs from its lock")
     model = ((result.get("agent_info") or {}).get("model_info") or {}).get("name")
-    if agent.get("import_path") == "collab_direct:PairedDirect":
-        if model is not None and not model_matches(agent, result["agent_info"]["model_info"]):
-            raise ValueError("Actual model differs from its lock")
-    elif model is not None and model != agent["model_name"]:
+    if model is not None and not model_matches(agent, result["agent_info"]["model_info"]):
         raise ValueError("Actual model differs from its lock")
     return model
 
@@ -107,6 +105,8 @@ def read_trial(trial, result, entry, job_id, instance):
     status, why, over = classify(trial, result, rewards)
     if status == "not_a_result":
         return {"void": why}
+    if not audit_complete(trial):
+        return {"void": "incomplete trial evidence"}
     if not model or not (result.get("verifier") or {}).get("finished_at"):
         raise ValueError("Missing model or verifier completion")
     rw = checked_rewards(trial, instance, rewards)

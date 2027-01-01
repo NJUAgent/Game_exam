@@ -1,6 +1,6 @@
 # Collab-Overcooked
 
-[正式试卷 v5.1.0](../../../configs/game_suites/collab-overcooked-exam.toml) · [冻结任务](../../tasks/collab-overcooked/) · [固定版本的原生厨房](https://github.com/YusaeMeow/Collab-Overcooked/tree/d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4)
+[正式试卷 v5.1.1](../../../configs/game_suites/collab-overcooked-exam.toml) · [冻结任务](../../tasks/collab-overcooked/) · [固定版本的原生厨房](https://github.com/YusaeMeow/Collab-Overcooked/tree/d7ae1aa5e63d8ec076e96ee437fcbbd095278ef4)
 
 两席分别控制主厨和助手，协作完成一道菜。只有主厨拿到完整菜谱。每道菜两局均从同一初始布局开始。
 
@@ -103,7 +103,7 @@ python game_first_exam/benchmarks/collab_overcooked/run_pair.py \
 
 ## Harbor 0.31.0 接入
 
-本卷 v5.1.0 的 10 个任务声明 `coding`、`direct_llm`。脚本驱动两名角色的独立观测、同步动作和对话。需要专用双角色入口，普通单会话预览不能替代。每局最多 120 个联合动作，墙钟 2,260 或 2,540 秒。
+本卷 v5.1.1 的 10 个任务声明 `coding`、`direct_llm`。脚本驱动两名角色的独立观测、同步动作和对话。需要专用双角色入口，普通单会话预览不能替代。每局最多 120 个联合动作，墙钟 2,260 或 2,540 秒。
 
 使用受限网络。正式汇总校验准备副本和冻结源卷的摘要，按本卷规则计分。历史作业与本版分开统计。
 

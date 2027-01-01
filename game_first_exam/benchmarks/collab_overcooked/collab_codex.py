@@ -72,11 +72,20 @@ class PairedCodex(Codex):
             role_dir.mkdir(parents=True, exist_ok=True)
             self.roles[role] = Codex(logs_dir=role_dir, **kwargs)
 
+    def version(self):
+        # Harbor detects the installed CLI in the two workspaces. The coordinator
+        # never installs or runs a third copy.
+        roles = getattr(self, "roles", {})
+        versions = {seat.version() for seat in roles.values()}
+        return versions.pop() if len(roles) == 2 and len(versions) == 1 else None
+
     async def setup(self, environment):
         await setup_kitchen(environment)
         async with asyncio.TaskGroup() as tasks:
             for role, agent in self.roles.items():
                 tasks.create_task(agent.setup(RoleEnvironment(environment, role, agent.extra_env)))
+        if self.version() in (None, "", "unknown"):
+            raise ValueError("Both kitchen roles must report the same installed version")
 
     async def run(self, instruction, environment, context):
         return await run_seats(instruction, environment, context, self.roles, RoleEnvironment)
@@ -110,6 +119,10 @@ async def run_seats(instruction, environment, context, roles, environment_cls):
 
     async with asyncio.TaskGroup() as tasks:
         runs = [tasks.create_task(play(role, agent)) for role, agent in roles.items()]
+    seats = {role: run.result().metadata for role, run in zip(roles, runs)}
+    if any("direct" in (value or {}) for value in seats.values()):
+        context.metadata = {"seats": seats, "trajectory_complete": all(
+            (value or {}).get("trajectory_complete") is True for value in seats.values())}
     for name in ("n_input_tokens", "n_output_tokens", "n_cache_tokens", "cost_usd"):
         values = [getattr(run.result(), name) for run in runs]
         if all(value is not None for value in values):
