@@ -50,6 +50,14 @@ class TestDirectEvidence(unittest.TestCase):
         self.seal()
         self.assertTrue(self.verify())
 
+    def test_startup_failure_cannot_verify_a_model(self):
+        self.events = [self.events[0], dict(event="end", step=0, reason="environment_error")]
+        self.meta["direct"]["accepted_actions"] = 0
+        self.native.write_bytes(b'{"event":"final","steps":0,"reason":"environment_error"}\n')
+        self.seal()
+        self.assertTrue(self.verify("gtagym"))
+        self.assertTrue(self.verify("openra_rl"))
+
     def test_changed_or_missing_inputs(self):
         for file in (self.png, self.atif, self.logs / "direct.jsonl"):
             with self.subTest(file=file):
