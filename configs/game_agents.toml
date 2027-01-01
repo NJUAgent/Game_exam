@@ -15,8 +15,15 @@ type = "coding"
 type_from = "input_mode"
 
 [agents."agents.direct.agent:DirectModelAgent".variants]
-text = { type = "direct_llm", mode = "standard", protocol = "game-standard/2.2", timing = "action-stepped", action_mode = "enum", images = false, observation_profile = ["player-crop-9x9-v1"] }
-image = { type = "direct_vlm", mode = "standard", protocol = "game-standard/2.2", timing = "action-stepped", action_mode = "enum", images = true, observation_profile = ["native-rgb-v1"] }
+text = { type = "direct_llm", mode = "standard", protocol = "game-standard/2.2", timing = "action-stepped", action_mode = "enum", images = false, observation_profile = ["player-crop-9x9-v1"], also = [
+  { action_mode = "text", images = false, observation_profile = ["experiment-inventory-v1", "native-text-choices", "solo-tools-v1", "ascii-v1"] },
+  { action_mode = "text", images = true, observation_profile = ["player-rgb-v1"] },
+  { action_mode = "enum", images = false, observation_profile = ["native-company-api", "native-openenv"] }
+] }
+image = { type = "direct_vlm", mode = "standard", protocol = "game-standard/2.2", timing = "action-stepped", action_mode = "enum", images = true, observation_profile = ["native-rgb-v1"], also = [
+  { action_mode = "text", images = true, observation_profile = ["gtavbench-rgb-v1", "player-rgb-v1"] },
+  { action_mode = "text", images = false, observation_profile = ["ascii-v1"] }
+] }
 
 [agents."agents.cua.agent:CUAAgent"]
 type_from = "interface"

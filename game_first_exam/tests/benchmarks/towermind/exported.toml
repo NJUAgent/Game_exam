@@ -1,0 +1,77 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "towermind-level-4-i01-standard"
+
+[[tasks]]
+name = "towermind-level-4-i02-standard"
+
+[[tasks]]
+name = "towermind-level-4-i03-standard"
+
+[[tasks]]
+name = "towermind-level-4-i04-standard"
+
+[[tasks]]
+name = "towermind-level-4-i05-standard"
+
+[[tasks]]
+name = "towermind-level-5-i01-standard"
+
+[[tasks]]
+name = "towermind-level-5-i02-standard"
+
+[[tasks]]
+name = "towermind-level-5-i03-standard"
+
+[[tasks]]
+name = "towermind-level-5-i04-standard"
+
+[[tasks]]
+name = "towermind-level-5-i05-standard"
+
+[[tasks]]
+name = "towermind-level-7-i01-standard"
+
+[[tasks]]
+name = "towermind-level-7-i02-standard"
+
+[[tasks]]
+name = "towermind-level-7-i03-standard"
+
+[[tasks]]
+name = "towermind-level-7-i04-standard"
+
+[[tasks]]
+name = "towermind-level-7-i05-standard"
+
+[[tasks]]
+name = "towermind-level-6-i01-standard"
+
+[[tasks]]
+name = "towermind-level-6-i02-standard"
+
+[[tasks]]
+name = "towermind-level-6-i03-standard"
+
+[[tasks]]
+name = "towermind-level-6-i04-standard"
+
+[[tasks]]
+name = "towermind-level-6-i05-standard"
+
+[[tasks]]
+name = "towermind-level-8-i01-standard"
+
+[[tasks]]
+name = "towermind-level-8-i02-standard"
+
+[[tasks]]
+name = "towermind-level-8-i03-standard"
+
+[[tasks]]
+name = "towermind-level-8-i04-standard"
+
+[[tasks]]
+name = "towermind-level-8-i05-standard"
