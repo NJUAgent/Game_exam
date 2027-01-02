@@ -21,7 +21,7 @@ from rendering import DRIVER_CAPS, WSL_ENV, WSL_LIBS, gpu_copy
 
 
 def probe(image):
-    # Same native stage, CPU/memory limits and Chromium as the exam, no external network.
+    # Probe WebGL in the native stage with the default simulator budget, offline.
     docker = ["docker", "run", "--rm", "--init", "--network", "none", "--pull=never",
               "--cpus", "10", "--memory", "6g", "--pids-limit", "512", "--gpus", "1",
               "-e", "NVIDIA_DRIVER_CAPABILITIES=" + DRIVER_CAPS, "-w", "/opt/gtagym"]

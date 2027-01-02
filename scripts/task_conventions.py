@@ -548,6 +548,10 @@ def rule_for(task: Path) -> dict | None:
         instance = json.loads((task / "tests/instance.json").read_bytes())
         if instance.get("benchmark") == "gtagym" and instance.get("renderer") == "gpu":
             out["services"]["sim"]["gpu_memory_gb"] = 8.0
+            # Long motorcycle runs can exhaust the private browser's CPU memory
+            # on GPU. This also drives the staged monitor limits and task hash.
+            if task.name == "gtagym-c03-n06-standard":
+                out["services"]["sim"]["memory_gb"] = 12.0
     main = out["services"].get("main") or {}
     missing = [f for f in ("cpus", "memory_gb", "pids", "disk_gb") if f not in main]
     if missing:

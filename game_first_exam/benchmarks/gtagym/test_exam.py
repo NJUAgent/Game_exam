@@ -175,6 +175,30 @@ class ExamTest(unittest.TestCase):
                     dep = services[service]["depends_on"]["sim"]
                     self.assertEqual(dep["condition"], "service_healthy")
 
+    def test_gpu_motorcycle_memory_is_scoped_to_the_simulator(self):
+        import tempfile
+        from rendering import gpu_copy
+
+        for name, expected in (("c03-n06", 12), ("c03-n01", 6)):
+            source = tc.task_dir(f"gtagym-{name}-standard")
+            cpu = tc.task_caps(source)
+            digest = tc.digest(source)
+            self.assertEqual(cpu["sim"]["memory_gb"], 6)
+            for backend in ("nvidia", "wsl"):
+                with self.subTest(name=name, backend=backend), tempfile.TemporaryDirectory() as tmp:
+                    staged = gpu_copy(source, tmp, backend)
+                    caps = tc.task_caps(staged)
+                    self.assertEqual(caps["main"], cpu["main"])
+                    self.assertEqual(caps["sim"]["memory_gb"], expected)
+                    self.assertEqual(caps["sim"]["gpu_memory_gb"], 8)
+                    self.assertEqual(tc.resource_rule_errors(staged, caps, None), [])
+                    monitor = json.loads((staged / "environment/rcb_monitor/limits.json").read_bytes())
+                    self.assertEqual(monitor, json.loads((staged / "tests/rcb_limits.json").read_bytes()))
+                    self.assertEqual(monitor["caps"]["sim"]["memory_gb"], expected)
+                    self.assertEqual(monitor["scope_services"], ["main"])
+                    self.assertEqual(tc.digest(staged), (staged / "DIGEST").read_text().strip())
+                    self.assertEqual(tc.digest(source), digest)
+
     def test_launcher_and_restricted_wsl(self):
         import subprocess
         from unittest.mock import patch
