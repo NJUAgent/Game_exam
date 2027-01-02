@@ -1,0 +1,30 @@
+schema_version = "game-suite/2.1"
+version = "6.0.0"
+tier = "evaluation"
+name = "games-factorio-exam-v6.0.0"
+files_images = ["connection-files", "episode-evidence-files", "factorio-files", "game-files"]
+
+[[tasks]]
+name = "factorio-steel-plate-throughput-i01-standard"
+benchmark = "factorio"
+family = "lab-play"
+
+[[tasks]]
+name = "factorio-engine-unit-throughput-i01-standard"
+benchmark = "factorio"
+family = "lab-play"
+
+[[tasks]]
+name = "factorio-logistics-science-pack-throughput-i01-standard"
+benchmark = "factorio"
+family = "lab-play"
+
+[[tasks]]
+name = "factorio-piercing-round-throughput-i01-standard"
+benchmark = "factorio"
+family = "lab-play"
+
+[[tasks]]
+name = "factorio-military-science-pack-throughput-i01-standard"
+benchmark = "factorio"
+family = "lab-play"

@@ -1,0 +1,38 @@
+{
+  "benchmark": "factorio",
+  "env_id": "logistics_science_pack_throughput",
+  "family": "lab-play",
+  "seed": 0,
+  "max_steps": 64,
+  "protocol": "game-standard/2.2",
+  "schema_version": "game-instance/2.2",
+  "adapter_version": "1.0.0",
+  "native": {
+    "benchmark": "factorio",
+    "protocol": "fle/lab-play-text",
+    "family": "lab-play",
+    "seed": 0,
+    "task_key": "logistics_science_pack_throughput",
+    "scenario": "default_lab_scenario",
+    "source_commit": "6439e18b7870770454cf91eb36b3d1e6412724f4",
+    "action_limit": 64,
+    "target_per_minute": 16,
+    "initial_state_sha256": "648e6e74b6644b56fd4bba563e478389e672ea1f88c0feb591674620fb756f3b",
+    "factory_test": "dual-5-3-5/1",
+    "research_sha256": "1bb767887d2268a09bfbaf95e3466218ddfb78c8020ac4d8dc20c2c1f37f5611"
+  },
+  "capabilities": {
+    "images": false,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "metric_spec": {
+    "primary": "exam_score",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "sustained_automation"
+  },
+  "observation_profile": "lab-play-text",
+  "initial_state_sha256": "648e6e74b6644b56fd4bba563e478389e672ea1f88c0feb591674620fb756f3b"
+}
