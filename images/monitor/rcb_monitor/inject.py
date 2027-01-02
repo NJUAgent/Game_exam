@@ -50,14 +50,15 @@ try:
 except ImportError:                      # run as a script from this directory
     import rcb_limits  # type: ignore[no-redef]
 CODE = ("monitor.py", "rcb_limits.py", "selftest.py")   # in the monitor image at /opt/rcb_monitor/ (images/monitor/Dockerfile)
-IMAGE = "ghcr.io/mll-lab-nu/efe:monitor-0.5.0@sha256:ecc5f24f1516ca11711d7c2d3ac07c89f79cd9220812c1244498ec71e352402a"
+IMAGE = "ghcr.io/mll-lab-nu/efe:monitor-0.5.4-local@sha256:ef69a53559a4399dbb422aa936e824262743f505944a97e7732157c4c4555b7a"
 # The sha256 of each CODE file in IMAGE (`inject.py verify-image` reads them back from the image; `inject.py contents`
 # prints them for this directory's files). A change to a CODE file needs a new image: build images/monitor/, bump its
-# VERSION, push it, then put the new digest in IMAGE and the new hashes here.
+# VERSION, then put the new digest in IMAGE and the new hashes here. For -local versions scripts/monitor_image.py
+# assembles the pinned image at preparation time without requiring a registry upload.
 CONTENTS = {
-    "monitor.py": "b08e767164013f052d0eaa4063d2e526906cf8a6bc01b60ebd41170f21ed79b1",
-    "rcb_limits.py": "4eadc759714606651cc07493dc5e160930865d8a00d578431a396353ea04bc4b",
-    "selftest.py": "c9052986c2ad5d0dcbf8e87bd6a53e570bd36b26eb8bb2e07d199046210114b7",
+    "monitor.py": "25247ffc72d81702b25022680881bda84b031559c95191638c5d13ad8461c2ec",
+    "rcb_limits.py": "209dd9c8935dd9847c70b02c754f35b9ee771d5e613f05e36ab6eaaa31417c01",
+    "selftest.py": "a39acf544b87c6e35d8342f1bc8db62d053619608ebb68c8c0bd8950973afa96",
 }
 CODE_DIR = "/opt/rcb_monitor"
 LIMITS_MOUNT = f"./rcb_monitor/limits.json:{CODE_DIR}/limits.json:ro"   # the task's limits, next to the image's code

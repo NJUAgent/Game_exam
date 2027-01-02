@@ -179,7 +179,7 @@ class Instructions(unittest.TestCase):
 
     def test_alternate_requires_agent_selection_before_build(self):
         plans = validate_local_tasks([self.task])
-        with patch("prepare_games.files_image.build") as build, self.assertRaisesRegex(ValueError, "select an agent"):
+        with patch("prepare_games.monitor_image.ensure"), patch("prepare_games.files_image.build") as build, self.assertRaisesRegex(ValueError, "select an agent"):
             prepare_games.prepare({}, plans, [{"name": self.task.name}], self.root / "test.json")
         build.assert_not_called()
         with self.assertRaisesRegex(ValueError, "prepare this agent"):
@@ -193,7 +193,7 @@ class Instructions(unittest.TestCase):
             gi.instruction_record(copy, config, "codex")
 
     def cli(self, args, expected=0):
-        with patch("efe.harbor") as launch, patch("efe.prepull") as pull, patch("prepare_games.files_image.build") as build, \
+        with patch("efe.harbor") as launch, patch("efe.prepull") as pull, patch("prepare_games.monitor_image.ensure"), patch("prepare_games.files_image.build") as build, \
                 contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(efe.run(args), expected, err.getvalue())
             launch.assert_not_called()

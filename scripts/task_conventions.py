@@ -543,6 +543,15 @@ def rule_for(task: Path) -> dict | None:
                                        "storage_mb, mem_limit), so pick a multiple of 1/1024 GiB")
         else:
             raise RuntimeError(f"{task.name}: scripts/task_resources.toml: unknown key {k!r}")
+    # The trusted GTAGym renderer variant is re-normalized when staging a restricted job.
+    if task.name.startswith("gtagym-") and (task / "tests/instance.json").is_file():
+        instance = json.loads((task / "tests/instance.json").read_bytes())
+        if instance.get("benchmark") == "gtagym" and instance.get("renderer") == "gpu":
+            out["services"]["sim"]["gpu_memory_gb"] = 8.0
+            # Long motorcycle runs can exhaust the private browser's CPU memory
+            # on GPU. This also drives the staged monitor limits and task hash.
+            if task.name == "gtagym-c03-n06-standard":
+                out["services"]["sim"]["memory_gb"] = 12.0
     main = out["services"].get("main") or {}
     missing = [f for f in ("cpus", "memory_gb", "pids", "disk_gb") if f not in main]
     if missing:

@@ -1,0 +1,27 @@
+{
+  "schema_version": "game-instance/2.2",
+  "adapter_version": "1.0.0",
+  "protocol": "game-standard/2.2",
+  "benchmark": "gtagym",
+  "source_commit": "0d8f0fd7396caa4ccbbab9fe50ab382db717f773",
+  "env_id": "c05-n08",
+  "task_id": "c05-n08",
+  "family": "escape",
+  "seed": 1312,
+  "renderer": "cpu",
+  "observation_profile": "gtavbench-rgb-v1",
+  "max_steps": 300,
+  "capabilities": {
+    "images": true,
+    "action_mode": "text",
+    "timing": "action-stepped",
+    "native_truncation": true
+  },
+  "initial_state_sha256": "f9d4873407ee43c89b854874e45047aae57a2ff379289dc4b559a80e0d5a36ba",
+  "metric_spec": {
+    "primary": "score_100",
+    "reducer": "family_macro",
+    "reducer_version": "1.0.0",
+    "success_label": "task_completed"
+  }
+}
