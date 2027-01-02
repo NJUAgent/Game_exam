@@ -1,0 +1,16 @@
+{
+  "image": "ghcr.io/mll-lab-nu/efe:factorio-files-0.8.0@sha256:63887d2a4c91ab044ada2ca8f46311490e20a3f7af46b4fade607bfcecb0c2e4",
+  "source": "game_first_exam/benchmarks/factorio",
+  "files": {
+    "instance_schema.py": "cac9846c3baaa9a2fea5027148e26fb90f4a327afeee5be5ac4b24a66387a4bb",
+    "metric_rules.py": "5e989789e9dcfe95720a6e20cefefdcb3d9bbc9feab4533a2d29f7d14b28bfd2",
+    "adapter.py": "2b200ef5ee3361d223f614ddf38d565ed0964cb696689e27ceeae9e751f8bd96",
+    "fle_client.py": "e192aab48b4c5be16c2981c8c5a627a1ec7297875865abf0bc36c60de7784d13",
+    "repl_source.py": "2e48081d3f3252dcbbe1b12447620d55020b7d6f83069a8c0bb2e1bbbe2b2125",
+    "verify.py": "c5317e14fdd31921b3735f504595b7f98239416b891104f13dc452c21a022504",
+    "factory_video.py": "0ee7c221b4070b2d20e11472df196efa4d4263fc8ba017cd0ac8bc17a62e1ea9",
+    "window_probe.py": "4bb22d9d83caddb9e6e21834918b28e725ccf4cf0d3f457785814e88ace82c5a",
+    "factory_test.lua": "bec194fb75ebce3730bf8f7a09bea9d8b321781b36daf15437a135a0fdd748a9",
+    "session_clock.py": "9f256da1b34391d0993ddebb8f873e6850aad9a9acb7834d4a7eddb1d40f4250"
+  }
+}

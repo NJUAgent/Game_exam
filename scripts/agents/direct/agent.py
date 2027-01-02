@@ -9,22 +9,31 @@ from harbor.agents.options import InstalledAgentOptions
 
 from agents.common import installed
 
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 
 
 class DirectOptions(InstalledAgentOptions):
     input_mode: Literal["text", "image"]
-    max_tokens: int = Field(default=16, ge=1, le=256)
+    max_tokens: int = Field(default=16, ge=1, le=4096)
     request_timeout_sec: float = Field(default=30, gt=0, le=120)
     version: Literal[VERSION] | None = None
 
 
 def bundle(directory: Path, benchmark: str, mode: str) -> str:
     """Stage the complete, reviewable controller, with no host paths or secrets."""
+    from game_registry import get_benchmark_dir
     files = {}
+    player = get_benchmark_dir(benchmark) / "direct_player.py"
+    if player.is_file() and not player.is_symlink():
+        if benchmark == "factorio":
+            if mode != "text":
+                raise ValueError("FLE requires text decisions")
+            # This interface accepts multiline REPL submissions and cached receipts.
+            return installed.copy_controller(directory, player, {})
+        files["game_player.py"] = player
+        return installed.copy_controller(directory, Path(__file__).with_name("gameplay.py"), files)
     if mode == "text":
         # Only take a public view from the registered benchmark, never the submitted task.
-        from game_registry import get_benchmark_dir
         source = get_benchmark_dir(benchmark) / "observation.py"
         if source.is_symlink() or not source.is_file():
             raise ValueError(f"{benchmark}: no text observation formatter")

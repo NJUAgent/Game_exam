@@ -1,0 +1,17 @@
+[protocols]
+standard = "game-standard/2.2"
+
+[[tasks]]
+name = "factorio-steel-plate-throughput-i01-standard"
+
+[[tasks]]
+name = "factorio-engine-unit-throughput-i01-standard"
+
+[[tasks]]
+name = "factorio-logistics-science-pack-throughput-i01-standard"
+
+[[tasks]]
+name = "factorio-piercing-round-throughput-i01-standard"
+
+[[tasks]]
+name = "factorio-military-science-pack-throughput-i01-standard"
